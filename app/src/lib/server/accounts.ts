@@ -1,0 +1,109 @@
+import { randomUUID } from 'node:crypto';
+import { hashPassword } from 'better-auth/crypto';
+import type { Pool } from 'pg';
+import { adminTransaction, MasterError, requiredText } from './master';
+
+export async function listAccounts(db: Pool, actorId: string) {
+  return adminTransaction(db, actorId, async client => {
+    const result = await client.query('select u.id, u.name, u.email, r.role, r.enabled from "user" u join user_role r on r.user_id = u.id order by u.name, u.id');
+    return result.rows;
+  });
+}
+
+export async function createAccount(db: Pool, actorId: string, input: Record<string, unknown>) {
+  return adminTransaction(db, actorId, async client => {
+    const name = requiredText(input.name, 'Nama', 150);
+    const email = requiredText(input.email, 'Email', 254).toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new MasterError(400, 'Email tidak valid.');
+    const role = input.role;
+    if (role !== 'guru' && role !== 'wali') throw new MasterError(400, 'Peran harus guru atau wali.');
+    const password = input.password;
+    if (typeof password !== 'string' || password.length < 12 || password.length > 128) throw new MasterError(400, 'Kata sandi harus 12 sampai 128 karakter.');
+    await client.query("select pg_advisory_xact_lock(hashtext('rji-account-email'), hashtext($1))", [email]);
+    const duplicate = await client.query('select 1 from "user" where lower(email) = $1', [email]);
+    if (duplicate.rowCount) throw new MasterError(409, 'Email sudah digunakan.');
+    const id = randomUUID();
+    const passwordHash = await hashPassword(password);
+    await client.query('insert into "user" (id, name, email, "emailVerified") values ($1, $2, $3, false)', [id, name, email]);
+    await client.query('insert into "account" (id, "accountId", "providerId", "userId", password, "updatedAt") values ($1, $2, $3, $2, $4, now())', [randomUUID(), id, 'credential', passwordHash]);
+    await client.query('insert into user_role (user_id, role) values ($1, $2)', [id, role]);
+    await client.query('insert into access_audit (id, actor_id, action, target_user_id) values ($1, $2, $3, $4)', [randomUUID(), actorId, 'account_created', id]);
+    return { id, name, email, role };
+  });
+}
+
+export async function linkAccess(db: Pool, actorId: string, input: Record<string, unknown>) {
+  return adminTransaction(db, actorId, async client => {
+    const userId = requiredText(input.userId, 'Akun', 100);
+    const targetId = requiredText(input.targetId, 'Tujuan', 100);
+    const role = input.role;
+    if (role !== 'guru' && role !== 'wali') throw new MasterError(400, 'Peran harus guru atau wali.');
+    const user = await client.query('select role from user_role where user_id = $1 and enabled for share', [userId]);
+    if (user.rows[0]?.role !== role) throw new MasterError(400, 'Akun tidak memiliki peran yang sesuai.');
+    const target = await client.query(role === 'guru' ? 'select id from school_class where id = $1' : 'select id from student where id = $1', [targetId]);
+    if (!target.rowCount) throw new MasterError(400, 'Kelas atau santri tidak ditemukan.');
+    const inserted = await client.query(role === 'guru'
+      ? 'insert into teacher_class (user_id, class_id) values ($1, $2) on conflict do nothing returning user_id'
+      : 'insert into guardian_student (user_id, student_id) values ($1, $2) on conflict do nothing returning user_id', [userId, targetId]);
+    if (inserted.rowCount) await client.query('insert into access_audit (id, actor_id, action, target_user_id, target_id) values ($1, $2, $3, $4, $5)', [randomUUID(), actorId, role === 'guru' ? 'teacher_assigned' : 'guardian_linked', userId, targetId]);
+    return { userId, targetId, role, created: Boolean(inserted.rowCount) };
+  });
+}
+
+export async function listAccessLinks(db: Pool, actorId: string) {
+  return adminTransaction(db, actorId, async client => {
+    const result = await client.query(`
+      select t.user_id as "userId", u.name as "userName", 'guru' as role, c.id as "targetId", c.name as "targetName"
+      from teacher_class t join "user" u on u.id = t.user_id join school_class c on c.id = t.class_id
+      union all
+      select g.user_id as "userId", u.name as "userName", 'wali' as role, s.id as "targetId", s.name as "targetName"
+      from guardian_student g join "user" u on u.id = g.user_id join student s on s.id = g.student_id
+      order by "userName", "targetName"`);
+    return result.rows;
+  });
+}
+
+export async function unlinkAccess(db: Pool, actorId: string, input: Record<string, unknown>) {
+  return adminTransaction(db, actorId, async client => {
+    const userId = requiredText(input.userId, 'Akun', 100);
+    const targetId = requiredText(input.targetId, 'Tujuan', 100);
+    const role = input.role;
+    if (role !== 'guru' && role !== 'wali') throw new MasterError(400, 'Peran harus guru atau wali.');
+    const deleted = await client.query(role === 'guru'
+      ? 'delete from teacher_class where user_id = $1 and class_id = $2 returning user_id'
+      : 'delete from guardian_student where user_id = $1 and student_id = $2 returning user_id', [userId, targetId]);
+    if (deleted.rowCount) await client.query('insert into access_audit (id, actor_id, action, target_user_id, target_id) values ($1, $2, $3, $4, $5)', [randomUUID(), actorId, role === 'guru' ? 'teacher_unassigned' : 'guardian_unlinked', userId, targetId]);
+    return { userId, targetId, role, removed: Boolean(deleted.rowCount) };
+  });
+}
+
+export async function resetAccountPassword(db: Pool, actorId: string, targetId: string, input: Record<string, unknown>) {
+  return adminTransaction(db, actorId, async client => {
+    if (actorId === targetId) throw new MasterError(400, 'Pemulihan akun sendiri belum tersedia.');
+    const target = await client.query('select role from user_role where user_id = $1 for update', [targetId]);
+    if (!target.rowCount || !['guru', 'wali'].includes(target.rows[0].role)) throw new MasterError(404, 'Akun guru atau wali tidak ditemukan.');
+    const password = input.password;
+    if (typeof password !== 'string' || password.length < 12 || password.length > 128) throw new MasterError(400, 'Kata sandi harus 12 sampai 128 karakter.');
+    const credentials = await client.query('select id from "account" where "userId" = $1 and "providerId" = $2 for update', [targetId, 'credential']);
+    if (credentials.rowCount !== 1) throw new MasterError(409, 'Akun tidak memiliki satu kredensial yang valid.');
+    const hash = await hashPassword(password);
+    await client.query('update "account" set password = $1, "updatedAt" = now() where id = $2', [hash, credentials.rows[0].id]);
+    await client.query('update "session" set "expiresAt" = now() where "userId" = $1 and "expiresAt" > now()', [targetId]);
+    await client.query('insert into credential_audit (id, actor_id, target_user_id, action) values ($1,$2,$3,$4)', [randomUUID(), actorId, targetId, 'password_reset']);
+    return { id: targetId, reset: true };
+  });
+}
+
+export async function setAccountEnabled(db: Pool, actorId: string, targetId: string, input: Record<string, unknown>) {
+  return adminTransaction(db, actorId, async client => {
+    if (actorId === targetId || typeof input.enabled !== 'boolean') throw new MasterError(400, 'Status akun tidak valid.');
+    const target = await client.query('select role, enabled from user_role where user_id=$1 for update', [targetId]);
+    if (!target.rowCount || !['guru', 'wali'].includes(target.rows[0].role)) throw new MasterError(404, 'Akun guru atau wali tidak ditemukan.');
+    if (target.rows[0].enabled !== input.enabled) {
+      await client.query('update user_role set enabled=$1 where user_id=$2', [input.enabled, targetId]);
+      if (!input.enabled) await client.query('update "session" set "expiresAt"=now() where "userId"=$1 and "expiresAt">now()', [targetId]);
+      await client.query('insert into account_status_audit (id,actor_id,target_user_id,enabled) values ($1,$2,$3,$4)', [randomUUID(), actorId, targetId, input.enabled]);
+    }
+    return { id: targetId, enabled: input.enabled };
+  });
+}

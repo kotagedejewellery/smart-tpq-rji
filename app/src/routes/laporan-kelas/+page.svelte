@@ -1,0 +1,18 @@
+<script lang="ts">
+  import { summarizeAttendance } from '#lib/demo.ts';
+  let { data } = $props();
+  let rows = $derived(data.report.rows);
+  let summary = $derived(summarizeAttendance(rows.map((row: { attendance: string | null; fluency: string | null }) => ({ attendance: row.attendance ?? '', fluency: row.fluency ?? '' }))));
+  let sessions = $derived(new Set(rows.map((row: { date: string; number: number }) => `${row.date}/${row.number}`)).size);
+  let students = $derived(new Set(rows.map((row: { studentId: string }) => row.studentId)).size);
+</script>
+<svelte:head><title>Laporan Kelas | RJI Smart TPQ</title></svelte:head>
+<main class="official-report">
+  <div class="print-controls"><a class="outline" href="/akses#laporan-kelas">Kembali</a><button class="primary" onclick={() => window.print()}>Cetak / simpan PDF</button></div>
+  <article class="panel report-paper">
+    <header class="official-title"><p>RJI SMART TPQ - RIYADHUL JANNAH INDONESIA</p><h1>Laporan Kelas</h1><p>Periode {data.period.toLowerCase()} - tanggal acuan {data.date}</p></header>
+    <dl class="official-meta"><div><dt>Kelas</dt><dd>{data.report.className}</dd></div></dl>
+    <section class="official-group"><h2>Ringkasan</h2><p>Pertemuan {sessions} - Santri tercatat {students} - Catatan {rows.length}</p><p>Hadir {summary.present} - Izin {rows.filter((row: { attendance: string }) => row.attendance === 'Izin').length} - Sakit {rows.filter((row: { attendance: string }) => row.attendance === 'Sakit').length} - Alpa {rows.filter((row: { attendance: string }) => row.attendance === 'Alpa').length}</p><p>Kehadiran {summary.attendancePercent === null ? '-' : `${summary.attendancePercent}%`} - Kelancaran {summary.fluencyPercent === null ? '-' : `${summary.fluencyPercent}%`}</p><p class="muted">Hanya pertemuan terkirim. Kehadiran dihitung dari seluruh catatan; kelancaran dari catatan hadir yang dinilai.</p></section>
+    <section class="official-group progress-print"><h2>Rincian pertemuan</h2><!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) --><div class="table-wrap" role="region" aria-label="Rincian laporan kelas" tabindex="0"><table><thead><tr><th>Tanggal / pertemuan</th><th>Santri / NIS</th><th>Kehadiran</th><th>Capaian</th><th>Kelancaran</th></tr></thead><tbody>{#each rows as row}<tr><td>{row.date} / {row.number}</td><td class="audit-value">{row.name}<br/>{row.nis}</td><td>{row.attendance ?? '-'}</td><td>{row.attendance === 'Hadir' && row.jilid && row.page ? `Jilid ${row.jilid}, hal. ${row.page}` : '-'}</td><td>{row.attendance === 'Hadir' ? row.fluency ?? '-' : '-'}</td></tr>{:else}<tr><td colspan="5">Belum ada catatan terkirim pada periode ini.</td></tr>{/each}</tbody></table></div></section>
+  </article>
+</main>

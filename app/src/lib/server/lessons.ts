@@ -1,0 +1,259 @@
+import { randomUUID } from 'node:crypto';
+import type { Pool, PoolClient } from 'pg';
+import { MasterError, requiredText, validDate } from './master';
+
+type Entry = { studentId: string; attendance: string | null; jilid: string | null; page: number | null; fluency: string | null; note: string | null };
+
+export async function authorizeClass(client: PoolClient, actorId: string, classId: string) {
+  const role = await client.query('select role from user_role where user_id = $1 and enabled for share', [actorId]);
+  if (role.rows[0]?.role === 'admin') return;
+  if (role.rows[0]?.role === 'guru') {
+    const assignment = await client.query('select 1 from teacher_class where user_id = $1 and class_id = $2 for share', [actorId, classId]);
+    if (assignment.rowCount) return;
+  }
+  throw new MasterError(403, 'Akses ditolak.');
+}
+
+async function transaction<T>(db: Pool, fn: (client: PoolClient) => Promise<T>): Promise<T> {
+  const client = await db.connect();
+  try { await client.query('begin'); const value = await fn(client); await client.query('commit'); return value; }
+  catch (err) {
+    await client.query('rollback');
+    if (typeof err === 'object' && err !== null && 'code' in err && err.code === '23505') throw new MasterError(409, 'Pertemuan sudah ada.');
+    throw err;
+  } finally { client.release(); }
+}
+
+async function entriesFor(client: PoolClient, sessionId: string) {
+  const result = await client.query(`select student_id as "studentId", student_name as name, student_nis as nis,
+    attendance, jilid, page, fluency, note from lesson_entry where session_id = $1 order by student_name, student_id`, [sessionId]);
+  return result.rows;
+}
+
+export async function listLessons(db: Pool, actorId: string, classId: string) {
+  return transaction(db, async client => {
+    await authorizeClass(client, actorId, classId);
+    const result = await client.query(`select id, class_id as "classId", session_date::text as date, number, state, version
+      from lesson_session where class_id = $1 order by session_date desc, number desc`, [classId]);
+    return result.rows;
+  });
+}
+
+export async function listProgress(db: Pool, actorId: string, studentId: string) {
+  const result = await db.query(`select l.id, l.session_date::text as date, l.number, c.name as "className",
+    e.attendance, e.jilid, e.page, e.fluency, e.note
+    from lesson_entry e join lesson_session l on l.id = e.session_id
+    join school_class c on c.id = l.class_id join user_role r on r.user_id = $1 and r.enabled
+    where e.student_id = $2 and l.state = 'submitted' and (
+      r.role = 'admin' or (r.role = 'guru' and exists (select 1 from teacher_class t where t.user_id = r.user_id and t.class_id = l.class_id))
+      or (r.role = 'wali' and exists (select 1 from guardian_student g where g.user_id = r.user_id and g.student_id = e.student_id))
+    ) order by l.session_date desc, l.number desc`, [actorId, studentId]);
+  return result.rows;
+}
+
+export function reportBounds(date: string, period: string) {
+  const day = new Date(`${validDate(date)}T00:00:00Z`);
+  const start = new Date(day), end = new Date(day);
+  if (period === 'Harian') end.setUTCDate(end.getUTCDate() + 1);
+  else if (period === 'Pekanan') {
+    start.setUTCDate(start.getUTCDate() - ((start.getUTCDay() + 6) % 7));
+    end.setTime(start.getTime()); end.setUTCDate(end.getUTCDate() + 7);
+  } else if (period === 'Bulanan') {
+    start.setUTCDate(1); end.setUTCDate(1); end.setUTCMonth(end.getUTCMonth() + 1);
+  } else if (period === 'Tahunan') {
+    start.setUTCMonth(0, 1); end.setUTCMonth(0, 1); end.setUTCFullYear(end.getUTCFullYear() + 1);
+  } else throw new MasterError(400, 'Periode tidak valid.');
+  const iso = (value: Date) => `${String(value.getUTCFullYear()).padStart(4, '0')}-${String(value.getUTCMonth() + 1).padStart(2, '0')}-${String(value.getUTCDate()).padStart(2, '0')}`;
+  return { start: iso(start), end: iso(end) };
+}
+
+export async function studentProgressExport(db: Pool, actorId: string, studentId: string, date: string, period: string) {
+  const bounds = period === 'Semua' ? null : reportBounds(date, period);
+  const result = await db.query(`select s.name, s.nis, p.* from student s
+    join user_role r on r.user_id=$1 and r.enabled
+    left join lateral (
+      select l.id, l.session_date::text as date, l.number, c.name as "className",
+        e.attendance, e.jilid, e.page, e.fluency, e.note
+      from lesson_entry e join lesson_session l on l.id=e.session_id join school_class c on c.id=l.class_id
+      where e.student_id=s.id and l.state='submitted'
+        and ($3::date is null or (l.session_date >= $3::date and l.session_date < $4::date))
+        and (r.role <> 'guru' or exists (select 1 from teacher_class t where t.user_id=r.user_id and t.class_id=l.class_id))
+      order by l.session_date desc, l.number desc, l.id limit 20001
+    ) p on true
+    where s.id=$2 and (r.role='admin' or
+      (r.role='wali' and exists (select 1 from guardian_student g where g.user_id=r.user_id and g.student_id=s.id)) or
+      (r.role='guru' and exists (select 1 from class_enrollment ce join teacher_class t on t.class_id=ce.class_id and t.user_id=r.user_id
+        where ce.student_id=s.id and ce.starts_on <= current_date and (ce.ends_on is null or ce.ends_on >= current_date))))
+    order by p.date desc nulls last, p.number desc, p.id`, [actorId, studentId, bounds?.start ?? null, bounds?.end ?? null]);
+  if (!result.rowCount) throw new MasterError(403, 'Akses ditolak.');
+  if (result.rows.length > 20000) throw new MasterError(413, 'Laporan terlalu besar; pilih periode yang lebih pendek.');
+  const { name, nis } = result.rows[0];
+  return { name, nis, rows: result.rows.filter(row => row.id !== null) };
+}
+
+export async function dashboardSummary(db: Pool, actorId: string, date: string, classId = '', offset = 0) {
+  const bounds = reportBounds(date, 'Bulanan');
+  if (!Number.isInteger(offset) || offset < 0 || offset > 1000000) throw new MasterError(400, 'Halaman rekap tidak valid.');
+  return transaction(db, async client => {
+  await client.query('set transaction isolation level repeatable read');
+  const role = await client.query('select role from user_role where user_id = $1 and enabled for share', [actorId]);
+  if (!['admin', 'guru', 'wali'].includes(role.rows[0]?.role)) throw new MasterError(403, 'Akses ditolak.');
+  const result = await client.query(`select count(distinct l.id) filter (where e.student_id is not null)::int as sessions,
+    count(e.student_id)::int as records,
+    count(*) filter (where e.attendance = 'Hadir')::int as hadir,
+    count(*) filter (where e.attendance = 'Izin')::int as izin,
+    count(*) filter (where e.attendance = 'Sakit')::int as sakit,
+    count(*) filter (where e.attendance = 'Alpa')::int as alpa,
+    count(*) filter (where e.attendance = 'Hadir' and e.fluency = 'Lancar')::int as lancar,
+    count(*) filter (where e.attendance = 'Hadir' and e.fluency in ('Lancar', 'Belum lancar'))::int as dinilai
+    from user_role r
+    left join lesson_session l on l.state = 'submitted' and l.session_date >= $2::date and l.session_date < $3::date
+      and ($4::text = '' or l.class_id = $4)
+      and (r.role <> 'guru' or exists (select 1 from teacher_class t where t.user_id = r.user_id and t.class_id = l.class_id))
+    left join lesson_entry e on e.session_id = l.id
+      and (r.role <> 'wali' or exists (select 1 from guardian_student g where g.user_id = r.user_id and g.student_id = e.student_id))
+    where r.user_id = $1 and r.enabled and r.role in ('admin','guru','wali') group by r.user_id`, [actorId, bounds.start, bounds.end, classId]);
+  if (!result.rowCount) throw new MasterError(403, 'Akses ditolak.');
+  const summary = result.rows[0];
+  const recorded = summary.hadir + summary.izin + summary.sakit + summary.alpa;
+  let classes: { id: string; name: string; records: number; hadir: number; lancar: number; attendancePercent: number | null; fluencyPercent: number | null }[] = [];
+  let hasMore = false;
+  if (role.rows[0].role !== 'wali') {
+    const groups = await client.query(`select c.id, c.name, count(e.student_id)::int as records,
+      count(*) filter (where e.attendance = 'Hadir')::int as hadir,
+      count(*) filter (where e.attendance = 'Hadir' and e.fluency = 'Lancar')::int as lancar,
+      count(*) filter (where e.attendance = 'Hadir' and e.fluency in ('Lancar', 'Belum lancar'))::int as dinilai
+      from school_class c left join lesson_session l on l.class_id = c.id and l.state = 'submitted'
+        and l.session_date >= $2::date and l.session_date < $3::date
+      left join lesson_entry e on e.session_id = l.id
+      where ($4::text = '' or c.id = $4) and ($5 = 'admin' or exists
+        (select 1 from teacher_class t where t.user_id = $1 and t.class_id = c.id))
+      group by c.id, c.name order by c.name, c.id limit 51 offset $6`, [actorId, bounds.start, bounds.end, classId, role.rows[0].role, offset]);
+    hasMore = groups.rows.length > 50;
+    classes = groups.rows.slice(0, 50).map(row => ({ ...row,
+      attendancePercent: row.records ? Math.round(100 * row.hadir / row.records) : null,
+      fluencyPercent: row.dinilai ? Math.round(100 * row.lancar / row.dinilai) : null }));
+  }
+  return { ...summary, attendancePercent: recorded ? Math.round(100 * summary.hadir / recorded) : null,
+    fluencyPercent: summary.dinilai ? Math.round(100 * summary.lancar / summary.dinilai) : null, classes, offset, hasMore };
+  });
+}
+
+export async function classReport(db: Pool, actorId: string, classId: string, date: string, period: string, offset: number) {
+  const bounds = reportBounds(date, period);
+  if (!Number.isInteger(offset) || offset < 0 || offset > 1000000) throw new MasterError(400, 'Halaman laporan tidak valid.');
+  return transaction(db, async client => {
+    await client.query('set transaction isolation level repeatable read');
+    await authorizeClass(client, actorId, classId);
+    const filter = `l.class_id = $1 and l.state = 'submitted' and l.session_date >= $2::date and l.session_date < $3::date`;
+    const params = [classId, bounds.start, bounds.end];
+    const result = await client.query(`select count(distinct l.id)::int as sessions, count(distinct e.student_id)::int as students,
+      count(e.student_id)::int as records,
+      count(*) filter (where e.attendance = 'Hadir')::int as hadir,
+      count(*) filter (where e.attendance = 'Izin')::int as izin,
+      count(*) filter (where e.attendance = 'Sakit')::int as sakit,
+      count(*) filter (where e.attendance = 'Alpa')::int as alpa,
+      count(*) filter (where e.attendance = 'Hadir' and e.fluency = 'Lancar')::int as lancar,
+      count(*) filter (where e.attendance = 'Hadir' and e.fluency in ('Lancar', 'Belum lancar'))::int as dinilai
+      from lesson_session l join lesson_entry e on e.session_id = l.id where ${filter}`, params);
+    const details = await client.query(`select l.session_date::text as date, l.number, e.student_id as "studentId", e.student_name as name,
+      e.student_nis as nis, e.attendance, e.jilid, e.page, e.fluency, e.note
+      from lesson_session l join lesson_entry e on e.session_id = l.id where ${filter}
+      order by l.session_date desc, l.number desc, e.student_name, e.student_id limit 50 offset $4`, [...params, offset]);
+    const summary = result.rows[0];
+    const recorded = summary.hadir + summary.izin + summary.sakit + summary.alpa;
+    return { classId, date, period, offset, limit: 50, summary: { ...summary, attendancePercent: recorded ? Math.round(100 * summary.hadir / recorded) : null, fluencyPercent: summary.dinilai ? Math.round(100 * summary.lancar / summary.dinilai) : null }, items: details.rows };
+  });
+}
+
+export async function classReportExport(db: Pool, actorId: string, classId: string, date: string, period: string) {
+  const bounds = reportBounds(date, period);
+  return transaction(db, async client => {
+    await authorizeClass(client, actorId, classId);
+    const cls = await client.query('select name from school_class where id=$1', [classId]);
+    if (!cls.rowCount) throw new MasterError(404, 'Kelas tidak ditemukan.');
+    const result = await client.query(`select l.session_date::text as date, l.number, e.student_id as "studentId", e.student_name as name, e.student_nis as nis,
+      e.attendance, e.jilid, e.page, e.fluency, e.note from lesson_session l join lesson_entry e on e.session_id = l.id
+      where l.class_id = $1 and l.state = 'submitted' and l.session_date >= $2::date and l.session_date < $3::date
+      order by l.session_date desc, l.number desc, e.student_name, e.student_id limit 20001`, [classId, bounds.start, bounds.end]);
+    if (result.rows.length > 20000) throw new MasterError(413, 'Laporan terlalu besar; pilih periode yang lebih pendek.');
+    return { className: cls.rows[0].name as string, rows: result.rows };
+  });
+}
+
+export async function getLesson(db: Pool, actorId: string, id: string) {
+  return transaction(db, async client => {
+    const found = await client.query('select id, class_id as "classId", session_date::text as date, number, state, version, source from lesson_session where id = $1', [id]);
+    if (!found.rowCount) throw new MasterError(404, 'Pertemuan tidak ditemukan.');
+    await authorizeClass(client, actorId, found.rows[0].classId);
+    return { ...found.rows[0], entries: await entriesFor(client, id) };
+  });
+}
+
+export async function createLesson(db: Pool, actorId: string, input: Record<string, unknown>) {
+  return transaction(db, async client => {
+    const classId = requiredText(input.classId, 'Kelas', 100);
+    const date = validDate(input.date);
+    const number = input.number;
+    if (typeof number !== 'number' || !Number.isInteger(number) || number < 1 || number > 99) throw new MasterError(400, 'Nomor pertemuan tidak valid.');
+    await authorizeClass(client, actorId, classId);
+    const roster = await client.query(`select s.id, s.name, s.nis from student s join class_enrollment e on e.student_id = s.id
+      where e.class_id = $1 and e.starts_on <= $2::date and (e.ends_on is null or e.ends_on >= $2::date)
+      order by s.name, s.id for share of s, e`, [classId, date]);
+    if (!roster.rowCount) throw new MasterError(400, 'Tidak ada santri yang terdaftar pada tanggal tersebut.');
+    if (roster.rows.length > 500) throw new MasterError(400, 'Kelas melebihi batas 500 santri.');
+    await client.query('select pg_advisory_xact_lock(hashtext($1), hashtext($2))', [classId, date]);
+    const id = randomUUID();
+    await client.query('insert into lesson_session (id, class_id, session_date, number, state, created_by) values ($1,$2,$3,$4,$5,$6)', [id, classId, date, number, 'draft', actorId]);
+    await client.query(`insert into lesson_entry (session_id, student_id, student_name, student_nis)
+      select $1, x.id, x.name, x.nis from jsonb_to_recordset($2::jsonb) as x(id text, name text, nis text)`, [id, JSON.stringify(roster.rows)]);
+    const entries = await entriesFor(client, id);
+    await client.query('insert into lesson_audit (id, session_id, actor_id, action, after_data) values ($1,$2,$3,$4,$5)', [randomUUID(), id, actorId, 'created', JSON.stringify(entries)]);
+    return { id, classId, date, number, state: 'draft', version: 1, entries };
+  });
+}
+
+function parseEntries(value: unknown, submitted: boolean, historical = false): Entry[] {
+  if (!Array.isArray(value) || !value.length || value.length > 500) throw new MasterError(400, 'Daftar santri tidak valid.');
+  const entries = value.map((item: unknown) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new MasterError(400, 'Catatan santri tidak valid.');
+    const row = item as Record<string, unknown>;
+    const studentId = requiredText(row.studentId, 'Santri', 100);
+    const optionalText = (v: unknown, max: number) => v == null || v === '' ? null : requiredText(v, 'Catatan', max);
+    const attendance = optionalText(row.attendance, 20), jilid = optionalText(row.jilid, 50), fluency = optionalText(row.fluency, 30), note = optionalText(row.note, 1000);
+    const page = row.page == null || row.page === '' ? null : row.page;
+    if (attendance !== null && !['Hadir', 'Izin', 'Sakit', 'Alpa'].includes(attendance)) throw new MasterError(400, 'Kehadiran tidak valid.');
+    if (fluency !== null && !['Lancar', 'Belum lancar'].includes(fluency)) throw new MasterError(400, 'Kelancaran tidak valid.');
+    if (page !== null && (typeof page !== 'number' || !Number.isInteger(page) || page < 1 || page > 100000)) throw new MasterError(400, 'Halaman tidak valid.');
+    if (submitted && (!attendance || (!historical && attendance === 'Hadir' && (!jilid || page === null || !fluency)))) throw new MasterError(400, 'Lengkapi kehadiran dan capaian santri yang hadir.');
+    return { studentId, attendance, jilid, page, fluency, note } as Entry;
+  });
+  if (new Set(entries.map(row => row.studentId)).size !== entries.length) throw new MasterError(400, 'Santri tercatat lebih dari sekali.');
+  return entries;
+}
+
+export async function saveLesson(db: Pool, actorId: string, id: string, input: Record<string, unknown>) {
+  return transaction(db, async client => {
+    const found = await client.query('select id, class_id as "classId", state, version, source from lesson_session where id = $1 for update', [id]);
+    if (!found.rowCount) throw new MasterError(404, 'Pertemuan tidak ditemukan.');
+    const session = found.rows[0];
+    await authorizeClass(client, actorId, session.classId);
+    if (!Number.isInteger(input.version) || input.version !== session.version) throw new MasterError(409, 'Data berubah. Muat ulang sebelum menyimpan.');
+    if (input.state !== 'draft' && input.state !== 'submitted') throw new MasterError(400, 'Status tidak valid.');
+    const correcting = session.state === 'submitted';
+    if (correcting && input.state !== 'submitted') throw new MasterError(409, 'Pertemuan terkirim tidak dapat dikembalikan menjadi draf.');
+    const reason = correcting ? requiredText(input.reason, 'Alasan koreksi', 1000) : null;
+    if (reason !== null && reason.length < 3) throw new MasterError(400, 'Alasan koreksi minimal 3 karakter.');
+    const rows = parseEntries(input.entries, input.state === 'submitted', session.source === 'history');
+    const before = await entriesFor(client, id);
+    const roster = new Set(before.map(row => row.studentId));
+    if (rows.length !== roster.size || rows.some(row => !roster.has(row.studentId))) throw new MasterError(400, 'Daftar santri tidak sesuai pertemuan.');
+    await client.query(`update lesson_entry e set attendance = r.attendance, jilid = r.jilid, page = r.page, fluency = r.fluency, note = r.note
+      from jsonb_to_recordset($2::jsonb) as r("studentId" text, attendance text, jilid text, page integer, fluency text, note text)
+      where e.session_id = $1 and e.student_id = r."studentId"`, [id, JSON.stringify(rows)]);
+    await client.query('update lesson_session set state = $1, version = version + 1, updated_at = now() where id = $2', [input.state, id]);
+    const after = await entriesFor(client, id);
+    await client.query('insert into lesson_audit (id, session_id, actor_id, action, before_data, after_data, correction_reason) values ($1,$2,$3,$4,$5,$6,$7)', [randomUUID(), id, actorId, correcting ? 'corrected' : input.state === 'submitted' ? 'submitted' : 'draft_saved', JSON.stringify(before), JSON.stringify(after), reason]);
+    return { ...session, state: input.state, version: session.version + 1, entries: after };
+  });
+}

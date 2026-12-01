@@ -1,0 +1,64 @@
+name: sistem-smart-tpq
+
+services:
+  app:
+    build: ./app
+    restart: unless-stopped
+    environment:
+      HOST: 0.0.0.0
+      ORIGIN: https://smart-tpq.kotagedejewellery.tech
+      ADDRESS_HEADER: X-Forwarded-For
+      XFF_DEPTH: 1
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET}
+      DATABASE_URL: postgres://tpq:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/tpq
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+      - proxy
+    labels:
+      - traefik.enable=true
+      - traefik.docker.network=proxy
+      - 'traefik.http.routers.sistem-smart-tpq-http.rule=Host(`smart-tpq.kotagedejewellery.tech`)'
+      - traefik.http.routers.sistem-smart-tpq-http.entrypoints=web
+      - traefik.http.routers.sistem-smart-tpq-http.middlewares=sistem-smart-tpq-https
+      - traefik.http.routers.sistem-smart-tpq-http.service=sistem-smart-tpq
+      - traefik.http.middlewares.sistem-smart-tpq-https.redirectscheme.scheme=https
+      - 'traefik.http.routers.sistem-smart-tpq.rule=Host(`smart-tpq.kotagedejewellery.tech`)'
+      - traefik.http.routers.sistem-smart-tpq.entrypoints=websecure
+      - traefik.http.routers.sistem-smart-tpq.tls=true
+      - traefik.http.routers.sistem-smart-tpq.tls.certresolver=letsencrypt
+      - traefik.http.routers.sistem-smart-tpq.service=sistem-smart-tpq
+      - traefik.http.services.sistem-smart-tpq.loadbalancer.server.port=3000
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/login').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: tpq
+      POSTGRES_DB: tpq
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tpq -d tpq"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - internal
+
+networks:
+  proxy:
+    external: true
+  internal:
+    internal: true
+
+volumes:
+  database:

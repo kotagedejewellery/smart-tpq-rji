@@ -1,0 +1,8 @@
+﻿.env
+app/node_modules/
+app/.svelte-kit/
+app/build/
+.env.*
+!.env.example
+!.env.vps.example
+!.env.production.example

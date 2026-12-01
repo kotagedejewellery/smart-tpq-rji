@@ -1,0 +1,112 @@
+name: Deploy Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sistem-smart-tpq-production
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: tpq_test
+          POSTGRES_PASSWORD: testonly
+          POSTGRES_DB: tpq_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tpq_test -d tpq_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    defaults:
+      run:
+        working-directory: app
+    env:
+      DATABASE_URL: postgresql://tpq_test:testonly@localhost:5432/tpq_test
+      LESSON_TEST_DATABASE: '1'
+      MASTER_TEST_DATABASE: '1'
+      AUTH_TEST_DATABASE: '1'
+      BETTER_AUTH_SECRET: only-for-synthetic-testing-1234567890
+      BETTER_AUTH_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      - run: node scripts/migrate.mjs --target localhost:5432/tpq_test
+      - run: npm run check
+      - run: npm test -- --maxWorkers=2
+      - run: npm run build
+      - name: Validate production Compose
+        working-directory: .
+        env:
+          POSTGRES_PASSWORD: placeholder
+          BETTER_AUTH_SECRET: placeholder-at-least-32-characters-long
+        run: docker compose -f compose.production.yml config -q
+
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure SSH
+        env:
+          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
+          VPS_SSH_KNOWN_HOSTS: ${{ secrets.VPS_SSH_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          test -n "$VPS_SSH_KEY" && test -n "$VPS_SSH_KNOWN_HOSTS"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+      - name: Deploy verified commit
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+          DEPLOY_SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          test -n "$VPS_HOST" && test "$VPS_USER" = Kotagede-Jewellery
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -i ~/.ssh/id_ed25519 "$VPS_USER@$VPS_HOST" "bash -s -- '$DEPLOY_SHA'" <<'REMOTE'
+          set -euo pipefail
+          sha="$1"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          cd /opt/apps/sistem-smart-tpq
+          test "$(git branch --show-current)" = main
+          git diff --quiet && git diff --cached --quiet
+          git fetch origin main
+          git merge-base --is-ancestor "$sha" origin/main
+          git merge --ff-only "$sha"
+          test "$(git rev-parse HEAD)" = "$sha"
+          compose=(docker compose -p sistem-smart-tpq --env-file .env.production -f compose.production.yml)
+          "${compose[@]}" config -q
+          test -n "$("${compose[@]}" ps -q db)" || { echo 'Database belum disiapkan; jalankan persiapan dan migrasi manual.' >&2; exit 1; }
+          expected="$(for f in app/migrations/[0-9][0-9][0-9]_*.sql; do printf '%s\t%s\n' "$(basename "$f")" "$(sha256sum "$f" | cut -d ' ' -f 1)"; done | LC_ALL=C sort)"
+          actual="$("${compose[@]}" exec -T db psql -U tpq -d tpq -At -c 'select name || chr(9) || checksum from migration_history order by name collate "C"')"
+          test "$actual" = "$expected" || { echo 'Riwayat migrasi berbeda; tinjau, backup dan jalankan migrasi manual sebelum deploy.' >&2; exit 1; }
+          "${compose[@]}" build app
+          "${compose[@]}" up -d --no-deps app
+          id="$("${compose[@]}" ps -q app)"
+          for attempt in {1..30}; do
+            status="$(docker inspect --format '{{.State.Health.Status}}' "$id")"
+            if [[ "$status" == healthy ]]; then "${compose[@]}" ps; exit 0; fi
+            if [[ "$status" == unhealthy ]]; then break; fi
+            sleep 2
+          done
+          echo 'Aplikasi tidak mencapai status healthy.' >&2
+          "${compose[@]}" ps
+          exit 1
+          REMOTE

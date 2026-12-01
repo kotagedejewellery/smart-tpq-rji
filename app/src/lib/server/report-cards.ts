@@ -1,0 +1,166 @@
+import { randomUUID } from 'node:crypto';
+import type { Pool, PoolClient } from 'pg';
+import { calculateReport, parseReportScores, reportComponents } from '../report-scoring';
+import { MasterError, requiredText } from './master';
+import { authorizeClass } from './lessons';
+
+const fields = `id, student_id as "studentId", class_id as "classId", student_name as "studentName", student_nis as "studentNis", class_name as "className",
+  school_year as "schoolYear", semester, period_id as "periodId", period_start::text as "periodStart", period_end::text as "periodEnd", revision, version, state,
+  components, scores, jilid, memorization, advice, return_reason as "returnReason", average_tenths as "averageTenths", grade, attendance,
+  approved_by as "approvedBy", (select name from "user" where id = report_card.approved_by) as "approvedByName", approved_at as "approvedAt"`;
+
+async function transaction<T>(db: Pool, fn: (client: PoolClient) => Promise<T>): Promise<T> {
+  const client = await db.connect();
+  try { await client.query('begin'); const result = await fn(client); await client.query('commit'); return result; }
+  catch (err) { await client.query('rollback'); if (typeof err === 'object' && err !== null && 'code' in err && err.code === '23505') throw new MasterError(409, 'Rapor atau revisi aktif sudah ada.'); throw err; }
+  finally { client.release(); }
+}
+
+async function readReport(client: PoolClient, id: string, lock = false) {
+  const result = await client.query(`select ${fields} from report_card where id = $1${lock ? ' for update' : ''}`, [id]);
+  if (!result.rowCount) throw new MasterError(404, 'Rapor tidak ditemukan.');
+  return result.rows[0];
+}
+
+async function authorizeRead(client: PoolClient, actorId: string, report: { classId: string; studentId: string; state: string }) {
+  const actor = await client.query('select role from user_role where user_id = $1 and enabled for share', [actorId]);
+  if (actor.rows[0]?.role === 'wali') {
+    if (report.state !== 'approved') throw new MasterError(403, 'Akses ditolak.');
+    const linked = await client.query('select 1 from guardian_student where user_id = $1 and student_id = $2 for share', [actorId, report.studentId]);
+    if (!linked.rowCount) throw new MasterError(403, 'Akses ditolak.');
+    return;
+  }
+  await authorizeClass(client, actorId, report.classId);
+}
+
+async function audit(client: PoolClient, actorId: string, reportId: string, action: string, before: unknown, after: unknown) {
+  await client.query('insert into report_card_audit (id, report_id, actor_id, action, before_data, after_data) values ($1,$2,$3,$4,$5,$6)', [randomUUID(), reportId, actorId, action, before == null ? null : JSON.stringify(before), JSON.stringify(after)]);
+}
+
+export async function listReportCards(db: Pool, actorId: string, studentId: string) {
+  const result = await db.query(`select r.id, r.student_name as "studentName", r.class_name as "className", r.school_year as "schoolYear", r.semester,
+    r.revision, r.state, r.version, r.average_tenths as "averageTenths", r.grade
+    from report_card r join user_role u on u.user_id = $1 and u.enabled where r.student_id = $2 and (
+      u.role = 'admin' or (u.role = 'guru' and exists (select 1 from teacher_class t where t.user_id = u.user_id and t.class_id = r.class_id))
+      or (u.role = 'wali' and r.state = 'approved' and exists (select 1 from guardian_student g where g.user_id = u.user_id and g.student_id = r.student_id)
+        and not exists (select 1 from report_card newer where newer.student_id = r.student_id and newer.school_year = r.school_year and newer.semester = r.semester and newer.state = 'approved' and newer.revision > r.revision))
+    ) order by r.school_year desc, r.semester desc, r.revision desc`, [actorId, studentId]);
+  return result.rows;
+}
+
+export async function getReportCard(db: Pool, actorId: string, id: string) {
+  return transaction(db, async client => { const report = await readReport(client, id); await authorizeRead(client, actorId, report); return report; });
+}
+
+export async function createReportCard(db: Pool, actorId: string, input: Record<string, unknown>) {
+  return transaction(db, async client => {
+    const studentId = requiredText(input.studentId, 'Santri', 100);
+    const periodId = requiredText(input.periodId, 'Periode', 100);
+    const period = await client.query('select school_year as "schoolYear", semester, starts_on::text as "startsOn", ends_on::text as "endsOn" from academic_period where id=$1 for share', [periodId]);
+    if (!period.rowCount) throw new MasterError(400, 'Periode tidak ditemukan.');
+    const { schoolYear: year, semester, startsOn: start, endsOn: end } = period.rows[0];
+    const target = await client.query(`select s.id, s.name, s.nis, c.id as "classId", c.name as "className"
+      from student s join class_enrollment e on e.student_id = s.id join school_class c on c.id = e.class_id
+      where s.id = $1 and e.starts_on <= $2::date and (e.ends_on is null or e.ends_on >= $2::date) for share of s,e,c`, [studentId, end]);
+    if (target.rowCount !== 1) throw new MasterError(400, 'Santri tidak memiliki satu kelas pada tanggal akhir periode.');
+    const student = target.rows[0];
+    await authorizeClass(client, actorId, student.classId);
+    const prior = await client.query('select 1 from report_card where student_id = $1 and school_year = $2 and semester = $3', [studentId, year, semester]);
+    if (prior.rowCount) throw new MasterError(409, 'Rapor sudah ada; gunakan revisi untuk rapor yang telah disahkan.');
+    const id = randomUUID();
+    await client.query(`insert into report_card (id, student_id, class_id, student_name, student_nis, class_name, school_year, semester, period_start, period_end, period_id, revision, state, components, created_by)
+      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,1,'draft',$12,$13)`, [id, studentId, student.classId, student.name, student.nis, student.className, year, semester, start, end, periodId, JSON.stringify(reportComponents), actorId]);
+    const report = await readReport(client, id);
+    await audit(client, actorId, id, 'created', null, report);
+    return report;
+  });
+}
+
+export async function saveReportCard(db: Pool, actorId: string, id: string, input: Record<string, unknown>) {
+  return transaction(db, async client => {
+    const before = await readReport(client, id, true);
+    await authorizeClass(client, actorId, before.classId);
+    if (!['draft', 'returned'].includes(before.state)) throw new MasterError(409, 'Rapor tidak dapat diubah pada status ini.');
+    if (!Number.isInteger(input.version) || input.version !== before.version) throw new MasterError(409, 'Data berubah. Muat ulang sebelum menyimpan.');
+    const scores = parseReportScores(input.scores);
+    if (!scores) throw new MasterError(400, 'Nilai harus 0 sampai 100 dengan paling banyak dua angka desimal.');
+    const optional = (value: unknown) => value == null || value === '' ? '' : requiredText(value, 'Catatan', 2000);
+    const memorization = optional(input.memorization), advice = optional(input.advice);
+    const jilid = input.jilid === undefined ? before.jilid : input.jilid === null || input.jilid === '' ? '' : requiredText(input.jilid, 'Jilid', 50);
+    await client.query('update report_card set scores=$1, memorization=$2, advice=$3, jilid=$4, average_tenths=null, grade=null, version=version+1, updated_at=now() where id=$5', [JSON.stringify(scores), memorization, advice, jilid, id]);
+    const after = await readReport(client, id);
+    await audit(client, actorId, id, 'saved', before, after);
+    return after;
+  });
+}
+
+export async function submitReportCard(db: Pool, actorId: string, id: string, version: unknown) {
+  return transaction(db, async client => {
+    const before = await readReport(client, id, true);
+    await authorizeClass(client, actorId, before.classId);
+    if (!['draft', 'returned'].includes(before.state)) throw new MasterError(409, 'Rapor tidak dapat diajukan pada status ini.');
+    if (!Number.isInteger(version) || version !== before.version) throw new MasterError(409, 'Data berubah. Muat ulang sebelum mengajukan.');
+    const result = calculateReport(before.scores);
+    if (!result) throw new MasterError(400, 'Semua 17 komponen nilai harus diisi.');
+    await client.query("update report_card set state='submitted', average_tenths=$1, grade=$2, return_reason=null, version=version+1, updated_at=now() where id=$3", [result.averageTenths, result.grade, id]);
+    const after = await readReport(client, id);
+    await audit(client, actorId, id, 'submitted', before, after);
+    return after;
+  });
+}
+
+export async function returnReportCard(db: Pool, actorId: string, id: string, version: unknown, reasonValue: unknown) {
+  return transaction(db, async client => {
+    const before = await readReport(client, id, true);
+    const actor = await client.query('select role from user_role where user_id=$1 and enabled for share', [actorId]);
+    if (actor.rows[0]?.role !== 'admin') throw new MasterError(403, 'Akses ditolak.');
+    if (before.state !== 'submitted' || version !== before.version || !Number.isInteger(version)) throw new MasterError(409, 'Status atau versi rapor berubah.');
+    const reason = requiredText(reasonValue, 'Alasan pengembalian', 1000);
+    await client.query("update report_card set state='returned', return_reason=$1, version=version+1, updated_at=now() where id=$2", [reason, id]);
+    const after = await readReport(client, id);
+    await audit(client, actorId, id, 'returned', before, after);
+    return after;
+  });
+}
+
+export async function approveReportCard(db: Pool, actorId: string, id: string, version: unknown) {
+  return transaction(db, async client => {
+    await client.query('set transaction isolation level repeatable read');
+    const before = await readReport(client, id, true);
+    const actor = await client.query('select role from user_role where user_id=$1 and enabled for share', [actorId]);
+    if (actor.rows[0]?.role !== 'admin') throw new MasterError(403, 'Akses ditolak.');
+    if (before.state !== 'submitted' || !Number.isInteger(version) || version !== before.version) throw new MasterError(409, 'Status atau versi rapor berubah.');
+    const result = calculateReport(before.scores);
+    if (!result || result.averageTenths !== before.averageTenths || result.grade !== before.grade) throw new MasterError(409, 'Nilai rapor tidak konsisten.');
+    const counts = await client.query(`select count(*) filter (where e.attendance='Hadir')::int as hadir,
+      count(*) filter (where e.attendance='Izin')::int as izin, count(*) filter (where e.attendance='Sakit')::int as sakit,
+      count(*) filter (where e.attendance='Alpa')::int as alpa from lesson_entry e join lesson_session l on l.id=e.session_id
+      where e.student_id=$1 and l.state='submitted' and l.session_date >= $2::date and l.session_date <= $3::date`, [before.studentId, before.periodStart, before.periodEnd]);
+    const attendance = counts.rows[0];
+    const total = attendance.hadir + attendance.izin + attendance.sakit + attendance.alpa;
+    attendance.total = total;
+    attendance.percent = total ? Math.round(100 * attendance.hadir / total) : null;
+    await client.query("update report_card set state='approved', attendance=$1, approved_by=$2, approved_at=now(), version=version+1, updated_at=now() where id=$3", [JSON.stringify(attendance), actorId, id]);
+    const after = await readReport(client, id);
+    await audit(client, actorId, id, 'approved', before, after);
+    return after;
+  });
+}
+
+export async function reviseReportCard(db: Pool, actorId: string, id: string) {
+  return transaction(db, async client => {
+    const original = await readReport(client, id, true);
+    await authorizeClass(client, actorId, original.classId);
+    if (original.state !== 'approved') throw new MasterError(409, 'Hanya rapor yang telah disahkan dapat direvisi.');
+    const latest = await client.query('select max(revision)::int as revision from report_card where student_id=$1 and school_year=$2 and semester=$3', [original.studentId, original.schoolYear, original.semester]);
+    if (latest.rows[0].revision !== original.revision) throw new MasterError(409, 'Gunakan versi terbaru untuk membuat revisi.');
+    const current = await client.query('select nis, nis_temporary from student where id=$1 for share', [original.studentId]);
+    const studentNis = current.rows[0] && !current.rows[0].nis_temporary ? current.rows[0].nis : original.studentNis;
+    const nextId = randomUUID();
+    await client.query(`insert into report_card (id,student_id,class_id,student_name,student_nis,class_name,school_year,semester,period_start,period_end,period_id,revision,state,components,scores,memorization,advice,created_by,jilid)
+      values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,'draft',$13,$14,$15,$16,$17,$18)`, [nextId, original.studentId, original.classId, original.studentName, studentNis, original.className, original.schoolYear, original.semester, original.periodStart, original.periodEnd, original.periodId, original.revision + 1, JSON.stringify(original.components), JSON.stringify(original.scores), original.memorization, original.advice, actorId, original.jilid]);
+    const after = await readReport(client, nextId);
+    await audit(client, actorId, nextId, 'revised', original, after);
+    return after;
+  });
+}
