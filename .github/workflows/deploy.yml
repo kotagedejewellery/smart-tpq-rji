@@ -85,28 +85,29 @@ jobs:
           sha="$1"
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
           cd /opt/apps/sistem-smart-tpq
-          test "$(git branch --show-current)" = main
-          git diff --quiet && git diff --cached --quiet
-          git fetch origin main
-          git merge-base --is-ancestor "$sha" origin/main
-          git merge --ff-only "$sha"
-          test "$(git rev-parse HEAD)" = "$sha"
+          test "$(git branch --show-current </dev/null)" = main
+          git diff --quiet </dev/null
+          git diff --cached --quiet </dev/null
+          git fetch origin main </dev/null
+          git merge-base --is-ancestor "$sha" origin/main </dev/null
+          git merge --ff-only "$sha" </dev/null
+          test "$(git rev-parse HEAD </dev/null)" = "$sha"
           compose=(docker compose -p sistem-smart-tpq --env-file .env.production -f compose.production.yml)
-          "${compose[@]}" config -q
-          test -n "$("${compose[@]}" ps -q db)" || { echo 'Database belum disiapkan; jalankan persiapan dan migrasi manual.' >&2; exit 1; }
+          "${compose[@]}" config -q </dev/null
+          test -n "$("${compose[@]}" ps -q db </dev/null)" || { echo 'Database belum disiapkan; jalankan persiapan dan migrasi manual.' >&2; exit 1; }
           expected="$(for f in app/migrations/[0-9][0-9][0-9]_*.sql; do printf '%s\t%s\n' "$(basename "$f")" "$(sha256sum "$f" | cut -d ' ' -f 1)"; done | LC_ALL=C sort)"
-          actual="$("${compose[@]}" exec -T db psql -U tpq -d tpq -At -c 'select name || chr(9) || checksum from migration_history order by name collate "C"')"
+          actual="$("${compose[@]}" exec -T db psql -U tpq -d tpq -At -c 'select name || chr(9) || checksum from migration_history order by name collate "C"' </dev/null)"
           test "$actual" = "$expected" || { echo 'Riwayat migrasi berbeda; tinjau, backup dan jalankan migrasi manual sebelum deploy.' >&2; exit 1; }
-          "${compose[@]}" build app
-          "${compose[@]}" up -d --no-deps app
-          id="$("${compose[@]}" ps -q app)"
+          "${compose[@]}" build app </dev/null
+          "${compose[@]}" up -d --no-deps app </dev/null
+          id="$("${compose[@]}" ps -q app </dev/null)"
           for attempt in {1..30}; do
-            status="$(docker inspect --format '{{.State.Health.Status}}' "$id")"
-            if [[ "$status" == healthy ]]; then "${compose[@]}" ps; exit 0; fi
+            status="$(docker inspect --format '{{.State.Health.Status}}' "$id" </dev/null)"
+            if [[ "$status" == healthy ]]; then "${compose[@]}" ps </dev/null; exit 0; fi
             if [[ "$status" == unhealthy ]]; then break; fi
             sleep 2
           done
           echo 'Aplikasi tidak mencapai status healthy.' >&2
-          "${compose[@]}" ps
+          "${compose[@]}" ps </dev/null
           exit 1
           REMOTE
