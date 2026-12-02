@@ -37,6 +37,7 @@ try {
   });
   let responseStatus = 401, requests = 0, destinationRequested = false, passwordCleared = false;
   let acceptSession = false;
+  let pendingResponse = null;
   const failures = [];
   socket.onmessage = async ({ data }) => {
     const event = JSON.parse(data);
@@ -48,7 +49,7 @@ try {
       try {
         if (request.url.includes('/api/auth/sign-in/email')) {
           requests++;
-          await pause(250);
+          await (pendingResponse || pause(250));
           if (responseStatus === 0) await send('Fetch.failRequest', { requestId, errorReason: 'InternetDisconnected' });
           else await send('Fetch.fulfillRequest', { requestId, responseCode: responseStatus,
             responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from('{}').toString('base64') });
@@ -147,6 +148,21 @@ try {
   await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 0, y: 0 });
   for (const [width, height, name] of [[320,700,'small'], [390,844,'mobile'], [768,1024,'tablet'], [1366,900,'desktop'], [1920,1080,'user-1920']]) {
     await viewport(width, height); await pause(100);
+    await evaluate('window.scrollTo(0,0)');
+    const layout = await evaluate(`(() => {const l=document.querySelector('.login-layout').getBoundingClientRect(),i=document.querySelector('.login-intro').getBoundingClientRect(),p=document.querySelector('.login-form-panel').getBoundingClientRect(),f=document.querySelector('.login-form-content').getBoundingClientRect();return {left:l.left,top:l.top,right:l.right,width:l.width,height:l.height,introWidth:i.width,introHeight:i.height,panelLeft:p.left,panelTop:p.top,panelHeight:p.height,formWidth:f.width,footerInside:!!document.querySelector('.login-form-panel .login-footer')};})()`);
+    assert.equal(layout.left, 0, `No outer left margin at ${width}`);
+    assert.equal(layout.top, 0, `No outer top margin at ${width}`);
+    assert.ok(layout.right >= width-17 && layout.right <= width, `Layout fills viewport width at ${width}`);
+    assert.ok(layout.height >= height && layout.formWidth <= 481, `Full-height layout and readable form at ${width}`);
+    assert.equal(layout.footerInside, true, 'Footer belongs to the white panel');
+    if (width > 900) {
+      assert.ok(Math.abs(layout.introWidth/layout.width-.45)<.001, 'Desktop split is 45/55');
+      assert.equal(layout.panelTop, 0, 'Desktop panels share top edge');
+      assert.equal(layout.introHeight, layout.panelHeight, 'Desktop panels share bottom edge');
+    } else {
+      assert.equal(layout.panelLeft, 0, 'Mobile panel has no outer side margin');
+      assert.equal(layout.panelTop, layout.introHeight, 'Stacked panels have no outside gap');
+    }
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, `No horizontal overflow at ${width}`);
     assert.equal(await evaluate('[...document.querySelectorAll("input, button, .login-support a")].every(e => { const r=e.getBoundingClientRect(); return r.left>=0 && r.right<=innerWidth && r.height>=44; })'), true, `Controls fit at ${width}`);
     await screenshot(`${name}.png`);
@@ -220,6 +236,8 @@ try {
   for (const [status, text] of [[401,'tidak dapat diverifikasi'],[429,'Terlalu banyak'],[503,'gangguan'],[0,'Periksa koneksi']]) {
     responseStatus = status;
     const before = requests;
+    let releaseResponse;
+    pendingResponse = new Promise(resolve => { releaseResponse = resolve; });
     await evaluate('document.querySelector("form").requestSubmit();document.querySelector("form").requestSubmit()');
     assert.equal(await evaluate('document.querySelector("form").getAttribute("aria-busy")'), 'true');
     assert.equal(await evaluate('document.querySelector("button[type=submit]").disabled'), true);
@@ -228,6 +246,9 @@ try {
     await checkContrast('loading-readonly', '#password');
     await checkContrast('loading', '.login-reveal');
     assert.notEqual(await evaluate('getComputedStyle(document.querySelector(".login-submit")).backgroundColor'), normalButton, 'Loading button is distinct');
+    await until(() => requests === before+1, 'Pending sign-in request');
+    releaseResponse();
+    pendingResponse = null;
     await until(() => evaluate('!document.querySelector("button[type=submit]").disabled'), `response ${status}`);
     assert.equal(requests, before+1, 'Duplicate submission blocked');
     assert.match(await evaluate('document.querySelector("[role=alert]").textContent'), new RegExp(text));

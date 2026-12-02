@@ -21,8 +21,10 @@ Sumber: [halaman login](../app/src/routes/login/+page.svelte), [CSS login dan to
 
 ## Arah layout yang diusulkan
 
-- **Desktop:** komposisi dua panel dalam area dengan lebar maksimum yang terukur. Panel pengantar berisi identitas TPQ, judul singkat, dan penjelasan manfaat faktual; panel formulir menjadi fokus tindakan utama. Hindari angka statistik atau klaim keamanan yang tidak memiliki dasar.
-- **Tablet dan mobile:** susun satu kolom; ringkas panel pengantar menjadi identitas dan satu kalimat sehingga formulir segera terlihat. Padding mengecil secara proporsional. Formulir tetap dapat digulir ketika keyboard layar aktif atau viewport pendek.
+Revisi yang disetujui setelah pengguna menilai screenshot: implementasi awal dua panel maksimum 1080 px masih menyisakan margin luar yang terlalu besar. Arah final berikut menggantikan batas lebar kartu tersebut.
+
+- **Desktop:** dua panel memenuhi lebar viewport tanpa margin atau bingkai luar, dengan tinggi minimum `100svh`. Panel pengantar hijau mengambil 45% dan panel putih 55%. Formulir tetap maksimum 480 px agar mudah dibaca; footer berada di dalam panel putih. Panel pengantar berisi identitas TPQ, judul singkat, dan manfaat faktual.
+- **Tablet dan mobile (≤900 px):** susun satu kolom memenuhi lebar layar; ringkas panel pengantar menjadi identitas dan satu kalimat. Padding mengecil secara proporsional. Tinggi tetap mengikuti konten agar formulir dapat digulir pada viewport pendek; keyboard perangkat nyata tetap memerlukan validasi tersendiri.
 - **Keterbacaan:** isi formulir sekitar 16 px, label dan bantuan sekitar 14 px, tinggi kontrol sekitar 48 px; ruang antarelemen cukup untuk mengenali kelompok input. Gunakan token hijau existing, putih, warna latar lembut, dan warna error yang berbeda tanpa hanya mengandalkan warna.
 - **Hierarki:** identitas → “Masuk ke RJI Smart TPQ” → petunjuk akun dari pengelola → email → sandi dan toggle → tombol “Masuk” → bantuan. Peran akun ditentukan sistem setelah autentikasi; pemilih peran tidak diperlukan.
 
@@ -55,7 +57,7 @@ Endpoint autentikasi, URL tujuan, sesi, role, batas percobaan, database, dan alu
 
 ## Kriteria penerimaan
 
-1. Layout diperiksa pada lebar 320, 390, 768, 1366, dan 1920 px serta zoom 200%; tidak ada scroll horizontal atau kontrol terpotong, dan seluruh konten dapat diakses pada viewport pendek.
+1. Layout diperiksa pada lebar 320, 390, 768, 1366, dan 1920 px serta zoom 200%; tidak ada scroll horizontal atau kontrol terpotong, dan seluruh konten dapat diakses pada viewport pendek. Pastikan tidak ada margin luar, tinggi minimum memenuhi viewport, pembagian desktop 45%/55%, formulir maksimum 480 px, footer di panel putih, serta panel satu kolom tanpa celah luar pada layar ≤900 px.
 2. Tab/Shift+Tab dan Enter bekerja; fokus terlihat; toggle sandi dapat dipakai dengan keyboard; label, error, dan status dapat dikenali teknologi bantu.
 3. Kontras teks dan kontrol diperiksa pada hasil render; keadaan normal, fokus, hover, invalid, loading, dan disabled dapat dibedakan. Animasi menghormati preferensi reduced motion.
 4. Skenario kosong, email salah format, kredensial ditolak, 429, 5xx, jaringan gagal, berhasil, dan submit ganda diuji; tidak ada sandi atau data pribadi di bukti pengujian.

@@ -6,7 +6,7 @@ Tanggal: 2 Desember 2026. Cakupan: implementasi lokal `/login`; belum dideploy k
 
 Halaman tetap memakai identitas hijau, permukaan terang, dan font sistem existing. Token pada [app.css](../app/src/app.css) menjadi bukti visual: `--green: #075b3e`, `--deep: #063f2f`, `--bg: #f4f7f4`, `--paper: #fff`, `--ink: #1c3029`, dan `--border: #e2eae4`. Font tetap `ui-sans-serif, system-ui` beserta fallback existing. Tidak ada font atau dependency baru.
 
-Pada [implementasi login](../app/src/routes/login/+page.svelte), kartu sempit diperluas menjadi dua panel dengan lebar maksimum 1080 px. Di bawah 900 px panel menjadi satu kolom dan pengantar diringkas; di bawah 480 px bingkai luar dilepas. Label/bantuan 14 px, input 16 px, input/tombol utama minimum 50 px, dan toggle minimum 44 px memberi ruang interaksi yang lebih jelas. CSS utama halaman berada dalam style Svelte terlingkup. Ini perluasan permukaan login, bukan aturan komposisi baru untuk seluruh aplikasi.
+Pada [implementasi login](../app/src/routes/login/+page.svelte), revisi final menggantikan kartu maksimum 1080 px dengan layout selebar viewport tanpa margin luar dan tinggi minimum `100svh`. Desktop memakai panel hijau 45% dan putih 55%; formulir maksimum 480 px dan footer berada di panel putih. Pada lebar ≤900 px panel menjadi satu kolom selebar layar dan pengantar diringkas. Tinggi mengikuti konten sehingga halaman pendek tetap dapat digulir. Label/bantuan 14 px, input 16 px, input/tombol utama minimum 50 px, dan toggle minimum 44 px dipertahankan. CSS tetap terlingkup pada login; logika autentikasi tidak diubah dalam revisi layout ini.
 
 Komposisi panel mengambil referensi Inspo [Convex](https://convex.dev) yang dicatat dalam proposal; warna, tipografi, dan identitas mengikuti proyek. Formulir tetap berurutan email, sandi, Masuk, bantuan. Endpoint `/api/auth/sign-in/email`, tujuan `/akses`, serta penentuan hak akses oleh server dipertahankan. Tautan website resmi merupakan informasi lembaga, bukan reset sandi mandiri.
 
@@ -22,7 +22,7 @@ Judul final adalah “Selamat datang kembali”; pesan kredensial mempertahankan
 | `npm.cmd run build` | Lulus, exit code 0. |
 | `npm.cmd test` | 30 tes lulus, 26 dilewati; 11 file lulus, 14 dilewati. Tes yang dilewati bukan bukti keberhasilan. |
 | Impeccable `detect --json` pada login | Hasil `[]`; tidak ada temuan mekanis pada target. |
-| Chrome lokal, lebar 320/390/768/1366/1920 px | Assertion tidak ada overflow horizontal dan kontrol muat/lengkap secara horizontal lulus; screenshot dibuat. |
+| Chrome lokal, lebar 320/390/768/1366/1920 px | Lulus: tanpa margin luar/overflow horizontal, tinggi minimum memenuhi viewport, formulir maksimum 480 px, footer di panel putih, pembagian desktop 45%/55%, serta panel satu kolom tanpa celah luar. Kontrol muat secara horizontal; screenshot dibuat. |
 | CSS zoom 200% | Pemeriksaan reflow/overflow lulus. Ini CSS zoom, belum browser-toolbar zoom. |
 | Viewport pendek 390 × 400 px | Email, sandi, toggle, submit, dan bantuan digulir satu per satu; hit-test memastikan terlihat/tidak tertutup dan fokus diperiksa. Lulus, tanpa keyboard perangkat nyata. |
 | Tab, Shift+Tab, Enter, toggle sandi | Urutan fokus, fokus terlihat pada kontrol yang diperiksa, toggle lewat keyboard, dan submit Enter lulus. |
@@ -42,7 +42,9 @@ Sampel kontras mencakup label, heading, isi, input, ikon, tombol, footer, placeh
 
 Regresi redirect sesi semula gagal dengan `Session rejection must unlock login: true !== false`. Perbaikan memakai `afterNavigate` untuk menghapus status `signedIn` ketika kembali ke `/login` dan menampilkan pesan sesi. Tes yang sama kemudian lulus pada pengembangan dan build produksi lokal. Ini membuktikan pemulihan redirect sesi, bukan cabang exception `goto`.
 
-Review visual sebelumnya memberikan disposition **ship** untuk komposisi desktop/mobile/tablet, hierarki, identitas, feedback, dan bantuan. Review visual bukti terbaru juga memberikan **ship** setelah memeriksa enam screenshot dan seluruh 60 catatan kontras; tidak ada perbaikan visual material atau pengambilan ulang yang diperlukan. Review kode Standards dan Spec terakhir menghasilkan nol temuan.
+Review visual independen untuk layout penuh memberikan disposition **ship** setelah memeriksa enam screenshot desktop, mobile, tablet, layar kecil, dan zoom. Tidak ditemukan clipping, tumpang tindih, atau masalah keterbacaan material. Review tersebut terbatas pada gambar; hasil interaksi dan kontras berasal dari skrip agen utama. Review kode Standards dan Spec menghasilkan nol temuan.
+
+Pengujian build produksi sempat gagal pada assertion `Loading button is distinct`: respons simulasi 250 ms selesai sebelum seluruh pemeriksaan loading selesai. Skrip kini menahan respons dengan promise sampai assertion loading selesai dan request teramati, lalu melepaskannya. Pengujian produksi lokal diulang dan lulus; perubahan ini hanya memperbaiki sinkronisasi tes.
 
 [Workflow deploy](../.github/workflows/deploy.yml) kini menjalankan pemeriksaan browser setelah build dalam job pemeriksaan yang menjadi prasyarat deploy. Workflow memakai Chrome yang tersedia, menghidupkan hasil build, menyimpan screenshot/pengukuran kontras/log server dengan `if: always()`, dan menghentikan proses server lewat trap. Pemeriksaan sintaks lokal tidak membuktikan eksekusi runner atau deployment.
 
@@ -77,6 +79,8 @@ Pada terminal kedua, jalankan skrip yang sama dengan `$env:LOGIN_TEST_URL = 'htt
 ## Batas dan kendala
 
 `agent-browser --version` tidak tersedia. Chrome awalnya gagal pada GPU sandbox dalam lingkungan tool terbatas, lalu berhasil dijalankan di luar sandbox tool. Hasil di atas adalah pemeriksaan Chrome lokal, bukan keberhasilan Agent Browser.
+
+Pemanggilan `impeccable detect --target app/src/routes/login --json` sempat gagal karena `--target` membutuhkan `--cdp`. Setelah mengikuti bantuan CLI, `impeccable detect app/src/routes/login --json` berhasil dan menghasilkan `[]`.
 
 `graphify update .` berhasil memperbarui peta kode; lima file Svelte termasuk login diperingatkan mungkin diekstrak sebagian. Graphify menyatakan perubahan dokumen/gambar memerlukan pembaruan semantik terpisah; keberhasilan peta kode tidak dianggap verifikasi semantik dokumen.
 
