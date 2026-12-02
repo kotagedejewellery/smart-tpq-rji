@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/login/+page.svelte": {
-    "mtime": 1796173851.741542,
-    "seen": 1796174125.3292973,
-    "ast_hash": "55ef61d3b37126caf9a8f4286ab5c9e8",
+    "mtime": 1796196164.9132843,
+    "seen": 1796196375.6080415,
+    "ast_hash": "5baf935476cb8812f30bfdbfe3a37605",
     "semantic_hash": ""
   },
   "PRODUCT.md": {
@@ -843,6 +843,72 @@
     "mtime": 1796186231.9926834,
     "seen": 1796186320.4989362,
     "ast_hash": "73627acd5da9094ea37b391e47aa0468",
+    "semantic_hash": ""
+  },
+  "docs/BRIEF-SISTEM.md": {
+    "mtime": 1796194287.4815307,
+    "seen": 1796194308.4793339,
+    "ast_hash": "b49e44daace9a6d5d537184d64c47031",
+    "semantic_hash": ""
+  },
+  "docs/PROPOSAL-LOGIN-UX.md": {
+    "mtime": 1796196428.4872398,
+    "seen": 1796196469.11279,
+    "ast_hash": "600c159688ab1d3893187db5ebc52224",
+    "semantic_hash": ""
+  },
+  "app/scripts/check-login-ui.mjs": {
+    "mtime": 1796196385.6918244,
+    "seen": 1796196469.1125734,
+    "ast_hash": "9e49dce293232791312dbf3854f880fa",
+    "semantic_hash": ""
+  },
+  ".impeccable/review/desktop.png": {
+    "mtime": 1796196391.2663221,
+    "seen": 1796196469.1128044,
+    "ast_hash": "93daf355a76f142f47ba4625a72c34e7",
+    "semantic_hash": ""
+  },
+  ".impeccable/review/error.png": {
+    "mtime": 1796196393.5350416,
+    "seen": 1796196469.1128058,
+    "ast_hash": "0267d4eebeca6db0c665b761c2283371",
+    "semantic_hash": ""
+  },
+  ".impeccable/review/mobile.png": {
+    "mtime": 1796196390.8334563,
+    "seen": 1796196469.1128075,
+    "ast_hash": "62d141b42ee5b8f542923bc10a37b5be",
+    "semantic_hash": ""
+  },
+  ".impeccable/review/small.png": {
+    "mtime": 1796196390.626445,
+    "seen": 1796196469.1128092,
+    "ast_hash": "0dc6d980d04c2710369eff8d8e27f53b",
+    "semantic_hash": ""
+  },
+  ".impeccable/review/tablet.png": {
+    "mtime": 1796196391.0594096,
+    "seen": 1796196469.112811,
+    "ast_hash": "457247fee2782842104058494c5d028f",
+    "semantic_hash": ""
+  },
+  ".impeccable/review/user-1920.png": {
+    "mtime": 1796196391.4820075,
+    "seen": 1796196469.1128128,
+    "ast_hash": "3fa6579868a6d71269cf7d11a35976a3",
+    "semantic_hash": ""
+  },
+  ".impeccable/review/zoom.png": {
+    "mtime": 1796196391.6292403,
+    "seen": 1796196469.1128144,
+    "ast_hash": "62a024a70885bdc2818fb8344252eb60",
+    "semantic_hash": ""
+  },
+  "docs/VALIDASI-LOGIN-UX.md": {
+    "mtime": 1796196457.0032637,
+    "seen": 1796196469.1128023,
+    "ast_hash": "fffe61d9ab56fbc912f66d52e6d09fba",
     "semantic_hash": ""
   }
 }
