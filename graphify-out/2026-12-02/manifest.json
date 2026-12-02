@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/deploy.yml": {
-    "mtime": 1796202123.225193,
-    "seen": 1796202226.421723,
-    "ast_hash": "1252ce8c0eab8d64182f3cd5161e3a8a",
+    "mtime": 1796202260.1974118,
+    "seen": 1796202322.4470446,
+    "ast_hash": "651919e91c68a02dfc9e506d99e6eb92",
     "semantic_hash": ""
   },
   "compose.production.yml": {
@@ -1067,10 +1067,16 @@
     "ast_hash": "6c188814328b0e35db57c03b2b625c79",
     "semantic_hash": ""
   },
-  "app/scripts/chrome-startup.test.mjs": {
+  "app/scripts/check-chrome-startup.mjs": {
     "mtime": 1796202114.9262788,
-    "seen": 1796202226.4214017,
+    "seen": 1796202322.446724,
     "ast_hash": "eef0172b73b60f8b239ab538041f5fad",
+    "semantic_hash": ""
+  },
+  "docs/VALIDASI-CHROME-CI.md": {
+    "mtime": 1796202279.8162253,
+    "seen": 1796202322.4471385,
+    "ast_hash": "41f22608356f820fc037250ba0ab0189",
     "semantic_hash": ""
   }
 }

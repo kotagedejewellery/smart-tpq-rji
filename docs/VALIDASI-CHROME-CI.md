@@ -21,4 +21,15 @@ Validasi yang dijalankan:
 
 Jalankan tes diagnostik dari `app`: `node --test scripts/check-chrome-startup.mjs`.
 
-Belum dipush atau dijalankan ulang di GitHub Actions. Jika runner masih gagal setelah perubahan diterapkan, log baru akan menampilkan penyebab proses Chrome sehingga diagnosis berikutnya tidak hanya mengandalkan timeout. Data dan database operasional tidak diakses.
+Log GitHub Actions berikutnya yang diberikan pengguna mengonfirmasi Chrome 158 berhasil startup, empat tes launcher lulus, dan tes login lulus. Kegagalan berikutnya adalah `Timed out: forward confirmation` pada tes dashboard.
+
+## Regresi Back/Forward dashboard
+
+- Tes dashboard awal lulus pada Chrome Windows dengan kecepatan normal. Menambahkan CPU throttling 20x pada skenario Back/Forward mereproduksi pesan `Timed out: forward confirmation` yang sama.
+- Handler `hashchange` memperbarui tampilan sebelum router selesai memproses Back. Tes kemudian memanggil Forward saat SvelteKit masih bernavigasi; dalam keadaan ini callback `beforeNavigate` tidak dijalankan lagi. Ini menjelaskan mengapa timeout bergantung pada timing.
+- Handler hash sekarang hanya menyinkronkan navigasi native ketika `navigating.to` kosong. Navigasi yang dikelola router menyinkronkan tampilan melalui `afterNavigate`. URL, isi draft, dan alur konfirmasi tetap dipertahankan.
+- Tes regresi mempertahankan CPU throttling 20x pada skenario tersebut, menunggu pemulihan URL setelah Cancel, serta menunggu tampilan Pembelajaran setelah Forward. Navigasi hash native juga diuji.
+- Setelah perbaikan, build produksi dan `npm.cmd run check` lulus (0 error, 0 warning). Tes dashboard dengan CPU throttling lulus dua kali; putaran terakhir juga memeriksa hash native. Tes login lengkap lulus pada build yang sama. Seluruh API tes browser diintersep; tidak menggunakan akun atau database operasional.
+- `graphify update .` selesai: 605 node, 1453 edge, 44 komunitas. Tool memperingatkan ekstraksi parsial pada lima file Svelte; source terkait diperiksa langsung.
+
+Perbaikan Forward belum dijalankan di GitHub Actions atau VPS. Tidak melakukan staging maupun commit; perubahan diserahkan di working tree.

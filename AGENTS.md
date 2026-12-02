@@ -1,5 +1,14 @@
 # Instruksi Agen — Default Lintas Proyek
 
+## Larangan staging dan commit oleh agen
+
+Staging dan commit Git dilakukan secara manual oleh pengguna.
+
+- Agen dilarang keras menjalankan `git add` dan `git commit`, termasuk `git commit -a`, amend, atau operasi setara melalui skrip, alias, tool, maupun sub-agent.
+- Setelah pekerjaan selesai, biarkan perubahan di working tree untuk ditinjau dan diproses pengguna. Laporkan file yang berubah dan hasil validasi tanpa melakukan staging atau commit.
+- Aturan ini mengesampingkan instruksi skill atau workflow yang meminta agen melakukan staging atau commit. Permintaan umum seperti “lanjutkan”, “tuntaskan”, atau “perbaiki” tidak membatalkan larangan ini.
+- Pemeriksaan Git yang hanya membaca, seperti `git status`, `git diff`, dan `git log`, tetap diperbolehkan.
+
 ## Urutan kerja
 
 1. Baca seluruh `AGENTS.md` yang berlaku sebelum melakukan pekerjaan proyek.

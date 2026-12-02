@@ -206,6 +206,10 @@ try {
   }
   await evaluate(`document.querySelector('nav a[href="#ringkasan"]').click()`);
   await until(()=>evaluate('!!document.querySelector(".dashboard-page")'),'return dashboard');
+  await evaluate('location.hash="#pembelajaran"');
+  await until(()=>evaluate('document.querySelector(".access-heading h1").textContent==="Pembelajaran"'),'native hash navigation');
+  await evaluate(`document.querySelector('nav a[href="#ringkasan"]').click()`);
+  await until(()=>evaluate('!!document.querySelector(".dashboard-page")'),'return from native hash');
   await evaluate(`document.querySelector('nav a[href="#pembelajaran"]').click()`);
   await until(()=>evaluate('document.querySelector(".access-heading h1").textContent==="Pembelajaran"'),'lesson view');
   await evaluate(`{const e=document.querySelector('#pembelajaran > label select');e.value='class-1';e.dispatchEvent(new Event('change',{bubbles:true}));}`);
@@ -217,7 +221,7 @@ try {
     const beforeDialogs=dialogs;
     await evaluate(action);
     await until(()=>dialogs===beforeDialogs+1,'unsaved changes confirmation');
-    await pause(100);
+    await until(()=>evaluate('location.hash==="#pembelajaran"'),'cancelled navigation restored');
     assert.equal(await evaluate('location.hash'),'#pembelajaran','Cancelled navigation preserves URL');
     assert.equal(await evaluate('document.querySelector(".access-heading h1").textContent'),'Pembelajaran');
     assert.equal(await evaluate('document.querySelector(".lesson-fields input").value'),'Jilid edit');
@@ -231,6 +235,8 @@ try {
   await key('Escape');
   await viewport(1366,900);
   await checkCancelledNavigation('history.back()');
+  // A slow router must finish Back before the next Forward confirmation is tested.
+  await send('Emulation.setCPUThrottlingRate',{rate:20});
   acceptNavigation=true;
   let beforeDialogs=dialogs;
   await evaluate('history.back()');
@@ -239,15 +245,16 @@ try {
   acceptNavigation=false; beforeDialogs=dialogs;
   await evaluate('history.forward()');
   await until(()=>dialogs===beforeDialogs+1,'forward confirmation');
-  await pause(100);
+  await until(()=>evaluate('location.hash==="#ringkasan"'),'cancelled forward restored');
   assert.equal(await evaluate('location.hash'),'#ringkasan','Cancelled forward keeps history position');
   acceptNavigation=true;
   await evaluate('history.forward()');
-  await until(()=>evaluate('location.hash==="#pembelajaran"'),'confirmed forward');
+  await until(()=>evaluate('location.hash==="#pembelajaran" && document.querySelector(".access-heading h1").textContent==="Pembelajaran"'),'confirmed forward');
   await evaluate(`document.querySelector('nav a[href="#ringkasan"]').click()`);
   await until(()=>evaluate('!!document.querySelector(".dashboard-page")'),'confirmed menu link');
   // The form stays mounted: confirming a view switch never discards its draft.
   assert.equal(await evaluate('document.querySelector(".lesson-fields input").value'),'Jilid edit');
+  await send('Emulation.setCPUThrottlingRate',{rate:1});
   await evaluate('document.documentElement.style.zoom="2"'); await viewport(683,450);
   assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,'200% CSS zoom reflows');
   await screenshot('zoom.png'); await evaluate('document.documentElement.style.zoom=""');

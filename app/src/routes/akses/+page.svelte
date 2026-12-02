@@ -1,5 +1,6 @@
 <script lang="ts">
   import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
+  import { navigating } from '$app/state';
   import { onMount, tick } from 'svelte';
   import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
   import Users from '@lucide/svelte/icons/users';
@@ -246,6 +247,8 @@
   const hasUnsavedChanges = () => lessonDirty || cardDirty || teacherDirty;
   beforeNavigate(({ cancel, willUnload }) => { if (!willUnload && hasUnsavedChanges() && !window.confirm('Ada perubahan yang belum disimpan. Tinggalkan halaman?')) cancel(); });
   afterNavigate(syncNavigation);
+  // Managed history updates the view after navigation finishes; native hashes remain supported.
+  const syncNativeHash = () => { if (!navigating.to) syncNavigation(); };
   onMount(() => {
     if (data.role === 'guru') attendanceTeacher = data.id;
     const today = new Date();
@@ -253,13 +256,13 @@
     const beforeUnload = (event: BeforeUnloadEvent) => { if (hasUnsavedChanges()) event.preventDefault(); };
     window.addEventListener('beforeunload', beforeUnload);
     syncNavigation();
-    window.addEventListener('hashchange', syncNavigation);
+    window.addEventListener('hashchange', syncNativeHash);
     void loadInitialData();
     const desktop = window.matchMedia('(min-width: 761px)');
     const closeDesktopMenu = () => { if (desktop.matches) closeMenu(false); };
     desktop.addEventListener('change', closeDesktopMenu);
     window.addEventListener('keydown', handleNavigationKey);
-    return () => { desktop.removeEventListener('change', closeDesktopMenu); window.removeEventListener('keydown', handleNavigationKey); window.removeEventListener('beforeunload', beforeUnload); window.removeEventListener('hashchange', syncNavigation); };
+    return () => { desktop.removeEventListener('change', closeDesktopMenu); window.removeEventListener('keydown', handleNavigationKey); window.removeEventListener('beforeunload', beforeUnload); window.removeEventListener('hashchange', syncNativeHash); };
   });
   async function write(event: SubmitEvent, url: string, method = 'POST') {
     event.preventDefault();

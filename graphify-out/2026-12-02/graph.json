@@ -143,54 +143,6 @@
       "source_location": "L32"
     },
     {
-      "id": "app_src_hooks_server_handle",
-      "label": "handle()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "handle()",
-      "source_file": "app/src/hooks.server.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "app_src_lib_server_accounts_createaccount",
-      "label": "createAccount()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "createaccount()",
-      "source_file": "app/src/lib/server/accounts.ts",
-      "source_location": "L13"
-    },
-    {
-      "id": "app_src_lib_server_accounts_linkaccess",
-      "label": "linkAccess()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "linkaccess()",
-      "source_file": "app/src/lib/server/accounts.ts",
-      "source_location": "L35"
-    },
-    {
-      "id": "app_src_lib_server_accounts_listaccesslinks",
-      "label": "listAccessLinks()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "listaccesslinks()",
-      "source_file": "app/src/lib/server/accounts.ts",
-      "source_location": "L53"
-    },
-    {
       "id": "app_src_lib_server_accounts_listaccounts",
       "label": "listAccounts()",
       "_callable": true,
@@ -201,54 +153,6 @@
       "norm_label": "listaccounts()",
       "source_file": "app/src/lib/server/accounts.ts",
       "source_location": "L6"
-    },
-    {
-      "id": "app_src_lib_server_accounts_resetaccountpassword",
-      "label": "resetAccountPassword()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "resetaccountpassword()",
-      "source_file": "app/src/lib/server/accounts.ts",
-      "source_location": "L80"
-    },
-    {
-      "id": "app_src_lib_server_accounts_setaccountenabled",
-      "label": "setAccountEnabled()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "setaccountenabled()",
-      "source_file": "app/src/lib/server/accounts.ts",
-      "source_location": "L97"
-    },
-    {
-      "id": "app_src_lib_server_accounts_unlinkaccess",
-      "label": "unlinkAccess()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "unlinkaccess()",
-      "source_file": "app/src/lib/server/accounts.ts",
-      "source_location": "L66"
-    },
-    {
-      "id": "app_src_lib_server_audit_listaudit",
-      "label": "listAudit()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "listaudit()",
-      "source_file": "app/src/lib/server/audit.ts",
-      "source_location": "L4"
     },
     {
       "id": "app_src_lib_server_bootstrap_integration_test_bootstrap",
@@ -263,28 +167,16 @@
       "source_location": "L6"
     },
     {
-      "id": "app_src_lib_server_master_admintransaction",
-      "label": "adminTransaction()",
+      "id": "app_src_lib_server_master_request_test_request",
+      "label": "request()",
       "_callable": true,
       "_origin": "ast",
       "community": 13,
       "community_name": "pg",
       "file_type": "code",
-      "norm_label": "admintransaction()",
-      "source_file": "app/src/lib/server/master.ts",
-      "source_location": "L21"
-    },
-    {
-      "id": "app_src_lib_server_master_listclasses",
-      "label": "listClasses()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "listclasses()",
-      "source_file": "app/src/lib/server/master.ts",
-      "source_location": "L37"
+      "norm_label": "request()",
+      "source_file": "app/src/lib/server/master-request.test.ts",
+      "source_location": "L5"
     },
     {
       "id": "app_src_lib_server_migrate_integration_test_migrate",
@@ -323,42 +215,6 @@
       "source_location": "L16"
     },
     {
-      "id": "app_src_lib_server_periods_createperiod",
-      "label": "createPeriod()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "createperiod()",
-      "source_file": "app/src/lib/server/periods.ts",
-      "source_location": "L21"
-    },
-    {
-      "id": "app_src_lib_server_periods_parseperiod",
-      "label": "parsePeriod()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "parseperiod()",
-      "source_file": "app/src/lib/server/periods.ts",
-      "source_location": "L5"
-    },
-    {
-      "id": "app_src_lib_server_periods_updateperiod",
-      "label": "updatePeriod()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "updateperiod()",
-      "source_file": "app/src/lib/server/periods.ts",
-      "source_location": "L30"
-    },
-    {
       "id": "app_src_lib_server_students_liststudents",
       "label": "listStudents()",
       "_callable": true,
@@ -371,18 +227,6 @@
       "source_location": "L4"
     },
     {
-      "id": "app_src_routes_api_access_links_server_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/access-links/+server.ts",
-      "source_location": "L14"
-    },
-    {
       "id": "app_src_routes_api_accounts_server_get",
       "label": "GET()",
       "_callable": true,
@@ -393,30 +237,6 @@
       "norm_label": "get()",
       "source_file": "app/src/routes/api/accounts/+server.ts",
       "source_location": "L8"
-    },
-    {
-      "id": "app_src_routes_api_audit_server_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/audit/+server.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "app_src_routes_api_classes_server_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/classes/+server.ts",
-      "source_location": "L7"
     },
     {
       "id": "app_src_routes_api_students_server_get",
@@ -575,16 +395,28 @@
       "source_location": "L9"
     },
     {
-      "id": "app_src_routes_api_reports_export_server_get",
-      "label": "GET()",
+      "id": "app_src_hooks_server_handle",
+      "label": "handle()",
       "_callable": true,
       "_origin": "ast",
-      "community": 18,
-      "community_name": "progress/export/+server.ts",
+      "community": 19,
+      "community_name": "master.ts",
       "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/reports/export/+server.ts",
-      "source_location": "L8"
+      "norm_label": "handle()",
+      "source_file": "app/src/hooks.server.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "app_src_lib_server_master_listclasses",
+      "label": "listClasses()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "master.ts",
+      "file_type": "code",
+      "norm_label": "listclasses()",
+      "source_file": "app/src/lib/server/master.ts",
+      "source_location": "L37"
     },
     {
       "id": "app_src_lib_server_master_request_masterinput",
@@ -609,18 +441,6 @@
       "norm_label": "masterresponse()",
       "source_file": "app/src/lib/server/master-request.ts",
       "source_location": "L30"
-    },
-    {
-      "id": "app_src_lib_server_master_request_test_request",
-      "label": "request()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 19,
-      "community_name": "master.ts",
-      "file_type": "code",
-      "norm_label": "request()",
-      "source_file": "app/src/lib/server/master-request.test.ts",
-      "source_location": "L5"
     },
     {
       "id": "app_src_lib_server_periods_listperiods",
@@ -705,6 +525,18 @@
       "norm_label": "post()",
       "source_file": "app/src/routes/api/accounts/+server.ts",
       "source_location": "L13"
+    },
+    {
+      "id": "app_src_routes_api_classes_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "master.ts",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/classes/+server.ts",
+      "source_location": "L7"
     },
     {
       "id": "app_src_routes_api_classes_server_post",
@@ -983,6 +815,18 @@
       "source_location": "L4"
     },
     {
+      "id": "app_src_lib_server_lessons_authorizeclass",
+      "label": "authorizeClass()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "report-cards.ts",
+      "file_type": "code",
+      "norm_label": "authorizeclass()",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L7"
+    },
+    {
       "id": "app_src_lib_server_report_cards_approvereportcard",
       "label": "approveReportCard()",
       "_callable": true,
@@ -1235,30 +1079,6 @@
       "source_location": "L10"
     },
     {
-      "id": "app_src_lib_server_teacher_records_saveteacherattendance",
-      "label": "saveTeacherAttendance()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 26,
-      "community_name": "history-import.ts",
-      "file_type": "code",
-      "norm_label": "saveteacherattendance()",
-      "source_file": "app/src/lib/server/teacher-records.ts",
-      "source_location": "L36"
-    },
-    {
-      "id": "app_src_lib_server_teacher_records_teacherattendance",
-      "label": "teacherAttendance()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 26,
-      "community_name": "history-import.ts",
-      "file_type": "code",
-      "norm_label": "teacherattendance()",
-      "source_file": "app/src/lib/server/teacher-records.ts",
-      "source_location": "L9"
-    },
-    {
       "id": "app_src_lib_teacher_attendance_summarizeteacherattendance",
       "label": "summarizeTeacherAttendance()",
       "_callable": true,
@@ -1283,16 +1103,16 @@
       "source_location": "L21"
     },
     {
-      "id": "app_src_routes_api_teacher_attendance_server_get",
-      "label": "GET()",
+      "id": "app_scripts_check_chrome_startup_withprocess",
+      "label": "withProcess()",
       "_callable": true,
       "_origin": "ast",
-      "community": 26,
-      "community_name": "history-import.ts",
+      "community": 41,
+      "community_name": "check-dashboard-ui.mjs",
       "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/teacher-attendance/+server.ts",
-      "source_location": "L8"
+      "norm_label": "withprocess()",
+      "source_file": "app/scripts/check-chrome-startup.mjs",
+      "source_location": "L9"
     },
     {
       "id": "app_scripts_check_dashboard_ui_checkcancellednavigation",
@@ -1415,18 +1235,6 @@
       "source_location": "L35"
     },
     {
-      "id": "app_scripts_chrome_startup_test_withprocess",
-      "label": "withProcess()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 41,
-      "community_name": "check-dashboard-ui.mjs",
-      "file_type": "code",
-      "norm_label": "withprocess()",
-      "source_file": "app/scripts/chrome-startup.test.mjs",
-      "source_location": "L9"
-    },
-    {
       "id": "app_scripts_chrome_startup_waitforchrome",
       "label": "waitForChrome()",
       "_callable": true,
@@ -1437,6 +1245,78 @@
       "norm_label": "waitforchrome()",
       "source_file": "app/scripts/chrome-startup.mjs",
       "source_location": "L6"
+    },
+    {
+      "id": "app_src_lib_server_accounts_createaccount",
+      "label": "createAccount()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "createaccount()",
+      "source_file": "app/src/lib/server/accounts.ts",
+      "source_location": "L13"
+    },
+    {
+      "id": "app_src_lib_server_accounts_linkaccess",
+      "label": "linkAccess()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "linkaccess()",
+      "source_file": "app/src/lib/server/accounts.ts",
+      "source_location": "L35"
+    },
+    {
+      "id": "app_src_lib_server_accounts_listaccesslinks",
+      "label": "listAccessLinks()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "listaccesslinks()",
+      "source_file": "app/src/lib/server/accounts.ts",
+      "source_location": "L53"
+    },
+    {
+      "id": "app_src_lib_server_accounts_resetaccountpassword",
+      "label": "resetAccountPassword()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "resetaccountpassword()",
+      "source_file": "app/src/lib/server/accounts.ts",
+      "source_location": "L80"
+    },
+    {
+      "id": "app_src_lib_server_accounts_setaccountenabled",
+      "label": "setAccountEnabled()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "setaccountenabled()",
+      "source_file": "app/src/lib/server/accounts.ts",
+      "source_location": "L97"
+    },
+    {
+      "id": "app_src_lib_server_accounts_unlinkaccess",
+      "label": "unlinkAccess()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "unlinkaccess()",
+      "source_file": "app/src/lib/server/accounts.ts",
+      "source_location": "L66"
     },
     {
       "id": "app_src_lib_server_audit_lessoncorrectiondetail",
@@ -1451,6 +1331,18 @@
       "source_location": "L24"
     },
     {
+      "id": "app_src_lib_server_audit_listaudit",
+      "label": "listAudit()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "listaudit()",
+      "source_file": "app/src/lib/server/audit.ts",
+      "source_location": "L4"
+    },
+    {
       "id": "app_src_lib_server_history_import_studenthistoryimport",
       "label": "studentHistoryImport()",
       "_callable": true,
@@ -1461,18 +1353,6 @@
       "norm_label": "studenthistoryimport()",
       "source_file": "app/src/lib/server/history-import.ts",
       "source_location": "L65"
-    },
-    {
-      "id": "app_src_lib_server_lessons_authorizeclass",
-      "label": "authorizeClass()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "authorizeclass()",
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L7"
     },
     {
       "id": "app_src_lib_server_lessons_classreport",
@@ -1631,6 +1511,18 @@
       "source_location": "L17"
     },
     {
+      "id": "app_src_lib_server_master_admintransaction",
+      "label": "adminTransaction()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "admintransaction()",
+      "source_file": "app/src/lib/server/master.ts",
+      "source_location": "L21"
+    },
+    {
       "id": "app_src_lib_server_master_createclass",
       "label": "createClass()",
       "_callable": true,
@@ -1727,6 +1619,78 @@
       "source_location": "L14"
     },
     {
+      "id": "app_src_lib_server_periods_createperiod",
+      "label": "createPeriod()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "createperiod()",
+      "source_file": "app/src/lib/server/periods.ts",
+      "source_location": "L21"
+    },
+    {
+      "id": "app_src_lib_server_periods_parseperiod",
+      "label": "parsePeriod()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "parseperiod()",
+      "source_file": "app/src/lib/server/periods.ts",
+      "source_location": "L5"
+    },
+    {
+      "id": "app_src_lib_server_periods_updateperiod",
+      "label": "updatePeriod()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "updateperiod()",
+      "source_file": "app/src/lib/server/periods.ts",
+      "source_location": "L30"
+    },
+    {
+      "id": "app_src_lib_server_teacher_records_saveteacherattendance",
+      "label": "saveTeacherAttendance()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "saveteacherattendance()",
+      "source_file": "app/src/lib/server/teacher-records.ts",
+      "source_location": "L36"
+    },
+    {
+      "id": "app_src_lib_server_teacher_records_teacherattendance",
+      "label": "teacherAttendance()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "teacherattendance()",
+      "source_file": "app/src/lib/server/teacher-records.ts",
+      "source_location": "L9"
+    },
+    {
+      "id": "app_src_routes_api_access_links_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/access-links/+server.ts",
+      "source_location": "L14"
+    },
+    {
       "id": "app_src_routes_api_audit_id_server_get",
       "label": "GET()",
       "_callable": true,
@@ -1736,6 +1700,18 @@
       "file_type": "code",
       "norm_label": "get()",
       "source_file": "app/src/routes/api/audit/[id]/+server.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "app_src_routes_api_audit_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/audit/+server.ts",
       "source_location": "L7"
     },
     {
@@ -1799,6 +1775,18 @@
       "source_location": "L8"
     },
     {
+      "id": "app_src_routes_api_reports_export_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/reports/export/+server.ts",
+      "source_location": "L8"
+    },
+    {
       "id": "app_src_routes_api_reports_server_get",
       "label": "GET()",
       "_callable": true,
@@ -1809,6 +1797,18 @@
       "norm_label": "get()",
       "source_file": "app/src/routes/api/reports/+server.ts",
       "source_location": "L7"
+    },
+    {
+      "id": "app_src_routes_api_teacher_attendance_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/teacher-attendance/+server.ts",
+      "source_location": "L8"
     },
     {
       "id": "app_src_routes_laporan_kelas_page_server_load",
@@ -2637,28 +2637,6 @@
       "source_location": "L4"
     },
     {
-      "id": "app_src_hooks_server",
-      "label": "hooks.server.ts",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "hooks.server.ts",
-      "source_file": "app/src/hooks.server.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_accounts",
-      "label": "accounts.ts",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "accounts.ts",
-      "source_file": "app/src/lib/server/accounts.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "app_src_lib_server_accounts_integration_test",
       "label": "accounts.integration.test.ts",
       "_origin": "ast",
@@ -2667,17 +2645,6 @@
       "file_type": "code",
       "norm_label": "accounts.integration.test.ts",
       "source_file": "app/src/lib/server/accounts.integration.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_audit",
-      "label": "audit.ts",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "audit.ts",
-      "source_file": "app/src/lib/server/audit.ts",
       "source_location": "L1"
     },
     {
@@ -2736,6 +2703,28 @@
       "source_location": "L1"
     },
     {
+      "id": "app_src_lib_server_master_request_test",
+      "label": "master-request.test.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "pg",
+      "file_type": "code",
+      "norm_label": "master-request.test.ts",
+      "source_file": "app/src/lib/server/master-request.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_master_request_test_url",
+      "label": "url",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "pg",
+      "file_type": "code",
+      "norm_label": "url",
+      "source_file": "app/src/lib/server/master-request.test.ts",
+      "source_location": "L4"
+    },
+    {
       "id": "app_src_lib_server_migrate_integration_test",
       "label": "migrate.integration.test.ts",
       "_origin": "ast",
@@ -2769,17 +2758,6 @@
       "source_location": "L1"
     },
     {
-      "id": "app_src_lib_server_periods",
-      "label": "periods.ts",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "periods.ts",
-      "source_file": "app/src/lib/server/periods.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "app_src_lib_server_periods_integration_test",
       "label": "periods.integration.test.ts",
       "_origin": "ast",
@@ -2810,6 +2788,28 @@
       "file_type": "code",
       "norm_label": "students.integration.test.ts",
       "source_file": "app/src/lib/server/students.integration.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_teacher_history_import_integration_test",
+      "label": "teacher-history-import.integration.test.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "pg",
+      "file_type": "code",
+      "norm_label": "teacher-history-import.integration.test.ts",
+      "source_file": "app/src/lib/server/teacher-history-import.integration.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_teacher_records_integration_test",
+      "label": "teacher-records.integration.test.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "pg",
+      "file_type": "code",
+      "norm_label": "teacher-records.integration.test.ts",
+      "source_file": "app/src/lib/server/teacher-records.integration.test.ts",
       "source_location": "L1"
     },
     {
@@ -3275,17 +3275,6 @@
       "source_location": "L1"
     },
     {
-      "id": "app_src_routes_api_reports_export_server",
-      "label": "reports/export/+server.ts",
-      "_origin": "ast",
-      "community": 18,
-      "community_name": "progress/export/+server.ts",
-      "file_type": "code",
-      "norm_label": "reports/export/+server.ts",
-      "source_file": "app/src/routes/api/reports/export/+server.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "ref_exceljs",
       "label": "exceljs",
       "_origin": "ast",
@@ -3295,6 +3284,17 @@
       "norm_label": "exceljs",
       "source_file": "app/package.json",
       "source_location": "L34"
+    },
+    {
+      "id": "app_src_hooks_server",
+      "label": "hooks.server.ts",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "master.ts",
+      "file_type": "code",
+      "norm_label": "hooks.server.ts",
+      "source_file": "app/src/hooks.server.ts",
+      "source_location": "L1"
     },
     {
       "id": "app_src_lib_server_db",
@@ -3339,28 +3339,6 @@
       "norm_label": "master-request.ts",
       "source_file": "app/src/lib/server/master-request.ts",
       "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_master_request_test",
-      "label": "master-request.test.ts",
-      "_origin": "ast",
-      "community": 19,
-      "community_name": "master.ts",
-      "file_type": "code",
-      "norm_label": "master-request.test.ts",
-      "source_file": "app/src/lib/server/master-request.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_master_request_test_url",
-      "label": "url",
-      "_origin": "ast",
-      "community": 19,
-      "community_name": "master.ts",
-      "file_type": "code",
-      "norm_label": "url",
-      "source_file": "app/src/lib/server/master-request.test.ts",
-      "source_location": "L4"
     },
     {
       "id": "app_src_routes_akses_page_server",
@@ -3558,6 +3536,39 @@
       "file_type": "code",
       "norm_label": "report-cards/+server.ts",
       "source_file": "app/src/routes/api/report-cards/+server.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_routes_api_reports_excel_server",
+      "label": "excel/+server.ts",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "master.ts",
+      "file_type": "code",
+      "norm_label": "excel/+server.ts",
+      "source_file": "app/src/routes/api/reports/excel/+server.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_routes_api_reports_export_server",
+      "label": "reports/export/+server.ts",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "master.ts",
+      "file_type": "code",
+      "norm_label": "reports/export/+server.ts",
+      "source_file": "app/src/routes/api/reports/export/+server.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_routes_api_reports_server",
+      "label": "reports/+server.ts",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "master.ts",
+      "file_type": "code",
+      "norm_label": "reports/+server.ts",
+      "source_file": "app/src/routes/api/reports/+server.ts",
       "source_location": "L1"
     },
     {
@@ -4267,17 +4278,6 @@
       "source_location": "L8"
     },
     {
-      "id": "app_src_lib_server_teacher_history_import_integration_test",
-      "label": "teacher-history-import.integration.test.ts",
-      "_origin": "ast",
-      "community": 26,
-      "community_name": "history-import.ts",
-      "file_type": "code",
-      "norm_label": "teacher-history-import.integration.test.ts",
-      "source_file": "app/src/lib/server/teacher-history-import.integration.test.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "app_src_lib_server_teacher_history_import_monthnumbers",
       "label": "monthNumbers",
       "_origin": "ast",
@@ -4287,39 +4287,6 @@
       "norm_label": "monthnumbers",
       "source_file": "app/src/lib/server/teacher-history-import.ts",
       "source_location": "L7"
-    },
-    {
-      "id": "app_src_lib_server_teacher_records",
-      "label": "teacher-records.ts",
-      "_origin": "ast",
-      "community": 26,
-      "community_name": "history-import.ts",
-      "file_type": "code",
-      "norm_label": "teacher-records.ts",
-      "source_file": "app/src/lib/server/teacher-records.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_teacher_records_fields",
-      "label": "fields",
-      "_origin": "ast",
-      "community": 26,
-      "community_name": "history-import.ts",
-      "file_type": "code",
-      "norm_label": "fields",
-      "source_file": "app/src/lib/server/teacher-records.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "app_src_lib_server_teacher_records_integration_test",
-      "label": "teacher-records.integration.test.ts",
-      "_origin": "ast",
-      "community": 26,
-      "community_name": "history-import.ts",
-      "file_type": "code",
-      "norm_label": "teacher-records.integration.test.ts",
-      "source_file": "app/src/lib/server/teacher-records.integration.test.ts",
-      "source_location": "L1"
     },
     {
       "id": "app_src_lib_teacher_attendance",
@@ -6094,6 +6061,17 @@
       "source_location": "L1"
     },
     {
+      "id": "app_scripts_check_chrome_startup",
+      "label": "check-chrome-startup.mjs",
+      "_origin": "ast",
+      "community": 41,
+      "community_name": "check-dashboard-ui.mjs",
+      "file_type": "code",
+      "norm_label": "check-chrome-startup.mjs",
+      "source_file": "app/scripts/check-chrome-startup.mjs",
+      "source_location": "L1"
+    },
+    {
       "id": "app_scripts_check_dashboard_ui",
       "label": "check-dashboard-ui.mjs",
       "_origin": "ast",
@@ -6146,17 +6124,6 @@
       "file_type": "code",
       "norm_label": "chrome-startup.mjs",
       "source_file": "app/scripts/chrome-startup.mjs",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_scripts_chrome_startup_test",
-      "label": "chrome-startup.test.mjs",
-      "_origin": "ast",
-      "community": 41,
-      "community_name": "check-dashboard-ui.mjs",
-      "file_type": "code",
-      "norm_label": "chrome-startup.test.mjs",
-      "source_file": "app/scripts/chrome-startup.test.mjs",
       "source_location": "L1"
     },
     {
@@ -6478,6 +6445,30 @@
       "source_location": "L1"
     },
     {
+      "id": "docs_validasi_chrome_ci",
+      "label": "VALIDASI-CHROME-CI.md",
+      "_origin": "ast",
+      "community": 43,
+      "community_name": "VALIDASI-CHROME-CI.md",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "validasi-chrome-ci.md",
+      "source_file": "docs/VALIDASI-CHROME-CI.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "docs_validasi_chrome_ci_startup_chrome_untuk_pemeriksaan_ui_ci",
+      "label": "Startup Chrome untuk pemeriksaan UI CI",
+      "_origin": "ast",
+      "community": 43,
+      "community_name": "VALIDASI-CHROME-CI.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "startup chrome untuk pemeriksaan ui ci",
+      "source_file": "docs/VALIDASI-CHROME-CI.md",
+      "source_location": "L1"
+    },
+    {
       "id": "app_migrations_013_lesson_correction_audit",
       "label": "013_lesson_correction_audit.sql",
       "_origin": "ast",
@@ -6487,6 +6478,28 @@
       "norm_label": "013_lesson_correction_audit.sql",
       "source_file": "app/migrations/013_lesson_correction_audit.sql",
       "source_location": null
+    },
+    {
+      "id": "app_src_lib_server_accounts",
+      "label": "accounts.ts",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "accounts.ts",
+      "source_file": "app/src/lib/server/accounts.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_audit",
+      "label": "audit.ts",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "audit.ts",
+      "source_file": "app/src/lib/server/audit.ts",
+      "source_location": "L1"
     },
     {
       "id": "app_src_lib_server_history_import_integration_test",
@@ -6533,6 +6546,17 @@
       "source_location": "L1"
     },
     {
+      "id": "app_src_lib_server_periods",
+      "label": "periods.ts",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "periods.ts",
+      "source_file": "app/src/lib/server/periods.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "app_src_lib_server_report_test",
       "label": "report.test.ts",
       "_origin": "ast",
@@ -6542,6 +6566,28 @@
       "norm_label": "report.test.ts",
       "source_file": "app/src/lib/server/report.test.ts",
       "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_teacher_records",
+      "label": "teacher-records.ts",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "teacher-records.ts",
+      "source_file": "app/src/lib/server/teacher-records.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_teacher_records_fields",
+      "label": "fields",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "fields",
+      "source_file": "app/src/lib/server/teacher-records.ts",
+      "source_location": "L7"
     },
     {
       "id": "app_src_routes_api_dashboard_server",
@@ -6563,28 +6609,6 @@
       "file_type": "code",
       "norm_label": "progress/+server.ts",
       "source_file": "app/src/routes/api/progress/+server.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_routes_api_reports_excel_server",
-      "label": "excel/+server.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "excel/+server.ts",
-      "source_file": "app/src/routes/api/reports/excel/+server.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_routes_api_reports_server",
-      "label": "reports/+server.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "reports/+server.ts",
-      "source_file": "app/src/routes/api/reports/+server.ts",
       "source_location": "L1"
     },
     {
@@ -6792,18 +6816,6 @@
       "source_location": "L1"
     },
     {
-      "id": "ref_app",
-      "label": "ref_app",
-      "_origin": "semantic",
-      "community": 13,
-      "community_name": "pg",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "ref_app",
-      "source_file": "",
-      "type": "external"
-    },
-    {
       "id": "ref_node_crypto",
       "label": "ref_node_crypto",
       "_origin": "semantic",
@@ -6836,6 +6848,18 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "ref_node_stream",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "ref_app",
+      "label": "ref_app",
+      "_origin": "semantic",
+      "community": 19,
+      "community_name": "master.ts",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "ref_app",
       "source_file": "",
       "type": "external"
     },
@@ -6936,6 +6960,18 @@
       "type": "external"
     },
     {
+      "id": "ref_node_test",
+      "label": "ref_node_test",
+      "_origin": "semantic",
+      "community": 41,
+      "community_name": "check-dashboard-ui.mjs",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "ref_node_test",
+      "source_file": "",
+      "type": "external"
+    },
+    {
       "id": "ref_node_url",
       "label": "ref_node_url",
       "_origin": "semantic",
@@ -6956,17 +6992,6 @@
       "external": true,
       "file_type": "concept",
       "norm_label": "app_src_app",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "ref_node_test",
-      "label": "ref_node_test",
-      "community": 41,
-      "community_name": "check-dashboard-ui.mjs",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "ref_node_test",
       "source_file": "",
       "type": "external"
     }
@@ -10057,14 +10082,14 @@
       "weight": 1.0
     },
     {
-      "source": "app_scripts_chrome_startup_test",
-      "target": "app_scripts_chrome_startup_test_withprocess",
+      "source": "app_scripts_check_chrome_startup",
+      "target": "app_scripts_check_chrome_startup_withprocess",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "call",
-      "source_file": "app/scripts/chrome-startup.test.mjs",
+      "source_file": "app/scripts/check-chrome-startup.mjs",
       "source_location": "L9",
       "weight": 1.0
     },
@@ -10357,6 +10382,18 @@
       "weight": 1.0
     },
     {
+      "source": "app_scripts_check_chrome_startup",
+      "target": "app_scripts_chrome_startup_waitforchrome",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/scripts/check-chrome-startup.mjs",
+      "source_location": "L7",
+      "weight": 1.0
+    },
+    {
       "source": "app_scripts_check_dashboard_ui",
       "target": "app_scripts_chrome_startup_startchrome",
       "relation": "imports",
@@ -10378,18 +10415,6 @@
       "context": "import",
       "source_file": "app/scripts/check-login-ui.mjs",
       "source_location": "L4",
-      "weight": 1.0
-    },
-    {
-      "source": "app_scripts_chrome_startup_test",
-      "target": "app_scripts_chrome_startup_waitforchrome",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "app/scripts/chrome-startup.test.mjs",
-      "source_location": "L7",
       "weight": 1.0
     },
     {
@@ -13837,231 +13862,231 @@
       "weight": 1.0
     },
     {
-      "source": "app_scripts_check_dashboard_ui",
-      "target": "ref_node_assert",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "app/scripts/check-dashboard-ui.mjs",
-      "source_location": "L3",
-      "weight": 1.0
-    },
-    {
-      "source": "app_scripts_check_dashboard_ui",
-      "target": "app_scripts_chrome_startup",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "app/scripts/check-dashboard-ui.mjs",
-      "source_location": "L4",
-      "weight": 1.0
-    },
-    {
-      "source": "app_scripts_check_dashboard_ui",
-      "target": "ref_node_fs",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "app/scripts/check-dashboard-ui.mjs",
-      "source_location": "L5",
-      "weight": 1.0
-    },
-    {
-      "source": "app_scripts_check_dashboard_ui",
-      "target": "ref_node_path",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "app/scripts/check-dashboard-ui.mjs",
-      "source_location": "L6",
-      "weight": 1.0
-    },
-    {
-      "source": "app_scripts_check_login_ui",
-      "target": "ref_node_assert",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "app/scripts/check-login-ui.mjs",
-      "source_location": "L3",
-      "weight": 1.0
-    },
-    {
-      "source": "app_scripts_check_login_ui",
-      "target": "app_scripts_chrome_startup",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "app/scripts/check-login-ui.mjs",
-      "source_location": "L4",
-      "weight": 1.0
-    },
-    {
-      "source": "app_scripts_check_login_ui",
-      "target": "ref_node_fs",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "app/scripts/check-login-ui.mjs",
-      "source_location": "L5",
-      "weight": 1.0
-    },
-    {
-      "source": "app_scripts_check_login_ui",
-      "target": "ref_node_path",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "app/scripts/check-login-ui.mjs",
-      "source_location": "L6",
-      "weight": 1.0
-    },
-    {
-      "source": "app_scripts_chrome_startup",
-      "target": "ref_node_child_process",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "app/scripts/chrome-startup.mjs",
-      "source_location": "L1",
-      "weight": 1.0
-    },
-    {
-      "source": "app_scripts_chrome_startup",
-      "target": "ref_node_fs",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "app/scripts/chrome-startup.mjs",
-      "source_location": "L2",
-      "weight": 1.0
-    },
-    {
-      "source": "app_scripts_chrome_startup",
-      "target": "ref_node_os",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "app/scripts/chrome-startup.mjs",
-      "source_location": "L3",
-      "weight": 1.0
-    },
-    {
-      "source": "app_scripts_chrome_startup",
-      "target": "ref_node_path",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "app/scripts/chrome-startup.mjs",
-      "source_location": "L4",
-      "weight": 1.0
-    },
-    {
-      "source": "app_scripts_chrome_startup_test",
+      "source": "app_scripts_check_chrome_startup",
       "target": "ref_node_test",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "app/scripts/chrome-startup.test.mjs",
+      "source_file": "app/scripts/check-chrome-startup.mjs",
       "source_location": "L1",
       "weight": 1.0
     },
     {
-      "source": "app_scripts_chrome_startup_test",
+      "source": "app_scripts_check_chrome_startup",
       "target": "ref_node_assert",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "app/scripts/chrome-startup.test.mjs",
+      "source_file": "app/scripts/check-chrome-startup.mjs",
       "source_location": "L2",
       "weight": 1.0
     },
     {
-      "source": "app_scripts_chrome_startup_test",
+      "source": "app_scripts_check_chrome_startup",
       "target": "ref_node_child_process",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "app/scripts/chrome-startup.test.mjs",
+      "source_file": "app/scripts/check-chrome-startup.mjs",
       "source_location": "L3",
       "weight": 1.0
     },
     {
-      "source": "app_scripts_chrome_startup_test",
+      "source": "app_scripts_check_chrome_startup",
       "target": "ref_node_fs",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "app/scripts/chrome-startup.test.mjs",
+      "source_file": "app/scripts/check-chrome-startup.mjs",
       "source_location": "L4",
       "weight": 1.0
     },
     {
-      "source": "app_scripts_chrome_startup_test",
+      "source": "app_scripts_check_chrome_startup",
       "target": "ref_node_os",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "app/scripts/chrome-startup.test.mjs",
+      "source_file": "app/scripts/check-chrome-startup.mjs",
       "source_location": "L5",
       "weight": 1.0
     },
     {
-      "source": "app_scripts_chrome_startup_test",
+      "source": "app_scripts_check_chrome_startup",
       "target": "ref_node_path",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "app/scripts/chrome-startup.test.mjs",
+      "source_file": "app/scripts/check-chrome-startup.mjs",
       "source_location": "L6",
       "weight": 1.0
     },
     {
-      "source": "app_scripts_chrome_startup_test",
+      "source": "app_scripts_check_chrome_startup",
       "target": "app_scripts_chrome_startup",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
-      "source_file": "app/scripts/chrome-startup.test.mjs",
+      "source_file": "app/scripts/check-chrome-startup.mjs",
       "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "app_scripts_check_dashboard_ui",
+      "target": "ref_node_assert",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/scripts/check-dashboard-ui.mjs",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "app_scripts_check_dashboard_ui",
+      "target": "app_scripts_chrome_startup",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/scripts/check-dashboard-ui.mjs",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "app_scripts_check_dashboard_ui",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/scripts/check-dashboard-ui.mjs",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "app_scripts_check_dashboard_ui",
+      "target": "ref_node_path",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/scripts/check-dashboard-ui.mjs",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "app_scripts_check_login_ui",
+      "target": "ref_node_assert",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/scripts/check-login-ui.mjs",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "app_scripts_check_login_ui",
+      "target": "app_scripts_chrome_startup",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/scripts/check-login-ui.mjs",
+      "source_location": "L4",
+      "weight": 1.0
+    },
+    {
+      "source": "app_scripts_check_login_ui",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/scripts/check-login-ui.mjs",
+      "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "app_scripts_check_login_ui",
+      "target": "ref_node_path",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/scripts/check-login-ui.mjs",
+      "source_location": "L6",
+      "weight": 1.0
+    },
+    {
+      "source": "app_scripts_chrome_startup",
+      "target": "ref_node_child_process",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/scripts/chrome-startup.mjs",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "app_scripts_chrome_startup",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/scripts/chrome-startup.mjs",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "app_scripts_chrome_startup",
+      "target": "ref_node_os",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/scripts/chrome-startup.mjs",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "app_scripts_chrome_startup",
+      "target": "ref_node_path",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "app/scripts/chrome-startup.mjs",
+      "source_location": "L4",
       "weight": 1.0
     },
     {
@@ -22283,6 +22308,17 @@
       "confidence_score": 1.0,
       "source_file": "docs/UJI-PENERIMAAN.md",
       "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_validasi_chrome_ci",
+      "target": "docs_validasi_chrome_ci_startup_chrome_untuk_pemeriksaan_ui_ci",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/VALIDASI-CHROME-CI.md",
+      "source_location": "L1",
       "weight": 1.0
     },
     {
