@@ -36,7 +36,7 @@ try {
     socket.send(JSON.stringify({ id: requestId, method, params }));
   });
   let role = 'admin', initialFailure = false, dashboardFailure = false, populated = false, holdResponse = null, noScores = false;
-  let dashboardRequests = 0, lastQuery;
+  let dashboardRequests = 0, lastQuery, dialogs = 0, acceptNavigation = false;
   const failures = [], browserErrors = [];
   const className = 'Kelas Al Quran tingkat lanjutan dengan nama yang panjang untuk pemeriksaan tampilan';
   const classes = () => populated ? [{ id: 'class-1', name: className }] : [];
@@ -49,6 +49,9 @@ try {
     if (event.id) {
       const task = pending.get(event.id); pending.delete(event.id);
       if (event.error) task?.reject(Error(event.error.message)); else task?.resolve(event.result);
+    } else if (event.method === 'Page.javascriptDialogOpening') {
+      dialogs++;
+      await send('Page.handleJavaScriptDialog', { accept: acceptNavigation });
     } else if (event.method === 'Runtime.exceptionThrown') browserErrors.push(event.params.exceptionDetails.text);
     else if (event.method === 'Fetch.requestPaused') {
       const { requestId, request } = event.params;
@@ -63,6 +66,8 @@ try {
           status = dashboardFailure ? 503 : 200;
           body = summary(Number(url.searchParams.get('offset')));
         } else if (url.pathname === '/api/classes') { body = classes(); status = initialFailure ? 503 : 200; }
+        else if (url.pathname === '/api/lessons') body = [{ id:'lesson-1', date:'2026-12-02', number:1, state:'draft' }];
+        else if (url.pathname === '/api/lessons/lesson-1') body = { id:'lesson-1', classId:'class-1', date:'2026-12-02', number:1, state:'draft', version:1, entries:[{studentId:'s1',name:'Santri Uji',nis:'TEST',attendance:null,jilid:null,page:null,fluency:null,note:null}] };
         else if (url.pathname === '/api/students') body = populated ? [{ id: 's1', nis: 'TEST-1', name: 'Santri Uji', active: true, className }] : [];
         else if (url.pathname === '/api/accounts') body = [{ id: 'g1', name: 'Guru Uji', role: 'guru', enabled: true }];
         else if (!['/api/periods','/api/access-links','/api/lessons'].includes(url.pathname)) failures.push(`Unexpected API: ${url.pathname}`);
@@ -181,6 +186,19 @@ try {
   assert.equal(await evaluate('!!document.querySelector(".filter-pending")'),false);
   await evaluate('document.querySelector(".dashboard-filters input").value="2024-01";document.querySelector(".dashboard-filters input").dispatchEvent(new Event("input",{bubbles:true}));[...document.querySelectorAll(".dashboard-classes button")].find(b=>b.textContent==="Berikutnya").click()');
   await waitResults(); assert.equal(lastQuery.get('date'),'2025-02-01','Pagination uses applied month'); assert.equal(lastQuery.get('offset'),'50');
+  await evaluate('[...document.querySelectorAll(".dashboard-classes button")].find(b=>b.textContent==="Sebelumnya").click()');
+  await waitResults();
+  await evaluate('document.querySelector(".dashboard-filters select").value="class-1";document.querySelector(".dashboard-filters select").dispatchEvent(new Event("change",{bubbles:true}))');
+  dashboardFailure=true;
+  await evaluate('[...document.querySelectorAll(".dashboard-classes button")].find(b=>b.textContent==="Berikutnya").click()');
+  await waitResults();
+  const failedQuery = Object.fromEntries(lastQuery);
+  assert.equal(failedQuery.offset,'50');
+  dashboardFailure=false;
+  await evaluate('document.querySelector(".dashboard-error button").click()'); await waitResults();
+  assert.deepEqual(Object.fromEntries(lastQuery),failedQuery,'Retry repeats failed pagination, not draft filters');
+  assert.equal(await evaluate('document.querySelector(".dashboard-filters input").value'),'2024-01','Retry preserves unapplied filter');
+  assert.equal(await evaluate('document.querySelector(".dashboard-filters select").value'),'class-1','Retry preserves unapplied class');
   await evaluate('document.querySelector(".dashboard-filters select").value="class-1";document.querySelector(".dashboard-filters select").dispatchEvent(new Event("change",{bubbles:true}))');
   await submit(); await waitResults(); assert.equal(lastQuery.get('classId'),'class-1');
   assert.match(await evaluate('document.querySelector(".dashboard-result>h3").textContent'),new RegExp(className));
@@ -195,6 +213,48 @@ try {
   }
   await evaluate(`document.querySelector('nav a[href="#ringkasan"]').click()`);
   await until(()=>evaluate('!!document.querySelector(".dashboard-page")'),'return dashboard');
+  await evaluate(`document.querySelector('nav a[href="#pembelajaran"]').click()`);
+  await until(()=>evaluate('document.querySelector(".access-heading h1").textContent==="Pembelajaran"'),'lesson view');
+  await evaluate(`{const e=document.querySelector('#pembelajaran > label select');e.value='class-1';e.dispatchEvent(new Event('change',{bubbles:true}));}`);
+  await until(()=>evaluate(`!!document.querySelector('#pembelajaran option[value="lesson-1"]')`),'lesson list');
+  await evaluate(`{const e=document.querySelector('#pembelajaran option[value="lesson-1"]').closest('select');e.value='lesson-1';e.dispatchEvent(new Event('change',{bubbles:true}));}`);
+  await until(()=>evaluate('!!document.querySelector(".lesson-fields input")'),'lesson inputs');
+  await evaluate(`{const e=document.querySelector('.lesson-fields input');e.value='Jilid edit';e.dispatchEvent(new Event('input',{bubbles:true}));}`);
+  async function checkCancelledNavigation(action) {
+    const beforeDialogs=dialogs;
+    await evaluate(action);
+    await until(()=>dialogs===beforeDialogs+1,'unsaved changes confirmation');
+    await pause(100);
+    assert.equal(await evaluate('location.hash'),'#pembelajaran','Cancelled navigation preserves URL');
+    assert.equal(await evaluate('document.querySelector(".access-heading h1").textContent'),'Pembelajaran');
+    assert.equal(await evaluate('document.querySelector(".lesson-fields input").value'),'Jilid edit');
+  }
+  await checkCancelledNavigation(`document.querySelector('nav a[href="#ringkasan"]').click()`);
+  await viewport(390,844);
+  await evaluate('document.querySelector(".mobile-menu").click()');
+  await until(()=>evaluate('document.activeElement.classList.contains("close-nav")'),'dirty drawer focus');
+  await checkCancelledNavigation(`document.querySelector('nav a[href="#ringkasan"]').click()`);
+  assert.equal(await evaluate('document.querySelector(".main-area").inert'),true,'Cancel keeps drawer open');
+  await key('Escape');
+  await viewport(1366,900);
+  await checkCancelledNavigation('history.back()');
+  acceptNavigation=true;
+  let beforeDialogs=dialogs;
+  await evaluate('history.back()');
+  await until(()=>evaluate('!!document.querySelector(".dashboard-page")'),'confirmed back');
+  assert.equal(dialogs,beforeDialogs+1);
+  acceptNavigation=false; beforeDialogs=dialogs;
+  await evaluate('history.forward()');
+  await until(()=>dialogs===beforeDialogs+1,'forward confirmation');
+  await pause(100);
+  assert.equal(await evaluate('location.hash'),'#ringkasan','Cancelled forward keeps history position');
+  acceptNavigation=true;
+  await evaluate('history.forward()');
+  await until(()=>evaluate('location.hash==="#pembelajaran"'),'confirmed forward');
+  await evaluate(`document.querySelector('nav a[href="#ringkasan"]').click()`);
+  await until(()=>evaluate('!!document.querySelector(".dashboard-page")'),'confirmed menu link');
+  // The form stays mounted: confirming a view switch never discards its draft.
+  assert.equal(await evaluate('document.querySelector(".lesson-fields input").value'),'Jilid edit');
   await evaluate('document.documentElement.style.zoom="2"'); await viewport(683,450);
   assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,'200% CSS zoom reflows');
   await screenshot('zoom.png'); await evaluate('document.documentElement.style.zoom=""');
@@ -214,6 +274,6 @@ try {
   dashboardFailure=false; await evaluate('document.querySelector(".dashboard-error button").click()'); await waitResults();
   assert.deepEqual(failures,[]); assert.deepEqual(browserErrors,[]);
   await writeFile(join(output,'contrast.json'),JSON.stringify(contrastResults,null,2));
-  console.log('PASS: dashboard responsive layout, roles, initial failure/retry, empty/populated, draft/applied filters, pending/duplicate, refresh failure/retry, pagination, mobile drawer focus/Escape, navigation/history and CSS zoom. All APIs intercepted; no database used.');
+  console.log('PASS: dashboard layouts, roles, data states, filters, exact failed-request retry, pagination, drawer, unsaved draft cancel/confirm with menu and Back/Forward, and zoom. All APIs intercepted; no database used.');
   await send('Browser.close');
 } finally { socket?.close(); chrome.kill(); }

@@ -28,8 +28,10 @@ Sumber keputusan: [proposal](PROPOSAL-DASHBOARD-UX.md) dan [analisis source](ANA
 | Gagal memuat awal | Daftar gagal tidak merender kartu nol; coba lagi memulihkan dashboard. Gagal ringkasan awal juga diuji tanpa hasil palsu. |
 | Pending, submit ganda, gagal refresh | Area hasil berstatus sibuk, tombol disabled, satu request; hasil lama tetap berlabel ketika gagal, lalu retry berhasil. |
 | Filter dan pagination | Pilihan belum diterapkan diberi indikator; filter kelas diterapkan; pagination memakai bulan hasil yang diterapkan, bukan draft input. |
+| Retry pagination gagal | Mengulang bulan, kelas, dan offset request gagal walaupun kedua filter draft berbeda. Offset 50 tetap 50; draft input tidak berubah. |
 | Nol versus tidak tersedia | 0% kehadiran dan tanda — untuk kelancaran tanpa data dibedakan. |
 | Navigasi | Smoke test seluruh tujuan menu admin, hash aktif, Back, serta kembali ke dashboard lulus. Ini bukan tes seluruh operasi tiap menu. |
+| Perubahan belum disimpan | Draf pembelajaran diedit: menu desktop/mobile, Back, dan Forward meminta konfirmasi. Batal mempertahankan URL, view, dan nilai; lanjut berpindah tanpa membuang nilai draf. Batal di mobile mempertahankan drawer. |
 | Drawer mobile | Fokus awal, perputaran Tab/Shift+Tab, Escape, pengembalian fokus, dan `inert` area belakang lulus. Snapshot menunggu animasi selesai. |
 | Fokus filter | Tab keyboard nyata melalui CDP mengaktifkan fokus; assertion outline bukan `none`, lebar minimum 3 px, dan kontras outline kontrol yang disampel lulus. |
 | Target sentuh | Filter dan tautan laporan yang diperiksa memiliki tinggi minimum 44 px. |
@@ -49,6 +51,8 @@ Bukti tersimpan di `.impeccable/dashboard/`:
 
 Review visual independen memberikan **ship** setelah warna teks CTA kosong diperbaiki dan capture drawer diambil setelah transisi selesai. Review Standards menghasilkan 0 temuan material. Review Spec terakhir menghasilkan 0 temuan tersisa setelah target sentuh tautan laporan dan petunjuk bulan khusus wali diperbaiki.
 
+Review lanjutan menemukan dua gap yang telah diperbaiki: retry dahulu menggunakan filter draft/offset 0, dan tautan hash native melewati guard `beforeNavigate`. Tes retry baru terbukti gagal sebelum perbaikan. Implementasi kini menyimpan parameter request gagal dan menggunakan `goto` untuk seluruh tautan antar-view, dengan sinkronisasi sesudah navigasi. Callback laporan hanya dijalankan setelah tujuan tercapai. Tes dashboard dan login lulus pada build produksi lokal; review Standards/Spec perbaikan menghasilkan nol temuan. Konfirmasi berpindah menu tidak berarti menghapus draf yang masih ada di state halaman.
+
 ## CI dan menjalankan ulang
 
 [Workflow deploy](../.github/workflows/deploy.yml) menjalankan pemeriksaan dashboard setelah pemeriksaan login pada hasil build lokal yang sama. Bukti dashboard masuk subfolder artifact UI existing. Runner GitHub belum dijalankan karena perubahan belum dipush.
@@ -66,6 +70,6 @@ Untuk hasil build produksi, hidupkan `node build/index.js` dengan `ORIGIN=http:/
 
 `agent-browser` tidak tersedia pada sesi ini. Pemeriksaan memakai Chrome melalui CDP dan Node bawaan; Chrome dijalankan dengan eskalasi sandbox setelah keterbatasan GPU pada lingkungan tool diketahui. Impeccable context telah dijalankan satu kali pada sesi ini; `DESIGN.md` belum tersedia sehingga visual existing menjadi acuan.
 
-Pembaruan Graphify terakhir berhasil: 596 node, 1434 edge, dan 43 community. Ekstraksi memperingatkan lima file Svelte mungkin parsial; perubahan dokumen/gambar memerlukan pembaruan semantik terpisah. Peta kode tidak dianggap verifikasi semantik dokumen.
+Pembaruan Graphify terakhir berhasil: 597 node, 1437 edge, dan 42 community. Ekstraksi memperingatkan lima file Svelte mungkin parsial; perubahan dokumen/gambar memerlukan pembaruan semantik terpisah. Peta kode tidak dianggap verifikasi semantik dokumen.
 
-Belum diuji: API/permission server dengan sesi nyata, perangkat mobile dan keyboard layar nyata, pembaca layar, browser-toolbar zoom, operasi mutasi menu pengelolaan, serta guard perubahan belum tersimpan secara runtime. Implementasi guard existing dipertahankan, tetapi smoke test navigasi tidak membuktikan skenario data kotor tersebut. Tidak ada perubahan database, push, atau deployment dalam validasi ini.
+Belum diuji: API/permission server dengan sesi nyata, perangkat mobile dan keyboard layar nyata, pembaca layar, browser-toolbar zoom, dan operasi mutasi menu pengelolaan. Guard perubahan belum tersimpan diuji runtime dengan draf pembelajaran; rapor/presensi memakai guard bersama tetapi belum diuji langsung dengan edit kedua formulir tersebut. Tidak ada perubahan database, push, atau deployment dalam validasi ini.
