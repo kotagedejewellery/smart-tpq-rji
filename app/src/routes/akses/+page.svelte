@@ -1,6 +1,6 @@
 <script lang="ts">
   import { beforeNavigate, goto } from '$app/navigation';
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
   import Users from '@lucide/svelte/icons/users';
   import School from '@lucide/svelte/icons/school';
@@ -35,6 +35,7 @@
   type AuditDetail = { actorName: string; className: string; date: string; number: number; reason: string; createdAt: string; changes: { name: string; nis: string; fields: { field: string; before: string | number | null; after: string | number | null }[] }[] };
   type Dashboard = { sessions: number; records: number; hadir: number; izin: number; sakit: number; alpa: number; lancar: number; attendancePercent: number | null; fluencyPercent: number | null; month: string; classId: string; offset: number; hasMore: boolean; trend: { week: number; records: number; attendancePercent: number | null; fluencyPercent: number | null }[]; classes: { id: string; name: string; records: number; hadir: number; lancar: number; attendancePercent: number | null; fluencyPercent: number | null }[] };
   let accounts = $state<Account[]>([]), classes = $state<Class[]>([]), students = $state<Student[]>([]), links = $state<Link[]>([]), periods = $state<Period[]>([]);
+  let initialError = $state('');
   let loading = $state(true), busy = $state(false), message = $state(''), failed = $state(false);
   let dashboard = $state<Dashboard | null>(null), dashboardMonth = $state(''), dashboardClass = $state(''), dashboardBusy = $state(false), dashboardError = $state('');
   let linkRole = $state<'guru' | 'wali'>('guru');
@@ -154,7 +155,7 @@
     try {
       const query = new URLSearchParams({ date: `${month}-01`, classId, offset: String(offset) });
       dashboard = { ...(await readJson(`/api/dashboard?${query}`)), month, classId };
-    } catch { dashboard = null; dashboardError = 'Ringkasan tidak dapat dimuat. Coba kembali.'; }
+    } catch { dashboardError = 'Ringkasan tidak dapat dimuat. Coba kembali.'; }
     finally { dashboardBusy = false; }
   }
   async function refresh() {
@@ -165,30 +166,64 @@
     ]);
     classes = classData; students = studentData; accounts = accountData; links = linkData; periods = periodData;
   }
+  async function loadInitialData() {
+    loading = true; initialError = '';
+    try { await refresh(); await loadDashboard(); }
+    catch { initialError = 'Data belum dapat dimuat. Periksa koneksi Anda lalu coba lagi.'; }
+    finally { loading = false; }
+  }
+  const monthLabel = (month: string) => new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(new Date(`${month}-01T12:00:00`));
+  const filtersChanged = $derived(!!dashboard && (dashboardMonth !== dashboard.month || dashboardClass !== dashboard.classId));
   let activeView = $state('ringkasan');
   let menuOpen = $state(false);
+  async function openMenu() {
+    menuOpen = true;
+    await tick();
+    document.querySelector<HTMLButtonElement>('.close-nav')?.focus();
+  }
+  function closeMenu(restoreFocus = true) {
+    const wasOpen = menuOpen;
+    menuOpen = false;
+    if (wasOpen && restoreFocus) void tick().then(() => document.querySelector<HTMLButtonElement>('.mobile-menu')?.focus());
+  }
+  function handleNavigationKey(event: KeyboardEvent) {
+    if (!menuOpen) return;
+    if (event.key === 'Escape') { event.preventDefault(); closeMenu(); }
+    if (event.key !== 'Tab') return;
+    const controls = [...document.querySelectorAll<HTMLElement>('#access-navigation button, #access-navigation a')].filter(el => el.getClientRects().length);
+    const first = controls[0], last = controls[controls.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+  }
   const aliases: Record<string, string> = { 'data-santri': 'kelola-santri', 'akun-akses': 'akun', 'rapor-semester': 'rapor', 'santri-terakses': 'santri', 'laporan-kelas': 'laporan', 'presensi-guru': 'presensi' };
   const navigation = [
     { id: 'ringkasan', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin', 'guru', 'wali'] },
-    { id: 'santri', label: 'Data Santri', icon: Users, roles: ['admin', 'guru', 'wali'], hash: 'santri-terakses' },
+    { id: 'santri', label: 'Daftar santri', icon: Users, roles: ['admin', 'guru', 'wali'], hash: 'santri-terakses' },
     { id: 'kelas', label: 'Kelas', icon: School, roles: ['admin', 'guru'] },
     { id: 'pembelajaran', label: 'Pembelajaran', icon: BookOpenCheck, roles: ['admin', 'guru'] },
     { id: 'laporan', label: 'Laporan Kelas', icon: ClipboardList, roles: ['admin', 'guru'], hash: 'laporan-kelas' },
     { id: 'rapor', label: 'Rapor Santri', icon: FileText, roles: ['admin', 'guru', 'wali'], hash: 'rapor-semester' },
     { id: 'presensi', label: 'Presensi Guru', icon: UserCheck, roles: ['admin', 'guru'], hash: 'presensi-guru' },
-    { id: 'kelola-santri', label: 'Kelola Santri', icon: Users, roles: ['admin'], hash: 'data-santri' },
+    { id: 'kelola-santri', label: 'Kelola data santri', icon: Users, roles: ['admin'], hash: 'data-santri' },
     { id: 'periode', label: 'Periode Semester', icon: CalendarDays, roles: ['admin'] },
     { id: 'akun', label: 'Akun dan Akses', icon: Settings, roles: ['admin'], hash: 'akun-akses' },
     { id: 'audit', label: 'Riwayat Audit', icon: History, roles: ['admin'] },
     { id: 'kata-sandi', label: 'Kata Sandi', icon: Settings, roles: ['admin', 'guru', 'wali'] }
   ];
   const availableNavigation = $derived(navigation.filter(item => data.role && item.roles.includes(data.role)));
+  const navigationGroups = [
+    { label: 'Ringkasan', ids: ['ringkasan'] },
+    { label: 'Akademik', ids: ['santri', 'kelas', 'pembelajaran', 'laporan', 'rapor', 'presensi'] },
+    { label: 'Pengelolaan', ids: ['kelola-santri', 'periode', 'akun'] },
+    { label: 'Sistem', ids: ['audit', 'kata-sandi'] }
+  ];
   const currentTitle = $derived(availableNavigation.find(item => item.id === activeView)?.label ?? 'Dashboard');
   function syncNavigation() {
     const hash = window.location.hash.slice(1);
     const view = aliases[hash] ?? hash;
     activeView = availableNavigation.some(item => item.id === view) ? view : 'ringkasan';
-    menuOpen = false;
+    closeMenu(false);
+    void tick().then(() => document.querySelector<HTMLElement>('.access-heading h1')?.focus());
   }
   const hasUnsavedChanges = () => lessonDirty || cardDirty || teacherDirty;
   beforeNavigate(({ cancel, willUnload }) => { if (!willUnload && hasUnsavedChanges() && !window.confirm('Ada perubahan yang belum disimpan. Tinggalkan halaman?')) cancel(); });
@@ -200,8 +235,12 @@
     window.addEventListener('beforeunload', beforeUnload);
     syncNavigation();
     window.addEventListener('hashchange', syncNavigation);
-    refresh().then(() => loadDashboard()).catch(() => { failed = true; message = 'Data tidak dapat dimuat. Periksa sesi atau konfigurasi database.'; }).finally(() => loading = false);
-    return () => { window.removeEventListener('beforeunload', beforeUnload); window.removeEventListener('hashchange', syncNavigation); };
+    void loadInitialData();
+    const desktop = window.matchMedia('(min-width: 761px)');
+    const closeDesktopMenu = () => { if (desktop.matches) closeMenu(false); };
+    desktop.addEventListener('change', closeDesktopMenu);
+    window.addEventListener('keydown', handleNavigationKey);
+    return () => { desktop.removeEventListener('change', closeDesktopMenu); window.removeEventListener('keydown', handleNavigationKey); window.removeEventListener('beforeunload', beforeUnload); window.removeEventListener('hashchange', syncNavigation); };
   });
   async function write(event: SubmitEvent, url: string, method = 'POST') {
     event.preventDefault();
@@ -476,37 +515,75 @@
 
 <svelte:head><title>{currentTitle} | RJI Smart TPQ</title></svelte:head>
 <div class="app-shell access-shell">
-  {#if menuOpen}<button class="backdrop" aria-label="Tutup navigasi" onclick={() => menuOpen = false}></button>{/if}
+  {#if menuOpen}<button class="backdrop" aria-label="Tutup navigasi" onclick={() => closeMenu()}></button>{/if}
   <aside id="access-navigation" class:open={menuOpen} class="sidebar" aria-label="Navigasi utama">
-    <div class="brand"><div class="brand-mark"><BookOpen size={22}/></div><div><strong>RJI Smart TPQ</strong><span>Riyadhul Jannah Indonesia</span></div><button class="close-nav icon-button" aria-label="Tutup navigasi" onclick={() => menuOpen = false}><X size={20}/></button></div>
-    <div class="side-caption">MENU UTAMA</div>
-    <nav>{#each availableNavigation as item}<a href={'#' + (item.hash ?? item.id)} class:active={activeView === item.id} aria-current={activeView === item.id ? 'page' : undefined} onclick={() => menuOpen = false}><item.icon size={18} strokeWidth={1.8}/><span>{item.label}</span></a>{/each}</nav>
+    <div class="brand"><div class="brand-mark"><BookOpen size={22}/></div><div><strong>RJI Smart TPQ</strong><span>Riyadhul Jannah Indonesia</span></div><button class="close-nav icon-button" aria-label="Tutup navigasi" onclick={() => closeMenu()}><X size={20}/></button></div>
+    <nav aria-label="Menu utama">{#each navigationGroups as group}
+      {@const items = availableNavigation.filter(item => group.ids.includes(item.id))}
+      {#if items.length}<div class="navigation-group"><p class="side-caption">{group.label}</p>
+        {#each items as item}<a href={'#' + (item.hash ?? item.id)} class:active={activeView === item.id} aria-current={activeView === item.id ? 'page' : undefined} onclick={() => closeMenu()}><item.icon size={18} strokeWidth={1.8} aria-hidden="true"/><span>{item.label}</span></a>{/each}
+      </div>{/if}
+    {/each}</nav>
     <div class="side-footer">RJI Smart TPQ | Riyadhul Jannah Indonesia</div>
   </aside>
-  <div class="main-area">
-    <header class="topbar"><div class="top-left"><button class="mobile-menu icon-button" aria-label="Buka navigasi" aria-controls="access-navigation" aria-expanded={menuOpen} onclick={() => menuOpen = true}><Menu size={22}/></button><span>RJI Smart TPQ</span><strong>{currentTitle}</strong></div><div class="top-right"><div class="profile"><div class="avatar">{(data.name ?? 'A').slice(0, 1).toUpperCase()}</div><div class="profile-text"><strong>{data.name}</strong><span>{data.role === 'admin' ? 'Admin' : data.role === 'guru' ? 'Guru / Wali Kelas' : 'Wali Santri'}</span></div></div><button class="outline" onclick={signOut} disabled={busy}>Keluar</button></div></header>
-    <main class="access-page">
-      <div class="page-heading access-heading"><div><h1>{activeView === 'ringkasan' ? `Assalamu'alaikum, ${data.name}` : currentTitle}</h1><p>{activeView === 'ringkasan' ? 'Pantau pembelajaran dan perkembangan santri dalam satu tempat.' : 'Kelola dan tinjau informasi sesuai akses Anda.'}</p></div></div>
+  <div class="main-area" inert={menuOpen}>
+    <header class="topbar"><div class="top-left"><button class="mobile-menu icon-button" aria-label="Buka navigasi" aria-controls="access-navigation" aria-expanded={menuOpen} onclick={openMenu}><Menu size={22}/></button><span>RJI Smart TPQ</span><strong>{currentTitle}</strong></div><div class="top-right"><div class="profile"><div class="avatar">{(data.name ?? 'A').slice(0, 1).toUpperCase()}</div><div class="profile-text"><strong>{data.name}</strong><span>{data.role === 'admin' ? 'Admin' : data.role === 'guru' ? 'Guru / Wali Kelas' : 'Wali Santri'}</span></div></div><button class="outline" onclick={signOut} disabled={busy}>Keluar</button></div></header>
+    <main class="access-page" class:dashboard-page={activeView === 'ringkasan'}>
+      <div class="page-heading access-heading"><div><h1 tabindex="-1">{activeView === 'ringkasan' ? `Assalamu'alaikum, ${data.name}` : currentTitle}</h1><p>{activeView === 'ringkasan' ? 'Pantau pembelajaran dan perkembangan santri dalam satu tempat.' : 'Kelola dan tinjau informasi sesuai akses Anda.'}</p></div></div>
       {#if message}<div class="notice" role={failed ? 'alert' : 'status'}>{message}</div>{/if}
-      {#if loading}<section class="panel"><p>Memuat data...</p></section>
+      {#if loading}<section class="panel dashboard-loading" aria-busy="true"><p role="status">Memuat data TPQ...</p><div class="loading-placeholder" aria-hidden="true"></div></section>
+      {:else if initialError}<section class="panel dashboard-error"><h2>Data gagal dimuat</h2><p role="alert">{initialError}</p><button class="primary" onclick={loadInitialData}>Coba lagi</button></section>
       {:else}
     {#if activeView === 'ringkasan'}
+      <h2 class="overview-title">Data yang dapat diakses</h2>
       <div class="access-overview" aria-label="Ringkasan data yang dapat diakses">
         <div><Users size={20}/><span>Santri aktif<strong>{students.filter(student => student.active).length}</strong></span></div>
         {#if data.role !== 'wali'}<div><School size={20}/><span>Kelas yang dapat diakses<strong>{classes.length}</strong></span></div>{/if}
         {#if data.role === 'admin'}<div><UserCheck size={20}/><span>Guru aktif<strong>{accounts.filter(account => account.role === 'guru' && account.enabled).length}</strong></span></div>{/if}
-        <div><BookOpenCheck size={20}/><span>Pertemuan periode ditampilkan<strong>{dashboard?.sessions ?? '-'}</strong></span></div>
       </div>
     {/if}
-    <section class="panel" id="ringkasan" hidden={activeView !== 'ringkasan'}><h2>Ringkasan pembelajaran</h2><p class="muted">{data.role === 'wali' ? 'Hanya santri yang terhubung dengan akun Anda.' : data.role === 'guru' ? 'Hanya kelas yang ditugaskan kepada Anda.' : 'Semua kelas yang dapat diakses admin.'} Hanya pertemuan terkirim yang dihitung.</p><form onsubmit={loadDashboard}><div class="form-grid"><label>Bulan<input type="month" bind:value={dashboardMonth} required disabled={dashboardBusy}/></label>{#if data.role !== 'wali'}<label>Kelas<select bind:value={dashboardClass} disabled={dashboardBusy}><option value="">Semua kelas yang dapat diakses</option>{#each classes as cls}<option value={cls.id}>{cls.name}</option>{/each}</select></label>{/if}</div><div class="form-actions"><button class="outline" disabled={dashboardBusy}>{dashboardBusy ? 'Memuat...' : 'Tampilkan ringkasan'}</button></div></form>{#if dashboardError}<p role="alert">{dashboardError}</p>{/if}{#if dashboard}<h3>Periode {dashboard.month}{dashboard.classId ? ` - ${classes.find(cls => cls.id === dashboard?.classId)?.name ?? 'Kelas terpilih'}` : ''}</h3><div class="report-stats"><div><span>Pertemuan tercatat</span><strong>{dashboard.sessions}</strong></div><div><span>Hadir</span><strong>{dashboard.hadir}</strong></div><div><span>Izin</span><strong>{dashboard.izin}</strong></div><div><span>Sakit</span><strong>{dashboard.sakit}</strong></div><div><span>Alpa</span><strong>{dashboard.alpa}</strong></div><div><span>Kehadiran</span><strong>{dashboard.attendancePercent === null ? '-' : `${dashboard.attendancePercent}%`}</strong></div><div><span>Kelancaran</span><strong>{dashboard.fluencyPercent === null ? '-' : `${dashboard.fluencyPercent}%`}</strong></div></div><p class="muted">{dashboard.records} catatan kehadiran. Kehadiran = hadir dibagi seluruh catatan; kelancaran = lancar dibagi catatan hadir yang dinilai. Persentase dibulatkan ke bilangan bulat.</p>{#if !dashboard.records}<p>Belum ada catatan terkirim pada periode dan cakupan ini.</p>{#if data.role === 'admin' && !classes.length}<p>Mulai dengan menambahkan <a href="#kelas">kelas</a>, lalu <a href="#data-santri">santri</a> dan periode semester.</p>{/if}{/if}    <div class="trend-panel" aria-labelledby="trend-title">
+    <section class="panel dashboard-panel" id="ringkasan" hidden={activeView !== 'ringkasan'}>
+      <h2>Ringkasan pembelajaran</h2>
+      <p class="muted">{data.role === 'wali' ? 'Hanya santri yang terhubung dengan akun Anda.' : data.role === 'guru' ? 'Hanya kelas yang ditugaskan kepada Anda.' : 'Semua kelas yang dapat diakses admin.'} Hanya pertemuan terkirim yang dihitung.</p>
+      <form class="dashboard-filters" onsubmit={loadDashboard}>
+        <label>Bulan<input type="month" bind:value={dashboardMonth} required disabled={dashboardBusy}/></label>
+        {#if data.role !== 'wali'}<label>Kelas<select bind:value={dashboardClass} disabled={dashboardBusy}><option value="">Semua kelas yang dapat diakses</option>{#each classes as cls}<option value={cls.id}>{cls.name}</option>{/each}</select></label>{/if}
+        <button class="primary" disabled={dashboardBusy}>{dashboardBusy ? 'Memuat...' : 'Terapkan filter'}</button>
+      </form>
+      {#if filtersChanged}<p class="filter-pending" role="status">Perubahan filter belum diterapkan.</p>{/if}
+      <p class="dashboard-status" role="status">{dashboardBusy ? 'Memperbarui ringkasan pembelajaran...' : dashboard && !dashboardError ? `Ringkasan ${monthLabel(dashboard.month)} ditampilkan.` : ''}</p>
+      {#if dashboardError}<div class="dashboard-error"><p role="alert">{dashboardError}{dashboard ? ' Hasil terakhir masih ditampilkan; pembaruan belum berhasil.' : ''}</p><button class="outline" disabled={dashboardBusy} onclick={() => loadDashboard()}>Coba lagi</button></div>{/if}
+      {#if dashboard}
+        <div class="dashboard-result" aria-busy={dashboardBusy}>
+        <h3>Hasil: {monthLabel(dashboard.month)} &middot; {data.role === 'wali' ? 'Santri terhubung' : dashboard.classId ? classes.find(cls => cls.id === dashboard?.classId)?.name ?? 'Kelas terpilih' : 'Semua kelas yang dapat diakses'}</h3>
+        {#if dashboard.records > 0}
+          <dl class="dashboard-metrics">
+            <div><dt>Pertemuan terkirim</dt><dd>{dashboard.sessions}</dd></div>
+            <div><dt>Kehadiran</dt><dd>{dashboard.attendancePercent === null ? '\u2014' : `${dashboard.attendancePercent}%`}</dd></div>
+            <div><dt>Kelancaran</dt><dd>{dashboard.fluencyPercent === null ? '\u2014' : `${dashboard.fluencyPercent}%`}</dd></div>
+          </dl>
+          <div class="attendance-breakdown" aria-label="Rincian catatan kehadiran"><strong>{dashboard.records} catatan</strong><span>Hadir <b>{dashboard.hadir}</b></span><span>Izin <b>{dashboard.izin}</b></span><span>Sakit <b>{dashboard.sakit}</b></span><span>Alpa <b>{dashboard.alpa}</b></span></div>
+          <details class="dashboard-explainer"><summary>Cara membaca ringkasan</summary><p>Kehadiran = hadir dibagi seluruh catatan; kelancaran = lancar dibagi catatan hadir yang dinilai. Persentase dibulatkan ke bilangan bulat. Angka kehadiran adalah jumlah catatan, bukan santri unik. Tanda &mdash; berarti belum ada data yang dapat dihitung.</p></details>
+        {:else}
+          <div class="dashboard-empty">
+            <BookOpenCheck size={28} aria-hidden="true"/>
+            {#if data.role === 'admin' && !classes.length}<h3>Mulai dengan menambahkan kelas</h3><p>Belum ada kelas yang tersedia. Setelah membuat kelas, tambahkan santri dan periode semester.</p><a class="primary" href="#kelas">Tambah kelas</a>
+            {:else if data.role === 'guru' && !classes.length}<h3>Belum ada kelas yang ditugaskan</h3><p>Hubungi pengelola TPQ untuk menghubungkan akun Anda dengan kelas.</p>
+            {:else if data.role === 'wali' && !students.length}<h3>Belum ada santri yang terhubung</h3><p>Hubungi pengelola TPQ untuk menghubungkan akun Anda dengan santri.</p>
+            {:else}<h3>Belum ada catatan pembelajaran terkirim</h3><p>Belum ada catatan untuk {monthLabel(dashboard.month)} dalam cakupan ini. {data.role === 'wali' ? 'Pilih bulan lain' : 'Pilih bulan atau kelas lain'} untuk melihat ringkasan.</p>{#if data.role !== 'wali'}<a class="primary" href="#pembelajaran">Buka pembelajaran</a>{:else}<a class="outline" href="#santri-terakses">Lihat riwayat santri</a>{/if}{/if}
+            <p class="empty-count">{dashboard.sessions} pertemuan terkirim &middot; {dashboard.records} catatan kehadiran</p>
+          </div>
+        {/if}
+        <div class="dashboard-detail-grid" class:has-trend={dashboard.records > 0 && data.role !== 'wali'}>
+    {#if dashboard.records > 0}<div class="trend-panel" aria-labelledby="trend-title">
       <h2 id="trend-title">Perkembangan pembelajaran</h2>
-      <p class="muted">Periode {dashboard.month}. Setiap kelompok mencakup tujuh tanggal dalam bulan; tanda - berarti belum ada data yang dapat dihitung.</p>
+      <p class="muted">Periode {monthLabel(dashboard.month)}. Setiap kelompok mencakup tujuh tanggal dalam bulan; tanda - berarti belum ada data yang dapat dihitung.</p>
       <div class="trend-legend"><span>Kehadiran</span><span>Kelancaran</span></div>
       <div class="trend-list">{#each dashboard.trend as item}
         <div class="trend-row"><span>Tanggal {(item.week - 1) * 7 + 1}-{Math.min(item.week * 7, new Date(Number(dashboard.month.slice(0, 4)), Number(dashboard.month.slice(5, 7)), 0).getDate())}</span><div class="trend-bars"><div class="trend-line"><span>Kehadiran</span><div class="trend-track"><div class="trend-fill" style:width={`${item.attendancePercent ?? 0}%`}></div></div><strong>{item.attendancePercent === null ? '-' : `${item.attendancePercent}%`}</strong></div><div class="trend-line"><span>Kelancaran</span><div class="trend-track"><div class="trend-fill fluency" style:width={`${item.fluencyPercent ?? 0}%`}></div></div><strong>{item.fluencyPercent === null ? '-' : `${item.fluencyPercent}%`}</strong></div></div><small>{item.records} catatan</small></div>
       {/each}</div>
-    </div>
-{#if data.role !== 'wali'}<h3>Rekap per kelas</h3><!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) --><div class="table-wrap" role="region" aria-label="Rekap pembelajaran per kelas" tabindex="0"><table><thead><tr><th>Kelas</th><th>Catatan</th><th>Hadir</th><th>Kehadiran</th><th>Kelancaran</th><th></th></tr></thead><tbody>{#each dashboard.classes as cls}<tr><td>{cls.name}</td><td>{cls.records}</td><td>{cls.hadir}</td><td>{cls.attendancePercent === null ? '-' : `${cls.attendancePercent}%`}</td><td>{cls.fluencyPercent === null ? '-' : `${cls.fluencyPercent}%`}</td><td>{#if !reportBusy}<a href="#laporan-kelas" onclick={() => openClassDetails(cls.id)} aria-label={`Lihat laporan ${cls.name}`}>Lihat laporan</a>{/if}</td></tr>{:else}<tr><td colspan="6" class="empty">Tidak ada kelas dalam cakupan ini.</td></tr>{/each}</tbody></table></div><div class="form-actions"><button class="outline" disabled={dashboardBusy || dashboard.offset === 0} onclick={() => dashboard && loadDashboardPage(Math.max(0, dashboard.offset - 50), dashboard.month, dashboard.classId)}>Sebelumnya</button><button class="outline" disabled={dashboardBusy || !dashboard.hasMore} onclick={() => dashboard && loadDashboardPage(dashboard.offset + 50, dashboard.month, dashboard.classId)}>Berikutnya</button></div>{/if}{#if data.role === 'wali'}<p><a href="#santri-terakses">Lihat riwayat santri</a></p>{:else if reportBusy}<p class="muted">Laporan sedang dimuat.</p>{:else}<p><a href="#laporan-kelas" onclick={openDashboardReport}>{dashboard.classId ? 'Buka rincian kelas dan bulan ini' : 'Pilih kelas untuk melihat rincian bulan ini'}</a></p>{/if}{/if}</section>
+    </div>{/if}
+{#if data.role === 'wali' ? dashboard.records > 0 : classes.length > 0}<div class="dashboard-classes">{#if data.role !== 'wali'}<h2>Rekap per kelas</h2><!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) --><div class="table-wrap" role="region" aria-label="Rekap pembelajaran per kelas" tabindex="0"><table><thead><tr><th>Kelas</th><th>Catatan</th><th>Hadir</th><th>Kehadiran</th><th>Kelancaran</th><th></th></tr></thead><tbody>{#each dashboard.classes as cls}<tr><td>{cls.name}</td><td>{cls.records}</td><td>{cls.hadir}</td><td>{cls.attendancePercent === null ? '-' : `${cls.attendancePercent}%`}</td><td>{cls.fluencyPercent === null ? '-' : `${cls.fluencyPercent}%`}</td><td>{#if !reportBusy && !dashboardBusy}<a href="#laporan-kelas" onclick={() => openClassDetails(cls.id)} aria-label={`Lihat laporan ${cls.name}`}>Lihat laporan</a>{/if}</td></tr>{:else}<tr><td colspan="6" class="empty">Tidak ada kelas dalam cakupan ini.</td></tr>{/each}</tbody></table></div><div class="form-actions"><button class="outline" disabled={dashboardBusy || dashboard.offset === 0} onclick={() => dashboard && loadDashboardPage(Math.max(0, dashboard.offset - 50), dashboard.month, dashboard.classId)}>Sebelumnya</button><button class="outline" disabled={dashboardBusy || !dashboard.hasMore} onclick={() => dashboard && loadDashboardPage(dashboard.offset + 50, dashboard.month, dashboard.classId)}>Berikutnya</button></div>{/if}{#if data.role === 'wali'}<p><a href="#santri-terakses">Lihat riwayat santri</a></p>{:else if reportBusy || dashboardBusy}<p class="muted">Laporan sedang dimuat.</p>{:else}<p><a href="#laporan-kelas" onclick={openDashboardReport}>{dashboard.classId ? 'Buka rincian kelas dan bulan ini' : 'Pilih kelas untuk melihat rincian bulan ini'}</a></p>{/if}</div>{/if}</div></div>{/if}</section>
     <section class="panel" id="kata-sandi" hidden={activeView !== 'kata-sandi'}><h2>Ubah kata sandi saya</h2><p class="muted">Masukkan kata sandi saat ini dan kata sandi baru minimal 12 karakter; sesi lain akan berakhir.</p><form onsubmit={changePassword}><div class="form-grid"><label>Kata sandi saat ini<input name="currentPassword" type="password" autocomplete="current-password" required/></label><label>Kata sandi baru<input name="newPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required/></label><label>Ulangi kata sandi baru<input name="confirmation" type="password" minlength="12" maxlength="128" autocomplete="new-password" required/></label></div><div class="form-actions"><button class="primary" disabled={busy}>Ubah kata sandi</button></div></form></section>
     {#if data.role === 'admin'}
       <section class="panel" hidden={activeView !== 'periode'}><h2>Tambah periode semester</h2><p class="muted">Tetapkan tanggal setiap semester; periode dalam satu tahun ajaran tidak boleh bertumpang tindih.</p><form onsubmit={(event) => write(event, '/api/periods')}><div class="form-grid"><label>Tahun ajaran<input name="schoolYear" placeholder="2026/2027" required/></label><label>Semester<select name="semester"><option value="1">Semester 1</option><option value="2">Semester 2</option></select></label><label>Awal periode<input name="startsOn" type="date" required/></label><label>Akhir periode<input name="endsOn" type="date" required/></label></div><div class="form-actions"><button class="primary" disabled={busy}>Simpan periode</button></div></form></section>

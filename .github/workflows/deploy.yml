@@ -67,7 +67,7 @@ jobs:
           ORIGIN: http://localhost:3000
         run: npx vitest run src/lib/server/bootstrap.integration.test.ts --maxWorkers=1
       - run: npm run build
-      - name: Verify login UI in Chrome
+      - name: Verify login and dashboard UI in Chrome
         env:
           LOGIN_TEST_URL: http://127.0.0.1:4173
           LOGIN_TEST_OUTPUT: ${{ runner.temp }}/login-ui-evidence
@@ -83,6 +83,7 @@ jobs:
           done
           curl --fail --silent "$LOGIN_TEST_URL/login" > /dev/null
           node scripts/check-login-ui.mjs
+          DASHBOARD_TEST_URL="$LOGIN_TEST_URL" DASHBOARD_TEST_OUTPUT="$LOGIN_TEST_OUTPUT/dashboard" node scripts/check-dashboard-ui.mjs
       - name: Save login UI evidence
         if: always()
         uses: actions/upload-artifact@v4
