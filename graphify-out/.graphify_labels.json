@@ -5,7 +5,7 @@
   "3": "\"user\"",
   "4": "package.json",
   "5": "013_lesson_correction_audit.sql",
-  "6": "requiredText",
+  "6": "MasterError",
   "7": "tsconfig.json",
   "8": "sv",
   "9": "+layout.svelte",
@@ -19,12 +19,13 @@
   "17": "PRODUCT.md",
   "18": "progress/export/+server.ts",
   "19": "master.ts",
-  "20": "MasterError",
+  "20": "report-cards.ts",
   "21": "014_teacher_attendance_note.sql",
   "22": "Analisis spreadsheet presensi",
   "23": "015_lesson_history_source.sql",
   "24": "Brief sistem — RJI Smart TPQ",
   "25": "restore-test.sh",
+  "26": "history-import.ts",
   "27": "backup.sh",
   "28": "rapor/[id]/+page.svelte",
   "29": "Rencana implementasi — frontend lebih dahulu",
@@ -40,5 +41,6 @@
   "39": "018_student_temporary_identifier.sql",
   "40": "Panduan manual deployment VPS 1",
   "41": "check-dashboard-ui.mjs",
-  "42": "Proposal UI/UX dashboard /akses"
+  "42": "Proposal UI/UX dashboard /akses",
+  "43": "VALIDASI-CHROME-CI.md"
 }

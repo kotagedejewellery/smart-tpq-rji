@@ -1,30 +1,23 @@
 // Browser regression check using installed Chrome and Node's built-in CDP transport.
 // Run with LOGIN_TEST_URL=http://127.0.0.1:5174 and CHROME_PATH if needed.
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { mkdtemp, readFile, mkdir, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { startChrome } from './chrome-startup.mjs';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 const origin = process.env.LOGIN_TEST_URL || 'http://127.0.0.1:5174';
 assert.ok(['127.0.0.1', 'localhost'].includes(new URL(origin).hostname), 'Use a local test server.');
 const output = resolve(process.env.LOGIN_TEST_OUTPUT || '../.impeccable/review');
 await mkdir(output, { recursive: true });
-const profile = await mkdtemp(join(tmpdir(), 'tpq-login-check-'));
-const chrome = spawn(process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', [
-  '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run',
-  '--no-default-browser-check', '--disable-background-networking', 'about:blank'
-], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
-chrome.stderr.on('data', data => { if (process.env.LOGIN_TEST_DEBUG) process.stderr.write(data); });
 const pause = ms => new Promise(r => setTimeout(r, ms));
 async function until(fn, description) {
   for (let n = 0; n < 100; n++) { if (await fn()) return; await pause(100); }
   throw Error(`Timed out: ${description}`);
 }
-let socket;
+let socket, chrome;
 try {
   let port;
-  await until(async () => { try { port = (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]; return !!port; } catch { return false; } }, 'Chrome startup');
+  ({ chrome, port } = await startChrome());
   const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
   socket = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
   await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
@@ -289,5 +282,5 @@ try {
   await send('Browser.close');
 } finally {
   socket?.close();
-  chrome.kill();
+  chrome?.kill();
 }

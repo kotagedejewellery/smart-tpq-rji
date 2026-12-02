@@ -69,11 +69,15 @@ jobs:
       - run: npm run build
       - name: Verify login and dashboard UI in Chrome
         env:
+          # Synthetic localhost pages only, on the ephemeral GitHub-hosted runner.
+          CHROME_NO_SANDBOX: '1'
           LOGIN_TEST_URL: http://127.0.0.1:4173
           LOGIN_TEST_OUTPUT: ${{ runner.temp }}/login-ui-evidence
         run: |
           set -euo pipefail
           export CHROME_PATH="$(command -v google-chrome)"
+          "$CHROME_PATH" --version
+          node --test scripts/check-chrome-startup.mjs
           ORIGIN="$LOGIN_TEST_URL" HOST=127.0.0.1 PORT=4173 node build/index.js > "$RUNNER_TEMP/login-ui-server.log" 2>&1 &
           login_server_pid=$!
           trap 'kill "$login_server_pid" 2>/dev/null || true' EXIT

@@ -1,17 +1,17 @@
 # Graph Report - tpq-rji  (2026-12-02)
 
 ## Corpus Check
-- 144 files · ~128,781 words
+- 147 files · ~129,621 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 9 file(s) not represented in the graph (top: (none) 5, .example 3, .css 1)
 
 ## Summary
-- 597 nodes · 1437 edges · 42 communities (28 shown, 14 thin omitted)
+- 603 nodes · 1452 edges · 44 communities (29 shown, 15 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 3 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `515cdf52`
+- Built from commit: `5e8a0663`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,7 +21,7 @@
 - PRD — RJI Smart TPQ
 - "user"
 - package.json
-- requiredText
+- MasterError
 - tsconfig.json
 - sv
 - +layout.svelte
@@ -32,10 +32,11 @@
 - PRODUCT.md
 - progress/export/+server.ts
 - master.ts
-- MasterError
+- report-cards.ts
 - Analisis spreadsheet presensi
 - Brief sistem — RJI Smart TPQ
 - restore-test.sh
+- history-import.ts
 - backup.sh
 - Rencana implementasi — frontend lebih dahulu
 - Analisis status implementasi RJI Smart TPQ
@@ -49,6 +50,7 @@
 - Panduan manual deployment VPS 1
 - check-dashboard-ui.mjs
 - Proposal UI/UX dashboard /akses
+- VALIDASI-CHROME-CI.md
 
 ## God Nodes (most connected - your core abstractions)
 1. `MasterError` - 81 edges
@@ -77,7 +79,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (42 total, 14 thin omitted)
+## Communities (44 total, 15 thin omitted)
 
 ### Community 0 - "Instruksi Agen — Default Lintas Proyek"
 Cohesion: 0.18
@@ -95,9 +97,9 @@ Nodes (41): "account", account_userId_idx, "session", session_userId_idx, "user"
 Cohesion: 0.04
 Nodes (44): dependencies, better-auth, exceljs, @lucide/svelte, pg, postgres, devDependencies, svelte (+36 more)
 
-### Community 6 - "requiredText"
-Cohesion: 0.08
-Nodes (51): checkArchive(), inflate, months, readHistoryWorkbook(), statuses, studentHistoryImport(), classReport(), classReportExport() (+43 more)
+### Community 6 - "MasterError"
+Cohesion: 0.10
+Nodes (51): createAccount(), linkAccess(), listAccessLinks(), resetAccountPassword(), setAccountEnabled(), unlinkAccess(), lessonCorrectionDetail(), listAudit() (+43 more)
 
 ### Community 7 - "tsconfig.json"
 Cohesion: 0.29
@@ -116,8 +118,8 @@ Cohesion: 0.07
 Nodes (4): busy(), signIn(), validateEmail(), Temuan sebelum perubahan
 
 ### Community 13 - "pg"
-Cohesion: 0.08
-Nodes (36): email, entered, lines, muted, name, [nameArg, emailArg], pool, App (+28 more)
+Cohesion: 0.09
+Nodes (22): email, entered, lines, muted, name, [nameArg, emailArg], pool, App (+14 more)
 
 ### Community 14 - "access.test.ts"
 Cohesion: 0.46
@@ -128,16 +130,16 @@ Cohesion: 0.10
 Nodes (19): Arah layout yang diusulkan, Batas implementasi, Feedback dan interaksi, Kriteria penerimaan, Proposal peningkatan UI/UX login — RJI Smart TPQ, Status alat dan keputusan terbuka, Tujuan dan pengguna, Batas dan kendala (+11 more)
 
 ### Community 18 - "progress/export/+server.ts"
-Cohesion: 0.15
-Nodes (14): students, monthlyProgress(), months, matchesReportPeriod(), parseStudentCsv(), summarizeAttendance(), toCsv(), studentProgressExport() (+6 more)
+Cohesion: 0.16
+Nodes (12): students, monthlyProgress(), months, matchesReportPeriod(), parseStudentCsv(), summarizeAttendance(), toCsv(), ExportRow (+4 more)
 
 ### Community 19 - "master.ts"
-Cohesion: 0.11
-Nodes (30): db, listClasses(), masterInput(), masterResponse(), url, listPeriods(), DELETE(), POST() (+22 more)
+Cohesion: 0.12
+Nodes (30): db, listClasses(), masterInput(), masterResponse(), listPeriods(), DELETE(), POST(), POST() (+22 more)
 
-### Community 20 - "MasterError"
-Cohesion: 0.23
-Nodes (22): calculateReport(), componentGrade(), gradeForTenths(), parseReportScores(), reportComponents, authorizeClass(), MasterError, approveReportCard() (+14 more)
+### Community 20 - "report-cards.ts"
+Cohesion: 0.22
+Nodes (22): calculateReport(), componentGrade(), gradeForTenths(), parseReportScores(), reportComponents, authorizeClass(), approveReportCard(), audit() (+14 more)
 
 ### Community 22 - "Analisis spreadsheet presensi"
 Cohesion: 0.22
@@ -146,6 +148,10 @@ Nodes (9): Analisis salinan presensi guru, Analisis spreadsheet presensi, Anomal
 ### Community 24 - "Brief sistem — RJI Smart TPQ"
 Cohesion: 0.29
 Nodes (7): Alur kerja inti, Brief sistem — RJI Smart TPQ, Cakupan utama, Ringkasan, Teknologi dan status, Tujuan dan pengguna, Usulan ukuran keberhasilan
+
+### Community 26 - "history-import.ts"
+Cohesion: 0.16
+Nodes (14): checkArchive(), inflate, months, readHistoryWorkbook(), statuses, days, monthNumbers, teacherHistoryImport() (+6 more)
 
 ### Community 29 - "Rencana implementasi — frontend lebih dahulu"
 Cohesion: 0.33
@@ -184,32 +190,32 @@ Cohesion: 0.25
 Nodes (7): 1. Unggah source dari komputer Windows, 2. Periksa VPS secara manual, 3. Siapkan akses VPS ke repository, 4. Siapkan database dan migrasi, 5. Hubungkan GitHub Actions ke VPS, 6. Jalankan dan periksa deployment, Panduan manual deployment VPS 1
 
 ### Community 41 - "check-dashboard-ui.mjs"
-Cohesion: 0.10
-Nodes (19): checkCancelledNavigation(), chrome, login(), output, pause(), until(), chrome, output (+11 more)
+Cohesion: 0.11
+Nodes (22): checkCancelledNavigation(), login(), output, pause(), until(), output, pause(), until() (+14 more)
 
 ### Community 42 - "Proposal UI/UX dashboard /akses"
 Cohesion: 0.10
 Nodes (18): Analisis dashboard `/akses`, Batas pemeriksaan, Kontrak yang harus dipertahankan, Temuan yang terbukti dari source, Alat dan batas analisis, Implementasi dan risiko, Keadaan kosong dan feedback, Komposisi yang diusulkan (+10 more)
 
 ## Knowledge Gaps
-- **186 isolated node(s):** `name`, `version`, `private`, `type`, `#lib` (+181 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 246 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **14 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **185 isolated node(s):** `name`, `version`, `private`, `type`, `#lib` (+180 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 248 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `classReport()` connect `requiredText` to `master.ts`, `MasterError`, `akses/+page.svelte`?**
-  _High betweenness centrality (0.284) - this node is a cross-community bridge._
+- **Why does `classReport()` connect `MasterError` to `master.ts`, `report-cards.ts`, `akses/+page.svelte`?**
+  _High betweenness centrality (0.282) - this node is a cross-community bridge._
 - **Why does `Proposal peningkatan UI/UX login — RJI Smart TPQ` connect `PRODUCT.md` to `akses/+page.svelte`?**
-  _High betweenness centrality (0.250) - this node is a cross-community bridge._
+  _High betweenness centrality (0.248) - this node is a cross-community bridge._
 - **What connects `name`, `version`, `private` to the rest of the system?**
-  _186 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _185 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `PRD — RJI Smart TPQ` be split into smaller, more focused modules?**
   _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._
 - **Should `"user"` be split into smaller, more focused modules?**
   _Cohesion score 0.06219426974143955 - nodes in this community are weakly interconnected._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.044444444444444446 - nodes in this community are weakly interconnected._
-- **Should `requiredText` be split into smaller, more focused modules?**
-  _Cohesion score 0.08111888111888112 - nodes in this community are weakly interconnected._
+- **Should `MasterError` be split into smaller, more focused modules?**
+  _Cohesion score 0.10192307692307692 - nodes in this community are weakly interconnected._
