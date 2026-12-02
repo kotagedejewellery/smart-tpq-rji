@@ -1,6 +1,6 @@
 # RJI Smart TPQ
 
-Sistem pemantauan pembelajaran dan rapor berbasis SvelteKit, TypeScript, PostgreSQL dan Docker. Halaman `/` mengarahkan ke aplikasi yang terhubung ke database melalui `/akses`; halaman `/demo` menyediakan demonstrasi dengan data sintetis. Akun admin, guru dan wali memiliki akses sesuai penugasan masing-masing.
+Sistem pemantauan pembelajaran dan rapor berbasis SvelteKit, TypeScript, PostgreSQL dan Docker. Halaman `/` mengarahkan ke aplikasi yang terhubung ke database melalui `/akses`; halaman `/demo` menyediakan demonstrasi dengan data sintetis hanya saat pengembangan; pada build produksi aksesnya dialihkan ke login. Akun admin, guru dan wali memiliki akses sesuai penugasan masing-masing.
 
 Fungsi yang tersedia meliputi data kelas dan santri, penugasan guru serta wali, pembelajaran dan presensi, laporan dan ekspor, presensi guru, rapor dengan pengesahan dan riwayat versi, serta audit. Rapor memakai 17 komponen berbobot sama, rata-rata satu desimal, dan predikat A ≥86, B ≥71, C ≥60, D <60. Kehadiran dihitung terpisah dan mencakup seluruh kelas santri dalam periode tersebut.
 
