@@ -23,18 +23,28 @@ Judul final adalah “Selamat datang kembali”; pesan kredensial mempertahankan
 | `npm.cmd test` | 30 tes lulus, 26 dilewati; 11 file lulus, 14 dilewati. Tes yang dilewati bukan bukti keberhasilan. |
 | Impeccable `detect --json` pada login | Hasil `[]`; tidak ada temuan mekanis pada target. |
 | Chrome lokal, lebar 320/390/768/1366/1920 px | Assertion tidak ada overflow horizontal dan kontrol muat/lengkap secara horizontal lulus; screenshot dibuat. |
-| CSS zoom 200% dan viewport pendek | Pemeriksaan reflow/overflow lulus. Ini CSS zoom, belum browser-toolbar zoom atau keyboard perangkat nyata. |
+| CSS zoom 200% | Pemeriksaan reflow/overflow lulus. Ini CSS zoom, belum browser-toolbar zoom. |
+| Viewport pendek 390 × 400 px | Email, sandi, toggle, submit, dan bantuan digulir satu per satu; hit-test memastikan terlihat/tidak tertutup dan fokus diperiksa. Lulus, tanpa keyboard perangkat nyata. |
 | Tab, Shift+Tab, Enter, toggle sandi | Urutan fokus, fokus terlihat pada kontrol yang diperiksa, toggle lewat keyboard, dan submit Enter lulus. |
 | Input kosong/format email, Caps Lock | Pesan lokal, fokus bidang invalid pertama, tanpa request pada input invalid, serta indikator Caps Lock sintetis lulus. |
 | Pending dan submit ganda | `aria-busy`, tombol disabled, dan hanya satu request untuk submit berulang lulus. |
 | Respons 401/429/503/jaringan gagal | Pesan sesuai keadaan, sandi sintetis tetap tersedia, dan tombol dapat dicoba kembali; seluruh respons diintersep. |
-| Berhasil | Respons sukses simulasi memicu request `/akses` dan mengosongkan sandi; sesi nyata tidak dibuat. |
+| Sesi ditolak setelah respons sukses | Redirect kembali ke `/login` pada URL yang sama memulihkan formulir editable, mempertahankan email, mengosongkan sandi, menampilkan pesan sesi dan tombol masuk. Percobaan ulang mengirim request baru. |
+| Berhasil setelah mencoba ulang | `/akses` benar-benar dirender dengan `.access-shell`, pengguna sintetis “Wali Uji”, dan heading “Ringkasan pembelajaran”; formulir login tidak tersisa. Semua data/API diintersep, tanpa sesi atau database nyata. |
 | Autofill dan bantuan | Atribut `username`/`current-password` dan URL bantuan sesuai; tidak menguji password manager atau ketersediaan website tujuan. |
-| Kontras dan reduced motion | Teks elemen terpilih memenuhi rasio 4,5:1 dari computed style; animasi spinner berhenti saat preferensi reduced motion aktif. Bukan audit seluruh state/kontrol. |
+| Kontras dan reduced motion | 60 sampel computed style termasuk pengulangan memenuhi ambang 4,5:1 untuk teks dan 3:1 untuk batas, fokus, dan ikon terpilih. Nilai terendah masing-masing 4,87:1 dan 3,14:1. Spinner berhenti saat reduced motion aktif. Bukan audit aksesibilitas lengkap. |
+| Browser pada build produksi lokal | Skrip lulus pada server pengembangan dan hasil build di `127.0.0.1:4173`. |
+| Workflow CI | Blok shell pemeriksaan browser lulus `bash -n`; runner GitHub belum dijalankan karena perubahan belum dipush. |
 
-Skrip: [check-login-ui.mjs](../app/scripts/check-login-ui.mjs). Bukti screenshot lokal: `.impeccable/review/small.png`, `mobile.png`, `tablet.png`, `desktop.png`, `user-1920.png`, `zoom.png`, dan `error.png`. Batas capture diperbaiki agar mencakup seluruh viewport, kemudian seluruh screenshot diambil ulang.
+Skrip: [check-login-ui.mjs](../app/scripts/check-login-ui.mjs). Bukti lokal di `.impeccable/review/`: `small.png`, `mobile.png`, `tablet.png`, `desktop.png`, `user-1920.png`, `zoom.png`, `error.png`, `invalid.png`, `session-rejected.png`, `short-viewport.png`, `success-destination.png`, serta pengukuran `contrast.json`. Batas capture diperbaiki agar mencakup seluruh viewport, kemudian screenshot diambil ulang.
 
-Review visual independen memberikan disposition **ship**: komposisi desktop, satu kolom mobile/tablet, hierarki, identitas, feedback, dan bantuan sesuai proposal; tidak ada perbaikan material tersisa dalam cakupan visual yang diperiksa. Review kode Standards dan Spec tidak menemukan masalah implementasi material; batas pengujian pemulihan navigasi tetap dicatat di bawah.
+Sampel kontras mencakup label, heading, isi, input, ikon, tombol, footer, placeholder, dan batas input; hover tombol/toggle/input/tautan; fokus keyboard email/sandi/toggle/submit/tautan; teks/batas invalid; Caps Lock; loading beserta input readonly dan toggle dengan latar input aktual; serta teks/ikon error 401, 429, 503, dan jaringan. Cakupan ini terbatas pada elemen dan state yang diukur.
+
+Regresi redirect sesi semula gagal dengan `Session rejection must unlock login: true !== false`. Perbaikan memakai `afterNavigate` untuk menghapus status `signedIn` ketika kembali ke `/login` dan menampilkan pesan sesi. Tes yang sama kemudian lulus pada pengembangan dan build produksi lokal. Ini membuktikan pemulihan redirect sesi, bukan cabang exception `goto`.
+
+Review visual sebelumnya memberikan disposition **ship** untuk komposisi desktop/mobile/tablet, hierarki, identitas, feedback, dan bantuan. Review visual bukti terbaru juga memberikan **ship** setelah memeriksa enam screenshot dan seluruh 60 catatan kontras; tidak ada perbaikan visual material atau pengambilan ulang yang diperlukan. Review kode Standards dan Spec terakhir menghasilkan nol temuan.
+
+[Workflow deploy](../.github/workflows/deploy.yml) kini menjalankan pemeriksaan browser setelah build dalam job pemeriksaan yang menjadi prasyarat deploy. Workflow memakai Chrome yang tersedia, menghidupkan hasil build, menyimpan screenshot/pengukuran kontras/log server dengan `if: always()`, dan menghentikan proses server lewat trap. Pemeriksaan sintaks lokal tidak membuktikan eksekusi runner atau deployment.
 
 ## Menjalankan ulang
 
@@ -53,10 +63,21 @@ node scripts/check-login-ui.mjs
 
 Skrip menggunakan Chrome terpasang; sesuaikan `CHROME_PATH` bila lokasinya berbeda. Respons autentikasi dan tujuan diintersep agar pemeriksaan UI tidak menggunakan akun/database operasional.
 
+Untuk mengulang terhadap build produksi, setelah build jalankan dari `app` pada terminal pertama:
+
+```powershell
+$env:ORIGIN = 'http://127.0.0.1:4173'
+$env:HOST = '127.0.0.1'
+$env:PORT = '4173'
+node build/index.js
+```
+
+Pada terminal kedua, jalankan skrip yang sama dengan `$env:LOGIN_TEST_URL = 'http://127.0.0.1:4173'`.
+
 ## Batas dan kendala
 
 `agent-browser --version` tidak tersedia. Chrome awalnya gagal pada GPU sandbox dalam lingkungan tool terbatas, lalu berhasil dijalankan di luar sandbox tool. Hasil di atas adalah pemeriksaan Chrome lokal, bukan keberhasilan Agent Browser.
 
 `graphify update .` berhasil memperbarui peta kode; lima file Svelte termasuk login diperingatkan mungkin diekstrak sebagian. Graphify menyatakan perubahan dokumen/gambar memerlukan pembaruan semantik terpisah; keberhasilan peta kode tidak dianggap verifikasi semantik dokumen.
 
-Belum diuji: autentikasi/database/sesi nyata, perangkat mobile dan keyboard layar nyata, pembaca layar/teknologi bantu, password manager nyata, browser-toolbar zoom, serta pemulihan ketika navigasi `/akses` ditolak. Implementasi memiliki pesan pemulihan dan tautan “Buka halaman utama”, tetapi cabang penolakan navigasi belum dibuktikan oleh tes browser. Hasil ini bukan sertifikasi aksesibilitas atau pernyataan kesiapan produksi; perubahan belum dideploy.
+Belum diuji: autentikasi/database/sesi nyata, perangkat mobile dan keyboard layar nyata, pembaca layar/teknologi bantu, password manager nyata, browser-toolbar zoom, serta pemulihan ketika `goto('/akses')` melempar exception. Implementasi memiliki pesan pemulihan dan tautan “Buka halaman utama” untuk exception tersebut; tes browser membuktikan pemulihan redirect sesi, bukan cabang exception itu. Runner GitHub belum dijalankan dan perubahan belum dipush atau dideploy. Hasil ini bukan sertifikasi aksesibilitas atau pernyataan kesiapan produksi.

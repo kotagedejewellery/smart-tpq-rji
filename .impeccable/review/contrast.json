@@ -1,0 +1,422 @@
+[
+  {
+    "state": "normal",
+    "selector": ".login-story h2",
+    "property": "color",
+    "ratio": 11.93,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": ".login-story p",
+    "property": "color",
+    "ratio": 8.06,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": ".login-identity strong",
+    "property": "color",
+    "ratio": 11.93,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": ".login-identity span",
+    "property": "color",
+    "ratio": 8.06,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": ".login-intro-footer span",
+    "property": "color",
+    "ratio": 8.11,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": ".login-intro-footer p",
+    "property": "color",
+    "ratio": 8.06,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": "#login-title",
+    "property": "color",
+    "ratio": 12.67,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": ".login-description",
+    "property": "color",
+    "ratio": 6.16,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": ".login-field label",
+    "property": "color",
+    "ratio": 13.96,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": ".login-support h2",
+    "property": "color",
+    "ratio": 12.44,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": ".login-support p",
+    "property": "color",
+    "ratio": 6.16,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": ".login-support a",
+    "property": "color",
+    "ratio": 8.16,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": ".login-submit",
+    "property": "color",
+    "ratio": 8.16,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": ".login-reveal",
+    "property": "color",
+    "ratio": 6.16,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": ".login-footer",
+    "property": "color",
+    "ratio": 5.71,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": "#email",
+    "property": "color",
+    "ratio": 13.96,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": "#password",
+    "property": "color",
+    "ratio": 13.96,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": "#email",
+    "property": "borderTopColor",
+    "ratio": 3.14,
+    "minimum": 3
+  },
+  {
+    "state": "placeholder",
+    "selector": "#email",
+    "property": "color",
+    "ratio": 4.87,
+    "minimum": 4.5
+  },
+  {
+    "state": "normal",
+    "selector": "#password",
+    "property": "borderTopColor",
+    "ratio": 3.14,
+    "minimum": 3
+  },
+  {
+    "state": "placeholder",
+    "selector": "#password",
+    "property": "color",
+    "ratio": 4.87,
+    "minimum": 4.5
+  },
+  {
+    "state": "hover",
+    "selector": ".login-submit",
+    "property": "color",
+    "ratio": 11.93,
+    "minimum": 4.5
+  },
+  {
+    "state": "hover",
+    "selector": ".login-reveal",
+    "property": "color",
+    "ratio": 7.1,
+    "minimum": 4.5
+  },
+  {
+    "state": "hover",
+    "selector": "#email",
+    "property": "borderTopColor",
+    "ratio": 8.16,
+    "minimum": 3
+  },
+  {
+    "state": "hover",
+    "selector": "#password",
+    "property": "borderTopColor",
+    "ratio": 8.16,
+    "minimum": 3
+  },
+  {
+    "state": "hover",
+    "selector": ".login-support a",
+    "property": "color",
+    "ratio": 8.16,
+    "minimum": 4.5
+  },
+  {
+    "state": "invalid",
+    "selector": "#email",
+    "property": "borderTopColor",
+    "ratio": 6.37,
+    "minimum": 3
+  },
+  {
+    "state": "invalid",
+    "selector": "#password",
+    "property": "borderTopColor",
+    "ratio": 6.37,
+    "minimum": 3
+  },
+  {
+    "state": "invalid",
+    "selector": "#email-error",
+    "property": "color",
+    "ratio": 7.64,
+    "minimum": 4.5
+  },
+  {
+    "state": "invalid",
+    "selector": "#password-error",
+    "property": "color",
+    "ratio": 7.64,
+    "minimum": 4.5
+  },
+  {
+    "state": "keyboard-focus",
+    "selector": "#email",
+    "property": "outlineColor",
+    "ratio": 8.16,
+    "minimum": 3
+  },
+  {
+    "state": "caps-lock",
+    "selector": "#caps-lock",
+    "property": "color",
+    "ratio": 7.23,
+    "minimum": 4.5
+  },
+  {
+    "state": "keyboard-focus",
+    "selector": "#password",
+    "property": "outlineColor",
+    "ratio": 8.16,
+    "minimum": 3
+  },
+  {
+    "state": "keyboard-focus",
+    "selector": ".login-reveal",
+    "property": "outlineColor",
+    "ratio": 3.57,
+    "minimum": 3
+  },
+  {
+    "state": "keyboard-focus",
+    "selector": ".login-submit",
+    "property": "outlineColor",
+    "ratio": 3.57,
+    "minimum": 3
+  },
+  {
+    "state": "keyboard-focus",
+    "selector": ".login-support a",
+    "property": "outlineColor",
+    "ratio": 3.57,
+    "minimum": 3
+  },
+  {
+    "state": "loading-disabled",
+    "selector": ".login-submit",
+    "property": "color",
+    "ratio": 6.14,
+    "minimum": 4.5
+  },
+  {
+    "state": "loading-readonly",
+    "selector": "#email",
+    "property": "color",
+    "ratio": 12.82,
+    "minimum": 4.5
+  },
+  {
+    "state": "loading-readonly",
+    "selector": "#password",
+    "property": "color",
+    "ratio": 12.82,
+    "minimum": 4.5
+  },
+  {
+    "state": "loading",
+    "selector": ".login-reveal",
+    "property": "color",
+    "ratio": 5.66,
+    "minimum": 4.5
+  },
+  {
+    "state": "error-401",
+    "selector": ".login-feedback p",
+    "property": "color",
+    "ratio": 8.19,
+    "minimum": 4.5
+  },
+  {
+    "state": "error-401",
+    "selector": ".login-feedback svg",
+    "property": "color",
+    "ratio": 8.19,
+    "minimum": 3
+  },
+  {
+    "state": "loading-disabled",
+    "selector": ".login-submit",
+    "property": "color",
+    "ratio": 6.14,
+    "minimum": 4.5
+  },
+  {
+    "state": "loading-readonly",
+    "selector": "#email",
+    "property": "color",
+    "ratio": 12.82,
+    "minimum": 4.5
+  },
+  {
+    "state": "loading-readonly",
+    "selector": "#password",
+    "property": "color",
+    "ratio": 12.82,
+    "minimum": 4.5
+  },
+  {
+    "state": "loading",
+    "selector": ".login-reveal",
+    "property": "color",
+    "ratio": 5.66,
+    "minimum": 4.5
+  },
+  {
+    "state": "error-429",
+    "selector": ".login-feedback p",
+    "property": "color",
+    "ratio": 8.19,
+    "minimum": 4.5
+  },
+  {
+    "state": "error-429",
+    "selector": ".login-feedback svg",
+    "property": "color",
+    "ratio": 8.19,
+    "minimum": 3
+  },
+  {
+    "state": "loading-disabled",
+    "selector": ".login-submit",
+    "property": "color",
+    "ratio": 6.14,
+    "minimum": 4.5
+  },
+  {
+    "state": "loading-readonly",
+    "selector": "#email",
+    "property": "color",
+    "ratio": 12.82,
+    "minimum": 4.5
+  },
+  {
+    "state": "loading-readonly",
+    "selector": "#password",
+    "property": "color",
+    "ratio": 12.82,
+    "minimum": 4.5
+  },
+  {
+    "state": "loading",
+    "selector": ".login-reveal",
+    "property": "color",
+    "ratio": 5.66,
+    "minimum": 4.5
+  },
+  {
+    "state": "error-503",
+    "selector": ".login-feedback p",
+    "property": "color",
+    "ratio": 8.19,
+    "minimum": 4.5
+  },
+  {
+    "state": "error-503",
+    "selector": ".login-feedback svg",
+    "property": "color",
+    "ratio": 8.19,
+    "minimum": 3
+  },
+  {
+    "state": "loading-disabled",
+    "selector": ".login-submit",
+    "property": "color",
+    "ratio": 6.14,
+    "minimum": 4.5
+  },
+  {
+    "state": "loading-readonly",
+    "selector": "#email",
+    "property": "color",
+    "ratio": 12.82,
+    "minimum": 4.5
+  },
+  {
+    "state": "loading-readonly",
+    "selector": "#password",
+    "property": "color",
+    "ratio": 12.82,
+    "minimum": 4.5
+  },
+  {
+    "state": "loading",
+    "selector": ".login-reveal",
+    "property": "color",
+    "ratio": 5.66,
+    "minimum": 4.5
+  },
+  {
+    "state": "error-0",
+    "selector": ".login-feedback p",
+    "property": "color",
+    "ratio": 8.19,
+    "minimum": 4.5
+  },
+  {
+    "state": "error-0",
+    "selector": ".login-feedback svg",
+    "property": "color",
+    "ratio": 8.19,
+    "minimum": 3
+  }
+]

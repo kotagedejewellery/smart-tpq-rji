@@ -67,6 +67,31 @@ jobs:
           ORIGIN: http://localhost:3000
         run: npx vitest run src/lib/server/bootstrap.integration.test.ts --maxWorkers=1
       - run: npm run build
+      - name: Verify login UI in Chrome
+        env:
+          LOGIN_TEST_URL: http://127.0.0.1:4173
+          LOGIN_TEST_OUTPUT: ${{ runner.temp }}/login-ui-evidence
+        run: |
+          set -euo pipefail
+          export CHROME_PATH="$(command -v google-chrome)"
+          ORIGIN="$LOGIN_TEST_URL" HOST=127.0.0.1 PORT=4173 node build/index.js > "$RUNNER_TEMP/login-ui-server.log" 2>&1 &
+          login_server_pid=$!
+          trap 'kill "$login_server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent "$LOGIN_TEST_URL/login" > /dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent "$LOGIN_TEST_URL/login" > /dev/null
+          node scripts/check-login-ui.mjs
+      - name: Save login UI evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: login-ui-evidence
+          path: |
+            ${{ runner.temp }}/login-ui-evidence
+            ${{ runner.temp }}/login-ui-server.log
+          if-no-files-found: ignore
       - name: Validate production Compose
         working-directory: .
         env:

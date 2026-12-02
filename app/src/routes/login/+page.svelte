@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { goto } from '$app/navigation';
+  import { afterNavigate, goto } from '$app/navigation';
   import { onMount } from 'svelte';
   import BookOpen from '@lucide/svelte/icons/book-open';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
@@ -23,6 +23,12 @@
   let passwordInput: HTMLInputElement;
   const passwordError = $derived(passwordTouched && !password ? 'Masukkan kata sandi.' : '');
   onMount(() => { ready = true; });
+  afterNavigate(({ to }) => {
+    if (signedIn && to?.url.pathname === '/login') {
+      signedIn = false;
+      message = 'Sesi masuk belum dapat digunakan. Silakan masuk kembali.';
+    }
+  });
   function validateEmail() {
     emailTouched = true;
     emailError = !emailInput.value.trim() ? 'Masukkan alamat email.'

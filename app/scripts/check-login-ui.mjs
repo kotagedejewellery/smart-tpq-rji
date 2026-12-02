@@ -32,10 +32,11 @@ try {
   const pending = new Map();
   const send = (method, params = {}) => new Promise((resolve, reject) => {
     const requestId = ++id;
-    pending.set(requestId, { resolve, reject });
+    pending.set(requestId, { resolve, reject, method });
     socket.send(JSON.stringify({ id: requestId, method, params }));
   });
   let responseStatus = 401, requests = 0, destinationRequested = false, passwordCleared = false;
+  let acceptSession = false;
   const failures = [];
   socket.onmessage = async ({ data }) => {
     const event = JSON.parse(data);
@@ -51,25 +52,62 @@ try {
           if (responseStatus === 0) await send('Fetch.failRequest', { requestId, errorReason: 'InternetDisconnected' });
           else await send('Fetch.fulfillRequest', { requestId, responseCode: responseStatus,
             responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from('{}').toString('base64') });
-        } else {
+        } else if (new URL(request.url).pathname.startsWith('/akses')) {
           destinationRequested = true;
           passwordCleared = await evaluate('document.querySelector("#password")?.value === ""');
           // Isolate the login UI from the database and authenticated destination.
           await send('Fetch.fulfillRequest', { requestId, responseCode: 200,
             responseHeaders: [{ name: 'Content-Type', value: 'application/json' }],
-            body: Buffer.from(JSON.stringify({ type: 'redirect', location: '/login?login-ui-test=success' })).toString('base64') });
+            body: Buffer.from(JSON.stringify(acceptSession
+              ? { type: 'data', nodes: [null, { type: 'data', data: [{ id: 1, name: 2, role: 3 }, 'ui-test', 'Wali Uji', 'wali'], uses: {} }] }
+              : { type: 'redirect', location: '/login' }) + '\n').toString('base64') });
+        } else {
+          const path = new URL(request.url).pathname;
+          const body = path === '/api/dashboard'
+            ? { sessions: 0, records: 0, hadir: 0, izin: 0, sakit: 0, alpa: 0, lancar: 0, attendancePercent: null, fluencyPercent: null, trend: [], classes: [], hasMore: false }
+            : [];
+          if (!['/api/dashboard', '/api/classes', '/api/students', '/api/periods'].includes(path)) failures.push(`Unexpected API request: ${path}`);
+          await send('Fetch.fulfillRequest', { requestId, responseCode: 200,
+            responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(JSON.stringify(body)).toString('base64') });
         }
       } catch (error) { failures.push(error.message); }
     }
   };
-  socket.onclose = event => { for (const task of pending.values()) task.reject(Error(`Chrome connection closed: ${event.code} ${event.reason}`)); pending.clear(); };
+  socket.onclose = event => {
+    for (const task of pending.values()) {
+      if (task.method === 'Browser.close') task.resolve();
+      else task.reject(Error(`Chrome connection closed: ${event.code} ${event.reason}`));
+    }
+    pending.clear();
+  };
   const evaluate = async expression => {
     const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
     if (result.exceptionDetails) throw Error(result.exceptionDetails.text);
     return result.result.value;
   };
+  const contrast = (a,b) => {
+    const luminance = color => { const rgb=color.match(/\d+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}); return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722; };
+    const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+  };
+  const measurements = [];
+  async function checkContrast(state, selector, property = 'color', minimum = 4.5, pseudo = null) {
+    const colors = await evaluate(`(() => {
+      const el=document.querySelector(${JSON.stringify(selector)}),style=getComputedStyle(el,${JSON.stringify(pseudo)});
+      let p=${property === 'outlineColor' ? 'el.parentElement' : 'el'};
+      if(el.matches('.login-reveal') && (${property === 'outlineColor'} || style.backgroundColor==='rgba(0, 0, 0, 0)')) p=document.querySelector('#password');
+      while(p&&getComputedStyle(p).backgroundColor==='rgba(0, 0, 0, 0)')p=p.parentElement;
+      return [style[${JSON.stringify(property)}],getComputedStyle(p).backgroundColor];
+    })()`);
+    const ratio = contrast(...colors);
+    measurements.push({ state, selector, property, ratio: Number(ratio.toFixed(2)), minimum });
+    assert.ok(ratio >= minimum, `${state} ${selector} ${property} contrast ${ratio.toFixed(2)} < ${minimum}`);
+  }
+  async function hover(selector) {
+    const point = await evaluate(`(() => {const el=document.querySelector(${JSON.stringify(selector)});el.scrollIntoView({block:'center'});const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};})()`);
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', ...point });
+  }
   await send('Page.enable');
-  await send('Fetch.enable', { patterns: [{ urlPattern: '*/api/auth/sign-in/email' }, { urlPattern: '*/akses*' }] });
+  await send('Fetch.enable', { patterns: [{ urlPattern: `${origin}/api/*` }, { urlPattern: `${origin}/akses*` }] });
   const load = async () => {
     await send('Page.navigate', { url: `${origin}/login` });
     await until(() => evaluate('!!document.querySelector("button[type=submit]") && !document.querySelector("button[type=submit]").disabled'), 'hydrated login');
@@ -85,6 +123,28 @@ try {
   };
   await viewport(1366, 900);
   await load();
+  for (const selector of ['.login-story h2','.login-story p','.login-identity strong','.login-identity span','.login-intro-footer span','.login-intro-footer p','#login-title','.login-description','.login-field label','.login-support h2','.login-support p','.login-support a','.login-submit','.login-reveal','.login-footer','#email','#password']) await checkContrast('normal', selector);
+  for (const selector of ['#email','#password']) {
+    await checkContrast('normal', selector, 'borderTopColor', 3);
+    await checkContrast('placeholder', selector, 'color', 4.5, '::placeholder');
+  }
+  const normalButton = await evaluate('getComputedStyle(document.querySelector(".login-submit")).backgroundColor');
+  const normalToggle = await evaluate('getComputedStyle(document.querySelector(".login-reveal")).backgroundColor');
+  await hover('.login-submit');
+  await checkContrast('hover', '.login-submit');
+  assert.notEqual(await evaluate('getComputedStyle(document.querySelector(".login-submit")).backgroundColor'), normalButton, 'Button hover is distinct');
+  await hover('.login-reveal');
+  await checkContrast('hover', '.login-reveal');
+  assert.notEqual(await evaluate('getComputedStyle(document.querySelector(".login-reveal")).backgroundColor'), normalToggle, 'Toggle hover is distinct');
+  await hover('#email');
+  await checkContrast('hover', '#email', 'borderTopColor', 3);
+  await hover('#password');
+  await checkContrast('hover', '#password', 'borderTopColor', 3);
+  const normalUnderline = await evaluate('getComputedStyle(document.querySelector(".login-support a")).textDecorationThickness');
+  await hover('.login-support a');
+  await checkContrast('hover', '.login-support a');
+  assert.notEqual(await evaluate('getComputedStyle(document.querySelector(".login-support a")).textDecorationThickness'), normalUnderline, 'Help hover is distinct');
+  await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 0, y: 0 });
   for (const [width, height, name] of [[320,700,'small'], [390,844,'mobile'], [768,1024,'tablet'], [1366,900,'desktop'], [1920,1080,'user-1920']]) {
     await viewport(width, height); await pause(100);
     assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, `No horizontal overflow at ${width}`);
@@ -98,10 +158,21 @@ try {
   await evaluate('document.documentElement.style.zoom=""');
   await viewport(390, 400);
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true, 'Short viewport fits');
+  for (const selector of ['#email', '#password', '.login-reveal', '.login-submit', '.login-support a']) {
+    await evaluate(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:'center'})`);
+    assert.equal(await evaluate(`(() => { const el=document.querySelector(${JSON.stringify(selector)}),r=el.getBoundingClientRect();return r.top>=0 && r.bottom<=innerHeight && el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)); })()`), true, `Short viewport: ${selector} visible and unobstructed after scroll`);
+    await evaluate(`document.querySelector(${JSON.stringify(selector)}).focus()`);
+    assert.equal(await evaluate(`document.activeElement.matches(${JSON.stringify(selector)})`), true, `Short viewport: ${selector} receives focus`);
+  }
+  await screenshot('short-viewport.png');
   await viewport(1366,900);
   await evaluate('document.querySelector("form").requestSubmit()');
   assert.equal(await evaluate('document.activeElement.id'), 'email');
   assert.equal(await evaluate('!!document.querySelector("#email-error") && !!document.querySelector("#password-error")'), true);
+  for(const selector of ['#email','#password']) await checkContrast('invalid', selector, 'borderTopColor', 3);
+  for(const selector of ['#email-error','#password-error']) await checkContrast('invalid', selector);
+  await checkContrast('keyboard-focus', '#email', 'outlineColor', 3);
+  await screenshot('invalid.png');
   assert.equal(requests, 0, 'Invalid form must not send request');
   const fill = async (email = 'tester@example.test', password = 'synthetic-test-password') => {
     await evaluate(`(() => { const e=document.querySelector('#email'),p=document.querySelector('#password'); e.value=${JSON.stringify(email)};e.dispatchEvent(new Event('input',{bubbles:true}));p.value=${JSON.stringify(password)};p.dispatchEvent(new Event('input',{bubbles:true})); })()`);
@@ -117,13 +188,24 @@ try {
   assert.equal(await evaluate('document.querySelector("#password").type'), 'password');
   await evaluate('document.querySelector("#password").dispatchEvent(new KeyboardEvent("keydown",{key:"A",modifierCapsLock:true,bubbles:true}))');
   assert.equal(await evaluate('!!document.querySelector("#caps-lock")'), true);
+  await checkContrast('caps-lock', '#caps-lock');
   await evaluate('document.querySelector("#email").focus()');
   for (const expected of ['password', 'login-reveal', 'login-submit']) {
     await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
     assert.equal(await evaluate(`document.activeElement.id || document.activeElement.className.split(' ')[0]`), expected);
+    const selector = expected === 'password' ? '#password' : `.${expected}`;
+    assert.notEqual(await evaluate('getComputedStyle(document.activeElement).outlineStyle'), 'none', `Focus visible: ${expected}`);
+    await checkContrast('keyboard-focus', selector, 'outlineColor', 3);
   }
   assert.notEqual(await evaluate('getComputedStyle(document.activeElement).outlineStyle'), 'none');
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+  assert.equal(await evaluate('document.activeElement.matches(".login-support a")'), true);
+  assert.notEqual(await evaluate('getComputedStyle(document.activeElement).outlineStyle'), 'none');
+  await checkContrast('keyboard-focus', '.login-support a', 'outlineColor', 3);
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', modifiers: 8, windowsVirtualKeyCode: 9 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', modifiers: 8, windowsVirtualKeyCode: 9 });
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', modifiers: 8, windowsVirtualKeyCode: 9 });
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', modifiers: 8, windowsVirtualKeyCode: 9 });
   assert.equal(await evaluate('document.activeElement.classList.contains("login-reveal")'), true, 'Shift+Tab reaches password toggle');
@@ -131,12 +213,6 @@ try {
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
   assert.equal(await evaluate('document.querySelector("#password").type'), 'text', 'Keyboard toggle works');
   await evaluate('document.querySelector(".login-reveal").click()');
-  const contrast = (a,b) => {
-    const luminance = color => { const rgb=color.match(/\d+/g).slice(0,3).map(Number).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}); return rgb[0]*.2126+rgb[1]*.7152+rgb[2]*.0722; };
-    const x=luminance(a),y=luminance(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05);
-  };
-  const colors = await evaluate(`['.login-story p','.login-identity span','.login-description','.login-field label','.login-support a','.login-submit'].map(selector=>{const el=document.querySelector(selector);let p=el;while(p&&getComputedStyle(p).backgroundColor==='rgba(0, 0, 0, 0)')p=p.parentElement;return [selector,getComputedStyle(el).color,getComputedStyle(p).backgroundColor]})`);
-  for(const [selector,foreground,background] of colors) assert.ok(contrast(foreground,background)>=4.5, `Text contrast: ${selector}`);
   await evaluate('document.querySelector("#password").focus()');
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' });
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
@@ -147,10 +223,17 @@ try {
     await evaluate('document.querySelector("form").requestSubmit();document.querySelector("form").requestSubmit()');
     assert.equal(await evaluate('document.querySelector("form").getAttribute("aria-busy")'), 'true');
     assert.equal(await evaluate('document.querySelector("button[type=submit]").disabled'), true);
+    await checkContrast('loading-disabled', '.login-submit');
+    await checkContrast('loading-readonly', '#email');
+    await checkContrast('loading-readonly', '#password');
+    await checkContrast('loading', '.login-reveal');
+    assert.notEqual(await evaluate('getComputedStyle(document.querySelector(".login-submit")).backgroundColor'), normalButton, 'Loading button is distinct');
     await until(() => evaluate('!document.querySelector("button[type=submit]").disabled'), `response ${status}`);
     assert.equal(requests, before+1, 'Duplicate submission blocked');
     assert.match(await evaluate('document.querySelector("[role=alert]").textContent'), new RegExp(text));
     assert.equal(await evaluate('document.querySelector("#password").value'), 'synthetic-test-password');
+    await checkContrast(`error-${status}`, '.login-feedback p');
+    await checkContrast(`error-${status}`, '.login-feedback svg', 'color', 3);
   }
   await screenshot('error.png');
   assert.equal(await evaluate('document.querySelector(".login-support a").href'), 'https://riyadhuljannah.id/');
@@ -161,8 +244,26 @@ try {
   await evaluate('document.querySelector("form").requestSubmit()');
   assert.equal(await evaluate('getComputedStyle(document.querySelector(".login-spinner")).animationName'), 'none');
   await until(() => destinationRequested && passwordCleared, 'Successful login clears password and requests /akses');
+  await until(() => evaluate('location.pathname === "/login" && document.querySelector("form")?.getAttribute("aria-busy") === "false"'), 'Session rejection returns to login');
+  assert.equal(await evaluate('document.querySelector("#email").readOnly || document.querySelector("#password").readOnly'), false, 'Session rejection must unlock login');
+  assert.match(await evaluate('document.querySelector("[role=alert]").textContent'), /Sesi masuk belum dapat digunakan/);
+  assert.equal(await evaluate('document.querySelector("#email").value'), 'tester@example.test');
+  assert.equal(await evaluate('document.querySelector("#password").value'), '');
+  assert.equal(await evaluate('document.querySelector("button[type=submit]").disabled'), false);
+  await screenshot('session-rejected.png');
+  acceptSession = true;
+  destinationRequested = false;
+  const beforeRetry = requests;
+  await fill();
+  await evaluate('document.querySelector("form").requestSubmit()');
+  await until(() => evaluate('location.pathname === "/akses" && !!document.querySelector(".access-shell") && document.body.textContent.includes("Wali Uji") && document.body.textContent.includes("Ringkasan pembelajaran")'), 'Retry reaches rendered /akses with simulated session');
+  assert.equal(requests, beforeRetry+1, 'Retry sends a new login request');
+  assert.equal(destinationRequested && passwordCleared, true);
+  assert.equal(await evaluate('!!document.querySelector("#login-title")'), false, 'Login form replaced by destination');
+  await screenshot('success-destination.png');
   assert.deepEqual(failures, []);
-  console.log('PASS: responsive layouts, zoom, validation, keyboard, password visibility, Caps Lock, pending/duplicate, 401/429/503/network, autofill attributes, help link, reduced motion, mocked success destination.');
+  await writeFile(join(output, 'contrast.json'), JSON.stringify(measurements, null, 2));
+  console.log('PASS: responsive layouts, zoom, short-viewport reachability, validation, keyboard, password visibility, Caps Lock, pending/duplicate, 401/429/503/network, autofill attributes, help link, reduced motion, session rejection recovery and successful retry to rendered destination.');
   console.log(`Screenshots: ${output}. Auth responses were intercepted; no account or database was used.`);
   await send('Browser.close');
 } finally {
