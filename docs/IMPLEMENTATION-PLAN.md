@@ -1,5 +1,7 @@
 # Rencana implementasi — frontend lebih dahulu
 
+> Catatan historis: dokumen ini menggambarkan tahap sebelumnya; mode demo telah dihapus dari kode lokal. Lihat status implementasi untuk kondisi terkini.
+
 > Dokumen ini merupakan rencana awal dan beberapa pernyataan status di bawah sudah kedaluwarsa. Untuk implementasi dan pekerjaan yang masih tersisa, gunakan [status implementasi terbaru](STATUS-IMPLEMENTASI.md).
 
 Status: usulan berdasarkan PRD dan permintaan pengguna • 30 November 2026

@@ -1,5 +1,7 @@
 # Analisis status implementasi RJI Smart TPQ
 
+> Catatan historis: dokumen ini menggambarkan tahap sebelumnya; mode demo telah dihapus dari kode lokal. Lihat status implementasi untuk kondisi terkini.
+
 > Dokumen ini adalah snapshot historis. Lihat [status implementasi terbaru](STATUS-IMPLEMENTASI.md) untuk perkembangan berikutnya.
 
 Pemeriksaan source dan dokumentasi pada 30 November 2026. **Tersedia** berarti fungsi ada di kode aplikasi; bukan pernyataan bahwa telah diterima TPQ atau siap produksi. Dokumen ini tidak menjalankan tes ulang atau memeriksa VPS. [PRD](PRD.md) dan [status lama](STATUS-IMPLEMENTASI.md) memuat keterangan yang belum mengikuti sejumlah keputusan dan implementasi terbaru.

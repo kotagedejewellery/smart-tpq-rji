@@ -82,6 +82,11 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('lessons on an isolate
     expect(await dashboardSummary(db, admin, '2025-07-01', cls.id)).toMatchObject({ sessions: 1, records: 2, hadir: 1, alpa: 1, attendancePercent: 50 });
     expect(await dashboardSummary(db, teacher, '2025-07-01', cls.id)).toMatchObject({ records: 2, attendancePercent: 50 });
     expect(await dashboardSummary(db, guardian, '2025-07-01', cls.id)).toMatchObject({ records: 1, hadir: 1, alpa: 0, attendancePercent: 100 });
+    expect((await dashboardSummary(db, teacher, '2025-07-01', cls.id)).trend.slice(0, 2)).toEqual([
+      { week: 1, records: 0, attendancePercent: null, fluencyPercent: null },
+      { week: 2, records: 2, attendancePercent: 50, fluencyPercent: 100 }
+    ]);
+    expect((await dashboardSummary(db, guardian, '2025-07-01', cls.id)).trend[1]).toMatchObject({ records: 1, attendancePercent: 100, fluencyPercent: 100 });
     expect((await dashboardSummary(db, teacher, '2025-07-01')).classes).toEqual([expect.objectContaining({ id: cls.id, records: 2, attendancePercent: 50, fluencyPercent: 100 })]);
     expect((await dashboardSummary(db, guardian, '2025-07-01')).classes).toEqual([]);
     expect((await dashboardSummary(db, teacher, '2025-08-01')).classes).toEqual([expect.objectContaining({ id: cls.id, records: 0, attendancePercent: null, fluencyPercent: null })]);
@@ -91,9 +96,11 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('lessons on an isolate
     expect((await classReport(db, admin, cls.id, '2025-07-01', 'Bulanan', 0)).summary.fluencyPercent).toBe(100);
     await db.query('update lesson_entry set fluency=null where session_id=$1', [lesson.id]);
     expect((await dashboardSummary(db, admin, '2025-07-01', cls.id)).fluencyPercent).toBeNull();
+    expect((await dashboardSummary(db, teacher, '2025-07-01', cls.id)).trend[1].fluencyPercent).toBeNull();
     expect((await classReport(db, admin, cls.id, '2025-07-01', 'Bulanan', 0)).summary.fluencyPercent).toBeNull();
     const otherClass = await createClass(db, admin, { name: `${id}-unassigned` });
     expect((await dashboardSummary(db, teacher, '2025-07-01', otherClass.id)).classes).toEqual([]);
+    expect((await dashboardSummary(db, teacher, '2025-07-01', otherClass.id)).trend.every((item: { records: number; attendancePercent: number | null }) => item.records === 0 && item.attendancePercent === null)).toBe(true);
     await expect(dashboardSummary(db, teacher, '2025-07-01', '', -1)).rejects.toMatchObject({ status: 400 });
     await db.query('update user_role set enabled = false where user_id = $1', [guardian]);
     await expect(dashboardSummary(db, guardian, '2025-07-01')).rejects.toMatchObject({ status: 403 });

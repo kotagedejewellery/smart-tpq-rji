@@ -1,6 +1,6 @@
 ﻿import { describe, expect, it } from 'vitest';
-import { matchesReportPeriod } from './demo';
-describe('demo report period', () => {
+import { matchesReportPeriod } from './operations';
+describe('report period', () => {
   it('uses Monday to Sunday without crossing weeks', () => {
     expect(matchesReportPeriod('2026-11-23', '2026-11-24', 'Pekanan')).toBe(true);
     expect(matchesReportPeriod('2026-11-29', '2026-11-24', 'Pekanan')).toBe(true);

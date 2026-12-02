@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { students, summarizeAttendance, selectDemoStudent, demoStudentHistory } from './demo';
+import { summarizeAttendance } from './operations';
 
-describe('demo attendance summary', () => {
+const students = [
+  { attendance: 'Hadir', fluency: 'Lancar' },
+  { attendance: 'Hadir', fluency: 'Belum lancar' },
+  { attendance: 'Hadir', fluency: 'Lancar' },
+  { attendance: 'Izin', fluency: 'Lancar' },
+  { attendance: 'Hadir', fluency: 'Lancar' },
+  { attendance: 'Hadir', fluency: 'Lancar' }
+];
+
+describe('attendance summary', () => {
   it('excludes present students without a fluency assessment from fluency percentages', () => {
     const missing = { ...students[0], fluency: '' };
     expect(summarizeAttendance([missing]).fluencyPercent).toBeNull();
@@ -24,16 +33,3 @@ describe('demo attendance summary', () => {
   });
 });
 
-describe('demo student scope', () => {
-  it('does not fall back to another class when the assigned class has no students', () => {
-    const otherClass = students.filter(student => student.className === 'Kelas 1B');
-    expect(selectDemoStudent(otherClass, 'Guru / Wali Kelas', 'S-001')).toBeUndefined();
-    expect(selectDemoStudent(students, 'Wali Santri', 'S-005')?.id).toBe('S-001');
-  });
-  it('keeps historical sessions from other classes out of the teacher view', () => {
-    const child = students[4];
-    const sessions = [{ className: 'Kelas 1B', date: '2026-11-24', number: '1', rows: [child] }];
-    expect(demoStudentHistory(sessions, 'Guru / Wali Kelas', child.id)).toEqual([]);
-    expect(demoStudentHistory(sessions, 'Admin', child.id)).toHaveLength(1);
-  });
-});

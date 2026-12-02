@@ -116,6 +116,26 @@ export async function dashboardSummary(db: Pool, actorId: string, date: string, 
   if (!result.rowCount) throw new MasterError(403, 'Akses ditolak.');
   const summary = result.rows[0];
   const recorded = summary.hadir + summary.izin + summary.sakit + summary.alpa;
+  const trendRows = await client.query(`select ((extract(day from l.session_date)::int - 1) / 7 + 1) as week,
+    count(e.student_id)::int as records,
+    count(*) filter (where e.attendance = 'Hadir')::int as hadir,
+    count(*) filter (where e.attendance in ('Hadir', 'Izin', 'Sakit', 'Alpa'))::int as recorded,
+    count(*) filter (where e.attendance = 'Hadir' and e.fluency = 'Lancar')::int as lancar,
+    count(*) filter (where e.attendance = 'Hadir' and e.fluency in ('Lancar', 'Belum lancar'))::int as dinilai
+    from user_role r join lesson_session l on l.state = 'submitted' and l.session_date >= $2::date and l.session_date < $3::date
+      and ($4::text = '' or l.class_id = $4)
+      and (r.role <> 'guru' or exists (select 1 from teacher_class t where t.user_id = r.user_id and t.class_id = l.class_id))
+    join lesson_entry e on e.session_id = l.id
+      and (r.role <> 'wali' or exists (select 1 from guardian_student g where g.user_id = r.user_id and g.student_id = e.student_id))
+    where r.user_id = $1 and r.enabled and r.role in ('admin','guru','wali')
+    group by week order by week`, [actorId, bounds.start, bounds.end, classId]);
+  const daysInMonth = (Date.parse(bounds.end) - Date.parse(bounds.start)) / 86400000;
+  const trend = Array.from({ length: Math.ceil(daysInMonth / 7) }, (_, index) => {
+    const row = trendRows.rows.find(item => item.week === index + 1);
+    return { week: index + 1, records: row?.records ?? 0,
+      attendancePercent: row?.recorded ? Math.round(100 * row.hadir / row.recorded) : null,
+      fluencyPercent: row?.dinilai ? Math.round(100 * row.lancar / row.dinilai) : null };
+  });
   let classes: { id: string; name: string; records: number; hadir: number; lancar: number; attendancePercent: number | null; fluencyPercent: number | null }[] = [];
   let hasMore = false;
   if (role.rows[0].role !== 'wali') {
@@ -135,7 +155,7 @@ export async function dashboardSummary(db: Pool, actorId: string, date: string, 
       fluencyPercent: row.dinilai ? Math.round(100 * row.lancar / row.dinilai) : null }));
   }
   return { ...summary, attendancePercent: recorded ? Math.round(100 * summary.hadir / recorded) : null,
-    fluencyPercent: summary.dinilai ? Math.round(100 * summary.lancar / summary.dinilai) : null, classes, offset, hasMore };
+    fluencyPercent: summary.dinilai ? Math.round(100 * summary.lancar / summary.dinilai) : null, trend, classes, offset, hasMore };
   });
 }
 

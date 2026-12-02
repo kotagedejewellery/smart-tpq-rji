@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
-import { parseStudentCsv } from '../demo';
+import { parseStudentCsv } from '../operations';
 
 export class MasterError extends Error {
   constructor(public status: number, message: string) { super(message); }

@@ -2,7 +2,7 @@ import { error } from '@sveltejs/kit';
 import { db } from '#lib/server/db.ts';
 import { MasterError, requiredText } from '#lib/server/master.ts';
 import { classReportExport } from '#lib/server/lessons.ts';
-import { toCsv } from '#lib/demo.ts';
+import { toCsv } from '#lib/operations.ts';
 import type { RequestHandler } from './$types';
 
 export const GET: RequestHandler = async ({ locals, url }) => {

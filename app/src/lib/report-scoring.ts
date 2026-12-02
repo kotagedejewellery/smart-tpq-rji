@@ -35,9 +35,18 @@ export function parseReportScores(value: unknown): Record<string, number> | null
   return result;
 }
 
+function gradeForTenths(value: number): 'A' | 'B' | 'C' | 'D' {
+  return value >= 860 ? 'A' : value >= 710 ? 'B' : value >= 600 ? 'C' : 'D';
+}
+
+export function componentGrade(score: number): 'A' | 'B' | 'C' | 'D' | null {
+  if (!Number.isInteger(score) || score < 0 || score > 10000) return null;
+  return gradeForTenths(Math.floor((score + 5) / 10));
+}
+
 export function calculateReport(scores: Record<string, number>): { averageTenths: number; grade: 'A' | 'B' | 'C' | 'D' } | null {
   if (Object.keys(scores).length !== reportComponents.length || reportComponents.some(component => !Number.isInteger(scores[component.id]) || scores[component.id] < 0 || scores[component.id] > 10000)) return null;
   const sum = reportComponents.reduce((total, component) => total + scores[component.id], 0);
   const averageTenths = Math.floor((sum + 85) / 170);
-  return { averageTenths, grade: averageTenths >= 860 ? 'A' : averageTenths >= 710 ? 'B' : averageTenths >= 600 ? 'C' : 'D' };
+  return { averageTenths, grade: gradeForTenths(averageTenths) };
 }

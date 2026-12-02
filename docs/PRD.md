@@ -60,11 +60,13 @@ Notifikasi otomatis, aplikasi mobile native, pembayaran dan integrasi eksternal 
 - Filter periode dan kelas; tampilkan jumlah pertemuan tercatat, Hadir/Izin/Sakit/Alpa, kelancaran, kehadiran, dan capaian terakhir. Laporan per santri menampilkan riwayat dan rapor; evaluasi tahunan menyajikan ringkasan bulanan.
 - Definisi awal yang diterapkan: kehadiran = jumlah Hadir ÷ jumlah catatan Hadir, Izin, Sakit dan Alpa × 100%; kelancaran = jumlah Lancar ÷ jumlah catatan Hadir yang memiliki penilaian Lancar atau Belum lancar × 100%. Data draft tidak masuk laporan. Jika penyebut nol, tampilkan “—”, bukan 0%; jelaskan jumlah dan cakupan data pada laporan. Definisi ini masih memerlukan penerimaan TPQ sebagai aturan operasional.
 - Dashboard hanya menghitung data sesuai periode dan cakupan yang dinyatakan. Dapat ditelusuri dari total ke catatan sumber; angka grafik tidak boleh menutupi data kosong atau belum dilaporkan.
+- Grafik dashboard mengelompokkan tanggal bulan terpilih dalam rentang 1–7, 8–14, dan seterusnya; rentang tanpa penyebut menampilkan tanda kosong. Riwayat santri tahunan menampilkan grafik berdasarkan ringkasan bulanan yang sama dengan tabel.
 
 ### F4 — Rapor
 
 - Guru memilih santri dan periode, mengisi nilai 0–100, capaian hafalan, jilid opsional dan nasihat. Aturan awal yang disetujui mencakup 4 materi pokok, 8 materi penunjang dan 5 akhlak: 17 komponen wajib dengan bobot sama.
 - Nilai akhir adalah rata-rata seluruh komponen, dibulatkan satu desimal sebelum penentuan predikat: A ≥86, B ≥71, C ≥60, D <60. Aturan ini disetujui sebagai aturan awal, bukan bukti pengesahan kebijakan resmi TPQ.
+- Cetak rapor menampilkan usulan predikat per komponen menggunakan batas yang sama setelah pembulatan satu desimal; penerapan predikat per komponen masih memerlukan penerimaan TPQ.
 - Kehadiran bersumber dari pertemuan terkirim dalam periode rapor dan menggabungkan seluruh kelas santri saat pindah kelas. Kehadiran ditampilkan terpisah dari nilai.
 - Guru mengajukan rapor; admin mengesahkan atau mengembalikannya. Wali melihat rapor yang disahkan. Koreksi setelah pengesahan membuat versi baru; snapshot yang telah disahkan mempertahankan isi, periode dan identitas historis. Revisi baru menggunakan NIS resmi terkini jika sudah tersedia; jika belum, identitas pada rapor sebelumnya dipertahankan.
 - Rapor yang berhak dicetak memuat identitas, periode, kelas, nilai, rata-rata/predikat, kehadiran, capaian, nasihat dan informasi pengesahan. Pratinjau cetak dan PDF harus terbaca termasuk teks Arab; bentuk tanda tangan/stempel dan status legalnya harus disepakati.

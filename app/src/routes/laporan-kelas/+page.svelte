@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { summarizeAttendance } from '#lib/demo.ts';
+  import { summarizeAttendance } from '#lib/operations.ts';
   let { data } = $props();
   let rows = $derived(data.report.rows);
   let summary = $derived(summarizeAttendance(rows.map((row: { attendance: string | null; fluency: string | null }) => ({ attendance: row.attendance ?? '', fluency: row.fluency ?? '' }))));

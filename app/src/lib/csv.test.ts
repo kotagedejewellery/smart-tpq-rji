@@ -1,7 +1,7 @@
 ﻿import { describe, expect, it } from 'vitest';
-import { parseStudentCsv, toCsv } from './demo';
+import { parseStudentCsv, toCsv } from './operations';
 
-describe('demo CSV', () => {
+describe('CSV', () => {
   it('reads quoted commas and rejects duplicate or incomplete rows', () => {
     const result = parseStudentCsv('NIS,Nama,Kelas\r\n01,"Alya, Nur",1A\r\n01,Lain,1A\r\n02,,1A');
     expect(result.valid).toEqual([{ id: '01', name: 'Alya, Nur', className: '1A' }]);

@@ -1,8 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { calculateReport, parseReportScores, reportComponents } from './report-scoring';
+import { calculateReport, componentGrade, parseReportScores, reportComponents } from './report-scoring';
 
 const scores = (value: string) => Object.fromEntries(reportComponents.map(item => [item.id, value]));
 describe('report score proposal', () => {
+  it('grades individual scores after rounding to one decimal using the agreed thresholds', () => {
+    expect(componentGrade(8594)).toBe('B');
+    expect(componentGrade(8595)).toBe('A');
+    expect(componentGrade(7095)).toBe('B');
+    expect(componentGrade(5995)).toBe('C');
+    expect(componentGrade(5994)).toBe('D');
+    expect(componentGrade(10001)).toBeNull();
+  });
   it('uses all seventeen equally weighted components and rounds before grading', () => {
     expect(calculateReport(parseReportScores(scores('85.94'))!)).toEqual({ averageTenths: 859, grade: 'B' });
     expect(calculateReport(parseReportScores(scores('85.95'))!)).toEqual({ averageTenths: 860, grade: 'A' });
