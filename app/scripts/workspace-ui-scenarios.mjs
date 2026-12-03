@@ -15,6 +15,7 @@ let card = {
   advice: 'Terus berlatih membaca.', returnReason: null, averageTenths: 800, grade: 'B', attendance: null
 };
 let teacher = { date: '2026-12-01', version: 1, h: true, session1: true, session2: false, session3: null, ev: false, tb: false, arrival: '15:00', departure: '16:30', note: 'Catatan uji' };
+export function advanceTeacherVersion() { teacher = {...teacher, version:teacher.version+10, note:'Perubahan admin lain'}; }
 export async function workspaceResponse(request) {
   const path = new URL(request.url).pathname;
   workspaceFixture.requests.push({path,method:request.method,input:request.postData ? JSON.parse(request.postData) : null, query:new URL(request.url).search});
@@ -23,7 +24,7 @@ export async function workspaceResponse(request) {
   if (path === workspaceFixture.path) {
     workspaceFixture.calls++;
     await workspaceFixture.gate;
-    if (workspaceFixture.fail) return { status: 503, body: { message: 'Permintaan uji gagal. Silakan coba lagi.' } };
+    if (workspaceFixture.fail && (!workspaceFixture.failMethod || request.method === workspaceFixture.failMethod)) return { status: workspaceFixture.status || 503, body: { message: 'Permintaan uji gagal. Silakan coba lagi.' } };
   }
   if (!['/api/report-cards','/api/report-cards/card-1','/api/report-cards/card-1/action','/api/teacher-attendance','/api/history/students','/api/history/teachers','/api/students/import','/api/accounts/g1/reset-password','/api/periods'].includes(path)) return null;
   const input = request.postData ? JSON.parse(request.postData) : {};
@@ -34,6 +35,7 @@ export async function workspaceResponse(request) {
     if (request.method === 'PUT') card = { ...card, ...input, version: card.version + 1, scores: Object.fromEntries(Object.entries(input.scores).map(([id,value])=>[id,Math.round(Number(value)*100)])) };
     body = approvedSnapshot ?? card;
   } else if (path === '/api/teacher-attendance') {
+    if (request.method === 'PUT' && workspaceFixture.enforceTeacherVersion && input.version !== teacher.version) return {status:409,body:{message:'Data telah berubah.'}};
     if (request.method === 'PUT') { teacher = { ...teacher, ...input, version: teacher.version + 1 }; body = teacher; }
     else body = { teacherId: new URL(request.url).searchParams.get('teacherId'), date: teacher.date, current: teacher, monthCount: 1, summary: { h: 1, session1: 1, session2: 0, session3: 0, ev: 0, tb: 0, activities: 1 }, weeklyMinutes: 90, estimatedFourWeeksMinutes: 360, schedules: [{ id:'schedule-1', sourceLabel:'Jadwal sintetis', createdAt:'2026-12-01T00:00:00Z', entries:[{weekday:'Senin',arrival:'15:00',departure:'16:30'}] }] };
   } else if (path === '/api/history/students') body = input.confirmed ? { imported:1,sessions:1 } : { className:'Kelas Uji',sheet:'Angk. 1',entries:[{date:'2026-12-01',name:'Santri Uji',nis:'TEST-1',attendance:'Hadir'}],issues:[] };
@@ -44,7 +46,7 @@ export async function workspaceResponse(request) {
   return { status:200,body };
 }
 
-export async function checkWorkspaceDetails({evaluate,until,viewport,screenshot,key,className}) {
+export async function checkWorkspaceDetails({evaluate,until,viewport,screenshot,key,className,setAccept}) {
   const navigate = async hash => {
     await evaluate(`document.querySelector('nav a[href="${hash}"]').click()`);
     await until(()=>evaluate(`document.querySelector('nav a[href="${hash}"]').getAttribute('aria-current')==='page'`),`workspace ${hash}`);
@@ -73,18 +75,18 @@ export async function checkWorkspaceDetails({evaluate,until,viewport,screenshot,
   await fill('#account-password select','g1','change'); await fill('#account-password input','synthetic-password-123');
   await evaluate('document.querySelector("#account-password button").scrollIntoView({block:"center"})');
   let release=hold('/api/accounts/g1/reset-password');
-  await evaluate('document.querySelector("#account-password").requestSubmit()');
+  setAccept(true); await evaluate('document.querySelector("#account-password").requestSubmit()'); setAccept(false);
   await until(()=>workspaceFixture.calls===1,'password action pending'); await live('#account-password [role=status]');
   assert.equal(await evaluate('[...document.querySelectorAll("#account-password input,#account-password select")].every(e=>e.matches(":disabled"))'),true,'Pending mutation locks its fields');
-  await evaluate('document.querySelector("#account-password").requestSubmit()');
+  setAccept(true); await evaluate('document.querySelector("#account-password").requestSubmit()'); setAccept(false);
   assert.equal(workspaceFixture.calls,1,'Duplicate generic write is blocked');
   workspaceFixture.fail=true; release();
   await until(()=>evaluate('!!document.querySelector("#account-password [role=alert]")'),'local error');
   await until(()=>evaluate('document.activeElement.id==="feedback-account-password"'),'error feedback focus');
   assert.equal(await evaluate('(()=>{const r=document.activeElement.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()'),true,'Error visible from lower form');
   workspaceFixture.fail=false; workspaceFixture.gate=null;
-  await evaluate('document.querySelector("#account-password").requestSubmit()');
-  await until(()=>evaluate('document.querySelector("#account-password [role=status]")?.textContent.includes("Data tersimpan")'),'local success');
+  setAccept(true); await evaluate('document.querySelector("#account-password").requestSubmit()'); setAccept(false);
+  await until(()=>evaluate('document.querySelector("#account-password [role=status]")?.textContent.includes("berhasil diatur ulang")'),'local success');
 
   await navigate('#laporan-kelas');
   await populatedLayout('laporan','#laporan-kelas');
@@ -142,9 +144,10 @@ export async function checkWorkspaceDetails({evaluate,until,viewport,screenshot,
     await until(()=>evaluate(`!document.querySelector('#${id} button').disabled`),'import ready');
     release=hold(path); await click(`#${id} button`);
     await until(()=>workspaceFixture.calls===1,'import pending');
+    assert.equal(await evaluate(`[...document.querySelectorAll('#${id} input,#${id} select')].every(e=>e.matches(':disabled'))`),true,'Import context is locked while pending');
     await click(`#${id} summary`); await live(`#${id} > .import-feedback`);
     workspaceFixture.fail=true; release();
-    await until(()=>evaluate(`document.querySelector('#${id} > .import-feedback').textContent.includes('gagal')`),'closed import error');
+    await until(()=>evaluate(`document.querySelector('#${id} > .import-feedback').getAttribute('role')==='alert'`),'closed import error');
     await live(`#${id} > .import-feedback`);
     workspaceFixture.fail=false; workspaceFixture.gate=null;
     await click(`#${id} summary`); await click(`#${id} button`);

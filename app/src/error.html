@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Halaman belum dapat dibuka | RJI Smart TPQ</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #f4f8f5; color: #17392c; font: 16px/1.6 system-ui, sans-serif; }
+      main { max-width: 48rem; margin: 12vh auto; padding: 24px; }
+      h1 { font-size: 28px; line-height: 1.3; }
+      nav { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+      a { display: inline-block; padding: 12px 18px; border: 1px solid #07563d; border-radius: 8px; color: #07563d; text-underline-offset: 3px; }
+      a:first-child { background: #07563d; color: white; }
+      a:focus-visible { outline: 3px solid #a77b20; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Halaman belum dapat dibuka</h1>
+      <p>Kode respons: %sveltekit.status%.</p>
+      <p>Coba muat ulang atau kembali ke dashboard. Jika masalah berlanjut, hubungi pengelola TPQ.</p>
+      <nav aria-label="Pemulihan halaman">
+        <a href="/akses">Kembali ke dashboard</a>
+        <a href="">Muat ulang halaman</a>
+      </nav>
+    </main>
+  </body>
+</html>

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { afterNavigate, goto } from '$app/navigation';
   import { onMount } from 'svelte';
-  import rjiLogo from '#lib/assets/rji-logo.webp';
+  import rjiLogo from '#lib/assets/rji-logo.png';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
   import Eye from '@lucide/svelte/icons/eye';
@@ -49,8 +49,10 @@
       return;
     }
     busy = true; message = '';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30_000);
     try {
-      const response = await fetch('/api/auth/sign-in/email', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: email.trim(), password }) });
+      const response = await fetch('/api/auth/sign-in/email', { method: 'POST', signal: controller.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: email.trim(), password }) });
       if (response.ok) {
         signedIn = true;
         password = '';
@@ -61,8 +63,8 @@
       else if (response.status === 429) message = 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
       else if (response.status >= 500) message = 'Layanan sedang mengalami gangguan. Coba beberapa saat lagi.';
       else message = 'Email atau kata sandi tidak dapat diverifikasi. Periksa kembali atau hubungi pengelola TPQ.';
-    } catch { message = 'Tidak dapat terhubung. Periksa koneksi lalu coba lagi.'; }
-    finally { busy = false; }
+    } catch { message = controller.signal.aborted ? 'Waktu tunggu habis. Status masuk belum dapat dipastikan. Periksa koneksi lalu coba lagi.' : 'Tidak dapat terhubung. Periksa koneksi lalu coba lagi.'; }
+    finally { clearTimeout(timeout); busy = false; }
   }
 </script>
 <svelte:head><title>Masuk | RJI Smart TPQ</title></svelte:head>
@@ -70,7 +72,6 @@
   <div class="login-layout">
     <section class="login-intro" aria-label="Tentang RJI Smart TPQ">
       <div class="login-identity">
-        <img src={rjiLogo} width="248" height="98" alt="Yayasan Riyadhul Jannah Indonesia" />
         <strong>RJI Smart TPQ</strong>
       </div>
       <div class="login-story">
@@ -84,6 +85,7 @@
     </section>
     <section class="login-form-panel" aria-labelledby="login-title">
       <div class="login-form-content">
+        <img class="login-logo" src={rjiLogo} width="248" height="98" alt="Yayasan Riyadhul Jannah Indonesia" />
         <h1 id="login-title">Selamat datang kembali</h1>
         <p class="login-description">Masuk menggunakan akun yang disediakan pengelola TPQ.</p>
         <form onsubmit={signIn} novalidate aria-busy={busy}>
@@ -142,7 +144,7 @@
   .login-layout { display: grid; grid-template-columns: 45% 55%; width: 100%; min-height: 100svh; background: var(--paper); }
   .login-intro { background: var(--deep); color: #fff; padding: clamp(32px, 4vw, 80px); display: flex; flex-direction: column; gap: 64px; min-width: 0; }
   .login-identity { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
-  .login-identity img { display: block; width: 232px; max-width: 100%; height: auto; padding: 8px; background: #fff; border-radius: 8px; }
+  .login-logo { display: block; width: 248px; max-width: 100%; height: auto; margin-bottom: 24px; }
   .login-identity strong { display: block; font-size: 19px; font-weight: 650; }
   .login-story { margin: auto 0; }
   .login-story h2 { color: #fff; font-size: clamp(32px, 3.2vw, 52px); font-weight: 550; line-height: 1.2; letter-spacing: -.025em; text-wrap: balance; }

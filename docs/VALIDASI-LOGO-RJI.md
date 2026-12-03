@@ -1,22 +1,22 @@
-# Logo RJI — 3 Desember 2026
+# Logo transparan RJI - 3 Desember 2026
 
-## Implementasi
+## Implementasi terbaru
 
-- Login menggunakan logo lengkap resmi pada alas putih, dengan nama aplikasi sebagai teks terpisah.
-- Sidebar seluruh role menggunakan lambang saja berukuran 42 px. Tinggi area logo dan header tidak berubah.
-- Favicon global menggunakan lambang tanpa tulisan di sebelah kanan. Aset Svelte bawaan dihapus dari source.
-- Sumber `e:/AI Engineer/Logo/RJI.png` sebenarnya WebP transparan 248 × 98 px. Salinan `app/src/lib/assets/rji-logo.webp` mempertahankan byte sumber. `rji-mark.svg` membatasi viewport ke lambang pada aset yang sama; bukan penggambaran ulang atau konversi menjadi vektor murni.
-- Aset diimpor lokal melalui bundler sehingga URL produksi memiliki hash konten. Tidak ada dependency atau permintaan gambar ke layanan eksternal.
+- Sumber: `C:/Users/marke/Downloads/RJI.png`, PNG RGBA 248 x 98 px. Aset `app/src/lib/assets/rji-logo.png` merupakan salinan byte-identik. Warna dan transparansi sumber tidak diubah.
+- Logo lengkap berada di panel formulir login yang terang, di atas judul. Ukuran maksimal 248 px, proporsi dipertahankan; tanpa background, padding, border, atau kotak putih tambahan. Panel hijau mempertahankan nama aplikasi dan pesan pembuka.
+- Sidebar semua role memakai lambang transparan 42 px. Favicon menggunakan lambang saja tanpa wordmark. Keduanya menggunakan `rji-mark.svg`, yang memotong viewport sumber PNG, bukan menggambar ulang lambang. Persegi putih dalam SVG telah dihapus.
+- WebP lama dihapus setelah seluruh referensi aplikasi diganti. Import bundler menghasilkan URL produksi berhash konten baru. Tidak menambah dependency.
 
 ## Validasi
 
-- Suite login lulus: gambar dan favicon berhasil didekode, layout 320–1920 px, zoom, viewport pendek, keyboard, validasi dan alur login dengan API sintetis.
-- Screenshot diperiksa: `.impeccable/login-brand/mobile.png` dan `favicon-sizes.png`. Lambang tidak menyertakan wordmark pada ukuran 16/32/48/98 px di latar terang maupun gelap.
-- Pemeriksaan tipe: 0 error dan 0 warning. Impeccable detector: tidak ada temuan pada file UI terkait. Review standar dan spesifikasi: tidak ada blocker.
-- Build produksi berhasil, termasuk aset logo dengan nama berhash. Tes unit: 30 lulus, 26 dilewati; integrasi database dinonaktifkan.
-- Graphify diperbarui; enam file Svelte masih dilaporkan diekstrak sebagian oleh parser Graphify, sementara svelte-check bersih.
-- Suite dashboard/workspace lulus pada pengulangan terpisah, termasuk decode lambang di seluruh role, responsive layout, dan Back/Forward. Percobaan pertama berhenti dengan `Timed out: forward confirmation`; pengulangan tanpa perubahan kode lulus. Diagnosis lanjutan kemudian menemukan dan memperbaiki race navigasi; lihat [validasi navigasi dan favicon](VALIDASI-NAVIGASI-FAVICON.md).
+- Pemeriksaan tipe: 0 error, 0 warning. Build produksi berhasil.
+- Suite login lulus: layout 320-1920 px, mobile, zoom, viewport pendek, keyboard, validasi, dan pemulihan login melalui API sintetis.
+- Regresi logo memeriksa sumber alpha transparan, CSS tanpa background tambahan, penempatan di panel formulir, dan alpha transparan pada sisi favicon.
+- `check-favicon-ui.mjs` lulus: browser mengganti favicon fixture lama setelah reload dan menyimpan bitmap baru 16x16 serta 32x32 pada cache favicon Chrome.
+- Screenshot desktop, mobile, dashboard setelah login, dan lambang ukuran 16/32/48/98 px diperiksa. Bukti: `.impeccable/logo-transparent/`.
+- Review standar dan spesifikasi: tidak ada blocker pada scope perubahan logo. Impeccable detector tidak menemukan temuan mekanis.
+- Graphify diperbarui; parser masih melaporkan ekstraksi parsial pada berkas Svelte, sementara pemeriksaan tipe Svelte lulus.
 
 ## Batas
 
-Resolusi sumber membatasi detail pada layar beresolusi tinggi; SVG hanya membungkus raster asli. Pengujian menggunakan Chrome lokal, bukan perangkat mobile fisik atau VPS. Tidak dilakukan staging, commit, deploy, maupun perubahan database.
+Detail raster dibatasi resolusi sumber. Garis hijau asli lebih samar pada latar gelap; warna logo tidak diubah dan tidak diberi alas putih. SVG adalah pembungkus raster, bukan vektor murni. Pemeriksaan browser memakai Chrome lokal dengan API sintetis, bukan VPS atau perangkat fisik. Tidak dilakukan staging, commit, deploy, maupun perubahan database.

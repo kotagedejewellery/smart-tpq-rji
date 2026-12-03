@@ -30,7 +30,7 @@ try {
   });
   let responseStatus = 401, requests = 0, destinationRequested = false, passwordCleared = false;
   let acceptSession = false;
-  let pendingResponse = null;
+  let pendingResponse = null, timeoutResponse = false;
   const failures = [];
   socket.onmessage = async ({ data }) => {
     const event = JSON.parse(data);
@@ -42,7 +42,9 @@ try {
       try {
         if (request.url.includes('/api/auth/sign-in/email')) {
           requests++;
+          const abortedByTest = timeoutResponse;
           await (pendingResponse || pause(250));
+          if (abortedByTest) return; // Browser already cancelled this intercepted request.
           if (responseStatus === 0) await send('Fetch.failRequest', { requestId, errorReason: 'InternetDisconnected' });
           else await send('Fetch.fulfillRequest', { requestId, responseCode: responseStatus,
             responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from('{}').toString('base64') });
@@ -117,9 +119,15 @@ try {
   };
   await viewport(1366, 900);
   await load();
-  await evaluate('document.querySelector(".login-identity img").decode()');
-  assert.equal(await evaluate('document.querySelector(".login-identity img").naturalWidth'),248,'Official logo loads');
+  await evaluate('document.querySelector(".login-logo").decode()');
+  assert.equal(await evaluate('document.querySelector(".login-logo").naturalWidth'),248,'Official logo loads');
+  assert.equal(await evaluate('document.querySelector(".login-logo").closest(".login-form-panel")!==null'),true,'Logo is on the light form surface');
+  assert.equal(await evaluate('getComputedStyle(document.querySelector(".login-logo")).backgroundColor'),'rgba(0, 0, 0, 0)','Logo has no background plate');
+  assert.equal(await evaluate('(async()=>{const image=document.querySelector(".login-logo"),canvas=document.createElement("canvas");canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;const ctx=canvas.getContext("2d");ctx.drawImage(image,0,0);return ctx.getImageData(0,0,1,1).data[3];})()'),0,'Source logo corner is transparent');
+
   await evaluate('(async()=>{const image=new Image();image.src=document.querySelector("link[rel=icon]").href;await image.decode();if(image.naturalWidth!==98||image.naturalHeight!==98)throw Error("Favicon must be square");})()');
+  assert.equal(await evaluate('(async()=>{const image=new Image();image.src=document.querySelector("link[rel=icon]").href;await image.decode();const c=document.createElement("canvas");c.width=c.height=98;const ctx=c.getContext("2d");ctx.drawImage(image,0,0);return ctx.getImageData(1,49,1,1).data[3];})()'),0,'Favicon has no white plate');
+
   for (const selector of ['.login-story h2','.login-story p','.login-identity strong','.login-intro-footer span','.login-intro-footer p','#login-title','.login-description','.login-field label','.login-support h2','.login-support p','.login-support a','.login-submit','.login-reveal','.login-footer','#email','#password']) await checkContrast('normal', selector);
   for (const selector of ['#email','#password']) {
     await checkContrast('normal', selector, 'borderTopColor', 3);
@@ -252,6 +260,16 @@ try {
     await checkContrast(`error-${status}`, '.login-feedback p');
     await checkContrast(`error-${status}`, '.login-feedback svg', 'color', 3);
   }
+  responseStatus=401;
+  let releaseTimeout; timeoutResponse=true;
+  pendingResponse=new Promise(resolve=>releaseTimeout=resolve);
+  await evaluate('window.__timeoutOriginal=window.setTimeout;window.setTimeout=(fn,ms,...args)=>window.__timeoutOriginal(fn,ms===30000?200:ms,...args)');
+  await evaluate('document.querySelector("form").requestSubmit()');
+  await until(()=>evaluate('document.querySelector(".login-feedback")?.textContent.includes("Waktu tunggu habis")'),'login bounded timeout');
+  assert.equal(await evaluate('document.querySelector("#password").value'),'synthetic-test-password','Timeout preserves password for retry');
+  assert.equal(await evaluate('document.querySelector("button[type=submit]").disabled'),false,'Timeout releases pending state');
+  await evaluate('window.setTimeout=window.__timeoutOriginal');
+  releaseTimeout(); pendingResponse=null; timeoutResponse=false;
   await screenshot('error.png');
   assert.equal(await evaluate('document.querySelector(".login-support a").href'), 'https://riyadhuljannah.id/');
   assert.equal(await evaluate('document.querySelector("#email").autocomplete'), 'username');

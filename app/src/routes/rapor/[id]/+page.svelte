@@ -6,7 +6,7 @@
 </script>
 <svelte:head><title>Rapor {report.studentName} | RJI Smart TPQ</title></svelte:head>
 <main class="official-report">
-  <div class="print-controls"><a class="outline" href="/akses#rapor-semester">Kembali</a><button class="primary" onclick={() => window.print()}>Cetak / simpan PDF</button></div>
+  <div class="print-controls"><a class="outline" href="/akses#rapor-semester">Kembali</a><button class="primary" onclick={() => window.print()}>Cetak / simpan PDF</button><p>Dialog cetak browser akan terbuka. Pilih printer atau Simpan sebagai PDF; hasil penyimpanan dikelola browser.</p></div>
   <article class="panel report-paper">
     <header class="official-title"><p>RJI SMART TPQ - RIYADHUL JANNAH INDONESIA</p><h1>Rapor Santri</h1><p>Semester {report.semester} - Tahun ajaran {report.schoolYear} - Versi {report.revision}</p></header>
     <dl class="official-meta"><div><dt>Nama santri</dt><dd>{report.studentName}</dd></div><div><dt>NIS</dt><dd>{report.studentNis}</dd></div><div><dt>Kelas</dt><dd>{report.className}</dd></div><div><dt>Jilid</dt><dd>{report.jilid || '-'}</dd></div><div><dt>Periode</dt><dd>{report.periodStart} sampai {report.periodEnd}</dd></div></dl>

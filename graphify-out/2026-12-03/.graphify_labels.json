@@ -18,14 +18,14 @@
   "16": "012_student_import_audit.sql",
   "17": "PRODUCT.md",
   "18": "login/+page.svelte",
-  "19": "masterInput",
+  "19": "master.ts",
   "20": "report-cards.ts",
   "21": "014_teacher_attendance_note.sql",
   "22": "Analisis spreadsheet presensi",
   "23": "015_lesson_history_source.sql",
   "24": "Brief sistem — RJI Smart TPQ",
   "25": "restore-test.sh",
-  "26": "resetTeacherHistoryPreview",
+  "26": "P2 — Lengkapi konfirmasi, validasi, dan hasil aksi",
   "27": "backup.sh",
   "28": "rapor/[id]/+page.svelte",
   "29": "Rencana implementasi — frontend lebih dahulu",
@@ -47,5 +47,8 @@
   "45": "Konsistensi halaman akses",
   "46": "#lib/operations.ts",
   "47": "lib/operations.ts",
-  "48": "Logo RJI — 3 Desember 2026"
+  "48": "Validasi navigasi dan favicon — 3 Desember 2026",
+  "49": "$app/state",
+  "50": "Proposal interaksi dan feedback RJI Smart TPQ",
+  "51": "resetTeacherHistoryPreview"
 }

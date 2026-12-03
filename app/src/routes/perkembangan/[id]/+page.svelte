@@ -5,7 +5,7 @@
 </script>
 <svelte:head><title>Perkembangan Santri | RJI Smart TPQ</title></svelte:head>
 <main class="official-report">
-  <div class="print-controls"><a class="outline" href="/akses#santri-terakses">Kembali</a><button class="primary" onclick={() => window.print()}>Cetak / simpan PDF</button></div>
+  <div class="print-controls"><a class="outline" href="/akses#santri-terakses">Kembali</a><button class="primary" onclick={() => window.print()}>Cetak / simpan PDF</button><p>Dialog cetak browser akan terbuka. Pilih printer atau Simpan sebagai PDF; hasil penyimpanan dikelola browser.</p></div>
   <article class="panel report-paper">
     <header class="official-title"><p>RJI SMART TPQ - RIYADHUL JANNAH INDONESIA</p><h1>Laporan Perkembangan Santri</h1><p>Periode {data.period.toLowerCase()}{data.date ? ` - tanggal acuan ${data.date}` : ''}</p></header>
     <dl class="official-meta"><div><dt>Nama santri</dt><dd>{data.report.name}</dd></div><div><dt>NIS</dt><dd>{data.report.nis}</dd></div></dl>

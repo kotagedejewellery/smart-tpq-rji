@@ -8,6 +8,7 @@ import { workspaceFixture, reportFixture, setCardState, resetRoleCard } from './
 export async function exportResponse(request) {
   const url=new URL(request.url), path=url.pathname;
   if(!['/api/reports/export','/api/reports/excel','/api/progress/export'].includes(path)) return null;
+  if(workspaceFixture.downloadFailure) return {responseCode:503,responseHeaders:[{name:'Content-Type',value:'application/json'}],body:Buffer.from('{}').toString('base64')};
   const row={date:'2026-12-01',number:1,name:'Santri Uji',nis:'TEST-1',className:'Kelas Uji',attendance:'Hadir',jilid:'3',page:12,fluency:'Lancar',note:'Catatan uji'};
   const excel=path.endsWith('/excel') || url.searchParams.get('format')==='excel';
   const buffer=excel ? await (path==='/api/progress/export' ? studentProgressWorkbook([row],row.name,row.nis,'Semua','') : reportWorkbook([row],row.className,'Bulanan',row.date)) : Buffer.from(toCsv([['Nama','NIS'],[row.name,row.nis]]));
@@ -17,6 +18,7 @@ export async function exportResponse(request) {
 export function printResponse(request) {
   const path = new URL(request.url).pathname;
   if (!path.endsWith('/__data.json') || !/^\/(rapor|perkembangan|laporan-kelas)\//.test(path)) return null;
+  if(workspaceFixture.pageErrorStatus) return {status:200,body:{type:'data',nodes:[null,{type:'error',error:{status:workspaceFixture.pageErrorStatus,message:'Synthetic page failure'}}]}};
   const rows = [{date:'2026-12-01',number:1,studentId:'s1',name:'Santri Uji',nis:'TEST-1',className:'Kelas Uji',attendance:'Hadir',jilid:'3',page:12,fluency:'Lancar',note:'Catatan perkembangan'}];
   const report = path.startsWith('/rapor/') ? reportFixture() : {name:'Santri Uji',nis:'TEST-1',className:'Kelas Uji',rows};
   return {status:200,body:{type:'data',nodes:[null,{type:'data',data:JSON.parse(stringify({report,period:'Bulanan',date:'2026-12-01'})),uses:{}}]}};
@@ -61,12 +63,12 @@ export async function checkAdminForms(api) {
     assert.equal(await evaluate('location.hash'),hash,`${id} cancels leaving unsaved form`);
     assert.equal(await evaluate(`document.querySelector('#${id}').checkValidity()`),true,`${id} valid fixture: ${await evaluate(`[...document.querySelector('#${id}').elements].filter(e=>e.validity&&!e.validity.valid).map(e=>({name:e.name,value:e.value,message:e.validationMessage}))`)}`);
     workspaceFixture.path=({ 'class-create':'/api/classes','student-create':'/api/students','student-update':'/api/students/s1','student-transfer':'/api/students/s1/transfer','period-create':'/api/periods','period-update':'/api/periods/period-1','account-create':'/api/accounts','access-links':'/api/access-links' })[id]; workspaceFixture.fail=true;
-    await evaluate(`document.querySelector('#${id}').requestSubmit()`);
+    setAccept(true); await evaluate(`document.querySelector('#${id}').requestSubmit()`); setAccept(false);
     await until(()=>evaluate(`document.querySelector('#feedback-${id}')?.getAttribute('role')==='alert'`),`${id} error`);
     assert.equal(await evaluate(`document.querySelector('#feedback-${id}').previousElementSibling?.classList.contains('workspace-hint')`),true,`${id} retains dirty on error`);
     workspaceFixture.fail=false;
-    await evaluate(`document.querySelector('#${id}').requestSubmit()`);
-    await until(()=>evaluate(`document.querySelector('#feedback-${id}')?.textContent.includes('Data tersimpan')`),`${id} save`);
+    setAccept(true); await evaluate(`document.querySelector('#${id}').requestSubmit()`); setAccept(false);
+    await until(()=>evaluate(`document.querySelector('#feedback-${id}')?.textContent.includes('berhasil')`),`${id} save`);
     assert.equal(await evaluate(`!!document.querySelector('#feedback-${id}')?.previousElementSibling?.classList.contains('workspace-hint')`),false,`${id} clean after save`);
   }
   await navigate('#data-santri');
@@ -132,7 +134,7 @@ export async function checkRoleFlows(api) {
     workspaceFixture.fail=false;
     await button('#pembelajaran','Simpan draf');
     await until(()=>evaluate('document.querySelector("#pembelajaran .notice")?.textContent.includes("Draf tersimpan")'),'lesson saved');
-    await button('#pembelajaran','Kirim pertemuan');
+    setAccept(true); await button('#pembelajaran','Kirim pertemuan'); setAccept(false);
     await until(()=>evaluate('document.querySelector("#pembelajaran .notice")?.textContent.includes("Pertemuan dikirim")'),'lesson submitted');
     assert.equal(await evaluate('document.querySelector("#pembelajaran fieldset").disabled'),true,'Submitted lesson read only');
     const sent=workspaceFixture.requests.filter(r=>r.path==='/api/lessons/lesson-1' && r.method==='PUT').at(-1).input;
@@ -176,7 +178,7 @@ export async function checkRoleFlows(api) {
     workspaceFixture.fail=false;
     await button('#rapor-semester','Simpan draf');
     await until(()=>evaluate('document.querySelector("#rapor-semester .notice")?.textContent.includes("Draf rapor tersimpan")'),'role card retry');
-    await button('#rapor-semester','Ajukan rapor');
+    setAccept(true); await button('#rapor-semester','Ajukan rapor'); setAccept(false);
     await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Diajukan"'),'card submitted');
     if(role==='admin') {
       await fill('#rapor-semester .annual-summary > label input','Periksa kembali nilai');
@@ -191,13 +193,13 @@ export async function checkRoleFlows(api) {
       await fill('#rapor-semester .annual-summary > label input','Periksa kembali nilai');
       workspaceFixture.path='/api/report-cards/card-1/action'; workspaceFixture.calls=0;
       let releaseReturn; workspaceFixture.gate=new Promise(resolve=>releaseReturn=resolve);
-      await button('#rapor-semester','Kembalikan');
+      setAccept(true); await button('#rapor-semester','Kembalikan'); setAccept(false);
       await until(()=>workspaceFixture.calls===1,'return request pending');
       assert.equal(await evaluate('document.querySelector("#rapor-semester .annual-summary > label input").matches(":disabled")'),true,'Return reason locked pending');
       releaseReturn(); workspaceFixture.gate=null;
 
       await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Dikembalikan"'),'card returned');
-      await button('#rapor-semester','Ajukan rapor');
+      setAccept(true); await button('#rapor-semester','Ajukan rapor'); setAccept(false);
       await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Diajukan"'),'card resubmitted');
       setAccept(true); await button('#rapor-semester','Sahkan rapor');
       await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Disahkan"'),'card approved'); setAccept(false);
@@ -210,7 +212,7 @@ export async function checkRoleFlows(api) {
   }
   if(role==='admin') {
     const approvedScores=structuredClone(reportFixture().scores);
-    await button('#rapor-semester','Buat revisi');
+    setAccept(true); await button('#rapor-semester','Buat revisi'); setAccept(false);
     await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Draf"'),'revision draft');
     await until(()=>evaluate('!document.querySelector("#rapor-semester fieldset").disabled'),'revision fields ready');
     await fill('.score-list input','92'); await button('#rapor-semester','Simpan draf');

@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { startChrome } from './chrome-startup.mjs';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { checkFeedback } from './feedback-ui-scenarios.mjs';
 import { checkHeader } from './header-ui-scenarios.mjs';
 import { checkRoleFlows, checkAdminForms, printResponse, exportResponse } from './role-ui-scenarios.mjs';
 import { workspaceResponse, checkWorkspaceDetails, setCardState, workspaceFixture } from './workspace-ui-scenarios.mjs';
@@ -151,7 +152,7 @@ try {
   await viewport(1920,1080);
   initialFailure = true; await login();
   assert.equal(await evaluate('!!document.querySelector(".access-overview")'),false,'Failure must not show zero totals');
-  assert.match(await evaluate('document.querySelector(".dashboard-error").textContent'),/belum dapat dimuat/);
+  assert.match(await evaluate('document.querySelector(".dashboard-error").textContent'),/Layanan sedang bermasalah/);
   await screenshot('initial-error.png');
   initialFailure = false;
   await evaluate('document.querySelector(".dashboard-error button").click()'); await waitResults();
@@ -322,8 +323,12 @@ try {
   await evaluate('document.querySelector("#kata-sandi form").requestSubmit()');
   await until(()=>evaluate('document.querySelector(".notice[role=alert]")?.textContent.includes("Konfirmasi kata sandi baru tidak cocok")'),'password validation');
   assert.equal(await evaluate('!!document.querySelector("#kata-sandi form [role=alert]")'),true,'Validation feedback belongs to the submitting form');
+  await filter('#kata-sandi input[name=newPassword]','synthetic-mismatch','input');
+  assert.equal(await evaluate('document.querySelector("#password-change").checkValidity()'),true,'Editing new password clears stale confirmation error');
+  await evaluate('document.querySelector("#password-change").requestSubmit()');
+  await until(()=>evaluate('document.querySelector("#feedback-password-change")?.textContent.includes("Kata sandi diubah")'),'password mismatch recovery');
   await evaluate('document.querySelector("#password-change").reset()');
-  await checkWorkspaceDetails({evaluate,until,viewport,screenshot,key,className});
+  await checkWorkspaceDetails({evaluate,until,viewport,screenshot,key,className,setAccept:value=>acceptNavigation=value});
   await evaluate(`document.querySelector('nav a[href="#ringkasan"]').click()`);
   await until(()=>evaluate('!!document.querySelector(".dashboard-page")'),'return dashboard');
   await evaluate('location.hash="#pembelajaran"');
@@ -389,6 +394,7 @@ try {
   await screenshot('zoom.png'); await evaluate('document.documentElement.style.zoom=""');
   role='admin'; await login(); acceptNavigation=false;
   await checkAdminForms({evaluate,until,viewport,key,setAccept:value=>acceptNavigation=value});
+  await checkFeedback({evaluate,until,viewport,screenshot,setAuto:value=>autoConfirm=value,setAccept:value=>acceptNavigation=value});
   await checkRoleFlows({role,evaluate,until,viewport,screenshot,key,send,download,setAccept:value=>acceptNavigation=value});
     await checkHeader({role,evaluate,until,viewport,screenshot,key,login,setAuto:value=>autoConfirm=value});
   for (const nextRole of ['guru','wali']) {
