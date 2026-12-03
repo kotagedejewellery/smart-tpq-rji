@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { startChrome } from './chrome-startup.mjs';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { checkHeader } from './header-ui-scenarios.mjs';
 import { checkRoleFlows, checkAdminForms, printResponse, exportResponse } from './role-ui-scenarios.mjs';
 import { workspaceResponse, checkWorkspaceDetails, setCardState, workspaceFixture } from './workspace-ui-scenarios.mjs';
 
@@ -34,6 +35,7 @@ try {
   let role = 'admin', initialFailure = false, dashboardFailure = false, populated = false, holdResponse = null, noScores = false;
   let dashboardRequests = 0, lastQuery, dialogs = 0, acceptNavigation = false;
   let reportFailure = false;
+  let autoConfirm=true, handlingConfirmation=Promise.resolve();
   const failures = [], browserErrors = [];
   const className = 'Kelas Al Quran tingkat lanjutan dengan nama yang panjang untuk pemeriksaan tampilan';
   const classes = () => populated ? [{ id: 'class-1', name: className }] : [];
@@ -46,6 +48,12 @@ try {
     if (event.id) {
       const task = pending.get(event.id); pending.delete(event.id);
       if (event.error) task?.reject(Error(event.error.message)); else task?.resolve(event.result);
+    } else if (event.method === 'Runtime.bindingCalled' && event.params.name==='__confirmationOpened') {
+      dialogs++;
+      if(autoConfirm) handlingConfirmation=(async()=>{
+        await send('Runtime.evaluate',{expression:`document.querySelector('.confirmation-dialog [data-${acceptNavigation?'confirm':'cancel'}]').click()`});
+        await pause(30);
+      })();
     } else if (event.method === 'Browser.downloadWillBegin') downloads.set(event.params.guid,{...event.params,state:'pending'});
     else if (event.method === 'Browser.downloadProgress') Object.assign(downloads.get(event.params.guid)??{},event.params);
     else if (event.method === 'Page.javascriptDialogOpening') {
@@ -62,7 +70,7 @@ try {
         const workspace = printResponse(request) ?? await workspaceResponse(request);
         if (workspace) { body=workspace.body; status=workspace.status; }
         else if (url.pathname.startsWith('/akses')) body = { type: 'data', nodes: [null, { type: 'data', data: [{ id: 1, name: 2, role: 3 }, 'ui-test', `Pengguna Uji ${role}`, role], uses: {} }] };
-        else if (url.pathname === '/api/auth/sign-in/email') body = {};
+        else if (url.pathname === '/api/auth/sign-in/email' || url.pathname === '/api/auth/sign-out') body = {};
         else if (url.pathname === '/api/dashboard') {
           dashboardRequests++; lastQuery = url.searchParams;
           await holdResponse;
@@ -71,7 +79,7 @@ try {
         } else if (url.pathname === '/api/classes') { body = classes(); status = initialFailure ? 503 : 200; }
         else if (url.pathname === '/api/lessons') body = [{ id:'lesson-1', date:'2026-12-02', number:1, state:'draft' }];
         else if (url.pathname === '/api/lessons/lesson-1') body = { id:'lesson-1', classId:'class-1', date:'2026-12-02', number:1, state: request.method==='PUT' ? JSON.parse(request.postData).state : 'draft', version:1, entries: request.method==='PUT' ? JSON.parse(request.postData).entries.map(e=>({...e,name:'Santri Uji',nis:'TEST'})) : [{studentId:'s1',name:'Santri Uji',nis:'TEST',attendance:null,jilid:null,page:null,fluency:null,note:null}] };
-        else if (url.pathname === '/api/students') body = populated ? [{ id: 's1', nis: 'TEST-1', nisTemporary: true, name: 'Santri Uji', active: true, className }, { id: 's2', nis: 'TEMP-2', nisTemporary: true, name: 'Santri Nonaktif', active: false, className: null }] : [];
+        else if (url.pathname === '/api/students') body = populated ? [{ id: 's1', nis: 'TEST-1', nisTemporary: true, name: 'Santri Uji', active: true, className }, { id: 's2', nis: 'TEMP-2', nisTemporary: !workspaceFixture.regularSecond, name: 'Santri Nonaktif', active: false, className: null }] : [];
         else if (url.pathname === '/api/accounts') body = [{ id: 'g1', name: 'Guru Uji', role: 'guru', enabled: true }];
         else if (url.pathname === '/api/reports') {
           status = reportFailure ? 503 : 200;
@@ -88,7 +96,8 @@ try {
   socket.onclose = () => { for (const task of pending.values()) task.method === 'Browser.close' ? task.resolve() : task.reject(Error('Chrome closed')); pending.clear(); };
   const evaluate = async expression => {
     const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-    if (result.exceptionDetails) throw Error(result.exceptionDetails.text);
+    if (result.exceptionDetails) throw Error(result.exceptionDetails.exception?.description || result.exceptionDetails.text);
+    await handlingConfirmation;
     return result.result.value;
   };
   const viewport = (width,height) => send('Emulation.setDeviceMetricsOverride', { width,height,deviceScaleFactor:1,mobile:false });
@@ -124,6 +133,10 @@ try {
     else assert.match(bytes.toString(),/Santri Uji/,'CSV downloaded');
   };
   await send('Page.enable'); await send('Runtime.enable');
+  await send('Runtime.addBinding',{name:'__confirmationOpened'});
+  await send('Page.addScriptToEvaluateOnNewDocument',{source:`document.addEventListener('DOMContentLoaded',()=>{
+    new MutationObserver(records=>{for(const r of records)if(r.type==='attributes' && r.attributeName==='open' && r.target.matches('.confirmation-dialog[open]'))window.__confirmationOpened('open');}).observe(document,{subtree:true,attributes:true,attributeFilter:['open']});
+  });`});
   await send('Fetch.enable',{patterns:[{urlPattern:`${origin}/api/*`},{urlPattern:`${origin}/akses*`},{urlPattern:`${origin}/rapor/*/__data.json*`},{urlPattern:`${origin}/perkembangan/*/__data.json*`},{urlPattern:`${origin}/laporan-kelas/__data.json*`}]});
   async function login() {
     await send('Page.navigate',{url:`${origin}/login`});
@@ -366,6 +379,7 @@ try {
   role='admin'; await login(); acceptNavigation=false;
   await checkAdminForms({evaluate,until,viewport,key,setAccept:value=>acceptNavigation=value});
   await checkRoleFlows({role,evaluate,until,viewport,screenshot,key,send,download,setAccept:value=>acceptNavigation=value});
+    await checkHeader({role,evaluate,until,viewport,screenshot,key,login,setAuto:value=>autoConfirm=value});
   for (const nextRole of ['guru','wali']) {
     setCardState(nextRole==='wali'?'approved':'draft');
     role=nextRole; populated=false; await viewport(390,844); await login(); await waitResults();
@@ -389,6 +403,7 @@ try {
       for(const width of [320,390,768,1366,1920]) { await viewport(width,900); assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`${role} ${href} overflow ${width}`); }
     }
     await checkRoleFlows({role,evaluate,until,viewport,screenshot,key,send,download,setAccept:value=>acceptNavigation=value});
+    await checkHeader({role,evaluate,until,viewport,screenshot,key,login,setAuto:value=>autoConfirm=value});
   }
   dashboardFailure=true; await login();
   assert.equal(await evaluate('!!document.querySelector(".dashboard-result")'),false,'Initial summary failure has no fake results');

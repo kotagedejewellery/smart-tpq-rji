@@ -2,6 +2,12 @@
   import { afterNavigate, beforeNavigate, goto } from '$app/navigation';
   import { navigating } from '$app/state';
   import { onMount, tick } from 'svelte';
+  import ConfirmationDialog from '#lib/ConfirmationDialog.svelte';
+  let confirmation: ConfirmationDialog;
+  const confirmAction = (message: string, title = 'Konfirmasi tindakan', confirm = 'Lanjutkan') => confirmation.ask({title,message,confirm});
+  const confirmDiscard = (message: string) => confirmation.ask({title:'Perubahan belum disimpan',message,confirm:'Tinggalkan perubahan',cancel:'Tetap mengedit'});
+  let allowedNavigation = '', navigationPrompt = false;
+  let logoutPending = false;
   import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
   import Users from '@lucide/svelte/icons/users';
   import School from '@lucide/svelte/icons/school';
@@ -56,7 +62,7 @@
   let linkRole = $state<'guru' | 'wali'>('guru');
   let editStudentId = $state(''), editStudentName = $state(''), editStudentActive = $state('true');
   let importDirty = $state(false), historyDirty = $state(false), teacherHistoryDirty = $state(false);
-  let activeEditStudent = '', activeEditPeriod = '';
+  let activeEditStudent = $state(''), activeEditPeriod = '';
   let importCsv = $state(''), importDate = $state(''), importConfirmed = $state(false), importMessage = $state('');
   type HistoryPreview = { className: string; sheet: string; entries: { date: string; name: string; nis: string; attendance: string }[]; issues: string[] };
   let historyFile = $state(''), historyClass = $state(''), historySheet = $state(''), historyPreview = $state<HistoryPreview | null>(null), historyBusy = $state(false), historyMessage = $state('');
@@ -217,7 +223,7 @@
     if (wasOpen && restoreFocus) void tick().then(() => document.querySelector<HTMLButtonElement>('.mobile-menu')?.focus());
   }
   function handleNavigationKey(event: KeyboardEvent) {
-    if (!menuOpen) return;
+    if (!menuOpen || document.querySelector('.confirmation-dialog[open]')) return;
     if (event.key === 'Escape') { event.preventDefault(); closeMenu(); }
     if (event.key !== 'Tab') return;
     const controls = [...document.querySelectorAll<HTMLElement>('#access-navigation button, #access-navigation a')].filter(el => el.getClientRects().length);
@@ -266,7 +272,9 @@
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const target = (event.currentTarget as HTMLAnchorElement).href;
-    // Router navigation also protects hash-only links and their Back/Forward history.
+    if (hasUnsavedChanges() && !await confirmDiscard('Ada isian yang belum disimpan. Tetap mengedit atau buka halaman tujuan?')) return;
+    allowedNavigation = target;
+    // The router guard also protects Back/Forward and ordinary internal links.
     try {
       await goto(target);
       if (window.location.href === target) action?.();
@@ -299,7 +307,31 @@
     } };
   }
   const hasUnsavedChanges = () => lessonDirty || cardDirty || teacherDirty || !!cardReason.trim() || importDirty || historyDirty || teacherHistoryDirty || Object.values(dirtyForms).some(Boolean);
-  beforeNavigate(({ cancel, willUnload }) => { if (!willUnload && hasUnsavedChanges() && !window.confirm('Ada perubahan yang belum disimpan. Tinggalkan halaman?')) cancel(); });
+  beforeNavigate((navigation) => {
+    if (logoutPending) { navigation.cancel(); return; }
+    if (navigation.willUnload) return; // Closing/reloading a tab keeps the browser's native warning.
+    const target = navigation.to?.url.href;
+    if (allowedNavigation && allowedNavigation === target) { allowedNavigation = ''; return; }
+    if (!hasUnsavedChanges() || !target) return;
+    navigation.cancel();
+    if (navigationPrompt) return;
+    navigationPrompt = true;
+    // A cancelled popstate must finish its rollback before replaying its original delta.
+    const restored = navigation.type === 'popstate' ? new Promise<void>(resolve => {
+      const restore = () => { if (location.href === navigation.from?.url.href) { window.removeEventListener('popstate', restore); resolve(); } };
+      window.addEventListener('popstate', restore);
+    }) : Promise.resolve();
+    void (async () => {
+      try {
+        await restored;
+        if (!await confirmDiscard('Ada isian yang belum disimpan. Tetap mengedit atau buka halaman tujuan?')) return;
+        allowedNavigation = target;
+        if (navigation.type === 'popstate') history.go(navigation.delta);
+        else await goto(target);
+      } catch { allowedNavigation = ''; feedbackTarget = ''; failed = true; message = 'Menu belum dapat dibuka. Silakan coba lagi.'; }
+      finally { navigationPrompt = false; }
+    })();
+  });
   afterNavigate(syncNavigation);
   // Managed history updates the view after navigation finishes; native hashes remain supported.
   const syncNativeHash = () => { if (!navigating.to) syncNavigation(); };
@@ -307,7 +339,7 @@
     if (data.role === 'guru') attendanceTeacher = data.id;
     const today = new Date();
     dashboardMonth = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}`;
-    const beforeUnload = (event: BeforeUnloadEvent) => { if (hasUnsavedChanges()) event.preventDefault(); };
+    const beforeUnload = (event: BeforeUnloadEvent) => { if (logoutPending || hasUnsavedChanges()) event.preventDefault(); };
     window.addEventListener('beforeunload', beforeUnload);
     syncNavigation();
     window.addEventListener('hashchange', syncNativeHash);
@@ -336,7 +368,7 @@
       }
       saved = true; form.reset();
       if (url === '/api/access-links') linkRole = 'guru';
-      if (method === 'PATCH' && url.startsWith('/api/students/')) { editStudentId = ''; editStudentName = ''; editStudentActive = 'true'; }
+      if (method === 'PATCH' && url.startsWith('/api/students/')) { editStudentId = ''; activeEditStudent = ''; editStudentName = ''; editStudentActive = 'true'; }
       if (method === 'PATCH' && url.startsWith('/api/periods/')) { editPeriodId = ''; editPeriodYear = ''; editPeriodSemester = '1'; editPeriodStart = ''; editPeriodEnd = ''; }
       message = 'Data tersimpan.';
       try { await refresh(); } catch { failed = true; message = 'Data tersimpan, tetapi daftar tidak dapat dimuat ulang.'; }
@@ -353,8 +385,8 @@
     const id = String(new FormData(form).get('accountId') ?? '');
     return write(event, `/api/accounts/${encodeURIComponent(id)}/reset-password`);
   }
-  function loadStudentEdit() {
-    if (dirtyForms['student-update'] && !window.confirm('Perubahan santri belum disimpan. Ganti santri?')) { editStudentId = activeEditStudent; return; }
+  async function loadStudentEdit() {
+    if (dirtyForms['student-update'] && !await confirmDiscard('Perubahan santri belum disimpan. Ganti santri dan abaikan perubahan?')) { editStudentId = activeEditStudent; return; }
     activeEditStudent = editStudentId;
     const student = students.find(item => item.id === editStudentId);
     editStudentName = student?.name ?? '';
@@ -365,8 +397,8 @@
       formBaselines.get('student-update')?.();
     });
   }
-  function loadPeriodEdit() {
-    if (dirtyForms['period-update'] && !window.confirm('Perubahan periode belum disimpan. Ganti periode?')) { editPeriodId = activeEditPeriod; return; }
+  async function loadPeriodEdit() {
+    if (dirtyForms['period-update'] && !await confirmDiscard('Perubahan periode belum disimpan. Ganti periode dan abaikan perubahan?')) { editPeriodId = activeEditPeriod; return; }
     activeEditPeriod = editPeriodId;
     const period = periods.find(item => item.id === editPeriodId);
     editPeriodYear = period?.schoolYear ?? ''; editPeriodSemester = String(period?.semester ?? 1);
@@ -374,7 +406,7 @@
     void tick().then(() => formBaselines.get('period-update')?.());
   }
   function changePeriod(event: SubmitEvent) { return write(event, `/api/periods/${encodeURIComponent(editPeriodId)}`, 'PATCH'); }
-  function canDiscardLesson() { return !lessonDirty || window.confirm('Perubahan pembelajaran belum disimpan. Abaikan perubahan?'); }
+  async function canDiscardLesson() { return !lessonDirty || await confirmDiscard('Perubahan pembelajaran belum disimpan. Abaikan perubahan?'); }
   async function lessonRequest(url: string, method = 'GET', body?: unknown) {
     const response = await fetch(url, method === 'GET' ? {} : { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
     if (!response.ok) { const result = await response.json().catch(() => ({})); throw new Error(result.message || 'Pembelajaran tidak dapat diproses.'); }
@@ -384,7 +416,7 @@
     lessons = lessonClass ? await lessonRequest(`/api/lessons?classId=${encodeURIComponent(lessonClass)}`) : [];
   }
   async function switchLessonClass() {
-    if (!canDiscardLesson()) { lessonClass = activeLessonClass; return; }
+    if (!await canDiscardLesson()) { lessonClass = activeLessonClass; return; }
     activeLessonClass = lessonClass; lesson = null; lessonDirty = false; lessonCorrecting = false; lessonReason = ''; lessonBusy = true; lessonMessage = ''; lessonFailed = false;
     try { await updateLessonList(); }
     catch (err) { lessons = []; lessonFailed = true; lessonMessage = err instanceof Error ? err.message : 'Daftar pertemuan tidak dapat dimuat.'; }
@@ -392,7 +424,7 @@
   }
   async function openLesson(event: Event) {
     const select = event.currentTarget as HTMLSelectElement;
-    if (!canDiscardLesson()) { select.value = lesson?.id ?? ''; return; }
+    if (!await canDiscardLesson()) { select.value = lesson?.id ?? ''; return; }
     if (!select.value) { lesson = null; lessonDirty = false; lessonCorrecting = false; lessonReason = ''; return; }
     lessonBusy = true; lessonMessage = ''; lessonFailed = false;
     try { lesson = await lessonRequest(`/api/lessons/${encodeURIComponent(select.value)}`); lessonDirty = false; lessonCorrecting = false; lessonReason = ''; }
@@ -401,7 +433,7 @@
   }
   async function createLesson(event: SubmitEvent) {
     event.preventDefault();
-    if (!canDiscardLesson()) return;
+    if (!await canDiscardLesson()) return;
     lessonBusy = true; lessonMessage = ''; lessonFailed = false;
     try {
       lesson = await lessonRequest('/api/lessons', 'POST', { classId: lessonClass, date: lessonDate, number: Number(lessonNumber) });
@@ -414,7 +446,7 @@
     if (!lesson || lessonBusy) return;
     const correcting = lesson.state === 'submitted';
     if (correcting && (!lessonCorrecting || lessonReason.trim().length < 3)) { lessonFailed = true; lessonMessage = 'Isi alasan koreksi minimal 3 karakter.'; return; }
-    if (correcting && !window.confirm('Simpan koreksi? Laporan berjalan akan diperbarui; rapor yang telah disahkan tetap menggunakan snapshot sebelumnya.')) return;
+    if (correcting && !await confirmAction('Laporan berjalan akan diperbarui; rapor yang telah disahkan tetap menggunakan snapshot sebelumnya.', 'Simpan koreksi pertemuan?', 'Simpan koreksi')) return;
     lessonBusy = true; lessonMessage = ''; lessonFailed = false;
     try {
       const updated = await lessonRequest(`/api/lessons/${encodeURIComponent(lesson.id)}`, 'PUT', {
@@ -428,14 +460,14 @@
     finally { lessonBusy = false; }
   }
   async function cancelLessonCorrection() {
-    if (!lesson || lessonBusy || !canDiscardLesson()) return;
+    if (!lesson || lessonBusy || !await canDiscardLesson()) return;
     lessonBusy = true; lessonMessage = ''; lessonFailed = false;
     try { lesson = await lessonRequest(`/api/lessons/${encodeURIComponent(lesson.id)}`); lessonDirty = false; lessonCorrecting = false; lessonReason = ''; }
     catch (err) { lessonFailed = true; lessonMessage = err instanceof Error ? err.message : 'Pertemuan tidak dapat dimuat ulang.'; }
     finally { lessonBusy = false; }
   }
   async function unlink(link: Link) {
-    if (busy || !window.confirm(`Cabut akses ${link.userName} ke ${link.targetName}?`)) return;
+    if (busy || !await confirmAction(`Akses ${link.userName} ke ${link.targetName} akan dicabut.`, 'Cabut akses pengguna?', 'Cabut akses')) return;
     feedbackTarget = 'access-links';
     busy = true; message = ''; failed = false;
     try {
@@ -447,7 +479,7 @@
     finally { busy = false; await focusActionFeedback(); }
   }
   async function setStatus(account: Account) {
-    if (busy || !window.confirm(`${account.enabled ? 'Nonaktifkan' : 'Aktifkan'} akun ${account.name}?${account.enabled ? ' Sesi aktif akan berakhir.' : ''}`)) return;
+    if (busy || !await confirmAction(`${account.enabled ? 'Nonaktifkan' : 'Aktifkan'} akun ${account.name}?${account.enabled ? ' Sesi aktif akan berakhir.' : ''}`, 'Ubah status akun?', account.enabled ? 'Nonaktifkan akun' : 'Aktifkan akun')) return;
     feedbackTarget = 'account-status';
     busy = true; message = ''; failed = false;
     try {
@@ -459,12 +491,24 @@
     finally { busy = false; await focusActionFeedback(); }
   }
   async function signOut() {
-    if (hasUnsavedChanges() && !window.confirm('Ada perubahan yang belum disimpan. Keluar?')) return;
-    feedbackTarget = '';
-    busy = true; message = ''; failed = false;
-    try { const response = await fetch('/api/auth/sign-out', { method: 'POST' }); if (!response.ok) throw new Error(); lessonDirty = false; cardDirty = false; teacherDirty = false; cardReason = ''; importDirty = false; historyDirty = false; teacherHistoryDirty = false; dirtyForms = {}; await goto('/login'); }
-    catch { failed = true; message = 'Tidak dapat keluar. Periksa koneksi dan coba lagi.'; }
-    finally { busy = false; }
+    if (busy || lessonBusy || cardBusy || teacherBusy || historyBusy || teacherHistoryBusy) return;
+    const accepted = await confirmation.ask({
+      title: 'Keluar dari akun?',
+      message: hasUnsavedChanges() ? 'Ada isian yang belum disimpan. Jika keluar, isian tersebut akan hilang. Anda perlu masuk kembali untuk menggunakan RJI Smart TPQ.' : 'Anda perlu masuk kembali untuk menggunakan RJI Smart TPQ.',
+      confirm: 'Keluar', pending: 'Sedang keluar...',
+      action: async () => {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15_000);
+        logoutPending = true;
+        try { const response = await fetch('/api/auth/sign-out', {method:'POST', signal:controller.signal}); if (!response.ok) throw new Error(); }
+        catch { throw new Error(controller.signal.aborted ? 'Waktu tunggu habis. Status keluar belum dapat dipastikan. Periksa koneksi lalu coba keluar lagi.' : 'Tidak dapat keluar. Periksa koneksi dan coba lagi.'); }
+        finally { clearTimeout(timeout); logoutPending = false; }
+      }
+    });
+    if (!accepted) return;
+    lessonDirty = false; cardDirty = false; teacherDirty = false; cardReason = ''; importDirty = false; historyDirty = false; teacherHistoryDirty = false; dirtyForms = {};
+    // A fresh document also works when client-side route loading is broken.
+    window.location.replace('/login');
   }
   async function changePassword(event: SubmitEvent) {
     event.preventDefault();
@@ -529,7 +573,7 @@
   function minutes(value: number | null) { return value === null ? '-' : `${Math.floor(value / 60)} jam ${value % 60} menit`; }
   async function loadTeacherAttendance(event: SubmitEvent) {
     event.preventDefault();
-    if (teacherDirty && !window.confirm('Perubahan presensi belum disimpan. Abaikan perubahan?')) return;
+    if (teacherDirty && !await confirmDiscard('Perubahan presensi belum disimpan. Abaikan perubahan?')) return;
     teacherBusy = true; teacherMessage = ''; teacherError = false;
     try {
       const query = new URLSearchParams({ teacherId: attendanceTeacher, date: attendanceDate });
@@ -552,7 +596,7 @@
     } catch (err) { teacherError = true; teacherMessage = err instanceof Error ? err.message : 'Presensi tidak dapat disimpan.'; }
     finally { teacherBusy = false; }
   }
-  function mayDiscardCard() { return !(cardDirty || cardReason.trim()) || window.confirm('Perubahan rapor belum disimpan. Abaikan perubahan?'); }
+  async function mayDiscardCard() { return !(cardDirty || cardReason.trim()) || await confirmDiscard('Nilai atau alasan pengembalian rapor belum disimpan. Abaikan perubahan?'); }
   function displayCard(value: ReportCard) {
     card = value;
     cardScores = Object.fromEntries(Object.entries(value.scores).map(([id, cents]) => [id, (cents / 100).toFixed(2)]));
@@ -560,14 +604,14 @@
   }
   async function updateCardList() { cards = cardStudent ? await readJson(`/api/report-cards?studentId=${encodeURIComponent(cardStudent)}`) : []; }
   async function switchCardStudent() {
-    if (!mayDiscardCard()) { cardStudent = activeCardStudent; return; }
+    if (!await mayDiscardCard()) { cardStudent = activeCardStudent; return; }
     activeCardStudent = cardStudent; cardReason = ''; card = null; cardDirty = false; cardBusy = true; cardMessage = ''; cardError = false;
     try { await updateCardList(); } catch { cards = []; cardError = true; cardMessage = 'Daftar rapor tidak dapat dimuat.'; }
     finally { cardBusy = false; }
   }
   async function openCard(event: Event) {
     const select = event.currentTarget as HTMLSelectElement;
-    if (!mayDiscardCard()) { select.value = card?.id ?? ''; return; }
+    if (!await mayDiscardCard()) { select.value = card?.id ?? ''; return; }
     if (!select.value) { card = null; cardReason = ''; cardDirty = false; return; }
     cardBusy = true; cardMessage = ''; cardError = false;
     try { displayCard(await lessonRequest(`/api/report-cards/${encodeURIComponent(select.value)}`)); }
@@ -576,7 +620,7 @@
   }
   async function createCard(event: SubmitEvent) {
     event.preventDefault();
-    if (!mayDiscardCard()) return;
+    if (!await mayDiscardCard()) return;
     cardBusy = true; cardMessage = ''; cardError = false;
     try {
       displayCard(await lessonRequest('/api/report-cards', 'POST', { studentId: cardStudent, periodId: cardPeriod }));
@@ -597,7 +641,7 @@
   }
   async function actOnCard(action: 'submit' | 'return' | 'approve' | 'revise') {
     if (!card || cardBusy || cardDirty) return;
-    if (action === 'approve' && !window.confirm('Sahkan rapor dan simpan snapshot kehadiran periode ini?')) return;
+    if (action === 'approve' && !await confirmAction('Rapor akan disahkan beserta snapshot kehadiran periode ini. Wali dapat melihat rapor yang sudah disahkan.', 'Sahkan rapor santri?', 'Sahkan rapor')) return;
     cardBusy = true; cardMessage = ''; cardError = false;
     try {
       displayCard(await lessonRequest(`/api/report-cards/${encodeURIComponent(card.id)}/action`, 'POST', { action, version: card.version, reason: cardReason }));
@@ -614,6 +658,7 @@
 {/snippet}
 
 <svelte:head><title>{currentTitle} | RJI Smart TPQ</title></svelte:head>
+<ConfirmationDialog bind:this={confirmation}/>
 <div class="app-shell access-shell">
   {#if menuOpen}<button class="backdrop" aria-label="Tutup navigasi" onclick={() => closeMenu()}></button>{/if}
   <aside id="access-navigation" class:open={menuOpen} class="sidebar" aria-label="Navigasi utama">
@@ -627,7 +672,7 @@
     <div class="side-footer">RJI Smart TPQ | Riyadhul Jannah Indonesia</div>
   </aside>
   <div class="main-area" inert={menuOpen}>
-    <header class="topbar"><div class="top-left"><button class="mobile-menu icon-button" aria-label="Buka navigasi" aria-controls="access-navigation" aria-expanded={menuOpen} onclick={openMenu}><Menu size={22}/></button><span>RJI Smart TPQ</span><strong>{currentTitle}</strong></div><div class="top-right"><div class="profile"><div class="avatar">{(data.name ?? 'A').slice(0, 1).toUpperCase()}</div><div class="profile-text"><strong>{data.name}</strong><span>{data.role === 'admin' ? 'Admin' : data.role === 'guru' ? 'Guru / Wali Kelas' : 'Wali Santri'}</span></div></div><button class="outline" onclick={signOut} disabled={busy}>Keluar</button></div></header>
+    <header class="topbar"><div class="top-left"><button class="mobile-menu icon-button" aria-label="Buka navigasi" aria-controls="access-navigation" aria-expanded={menuOpen} onclick={openMenu}><Menu size={22}/></button><span>RJI Smart TPQ</span><strong>{currentTitle}</strong></div><div class="top-right"><div class="profile"><div class="avatar">{(data.name ?? 'A').slice(0, 1).toUpperCase()}</div><div class="profile-text"><strong>{data.name}</strong><span>{data.role === 'admin' ? 'Admin' : data.role === 'guru' ? 'Guru / Wali Kelas' : 'Wali Santri'}</span></div></div><button class="outline" onclick={signOut} disabled={busy || lessonBusy || cardBusy || teacherBusy || historyBusy || teacherHistoryBusy}>Keluar</button></div></header>
     <main class="access-page" class:dashboard-page={activeView === 'ringkasan'} class:workspace-page={activeView !== 'ringkasan'}>
       <div class="page-heading access-heading"><div><h1 tabindex="-1">{activeView === 'ringkasan' ? `Assalamu'alaikum, ${data.name}` : currentTitle}</h1><p>{activeView === 'ringkasan' ? 'Pantau pembelajaran dan perkembangan santri dalam satu tempat.' : viewDescriptions[activeView]}</p></div></div>
       {#if busy && !feedbackTarget}<p class="workspace-hint" role="status">Sedang memproses tindakan Anda...</p>{/if}
@@ -696,7 +741,7 @@
       <section class="panel" hidden={activeView !== 'periode'}><h2>Ubah periode semester</h2><p class="muted">Periode yang sudah digunakan oleh rapor tidak dapat diubah.</p><form use:protectForm id="period-update" onsubmit={changePeriod}><fieldset class="mutation-fields" disabled={busy && feedbackTarget === 'period-update'}><div class="form-grid"><label>Periode<select data-record-selector bind:value={editPeriodId} onchange={loadPeriodEdit} required><option value="">Pilih periode</option>{#each periods as period}<option value={period.id}>{period.schoolYear} - Semester {period.semester}</option>{/each}</select></label><label>Tahun ajaran<input name="schoolYear" bind:value={editPeriodYear} required/></label><label>Semester<select name="semester" bind:value={editPeriodSemester}><option value="1">Semester 1</option><option value="2">Semester 2</option></select></label><label>Awal periode<input name="startsOn" type="date" bind:value={editPeriodStart} required/></label><label>Akhir periode<input name="endsOn" type="date" bind:value={editPeriodEnd} required/></label></div><div class="form-actions"><button class="primary" disabled={busy || !editPeriodId}>Simpan perubahan periode</button></div></fieldset>{@render actionFeedback('period-update')}</form></section>
       <section class="panel compact-panel" hidden={activeView !== 'kelas'}><h2>Tambah kelas</h2><form use:protectForm id="class-create" onsubmit={(event) => write(event, '/api/classes')}><fieldset class="mutation-fields" disabled={busy && feedbackTarget === 'class-create'}><div class="form-grid"><label>Nama kelas<input name="name" maxlength="100" required/></label></div><div class="form-actions"><button class="primary" disabled={busy}>Simpan kelas</button></div></fieldset>{@render actionFeedback('class-create')}</form></section>
       <section class="panel" id="data-santri" hidden={activeView !== 'kelola-santri'}><h2>Tambah santri</h2>{#if !classes.length}<p class="workspace-hint">Tambahkan kelas terlebih dahulu sebelum mendaftarkan santri. <a href="#kelas" onclick={(event) => navigateView(event)}>Buka kelas</a></p>{/if}<p class="muted">Kosongkan NIS jika belum tersedia; sistem membuat ID sementara yang dapat diganti.</p><form use:protectForm id="student-create" onsubmit={(event) => write(event, '/api/students')}><fieldset class="mutation-fields" disabled={busy && feedbackTarget === 'student-create'}><div class="form-grid"><label>Nama santri<input name="name" maxlength="150" required/></label><label>NIS resmi (opsional)<input name="nis" maxlength="50"/></label><label>Kelas<select name="classId" required><option value="">Pilih kelas</option>{#each classes as cls}<option value={cls.id}>{cls.name}</option>{/each}</select></label><label>Mulai di kelas<input name="startsOn" type="date" required/></label></div><div class="form-actions"><button class="primary" disabled={busy || !classes.length}>Simpan santri</button></div></fieldset>{@render actionFeedback('student-create')}</form></section>
-      <section class="panel" hidden={activeView !== 'kelola-santri'}><h2>Ubah santri</h2><p class="muted">ID sementara dapat diganti dengan NIS resmi. Riwayat yang telah tersimpan tetap mempertahankan identitas saat dicatat.</p><form use:protectForm id="student-update" onsubmit={(event) => changeStudent(event, false)}><fieldset class="mutation-fields" disabled={busy && feedbackTarget === 'student-update'}><div class="form-grid"><label>Santri<select data-record-selector name="studentId" bind:value={editStudentId} onchange={loadStudentEdit} required><option value="">Pilih santri</option>{#each students as student}<option value={student.id}>{student.name} - {student.nis}{student.nisTemporary ? ' (sementara)' : ''}</option>{/each}</select></label>{#if students.find(item => item.id === editStudentId)?.nisTemporary}<label>NIS resmi (opsional)<input name="nis" maxlength="50"/></label>{/if}<label>Nama<input name="name" bind:value={editStudentName} maxlength="150" required/></label><label>Status<select name="active" bind:value={editStudentActive}><option value="true">Aktif</option><option value="false">Nonaktif</option></select></label></div><div class="form-actions"><button class="primary" disabled={busy || !students.length}>Simpan perubahan</button></div></fieldset>{@render actionFeedback('student-update')}</form></section>
+      <section class="panel" hidden={activeView !== 'kelola-santri'}><h2>Ubah santri</h2><p class="muted">ID sementara dapat diganti dengan NIS resmi. Riwayat yang telah tersimpan tetap mempertahankan identitas saat dicatat.</p><form use:protectForm id="student-update" onsubmit={(event) => changeStudent(event, false)}><fieldset class="mutation-fields" disabled={busy && feedbackTarget === 'student-update'}><div class="form-grid"><label>Santri<select data-record-selector name="studentId" bind:value={editStudentId} onchange={loadStudentEdit} required><option value="">Pilih santri</option>{#each students as student}<option value={student.id}>{student.name} - {student.nis}{student.nisTemporary ? ' (sementara)' : ''}</option>{/each}</select></label>{#if students.find(item => item.id === activeEditStudent)?.nisTemporary}<label>NIS resmi (opsional)<input name="nis" maxlength="50"/></label>{/if}<label>Nama<input name="name" bind:value={editStudentName} maxlength="150" required/></label><label>Status<select name="active" bind:value={editStudentActive}><option value="true">Aktif</option><option value="false">Nonaktif</option></select></label></div><div class="form-actions"><button class="primary" disabled={busy || !students.length}>Simpan perubahan</button></div></fieldset>{@render actionFeedback('student-update')}</form></section>
       <section class="panel" hidden={activeView !== 'kelola-santri'}><h2>Pindahkan santri</h2><p class="muted">Kelas sebelumnya berakhir sehari sebelum tanggal perpindahan; riwayat tetap tersimpan.</p><form use:protectForm id="student-transfer" onsubmit={(event) => changeStudent(event, true)}><fieldset class="mutation-fields" disabled={busy && feedbackTarget === 'student-transfer'}><div class="form-grid"><label>Santri<select name="studentId" required><option value="">Pilih santri</option>{#each students as student}<option value={student.id}>{student.name} - {student.nis}</option>{/each}</select></label><label>Kelas tujuan<select name="classId" required><option value="">Pilih kelas</option>{#each classes as cls}<option value={cls.id}>{cls.name}</option>{/each}</select></label><label>Tanggal mulai<input name="startsOn" type="date" required/></label></div><div class="form-actions"><button class="primary" disabled={busy || !students.length || !classes.length}>Pindahkan</button></div></fieldset>{@render actionFeedback('student-transfer')}</form></section>
       <section class="panel" id="student-history-import" hidden={activeView !== 'kelola-santri'}><details class="workspace-import"><summary>Impor riwayat presensi santri</summary><p class="muted">Pilih berkas XLSX, kelas dan tab sumber. Tahun sumber 2026. Tanda titik berarti hadir; sel kosong tidak diimpor. Nama santri dan nilai KLS harus cocok persis dengan data kelas; periksa penempatan pada tanggal pertemuan. Data capaian dan kelancaran tetap kosong.</p><div class="form-grid"><label>Berkas XLSX<input type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onchange={selectHistory} disabled={historyBusy}/></label><label>Kelas<select bind:value={historyClass} onchange={changeHistoryContext} disabled={historyBusy}><option value="">Pilih kelas</option>{#each classes as cls}<option value={cls.id}>{cls.name}</option>{/each}</select></label><label>Nama tab<input bind:value={historySheet} oninput={changeHistoryContext} placeholder="Contoh: Angk. 1" disabled={historyBusy}/></label></div><div class="form-actions"><button class="outline" disabled={historyBusy || !historyFile || !historyClass || !historySheet} onclick={() => runHistory(false)}>Periksa pratinjau</button></div>{#if historyPreview}<h3>Pratinjau {historyPreview.sheet} ? {historyPreview.className}</h3><p>{historyPreview.entries.length} catatan; {historyPreview.issues.length} masalah. Periksa seluruh data sebelum menyimpan.</p>{#if historyPreview.issues.length}<ul>{#each historyPreview.issues as issue}<li>{issue}</li>{/each}</ul>{/if}<p class="table-scroll-hint">Geser tabel ke samping untuk melihat seluruh kolom.</p><!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) --><div class="table-wrap" role="region" aria-label="Pratinjau riwayat presensi" tabindex="0"><table><thead><tr><th>Tanggal</th><th>NIS</th><th>Santri</th><th>Kehadiran</th></tr></thead><tbody>{#each historyPreview.entries as item}<tr><td>{item.date}</td><td>{item.nis}</td><td>{item.name}</td><td>{item.attendance}</td></tr>{/each}</tbody></table></div><div class="form-actions"><button class="primary" disabled={historyBusy || historyPreview.issues.length > 0 || historyPreview.entries.length === 0} onclick={() => runHistory(true)}>Simpan riwayat yang diperiksa</button></div>{/if}</details><div class="import-feedback" role="status" aria-atomic="true">{historyBusy ? 'Sedang memproses impor...' : historyMessage || (historyPreview ? 'Pratinjau tersedia. Buka bagian impor untuk memeriksa data sebelum menyimpan.' : '')}</div></section>
       <section class="panel" id="student-csv" hidden={activeView !== 'kelola-santri'}><details class="workspace-import"><summary>Impor santri</summary><p class="muted">CSV UTF-8 dengan header NIS,Nama,Kelas; kosongkan NIS untuk ID sementara. Nama kelas harus sama persis dengan kelas yang ada. Maksimal 500 santri dan 200 KB. Semua santri baru akan berstatus aktif.</p><form onsubmit={submitImport}><div class="form-grid"><label>Berkas CSV<input type="file" accept=".csv,text/csv" onchange={selectImport}/></label><label>Tanggal mulai kelas<input type="date" bind:value={importDate} required/></label></div>{#if importCsv}<p>{importPreview.valid.length} baris siap diperiksa.</p>{#if importIssues.length}<ul>{#each importIssues as issue}<li>{issue}</li>{/each}</ul>{:else}<p class="table-scroll-hint">Geser tabel ke samping untuk melihat seluruh kolom.</p><!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) --><div class="table-wrap" role="region" aria-label="Pratinjau impor santri" tabindex="0"><table><thead><tr><th>NIS</th><th>Nama</th><th>Kelas</th></tr></thead><tbody>{#each importPreview.valid as row}<tr><td>{row.id || 'ID sementara akan dibuat'}</td><td>{row.name}</td><td>{row.className}</td></tr>{/each}</tbody></table></div><label class="import-confirmation"><input type="checkbox" bind:checked={importConfirmed}/><span>Saya telah memeriksa identitas, kelas, tanggal mulai, dan status aktif.</span></label>{/if}{/if}<div class="form-actions"><button class="primary" disabled={busy || !importCsv || !importPreview.valid.length || importPreview.valid.length > 500 || importIssues.length > 0 || !importConfirmed}>Impor santri</button></div></form></details><div class="import-feedback" role="status" aria-atomic="true">{busy && feedbackTarget === 'student-csv' ? 'Sedang memproses impor...' : importMessage || (importCsv ? 'Pratinjau tersedia. Buka bagian impor untuk memeriksa data sebelum menyimpan.' : '')}</div></section>

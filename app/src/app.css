@@ -205,3 +205,25 @@ th,.summary span,.summary small,.metric-line span,.legend,.overview-note,.activi
 @media screen and (max-width:760px){.print-scroll-hint{display:block;font-size:14px;color:#496253;margin:12px 0}}
 
 .workspace-page .mutation-fields{border:0;margin:0;padding:0;min-width:0}
+
+/* One shared baseline for the workspace header and sidebar brand. */
+.access-shell{--access-header-height:82px}
+.access-shell .topbar{height:var(--access-header-height);position:sticky;top:0;z-index:10;flex-shrink:0}
+.access-shell .sidebar{padding-top:0;overflow:hidden}
+.access-shell .sidebar .brand{height:var(--access-header-height);flex-shrink:0;padding-block:0}
+.access-shell .sidebar nav{display:block;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 3px 12px}
+.access-shell .side-footer{flex-shrink:0}
+.access-shell :is([tabindex],input,select,textarea,button,a,[id]){scroll-margin-top:calc(var(--access-header-height) + 16px)}
+.access-shell .top-left{min-width:0}
+.access-shell .top-left strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.confirmation-dialog{width:min(460px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;padding:28px;border:1px solid #bbcfc2;border-radius:14px;background:#fff;color:#17392c}
+.confirmation-dialog::backdrop{background:#102b2090}
+.confirmation-dialog h2{font-size:22px;line-height:1.3}
+.confirmation-dialog p{margin-top:12px;font-size:16px;line-height:1.6;overflow-wrap:anywhere;color:#496253}
+.confirmation-feedback:empty{display:none}
+.confirmation-feedback:not(:empty){margin-top:16px;font-size:14px;line-height:1.5;color:#496253}
+.confirmation-feedback[role=alert]{color:#8b3326}
+.confirmation-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:12px;margin-top:24px}
+.confirmation-actions button{min-height:44px;font-size:14px;white-space:normal}
+.confirmation-dialog button:focus-visible{outline:3px solid #936b16;outline-offset:3px}
+@media(max-width:760px){.access-shell{--access-header-height:64px}.access-shell .mobile-menu{flex-shrink:0}.confirmation-dialog{padding:24px}.confirmation-actions button{flex:1 1 140px}}

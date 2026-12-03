@@ -212,7 +212,7 @@ export async function checkRoleFlows(api) {
     const approvedScores=structuredClone(reportFixture().scores);
     await button('#rapor-semester','Buat revisi');
     await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Draf"'),'revision draft');
-    assert.equal(await evaluate('document.querySelector(".score-list input").disabled || document.querySelector("#rapor-semester fieldset").disabled'),false);
+    await until(()=>evaluate('!document.querySelector("#rapor-semester fieldset").disabled'),'revision fields ready');
     await fill('.score-list input','92'); await button('#rapor-semester','Simpan draf');
     await until(()=>evaluate('document.querySelector("#rapor-semester .notice")?.textContent.includes("Draf rapor tersimpan")'),'revision saved');
     assert.deepEqual(reportFixture().scores,approvedScores,'Approved snapshot preserved in fixture');
@@ -224,6 +224,7 @@ export async function checkRoleFlows(api) {
   await navigate('#santri-terakses');
   await click('#santri-terakses tbody button');
   await until(()=>evaluate('!!document.querySelector("#student-history table")'),'student history loaded');
+  await until(()=>evaluate(`!!document.querySelector('#student-history a[href*="format=csv"]')`),'history export actions ready');
   await layout('riwayat');
   for(const format of ['csv','excel']) { const selector=`#student-history a[href*="format=${format}"]`; const href=await evaluate(`document.querySelector(${JSON.stringify(selector)}).href`); const q=new URL(href).searchParams; assert.deepEqual([q.get('studentId'),q.get('period'),q.get('format')],['s1','Semua',format]); await download(selector,format); }
   await print('#student-history a[href^="/perkembangan/"]','#santri-terakses','cetak-perkembangan');
