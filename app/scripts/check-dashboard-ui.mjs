@@ -6,7 +6,7 @@ import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { checkFeedback } from './feedback-ui-scenarios.mjs';
 import { checkHeader } from './header-ui-scenarios.mjs';
-import { checkRoleFlows, checkAdminForms, printResponse, exportResponse } from './role-ui-scenarios.mjs';
+import { checkRoleFlows, checkMatrixSync, checkAdminForms, printResponse, exportResponse } from './role-ui-scenarios.mjs';
 import { workspaceResponse, checkWorkspaceDetails, setCardState, workspaceFixture } from './workspace-ui-scenarios.mjs';
 
 const origin = process.env.DASHBOARD_TEST_URL || 'http://127.0.0.1:5174';
@@ -395,6 +395,7 @@ try {
   role='admin'; await login(); acceptNavigation=false;
   await checkAdminForms({evaluate,until,viewport,key,setAccept:value=>acceptNavigation=value});
   await checkFeedback({evaluate,until,viewport,screenshot,setAuto:value=>autoConfirm=value,setAccept:value=>acceptNavigation=value});
+  await checkMatrixSync({evaluate,until,setAccept:value=>acceptNavigation=value});
   await checkRoleFlows({role,evaluate,until,viewport,screenshot,key,send,download,setAccept:value=>acceptNavigation=value});
     await checkHeader({role,evaluate,until,viewport,screenshot,key,login,setAuto:value=>autoConfirm=value});
   for (const nextRole of ['guru','wali']) {

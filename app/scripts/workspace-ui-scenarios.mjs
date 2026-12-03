@@ -26,10 +26,18 @@ export async function workspaceResponse(request) {
     await workspaceFixture.gate;
     if (workspaceFixture.fail && (!workspaceFixture.failMethod || request.method === workspaceFixture.failMethod)) return { status: workspaceFixture.status || 503, body: { message: 'Permintaan uji gagal. Silakan coba lagi.' } };
   }
+  if (path === '/api/report-cards/class') {
+    const summary={total:1,missing:0,draft:0,returned:0,submitted:0,approved:0,A:0,B:0,C:0,D:0};
+    summary[card.state]=1;if(card.state==='approved')summary[card.grade]=1;
+    let items=[card];
+    if(workspaceFixture.matrixExtra){items.push({...card,id:'other-card',studentId:'s2',studentName:'Santri Kedua',state:'draft',scores:Object.fromEntries(reportComponents.map(c=>[c.id,8000]))});summary.total++;summary.draft++;}
+    if(workspaceFixture.matrixElsewhere){items=[{...card,id:null,scores:null,state:null,otherReportExists:true,otherReportId:card.id}];Object.assign(summary,{total:1,missing:0,draft:0,approved:0,submitted:0,elsewhere:1});}
+    return {status:200,body:{classId:'class-1',periodId:'period-1',className:'Kelas Uji',schoolYear:'2026/2027',semester:1,offset:0,limit:25,summary,items}};
+  }
   if (!['/api/report-cards','/api/report-cards/card-1','/api/report-cards/card-1/action','/api/teacher-attendance','/api/history/students','/api/history/teachers','/api/students/import','/api/accounts/g1/reset-password','/api/periods'].includes(path)) return null;
   const input = request.postData ? JSON.parse(request.postData) : {};
   let body;
-  if (path === '/api/report-cards') body = request.method === 'POST' ? card : [card,...(approvedSnapshot?[approvedSnapshot]:[])];
+  if (path === '/api/report-cards') body = request.method === 'POST' ? card : workspaceFixture.newerCardList ? [{...card,state:'approved',version:card.version+1,averageTenths:950,grade:'A'}] : [card,...(approvedSnapshot?[approvedSnapshot]:[])];
   else if (path === '/api/report-cards/card-1/action') { if(input.action==='revise') { approvedSnapshot=structuredClone(card); card={...card,id:'card-2',revision:card.revision+1,state:'draft',attendance:null}; return {status:200,body:card}; } card = {...card, state: {submit:'submitted',return:'returned',approve:'approved',revise:'draft'}[input.action], version:card.version+1, returnReason:input.reason}; setCardState(card.state); body=card; }
   else if (path === '/api/report-cards/card-1') {
     if (request.method === 'PUT') card = { ...card, ...input, version: card.version + 1, scores: Object.fromEntries(Object.entries(input.scores).map(([id,value])=>[id,Math.round(Number(value)*100)])) };

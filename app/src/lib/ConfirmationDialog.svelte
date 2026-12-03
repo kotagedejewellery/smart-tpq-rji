@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onDestroy, tick } from 'svelte';
 
-  type Options = { title: string; message: string; confirm?: string; cancel?: string; pending?: string; action?: () => Promise<void> };
+  type Options = { danger?: boolean; title: string; message: string; confirm?: string; cancel?: string; pending?: string; action?: () => Promise<void> };
   let dialog: HTMLDialogElement;
   let options = $state<Options>({ title: '', message: '' });
   let pending = $state(false), error = $state('');
@@ -53,6 +53,6 @@
   <div class="confirmation-feedback" role={error ? 'alert' : 'status'} aria-atomic="true">{error || (pending ? options.pending ?? 'Sedang memproses...' : '')}</div>
   <div class="confirmation-actions">
     <button data-cancel class="outline" disabled={pending} onclick={() => finish(false)}>{options.cancel ?? 'Batal'}</button>
-    <button data-confirm class="primary" disabled={pending} onclick={accept}>{pending ? options.pending ?? 'Sedang memproses...' : options.confirm ?? 'Lanjutkan'}</button>
+    <button data-confirm class="primary" class:danger={options.danger} disabled={pending} onclick={accept}>{pending ? options.pending ?? 'Sedang memproses...' : options.confirm ?? 'Lanjutkan'}</button>
   </div>
 </dialog>

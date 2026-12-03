@@ -1,0 +1,152 @@
+[
+  {
+    "selector": ".dashboard-empty a.primary",
+    "property": "color",
+    "ratio": 8.155249607937558,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".dashboard-panel h2",
+    "property": "color",
+    "ratio": 12.436365835962665,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".dashboard-panel .muted",
+    "property": "color",
+    "ratio": 6.655525198601052,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".dashboard-filters label",
+    "property": "color",
+    "ratio": 8.116141748788996,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".dashboard-filters input",
+    "property": "color",
+    "ratio": 12.665461651434864,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".dashboard-filters select",
+    "property": "color",
+    "ratio": 12.665461651434864,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".dashboard-filters button",
+    "property": "color",
+    "ratio": 8.155249607937558,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".dashboard-metrics dt",
+    "property": "color",
+    "ratio": 6.655525198601052,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".dashboard-metrics dd",
+    "property": "color",
+    "ratio": 8.155249607937558,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".attendance-breakdown",
+    "property": "color",
+    "ratio": 7.872701480133681,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".dashboard-status",
+    "property": "color",
+    "ratio": 6.655525198601052,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".dashboard-panel th",
+    "property": "color",
+    "ratio": 5.908847137471728,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".dashboard-panel td",
+    "property": "color",
+    "ratio": 6.655525198601052,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".navigation-group .side-caption",
+    "property": "color",
+    "ratio": 7.632445251946277,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".sidebar nav a.active",
+    "property": "color",
+    "ratio": 9.932266936460696,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".dashboard-filters input",
+    "property": "borderTopColor",
+    "ratio": 3.265092862817411,
+    "minimum": 3
+  },
+  {
+    "selector": ":focus",
+    "property": "outlineColor",
+    "ratio": 4.280794727530285,
+    "minimum": 3
+  },
+  {
+    "selector": ".mobile-menu",
+    "property": "color",
+    "ratio": 6.655525198601052,
+    "minimum": 3
+  },
+  {
+    "selector": "#santri-terakses th",
+    "property": "color",
+    "ratio": 6.943006642338767,
+    "minimum": 4.5
+  },
+  {
+    "selector": "#santri-terakses td",
+    "property": "color",
+    "ratio": 9.583731566166527,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".workspace-status",
+    "property": "color",
+    "ratio": 6.52282087504859,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".workspace-status.inactive",
+    "property": "color",
+    "ratio": 6.422198479448792,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".workspace-filters label",
+    "property": "color",
+    "ratio": 9.583731566166527,
+    "minimum": 4.5
+  },
+  {
+    "selector": ".workspace-filters input",
+    "property": "borderTopColor",
+    "ratio": 3.265092862817411,
+    "minimum": 3
+  },
+  {
+    "selector": ".workspace-filters select:focus",
+    "property": "outlineColor",
+    "ratio": 4.821742129431192,
+    "minimum": 3
+  }
+]

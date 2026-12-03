@@ -71,6 +71,11 @@ Notifikasi otomatis, aplikasi mobile native, pembayaran dan integrasi eksternal 
 - Guru mengajukan rapor; admin mengesahkan atau mengembalikannya. Wali melihat rapor yang disahkan. Koreksi setelah pengesahan membuat versi baru; snapshot yang telah disahkan mempertahankan isi, periode dan identitas historis. Revisi baru menggunakan NIS resmi terkini jika sudah tersedia; jika belum, identitas pada rapor sebelumnya dipertahankan.
 - Rapor yang berhak dicetak memuat identitas, periode, kelas, nilai, rata-rata/predikat, kehadiran, capaian, nasihat dan informasi pengesahan. Pratinjau cetak dan PDF harus terbaca termasuk teks Arab; bentuk tanda tangan/stempel dan status legalnya harus disepakati.
 
+- Admin/guru dapat memilih kelas dan semester untuk input nilai per santri dalam tabel 17 komponen, 25 santri per halaman. Pengajuan dan pengesahan tetap melalui editor rapor individual.
+- Rekap kelas menghitung versi terbaru setiap santri; distribusi A/B/C/D hanya menghitung versi terbaru yang berstatus disahkan. Revisi draf tercatat sebagai draf dan tidak masuk distribusi tersebut.
+- Grafik perkembangan menggunakan versi terakhir yang sudah disahkan per semester; draf revisi tidak menghilangkan nilai historis yang sudah disahkan.
+- Format cetak A4 memakai logo yayasan yang tersedia, dua kolom nilai, hafalan/nasihat yang dapat berlanjut halaman, serta nama/tanggal pengesah sistem. Tidak menambahkan direktur, kota, tanda tangan, atau stempel contoh.
+
 ### F5 — Ekspor, pemulihan dan audit
 
 - Ekspor laporan PDF dan Excel sesuai filter dan izin, dengan nama periode dan cakupan yang jelas; uji kesesuaian angka terhadap layar.

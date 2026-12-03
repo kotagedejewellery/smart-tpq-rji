@@ -27,7 +27,7 @@
   "25": "restore-test.sh",
   "26": "P2 — Lengkapi konfirmasi, validasi, dan hasil aksi",
   "27": "backup.sh",
-  "28": "rapor/[id]/+page.svelte",
+  "28": "lib/report-presentation.ts",
   "29": "Rencana implementasi — frontend lebih dahulu",
   "30": "routes/+page.svelte",
   "31": "Analisis status implementasi RJI Smart TPQ",
@@ -48,7 +48,15 @@
   "46": "#lib/operations.ts",
   "47": "lib/operations.ts",
   "48": "Validasi navigasi dan favicon — 3 Desember 2026",
-  "49": "$app/state",
+  "49": "lib/ui-request.ts",
   "50": "Proposal interaksi dan feedback RJI Smart TPQ",
-  "51": "resetTeacherHistoryPreview"
+  "51": "Proposal peningkatan UI/UX login — RJI Smart TPQ",
+  "52": "Logo transparan RJI - 3 Desember 2026",
+  "53": "RJI Smart TPQ - Design system",
+  "54": "progress/export/+server.ts",
+  "55": "devDependencies",
+  "56": "scripts",
+  "57": "dependencies",
+  "58": "Validasi elevasi desain — 3 Desember 2026",
+  "59": "overrides"
 }

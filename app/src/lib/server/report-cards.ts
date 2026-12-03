@@ -7,7 +7,9 @@ import { authorizeClass } from './lessons';
 const fields = `id, student_id as "studentId", class_id as "classId", student_name as "studentName", student_nis as "studentNis", class_name as "className",
   school_year as "schoolYear", semester, period_id as "periodId", period_start::text as "periodStart", period_end::text as "periodEnd", revision, version, state,
   components, scores, jilid, memorization, advice, return_reason as "returnReason", average_tenths as "averageTenths", grade, attendance,
-  approved_by as "approvedBy", (select name from "user" where id = report_card.approved_by) as "approvedByName", approved_at as "approvedAt"`;
+  approved_by as "approvedBy", coalesce((select a.after_data->>'approvedByName' from report_card_audit a
+    where a.report_id=report_card.id and a.action='approved' order by a.created_at desc, a.id desc limit 1),
+    (select name from "user" where id = report_card.approved_by)) as "approvedByName", approved_at as "approvedAt"`;
 
 async function transaction<T>(db: Pool, fn: (client: PoolClient) => Promise<T>): Promise<T> {
   const client = await db.connect();
@@ -50,6 +52,50 @@ export async function listReportCards(db: Pool, actorId: string, studentId: stri
 
 export async function getReportCard(db: Pool, actorId: string, id: string) {
   return transaction(db, async client => { const report = await readReport(client, id); await authorizeRead(client, actorId, report); return report; });
+}
+
+export async function classReportCards(db: Pool, actorId: string, classId: string, periodId: string, offset = 0) {
+  if (!Number.isInteger(offset) || offset < 0 || offset > 100000) throw new MasterError(400, 'Halaman tidak valid.');
+  return transaction(db, async client => {
+    await client.query('set transaction isolation level repeatable read');
+    await authorizeClass(client, actorId, classId);
+    const context = await client.query(`select c.name as "className", p.school_year as "schoolYear", p.semester,
+      p.ends_on::text as "endsOn" from school_class c cross join academic_period p where c.id=$1 and p.id=$2`, [classId, periodId]);
+    if (!context.rowCount) throw new MasterError(400, 'Kelas atau periode tidak ditemukan.');
+    const { schoolYear, semester, endsOn } = context.rows[0];
+    const params = [classId, schoolYear, semester, endsOn];
+    const scope = `with latest as (
+      select distinct on (student_id) * from report_card
+      where class_id=$1 and school_year=$2 and semester=$3 order by student_id, revision desc
+    ), roster as (
+      select student_id from class_enrollment where class_id=$1 and starts_on <= $4::date and (ends_on is null or ends_on >= $4::date)
+      union select student_id from latest
+    ), elsewhere as (
+      select distinct on (student_id) student_id,id,class_id from report_card
+      where class_id<>$1 and school_year=$2 and semester=$3 order by student_id,revision desc
+    )`;
+    const totals = await client.query(`${scope} select count(*)::int as total,
+      count(*) filter(where l.state='draft')::int as draft,
+      count(*) filter(where l.state='returned')::int as returned,
+      count(*) filter(where l.state='submitted')::int as submitted,
+      count(*) filter(where l.state='approved')::int as approved,
+      count(*) filter(where l.id is null and o.id is null)::int as missing,
+      count(*) filter(where l.id is null and o.id is not null)::int as elsewhere,
+      count(*) filter(where l.state='approved' and l.grade='A')::int as "A",
+      count(*) filter(where l.state='approved' and l.grade='B')::int as "B",
+      count(*) filter(where l.state='approved' and l.grade='C')::int as "C",
+      count(*) filter(where l.state='approved' and l.grade='D')::int as "D"
+      from roster r left join latest l on l.student_id=r.student_id left join elsewhere o on o.student_id=r.student_id`, params);
+    const items = await client.query(`${scope} select s.id as "studentId", coalesce(l.student_name,s.name) as "studentName",
+      coalesce(l.student_nis,s.nis) as "studentNis", l.id, l.version, l.revision, l.state, l.scores,
+      l.jilid, l.memorization, l.advice, l.average_tenths as "averageTenths", l.grade,
+      (l.id is null and o.id is not null) as "otherReportExists",
+      case when l.id is null and (exists(select 1 from user_role where user_id=$6 and enabled and role='admin')
+        or exists(select 1 from teacher_class where user_id=$6 and class_id=o.class_id)) then o.id end as "otherReportId"
+      from roster r join student s on s.id=r.student_id left join latest l on l.student_id=s.id left join elsewhere o on o.student_id=s.id
+      order by coalesce(l.student_name,s.name), s.id limit 25 offset $5`, [...params,offset,actorId]);
+    return {classId,periodId,...context.rows[0],offset,limit:25,summary:totals.rows[0],items:items.rows};
+  });
 }
 
 export async function createReportCard(db: Pool, actorId: string, input: Record<string, unknown>) {

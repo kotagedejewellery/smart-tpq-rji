@@ -1,5 +1,6 @@
 <script lang="ts">
   import '../app.css';
+  import '../ui-system.css';
   import favicon from '#lib/assets/rji-mark.svg';
   import type { LayoutProps } from './$types';
   let { children }: LayoutProps = $props();

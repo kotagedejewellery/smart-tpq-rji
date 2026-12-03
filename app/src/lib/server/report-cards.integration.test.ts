@@ -4,12 +4,34 @@ import { Pool } from 'pg';
 import { reportComponents } from '../report-scoring';
 import { createClass, createStudent, transferStudent, updateStudent } from './master';
 import { createLesson, saveLesson } from './lessons';
-import { approveReportCard, createReportCard, getReportCard, listReportCards, returnReportCard, reviseReportCard, saveReportCard, submitReportCard } from './report-cards';
+import { classReportCards, approveReportCard, createReportCard, getReportCard, listReportCards, returnReportCard, reviseReportCard, saveReportCard, submitReportCard } from './report-cards';
 import { createPeriod, updatePeriod } from './periods';
 
 describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an isolated database', () => {
   const db = new Pool({ connectionString: process.env.DATABASE_URL });
   afterAll(() => db.end());
+  it('distinguishes reports in a previous class without exposing them to an unassigned teacher',async()=>{
+    const id=randomUUID(),admin=id+'-admin',teacher=id+'-teacher';
+    for(const [user,role] of [[admin,'admin'],[teacher,'guru']]){
+      await db.query('insert into "user" (id,name,email,"emailVerified") values ($1,$1,$2,false)',[user,user+'@example.test']);
+      await db.query('insert into user_role(user_id,role) values ($1,$2)',[user,role]);
+    }
+    const year=2100+parseInt(id.slice(0,4),16)%5000;
+    const first=await createClass(db,admin,{name:id+' A'}),second=await createClass(db,admin,{name:id+' B'});
+    const period=await createPeriod(db,admin,{schoolYear:`${year}/${year+1}`,semester:1,startsOn:`${year}-01-01`,endsOn:`${year}-12-31`});
+    const student=await createStudent(db,admin,{name:id,nis:'',classId:first.id,startsOn:`${year}-01-01`});
+    const report=await createReportCard(db,admin,{studentId:student.id,periodId:period.id});
+    await transferStudent(db,admin,student.id,{classId:second.id,startsOn:`${year}-07-01`});
+    await db.query('insert into teacher_class(user_id,class_id) values ($1,$2)',[teacher,second.id]);
+    const restricted=await classReportCards(db,teacher,second.id,period.id);
+    expect(restricted.summary).toMatchObject({total:1,missing:0,elsewhere:1,draft:0});
+    expect(restricted.items[0]).toMatchObject({id:null,scores:null,otherReportExists:true,otherReportId:null});
+    expect((await classReportCards(db,admin,second.id,period.id)).items[0].otherReportId).toBe(report.id);
+    await expect(getReportCard(db,teacher,report.id)).rejects.toMatchObject({status:403});
+    await expect(createReportCard(db,teacher,{studentId:student.id,periodId:period.id})).rejects.toMatchObject({status:409});
+    await db.query('insert into teacher_class(user_id,class_id) values ($1,$2)',[teacher,first.id]);
+    expect((await classReportCards(db,teacher,second.id,period.id)).items[0].otherReportId).toBe(report.id);
+  },30000);
   it('uses official NIS in a new revision while preserving the approved snapshot', async () => {
     const id = randomUUID(), admin = `${id}-admin`, guardian = `${id}-guardian`;
     const year = 2100 + parseInt(id.slice(0, 4), 16) % 5000;
@@ -73,6 +95,14 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an is
     const resent = await submitReportCard(db, teacher, card.id, returned.version);
     const approved = await approveReportCard(db, admin, card.id, resent.version);
     expect(approved.jilid).toBe('3');
+    await db.query('update "user" set name=$1 where id=$2', ['Nama admin berubah', admin]);
+    expect((await getReportCard(db, guardian, card.id)).approvedByName).toBe(approved.approvedByName);
+    const classPage = await classReportCards(db, teacher, newClass.id, period.id);
+    expect(classPage.summary).toMatchObject({total:1,approved:1,A:1,missing:0});
+    expect(classPage.items[0]).toMatchObject({id:card.id,studentId:student.id});
+    expect((await classReportCards(db, teacher, newClass.id, period.id,25)).items).toEqual([]);
+    await expect(classReportCards(db,guardian,newClass.id,period.id)).rejects.toMatchObject({status:403});
+    await expect(classReportCards(db,teacher,oldClass.id,period.id)).rejects.toMatchObject({status:403});
     expect(approved.attendance).toEqual({ hadir: 1, izin: 1, sakit: 0, alpa: 0, total: 2, percent: 50 });
     await saveLesson(db, teacher, newLesson.id, { version: 2, state: 'submitted', reason: 'Koreksi presensi', entries: [{ studentId: student.id, attendance: 'Sakit' }] });
     expect((await getReportCard(db, guardian, card.id)).attendance).toEqual(approved.attendance);
@@ -84,6 +114,7 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an is
     expect((await getReportCard(db, guardian, card.id)).attendance.percent).toBe(50);
     const revision = await reviseReportCard(db, teacher, card.id);
     expect(revision.jilid).toBe('3');
+    expect((await classReportCards(db,teacher,newClass.id,period.id)).summary).toMatchObject({total:1,draft:1,approved:0,A:0});
     const savedRevision = await saveReportCard(db, teacher, revision.id, { version: revision.version, scores, memorization: 'Al-Ikhlas', advice: 'Semangat' });
     expect(savedRevision.jilid).toBe('3');
     const changedRevision = await saveReportCard(db, teacher, revision.id, { version: savedRevision.version, scores, jilid: '4', memorization: 'Al-Ikhlas', advice: 'Semangat' });

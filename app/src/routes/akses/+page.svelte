@@ -4,10 +4,13 @@
   import { onMount, tick } from 'svelte';
   import { uiRequest, RequestError } from '#lib/ui-request.ts';
   import DownloadLink from '#lib/DownloadLink.svelte';
+  import ReportClassWorkspace from '#lib/ReportClassWorkspace.svelte';
+  import ReportHistory from '#lib/ReportHistory.svelte';
+  import { formatScore } from '#lib/report-presentation.ts';
   import ConfirmationDialog from '#lib/ConfirmationDialog.svelte';
   let confirmation: ConfirmationDialog;
-  const confirmAction = (message: string, title = 'Konfirmasi tindakan', confirm = 'Lanjutkan') => confirmation.ask({title,message,confirm});
-  const confirmDiscard = (message: string) => confirmation.ask({title:'Perubahan belum disimpan',message,confirm:'Tinggalkan perubahan',cancel:'Tetap mengedit'});
+  const confirmAction = (message: string, title = 'Konfirmasi tindakan', confirm = 'Lanjutkan', danger = false) => confirmation.ask({title,message,confirm,danger});
+  const confirmDiscard = (message: string) => confirmation.ask({title:'Perubahan belum disimpan',message,confirm:'Tinggalkan perubahan',danger:true,cancel:'Tetap mengedit'});
   let allowedNavigation = '', navigationPrompt = false;
   let logoutPending = false;
   import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
@@ -38,8 +41,8 @@
   type ClassReport = { classId: string; date: string; period: string; offset: number; limit: number; summary: { sessions: number; students: number; records: number; hadir: number; izin: number; sakit: number; alpa: number; lancar: number; attendancePercent: number | null; fluencyPercent: number | null }; items: { date: string; number: number; studentId: string; name: string; nis: string; attendance: string; jilid: string | null; page: number | null; fluency: string | null; note: string | null }[] };
   type TeacherRecord = { date: string; version: number; h: boolean | null; session1: boolean | null; session2: boolean | null; session3: boolean | null; ev: boolean | null; tb: boolean | null; arrival: string | null; departure: string | null; note: string | null };
   type TeacherReport = { teacherId: string; date: string; current: TeacherRecord | null; monthCount: number; summary: { h: number; session1: number; session2: number; session3: number; ev: number; tb: number; activities: number }; weeklyMinutes: number | null; estimatedFourWeeksMinutes: number | null; schedules: { id: string; sourceLabel: string; createdAt: string; entries: { weekday: string; arrival: string | null; departure: string | null }[] }[] };
-  type ReportItem = { id: string; schoolYear: string; semester: number; revision: number; state: 'draft' | 'returned' | 'submitted' | 'approved'; grade: string | null; averageTenths: number | null };
-  type ReportCard = ReportItem & { studentId: string; studentName: string; studentNis: string; className: string; periodStart: string; periodEnd: string; version: number; components: { id: string; group: string; label: string }[]; scores: Record<string, number>; jilid: string; memorization: string; advice: string; returnReason: string | null; attendance: { hadir: number; izin: number; sakit: number; alpa: number; total: number; percent: number | null } | null; approvedByName: string | null; approvedAt: string | null };
+  type ReportItem = { id: string; version: number; schoolYear: string; semester: number; revision: number; state: 'draft' | 'returned' | 'submitted' | 'approved'; grade: string | null; averageTenths: number | null };
+  type ReportCard = ReportItem & { studentId: string; studentName: string; studentNis: string; className: string; periodStart: string; periodEnd: string; components: { id: string; group: string; label: string }[]; scores: Record<string, number>; jilid: string; memorization: string; advice: string; returnReason: string | null; attendance: { hadir: number; izin: number; sakit: number; alpa: number; total: number; percent: number | null } | null; approvedByName: string | null; approvedAt: string | null };
   type AuditPage = { offset: number; limit: number; hasMore: boolean; items: { id: string; actorName: string; created_at: string; category: string; action: string; target: string; correctionReason: string | null }[] };
   type AuditDetail = { actorName: string; className: string; date: string; number: number; reason: string; createdAt: string; changes: { name: string; nis: string; fields: { field: string; before: string | number | null; after: string | number | null }[] }[] };
   type Dashboard = { sessions: number; records: number; hadir: number; izin: number; sakit: number; alpa: number; lancar: number; attendancePercent: number | null; fluencyPercent: number | null; month: string; classId: string; offset: number; hasMore: boolean; trend: { week: number; records: number; attendancePercent: number | null; fluencyPercent: number | null }[]; classes: { id: string; name: string; records: number; hadir: number; lancar: number; attendancePercent: number | null; fluencyPercent: number | null }[] };
@@ -135,6 +138,8 @@
 
   let teacherForm = $state<{ h: boolean | null; session1: boolean | null; session2: boolean | null; session3: boolean | null; ev: boolean | null; tb: boolean | null; arrival: string; departure: string; note: string }>({ h: false, session1: false, session2: false, session3: false, ev: false, tb: false, arrival: '', departure: '', note: '' });
   let cardStudent = $state(''), activeCardStudent = '', cardPeriod = $state('');
+  let matrixRevision = $state(0);
+  let matrixDirty = $state(false), matrixBusy = $state(false);
   let cards = $state<ReportItem[]>([]), card = $state<ReportCard | null>(null), cardScores = $state<Record<string, string | number | undefined>>({});
   let cardJilid = $state(''), cardMemorization = $state(''), cardAdvice = $state(''), cardReason = $state('');
   let cardBusy = $state(false), cardDirty = $state(false), cardMessage = $state(''), cardError = $state(false);
@@ -368,7 +373,7 @@
       formBaselines.delete(form.id); delete dirtyForms[form.id];
     } };
   }
-  const hasUnsavedChanges = () => lessonDirty || cardDirty || teacherDirty || !!cardReason.trim() || importDirty || historyDirty || teacherHistoryDirty || Object.values(dirtyForms).some(Boolean);
+  const hasUnsavedChanges = () => matrixDirty || lessonDirty || cardDirty || teacherDirty || !!cardReason.trim() || importDirty || historyDirty || teacherHistoryDirty || Object.values(dirtyForms).some(Boolean);
   beforeNavigate((navigation) => {
     if (logoutPending) { navigation.cancel(); return; }
     if (navigation.willUnload) return; // Closing/reloading a tab keeps the browser's native warning.
@@ -440,7 +445,7 @@
     busy = true; message = ''; failed = false; reloadNeeded.master = false;
     try {
       const actionLabel = ({'account-password':'Atur ulang kata sandi','student-transfer':'Pindahkan santri','student-update':'Nonaktifkan santri','access-links':'Berikan akses'} as Record<string,string>)[form.id];
-      if (prompts[form.id] && !await confirmAction(prompts[form.id], `${actionLabel}?`, actionLabel)) return;
+      if (prompts[form.id] && !await confirmAction(prompts[form.id], `${actionLabel}?`, actionLabel, form.id === 'student-update' || form.id === 'account-password')) return;
       const response = await request(url, { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(input) });
       if (!response.ok) {
         const body = await response.json().catch(() => ({}));
@@ -586,7 +591,7 @@
     finally { lessonBusy = false; await tick(); if (lessonMessage) document.getElementById('lesson-feedback')?.focus(); }
   }
   async function unlink(link: Link) {
-    if (busy || !await confirmAction(`Akses ${link.userName} ke ${link.targetName} akan dicabut.`, 'Cabut akses pengguna?', 'Cabut akses')) return;
+    if (busy || !await confirmAction(`Akses ${link.userName} ke ${link.targetName} akan dicabut.`, 'Cabut akses pengguna?', 'Cabut akses', true)) return;
     feedbackTarget = 'access-links';
     busy = true; message = ''; failed = false;
     try {
@@ -598,7 +603,7 @@
     finally { busy = false; await focusActionFeedback(); }
   }
   async function setStatus(account: Account) {
-    if (busy || !await confirmAction(`${account.enabled ? 'Nonaktifkan' : 'Aktifkan'} akun ${account.name}?${account.enabled ? ' Sesi aktif akan berakhir.' : ''}`, 'Ubah status akun?', account.enabled ? 'Nonaktifkan akun' : 'Aktifkan akun')) return;
+    if (busy || !await confirmAction(`${account.enabled ? 'Nonaktifkan' : 'Aktifkan'} akun ${account.name}?${account.enabled ? ' Sesi aktif akan berakhir.' : ''}`, 'Ubah status akun?', account.enabled ? 'Nonaktifkan akun' : 'Aktifkan akun', account.enabled)) return;
     feedbackTarget = 'account-status';
     busy = true; message = ''; failed = false;
     try {
@@ -610,7 +615,7 @@
     finally { busy = false; await focusActionFeedback(); }
   }
   async function signOut() {
-    if (busy || lessonBusy || cardBusy || teacherBusy || historyBusy || teacherHistoryBusy) return;
+    if (matrixBusy || busy || lessonBusy || cardBusy || teacherBusy || historyBusy || teacherHistoryBusy) return;
     const accepted = await confirmation.ask({
       title: 'Keluar dari akun?',
       message: hasUnsavedChanges() ? 'Ada isian yang belum disimpan. Jika keluar, isian tersebut akan hilang. Anda perlu masuk kembali untuk menggunakan RJI Smart TPQ.' : 'Anda perlu masuk kembali untuk menggunakan RJI Smart TPQ.',
@@ -625,7 +630,7 @@
       }
     });
     if (!accepted) return;
-    lessonDirty = false; cardDirty = false; teacherDirty = false; cardReason = ''; importDirty = false; historyDirty = false; teacherHistoryDirty = false; dirtyForms = {};
+    matrixDirty = false; lessonDirty = false; cardDirty = false; teacherDirty = false; cardReason = ''; importDirty = false; historyDirty = false; teacherHistoryDirty = false; dirtyForms = {};
     // A fresh document also works when client-side route loading is broken.
     window.location.replace('/login');
   }
@@ -719,6 +724,7 @@
   async function mayDiscardCard() { return !(cardDirty || cardReason.trim()) || await confirmDiscard('Nilai atau alasan pengembalian rapor belum disimpan. Abaikan perubahan?'); }
   function displayCard(value: ReportCard) {
     card = value; fieldErrors = {};
+    cards = cards.map(item => item.id === value.id && item.version <= value.version ? {...item, state:value.state, version:value.version, averageTenths:value.averageTenths, grade:value.grade} : item);
     cardScores = Object.fromEntries(Object.entries(value.scores).map(([id, cents]) => [id, (cents / 100).toFixed(2)]));
     cardJilid = value.jilid; cardMemorization = value.memorization; cardAdvice = value.advice; cardReason = ''; cardDirty = false;
   }
@@ -738,13 +744,24 @@
     catch (err) { select.value = card?.id ?? ''; cardError = true; cardMessage = err instanceof Error ? err.message : 'Rapor tidak dapat dimuat.'; }
     finally { cardBusy = false; await tick(); if (cardMessage) document.getElementById('card-feedback')?.focus(); }
   }
+  async function openMatrixCard(studentId: string, id: string) {
+    if (cardBusy || !await mayDiscardCard()) return;
+    cardBusy = true; cardError = false; cardMessage = '';
+    try {
+      const value = await readJson(`/api/report-cards/${encodeURIComponent(id)}`);
+      const list = await readJson(`/api/report-cards?studentId=${encodeURIComponent(studentId)}`);
+      cardStudent = studentId; activeCardStudent = studentId; cards = list; displayCard(value);
+      await tick(); document.querySelector<HTMLElement>('#rapor-semester .annual-summary h3')?.focus();
+    } catch(err) { cardError = true; cardMessage = errorText(err,'Rapor belum dapat dibuka.'); }
+    finally { cardBusy = false; await tick(); if(cardError) document.getElementById('card-feedback')?.focus(); }
+  }
   async function createCard(event: SubmitEvent) {
     event.preventDefault();
     if (cardBusy || !await mayDiscardCard()) return;
     cardBusy = true; cardMessage = ''; cardError = false;
     try {
       displayCard(await lessonRequest('/api/report-cards', 'POST', { studentId: cardStudent, periodId: cardPeriod }));
-      cardMessage = 'Draf rapor dibuat.';
+      matrixRevision++; cardMessage = 'Draf rapor dibuat.';
       try { await updateCardList(); } catch { reloadNeeded.card = true; cardMessage = 'Draf dibuat, tetapi daftar rapor tidak dapat dimuat ulang.'; }
     } catch (err) { cardError = true; cardMessage = err instanceof Error ? err.message : 'Rapor tidak dapat dibuat.'; }
     finally { cardBusy = false; await tick(); if (cardMessage) document.getElementById('card-feedback')?.focus(); }
@@ -755,7 +772,7 @@
     cardBusy = true; cardMessage = ''; cardError = false; reloadNeeded.card = false;
     try {
       displayCard(await lessonRequest(`/api/report-cards/${encodeURIComponent(card.id)}`, 'PUT', { version: card.version, scores: cardScores, jilid: cardJilid, memorization: cardMemorization, advice: cardAdvice }));
-      cardMessage = `Draf rapor tersimpan. ${card?.studentName}, ${card?.schoolYear}, semester ${card?.semester}.`;
+      matrixRevision++; cardMessage = `Draf rapor tersimpan. ${card?.studentName}, ${card?.schoolYear}, semester ${card?.semester}.`;
       try { await updateCardList(); } catch { reloadNeeded.card = true; cardMessage = 'Draf tersimpan, tetapi daftar rapor tidak dapat dimuat ulang.'; }
     } catch (err) { cardError = true; cardMessage = err instanceof Error ? err.message : 'Rapor tidak dapat disimpan.'; }
     finally { cardBusy = false; await tick(); if (cardMessage) document.getElementById('card-feedback')?.focus(); }
@@ -768,7 +785,7 @@
     cardBusy = true; cardMessage = ''; cardError = false;
     try {
       displayCard(await lessonRequest(`/api/report-cards/${encodeURIComponent(card.id)}/action`, 'POST', { action, version: card.version, reason: cardReason }));
-      cardMessage = action === 'submit' ? 'Rapor diajukan.' : action === 'return' ? 'Rapor dikembalikan.' : action === 'approve' ? 'Rapor disahkan.' : 'Draf revisi dibuat.';
+      matrixRevision++; cardMessage = action === 'submit' ? 'Rapor diajukan.' : action === 'return' ? 'Rapor dikembalikan.' : action === 'approve' ? 'Rapor disahkan.' : 'Draf revisi dibuat.';
       try { await updateCardList(); } catch { reloadNeeded.card = true; cardMessage += ' Daftar rapor tidak dapat dimuat ulang.'; }
     } catch (err) { cardError = true; cardMessage = err instanceof Error ? err.message : 'Tindakan rapor gagal.'; }
     finally { cardBusy = false; await tick(); if (cardMessage) document.getElementById('card-feedback')?.focus(); }
@@ -807,7 +824,7 @@
     <div class="side-footer">RJI Smart TPQ | Riyadhul Jannah Indonesia</div>
   </aside>
   <div class="main-area" inert={menuOpen}>
-    <header class="topbar"><div class="top-left"><button class="mobile-menu icon-button" aria-label="Buka navigasi" aria-controls="access-navigation" aria-expanded={menuOpen} onclick={openMenu}><Menu size={22}/></button><span>RJI Smart TPQ</span><strong>{currentTitle}</strong></div><div class="top-right"><div class="profile"><div class="avatar">{(data.name ?? 'A').slice(0, 1).toUpperCase()}</div><div class="profile-text"><strong>{data.name}</strong><span>{data.role === 'admin' ? 'Admin' : data.role === 'guru' ? 'Guru / Wali Kelas' : 'Wali Santri'}</span></div></div><button class="outline" onclick={signOut} disabled={busy || lessonBusy || cardBusy || teacherBusy || historyBusy || teacherHistoryBusy}>Keluar</button></div></header>
+    <header class="topbar"><div class="top-left"><button class="mobile-menu icon-button" aria-label="Buka navigasi" aria-controls="access-navigation" aria-expanded={menuOpen} onclick={openMenu}><Menu size={22}/></button><span>RJI Smart TPQ</span><strong>{currentTitle}</strong></div><div class="top-right"><div class="profile"><div class="avatar">{(data.name ?? 'A').slice(0, 1).toUpperCase()}</div><div class="profile-text"><strong>{data.name}</strong><span>{data.role === 'admin' ? 'Admin' : data.role === 'guru' ? 'Guru / Wali Kelas' : 'Wali Santri'}</span></div></div><button class="outline" onclick={signOut} disabled={matrixBusy || busy || lessonBusy || cardBusy || teacherBusy || historyBusy || teacherHistoryBusy}>Keluar</button></div></header>
     <main class="access-page" class:dashboard-page={activeView === 'ringkasan'} class:workspace-page={activeView !== 'ringkasan'}>
       <div class="page-heading access-heading"><div><h1 tabindex="-1">{activeView === 'ringkasan' ? `Assalamu'alaikum, ${data.name}` : currentTitle}</h1><p>{activeView === 'ringkasan' ? 'Pantau pembelajaran dan perkembangan santri dalam satu tempat.' : viewDescriptions[activeView]}</p></div></div>
       {#if busy && !feedbackTarget}<p class="workspace-hint" role="status">Sedang memproses tindakan Anda...</p>{/if}
@@ -906,20 +923,22 @@
     </section>
     {#if progressName}<section class="panel" id="student-history" tabindex="-1" aria-label="Riwayat pembelajaran santri" hidden={activeView !== 'santri'}><h2>Riwayat {progressName}</h2><p class="muted">Hanya pertemuan yang sudah dikirim dan berada dalam cakupan akses yang ditampilkan.</p>{#if progressLoading}<p role="status">Memuat riwayat...</p>{:else if progressError}<p role="alert">{progressError}</p>{:else}<div class="form-grid"><label>Periode<select bind:value={progressPeriod}><option>Semua</option><option>Harian</option><option>Pekanan</option><option>Bulanan</option><option>Tahunan</option></select></label>{#if progressPeriod !== 'Semua'}<label>Tanggal acuan<input type="date" bind:value={progressDate}/></label>{/if}</div>{#if progressPeriod !== 'Semua' && !progressDate}<p class="muted">Pilih tanggal acuan. Pekanan menggunakan Senin sampai Minggu.</p>{:else}<div class="report-stats"><div><span>Hadir</span><strong>{progressSummary.present}</strong></div><div><span>Izin</span><strong>{visibleProgress.filter(item => item.attendance === 'Izin').length}</strong></div><div><span>Sakit</span><strong>{visibleProgress.filter(item => item.attendance === 'Sakit').length}</strong></div><div><span>Alpa</span><strong>{visibleProgress.filter(item => item.attendance === 'Alpa').length}</strong></div><div><span>Kehadiran</span><strong>{progressSummary.attendancePercent === null ? '-' : `${progressSummary.attendancePercent}%`}</strong></div></div><p class="muted">Kehadiran = hadir dibagi seluruh catatan Hadir, Izin, Sakit, dan Alpa; dibulatkan ke bilangan bulat.</p><div class="form-actions"><DownloadLink href={`/api/progress/export?${new URLSearchParams({ studentId: progressStudentId, period: progressPeriod, date: progressDate, format: 'csv' })}`} label="Unduh CSV santri"/><DownloadLink href={`/api/progress/export?${new URLSearchParams({ studentId: progressStudentId, period: progressPeriod, date: progressDate, format: 'excel' })}`} label="Unduh Excel santri"/><a class="outline" target="_blank" rel="noopener" href={`/perkembangan/${encodeURIComponent(progressStudentId)}?${new URLSearchParams({ period: progressPeriod, date: progressDate })}`}>Cetak / simpan PDF santri</a></div>{#if progressPeriod === 'Tahunan'}<h3>Ringkasan bulanan tahun {progressDate.slice(0, 4)}</h3><p class="muted">Tahun kalender; tanda - berarti belum ada penyebut untuk persentase. Kelancaran dihitung dari catatan hadir yang dinilai.</p><div class="trend-list student-trend" aria-label="Grafik perkembangan bulanan santri">{#each monthlySummary as row}<div class="trend-row"><span>{row.month}</span><div class="trend-bars"><div class="trend-line"><span>Kehadiran</span><div class="trend-track"><div class="trend-fill" style:width={`${row.attendancePercent ?? 0}%`}></div></div><strong>{row.attendancePercent === null ? '-' : `${row.attendancePercent}%`}</strong></div><div class="trend-line"><span>Kelancaran</span><div class="trend-track"><div class="trend-fill fluency" style:width={`${row.fluencyPercent ?? 0}%`}></div></div><strong>{row.fluencyPercent === null ? '-' : `${row.fluencyPercent}%`}</strong></div></div><small>{row.records} catatan</small></div>{/each}</div><p class="table-scroll-hint">Geser tabel ke samping untuk melihat seluruh kolom.</p><!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) --><div class="table-wrap" role="region" aria-label="Ringkasan bulanan santri" tabindex="0"><table><thead><tr><th>Bulan</th><th>Catatan</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Kehadiran</th><th>Kelancaran</th></tr></thead><tbody>{#each monthlySummary as row}<tr><td>{row.month}</td><td>{row.records}</td><td>{row.hadir}</td><td>{row.izin}</td><td>{row.sakit}</td><td>{row.alpa}</td><td>{row.attendancePercent === null ? '-' : `${row.attendancePercent}%`}</td><td>{row.fluencyPercent === null ? '-' : `${row.fluencyPercent}%`}</td></tr>{/each}</tbody></table></div>{/if}<p class="table-scroll-hint">Geser tabel ke samping untuk melihat seluruh kolom.</p><!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) --><div class="table-wrap" role="region" aria-label="Riwayat pembelajaran" tabindex="0"><table><thead><tr><th>Tanggal</th><th>Pertemuan</th><th>Kelas</th><th>Kehadiran</th><th>Capaian</th><th>Kelancaran</th><th>Catatan</th></tr></thead><tbody>{#each visibleProgress as item}<tr><td>{item.date}</td><td>{item.number}</td><td>{item.className}</td><td>{item.attendance ?? '-'}</td><td>{item.attendance === 'Hadir' && item.jilid && item.page ? `Jilid ${item.jilid}, hal. ${item.page}` : '-'}</td><td>{item.attendance === 'Hadir' ? item.fluency ?? '-' : '-'}</td><td>{item.note ?? '-'}</td></tr>{:else}<tr><td colspan="7" class="empty">Belum ada pertemuan terkirim pada periode ini.</td></tr>{/each}</tbody></table></div>{/if}{/if}</section>{/if}
     <section class="panel" id="rapor-semester" hidden={activeView !== 'rapor'}><h2>Rapor semester</h2><p class="muted">Rapor menggunakan 17 komponen berbobot sama. Wali hanya melihat rapor yang telah disahkan.</p>
+        {#if data.role !== 'wali'}<ReportClassWorkspace revision={matrixRevision} {classes} {periods} {request} {confirmDiscard} onchange={(dirty, pending) => { matrixDirty = dirty; matrixBusy = pending; }} onopen={openMatrixCard}/>{/if}
       {#if cardBusy}<p role="status">Memproses rapor...</p>{/if}{#if cardDirty}<p class="workspace-hint">Ada perubahan rapor yang belum disimpan.</p>{/if}{@render errorSummary('card')}{@render reloadFeedback('card')}{#if cardMessage}<div id="card-feedback" tabindex="-1" class="notice" role={cardError ? 'alert' : 'status'}>{cardMessage}{#if cardError && card}<button class="outline" disabled={cardBusy} onclick={() => reloadRecord('card')}>Muat ulang data terbaru</button>{/if}</div>{/if}
       <label class="field-label">Santri<select bind:value={cardStudent} onchange={switchCardStudent} disabled={cardBusy}><option value="">Pilih santri</option>{#each students as student}<option value={student.id}>{student.name} - {student.nis}</option>{/each}</select></label>
       {#if cardStudent}
         {#if data.role === 'admin' || data.role === 'guru'}<form onsubmit={createCard}><div class="form-grid"><label>Periode semester<select bind:value={cardPeriod} required disabled={cardBusy}><option value="">Pilih periode</option>{#each periods as period}<option value={period.id}>{period.schoolYear} - Semester {period.semester} ({period.startsOn} sampai {period.endsOn})</option>{/each}</select></label></div>{#if !periods.length}<p class="muted">Admin perlu membuat periode semester terlebih dahulu.</p>{/if}<div class="form-actions"><button class="outline" disabled={cardBusy || !periods.length}>Buat draf rapor</button></div></form>{/if}
         <label class="field-label">Buka rapor<select value={card?.id ?? ''} onchange={openCard} disabled={cardBusy}><option value="">Pilih rapor</option>{#each cards as item}<option value={item.id}>{item.schoolYear} - Semester {item.semester} - Versi {item.revision} - {cardStateLabel(item.state)}</option>{/each}</select></label>
       {/if}
-      {#if card}<div class="annual-summary"><h3>{card.studentName} - {card.schoolYear} - Semester {card.semester} - Versi {card.revision}</h3><p class="muted">Periode {card.periodStart} sampai {card.periodEnd}; kelas {card.className}; status <span class="workspace-status">{cardStateLabel(card.state)}</span>.</p>{#if card.returnReason}<p class="notice">Alasan pengembalian: {card.returnReason}</p>{/if}
-        <fieldset class="lesson-fields" disabled={cardBusy || (card.state !== 'draft' && card.state !== 'returned') || data.role === 'wali'} oninput={() => { cardDirty = true; if (!cardError && !reloadNeeded.card) cardMessage = ''; }} onchange={() => { cardDirty = true; if (!cardError && !reloadNeeded.card) cardMessage = ''; }}><div class="score-list">{#each card.components as component}<label><span>{component.group} - {component.label}</span><input type="number" min="0" max="100" step="0.01" bind:value={cardScores[component.id]} id={`card-${component.id}`} aria-invalid={!!fieldErrors[`card-${component.id}`]} aria-describedby={fieldErrors[`card-${component.id}`] ? `card-${component.id}-error` : undefined} oninput={clearFieldError} aria-label={`Nilai ${component.label}`}/>{@render fieldError(`card-${component.id}`)}</label>{/each}</div><label class="field-label">Jilid (opsional)<input bind:value={cardJilid} maxlength="50"/></label><label class="field-label">Capaian hafalan<textarea bind:value={cardMemorization} maxlength="2000"></textarea></label><label class="field-label">Nasihat wali kelas<textarea bind:value={cardAdvice} maxlength="2000"></textarea></label></fieldset>
-        {#if card.averageTenths !== null}<p>Rata-rata: <strong>{(card.averageTenths / 10).toFixed(1)}</strong> - Predikat: <strong>{card.grade}</strong></p>{/if}
+      {#if card}<div class="annual-summary"><h3 tabindex="-1">{card.studentName} - {card.schoolYear} - Semester {card.semester} - Versi {card.revision}</h3><p class="muted">Periode {card.periodStart} sampai {card.periodEnd}; kelas {card.className}; status <span class="workspace-status" data-state={card.state}>{cardStateLabel(card.state)}</span>.</p>{#if card.returnReason}<p class="notice">Alasan pengembalian: {card.returnReason}</p>{/if}
+        {#if (card.state === 'draft' || card.state === 'returned') && data.role !== 'wali'}<p class="muted">Simpan perubahan sebelum mengajukan. Semua 17 nilai wajib diisi.</p><div class="form-actions report-actions"><button class="outline" disabled={cardBusy} onclick={saveCard}>Simpan draf</button><button class="primary" disabled={cardBusy || cardDirty} onclick={() => actOnCard('submit')}>Ajukan rapor</button></div>{/if}
+        {#if card.state === 'submitted' && data.role === 'admin'}<label class="field-label">Alasan pengembalian<input bind:value={cardReason} disabled={cardBusy} maxlength="1000" placeholder="Isi jika dikembalikan"/></label><div class="form-actions report-actions"><button class="outline" disabled={cardBusy || !cardReason.trim()} onclick={() => actOnCard('return')}>Kembalikan</button><button class="primary" disabled={cardBusy} onclick={() => actOnCard('approve')}>Sahkan rapor</button></div>{/if}
+        {#if card.state === 'approved'}<div class="form-actions report-actions"><a class="outline" href={`/rapor/${encodeURIComponent(card.id)}`}>Cetak / simpan PDF</a>{#if data.role !== 'wali'}<button class="outline" disabled={cardBusy} onclick={() => actOnCard('revise')}>Buat revisi</button>{/if}</div>{/if}
+        <fieldset class="lesson-fields" disabled={cardBusy || (card.state !== 'draft' && card.state !== 'returned') || data.role === 'wali'} oninput={() => { cardDirty = true; if (!cardError && !reloadNeeded.card) cardMessage = ''; }} onchange={() => { cardDirty = true; if (!cardError && !reloadNeeded.card) cardMessage = ''; }}><div class="report-score-groups">{#each [...new Set(card.components.map(component => component.group))] as group, index}<section class="report-score-group" aria-labelledby={`score-group-${index}`}><h4 id={`score-group-${index}`}>{group}<span>{card.components.filter(component => component.group === group).length} komponen</span></h4><div class="score-list">{#each card.components.filter(component => component.group === group) as component}<label><span>{component.label}</span><input type="number" min="0" max="100" step="0.01" bind:value={cardScores[component.id]} id={`card-${component.id}`} aria-invalid={!!fieldErrors[`card-${component.id}`]} aria-describedby={fieldErrors[`card-${component.id}`] ? `card-${component.id}-error` : undefined} oninput={clearFieldError} aria-label={`Nilai ${component.label}`}/>{@render fieldError(`card-${component.id}`)}</label>{/each}</div></section>{/each}</div><label class="field-label">Jilid (opsional)<input bind:value={cardJilid} maxlength="50"/></label><label class="field-label">Capaian hafalan<textarea bind:value={cardMemorization} maxlength="2000"></textarea></label><label class="field-label">Nasihat wali kelas<textarea bind:value={cardAdvice} maxlength="2000"></textarea></label></fieldset>
+        {#if card.averageTenths !== null}<dl class="report-result-summary"><div><dt>Rata-rata nilai</dt><dd>{formatScore(card.averageTenths / 10,1)}</dd></div><div><dt>Predikat</dt><dd>{card.grade}</dd></div></dl>{/if}
         {#if card.attendance}<p class="muted">Kehadiran saat pengesahan: {card.attendance.hadir} hadir, {card.attendance.izin} izin, {card.attendance.sakit} sakit, {card.attendance.alpa} alpa; {card.attendance.percent === null ? '-' : `${card.attendance.percent}%`}. Mencakup seluruh kelas selama periode.</p>{/if}
-        {#if (card.state === 'draft' || card.state === 'returned') && data.role !== 'wali'}<p class="muted">Simpan perubahan sebelum mengajukan. Semua 17 nilai wajib diisi.</p><div class="form-actions"><button class="outline" disabled={cardBusy} onclick={saveCard}>Simpan draf</button><button class="primary" disabled={cardBusy || cardDirty} onclick={() => actOnCard('submit')}>Ajukan rapor</button></div>{/if}
-        {#if card.state === 'submitted' && data.role === 'admin'}<label class="field-label">Alasan pengembalian<input bind:value={cardReason} disabled={cardBusy} maxlength="1000" placeholder="Isi jika dikembalikan"/></label><div class="form-actions"><button class="outline" disabled={cardBusy || !cardReason.trim()} onclick={() => actOnCard('return')}>Kembalikan</button><button class="primary" disabled={cardBusy} onclick={() => actOnCard('approve')}>Sahkan rapor</button></div>{/if}
-        {#if card.state === 'approved'}<div class="form-actions"><a class="outline" href={`/rapor/${encodeURIComponent(card.id)}`}>Cetak / simpan PDF</a>{#if data.role !== 'wali'}<button class="outline" disabled={cardBusy} onclick={() => actOnCard('revise')}>Buat revisi</button>{/if}</div>{/if}
       </div>{/if}
+      {#if cardStudent}<ReportHistory {cards} disabled={cardBusy} onopen={(id)=>openMatrixCard(cardStudent,id)}/>{/if}
     </section>
     {#if data.role === 'admin' || data.role === 'guru'}
       <section class="panel" id="presensi-guru" hidden={activeView !== 'presensi'}><h2>Presensi dan jam amal guru</h2><p class="muted">H dihitung terpisah; sesi, EV, dan TB dihitung satu per centang. Tidak dicentang tidak otomatis berarti tidak hadir. Arti kode dan penilaian resmi belum ditetapkan.</p>

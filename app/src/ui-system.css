@@ -1,0 +1,140 @@
+/* Shared operational UI; formal print layouts keep their own composition. */
+:root {
+  --green: #075b3e;
+  --deep: #063f2f;
+  --ink: #17392c;
+  --muted: #496253;
+  --bg: #f3f5f0;
+  --paper: #fff;
+  --surface-soft: #edf3ed;
+  --surface-warm: #f5efd9;
+  --border: #d9e3d9;
+  --control-border: #7c9485;
+  --focus: #936b16;
+  --control-radius: 10px;
+  --panel-radius: 14px;
+  --elevation-floating: 0 12px 32px #163b2b20;
+  --motion-fast: 150ms ease-out;
+}
+
+@media screen {
+  .access-shell { background: var(--bg); }
+  .access-shell ::selection { background: #dcebdc; color: var(--deep); }
+  .access-shell :is(.sidebar nav, .table-wrap) { scrollbar-color: #809b8a transparent; }
+  .access-shell :is(button, a, input, select, textarea, summary) {
+    transition: background-color var(--motion-fast), border-color var(--motion-fast), color var(--motion-fast);
+  }
+  .access-shell :is(button, a, input, select, textarea, summary, .table-wrap):focus-visible,
+  .confirmation-dialog button:focus-visible {
+    outline: 3px solid var(--focus); outline-offset: 3px;
+  }
+  .access-shell .sidebar { background: var(--deep); }
+  .access-shell .rji-brand-mark { padding: 3px; border-radius: 10px; background: var(--surface-warm); }
+  .access-shell .sidebar nav a { border-radius: var(--control-radius); }
+  .access-shell .sidebar nav a.active { background: #e5eddc; color: var(--deep); }
+  .access-shell .sidebar nav a:hover:not(.active) { background: #ffffff18; }
+  .access-shell .navigation-group .side-caption { color: #bed4c7; }
+  .access-shell .topbar { background: var(--paper); }
+  .access-shell .top-left strong { color: var(--ink); font-size: 14px; }
+  .access-shell .profile-text span { color: var(--muted); font-size: 12px; }
+  .access-shell .avatar { background: var(--surface-soft); color: var(--green); }
+  .access-shell .access-heading h1 { font-size: clamp(25px, 2.2vw, 32px); font-weight: 700; }
+  .access-shell .access-heading p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .access-shell .panel { border-color: var(--border); border-radius: var(--panel-radius); }
+  .access-shell .panel > h2, .access-shell .panel-head h2 { font-size: 20px; letter-spacing: -.015em; }
+  .access-shell .panel > h2 + p { margin-top: 8px; }
+  .access-shell .panel-head { padding-bottom: 16px; border-bottom: 1px solid var(--border); }
+
+  .access-shell :is(.primary, .outline), .confirmation-dialog :is(.primary, .outline) {
+    min-height: 44px; border-radius: var(--control-radius); font-weight: 650;
+    padding: 10px 16px; line-height: 1.4;
+  }
+  .access-shell .primary, .confirmation-dialog .primary { background: var(--green); border-color: var(--green); color: #fff; }
+  .access-shell .primary:hover:not(:disabled), .confirmation-dialog .primary:hover:not(:disabled) { background: var(--deep); border-color: var(--deep); }
+  .access-shell .outline, .confirmation-dialog .outline { background: var(--paper); border-color: #a5b9aa; color: var(--green); }
+  .access-shell .outline:hover:not(:disabled), .confirmation-dialog .outline:hover:not(:disabled) { background: var(--surface-soft); border-color: var(--green); }
+  .access-shell button:disabled, .confirmation-dialog button:disabled { opacity: 1; color: #627368; background: #edf1eb; border-color: #c7d3c9; }
+  .access-shell :is(input, select, textarea):where(:not([type=checkbox]):not([type=file])) {
+    border: 1px solid var(--control-border); border-radius: var(--control-radius);
+    background: var(--paper); color: var(--ink); caret-color: var(--green);
+    padding: 11px 13px; min-height: 46px; line-height: 1.4;
+  }
+  .access-shell :is(input, select, textarea):hover:where(:not(:disabled):not([readonly]):not([aria-invalid=true])) { border-color: var(--green); }
+  .access-shell :is(input, select, textarea):focus-visible { border-color: var(--green); }
+  .access-shell :is(input, select, textarea):disabled,
+  .access-shell :is(input, textarea)[readonly] { opacity: 1; color: #53685a; background: #f0f3ed; border-color: #b5c5b7; }
+  .access-shell :is(input, select, textarea)[aria-invalid=true] { border-color: #a12622; background: #fff7f3; }
+  .access-shell input[type=checkbox] { accent-color: var(--green); }
+  .access-shell :is(input, textarea)::placeholder { color: #637769; opacity: 1; }
+  .access-shell .workspace-toolbar { padding: 18px; background: var(--surface-soft); border-radius: var(--control-radius); }
+  .access-shell .workspace-filters { padding-block: 16px; border-block: 1px solid var(--border); }
+  .access-shell .workspace-page th { background: var(--surface-soft); color: #3d5847; font-weight: 650; }
+  .access-shell .workspace-page td { border-color: #e4ebe2; }
+  .access-shell tbody tr:focus-within { background: #edf4e9; }
+  .access-shell tbody tr:hover { background: #f5f8f1; }
+  .access-shell .workspace-status { font-size: 13px; padding: 5px 10px; border-radius: 6px; line-height: 1.4; }
+  .access-shell .workspace-status[data-state=draft], .access-shell .workspace-status.inactive { color: #455a4d; background: #eaf0e8; }
+  .access-shell .workspace-status[data-state=submitted] { color: #24546b; background: #e7f1f6; }
+  .access-shell .workspace-status[data-state=returned] { color: #72500c; background: #fbf0cd; }
+  .access-shell .workspace-status[data-state=approved] { color: #075b3e; background: #ddefdf; }
+  .access-shell .notice, .access-shell .workspace-hint { border-radius: var(--control-radius); }
+  .access-shell .workspace-page .notice[role=status]:not(.warning) { background: #edf5e9; border-color: #bed1bc; color: #284c35; }
+  .access-shell .workspace-page .notice[role=alert] { background: #fff4ef; border-color: #d6a99c; color: #8b3326; }
+  .access-shell .workspace-empty { padding: 28px 0; }
+  .access-shell .workspace-empty h3 { font-size: 20px; }
+  .confirmation-dialog { border: 0; border-radius: 16px; padding: 32px; box-shadow: var(--elevation-floating); }
+  .confirmation-dialog .primary.danger { background: #9b3028; border-color: #9b3028; }
+  .confirmation-dialog .primary.danger:hover:not(:disabled) { background: #7c231f; border-color: #7c231f; }
+  .confirmation-dialog .primary.danger:disabled { background: #edf1eb; color: #627368; border-color: #c7d3c9; }
+  .confirmation-dialog::backdrop { background: #0a251bb0; }
+  .confirmation-actions { border-top: 1px solid var(--border); padding-top: 20px; }
+
+  .access-shell .access-overview { gap: 16px; }
+  .access-shell .access-overview > div { padding: 22px; border-radius: var(--panel-radius); align-items: flex-start; }
+  .access-shell .access-overview > div > svg { padding: 9px; width: 42px; height: 42px; flex-shrink: 0; background: var(--surface-soft); border-radius: 12px; }
+  .access-shell .access-overview strong { font-size: 32px; letter-spacing: -.025em; }
+  .access-shell .dashboard-panel .dashboard-filters { padding: 18px; background: var(--surface-soft); border-radius: var(--control-radius); }
+  .access-shell .dashboard-result { padding-top: 10px; margin-top: 28px; }
+  .access-shell .dashboard-metrics { padding-block: 8px; gap: 24px; }
+  .access-shell .dashboard-metrics dd { font-size: 38px; letter-spacing: -.025em; color: var(--green); }
+  .access-shell .attendance-breakdown { background: var(--surface-warm); color: #56471e; }
+  .access-shell .dashboard-detail-grid { border-top: 1px solid var(--border); padding-top: 24px; gap: 32px; }
+  .access-shell .dashboard-detail-grid h3 { margin-top: 0; }
+  .access-shell .dashboard-classes th { background: var(--surface-soft); }
+  .access-shell .trend-track { height: 10px; background: #e3ebe0; }
+  .access-shell .trend-list { gap: 20px; }
+
+  .access-shell .report-score-groups { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,280px),1fr)); gap: 28px; margin: 24px 0; }
+  .access-shell .report-score-group { min-width: 0; }
+  .access-shell .report-score-group h4 { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; padding: 12px 0; border-bottom: 1px solid #a7bba8; color: var(--green); font-size: 16px; }
+  .access-shell .report-score-group h4 span { font-weight: 400; font-size: 12px; color: var(--muted); }
+  .access-shell .report-score-group .score-list { display: grid; grid-template-columns: 1fr; gap: 0; }
+  .access-shell .report-score-group .score-list label { padding: 10px 0; border-bottom: 1px solid #e4ebe2; grid-template-columns: minmax(0,1fr) 100px; gap: 12px; margin: 0; }
+  .access-shell .report-score-group .score-list label .field-error { grid-column: 1/-1; }
+  .access-shell .report-score-group .score-list input { width: 100%; padding-inline: 7px; font-variant-numeric: tabular-nums; }
+  .access-shell .report-matrix input { min-width: 100px; padding-inline: 7px; }
+  .access-shell .report-result-summary { display: flex; flex-wrap: wrap; gap: 24px 48px; margin: 24px 0 12px; padding: 20px 0; border-block: 1px solid var(--border); }
+  .report-result-summary dt { font-size: 14px; color: var(--muted); }
+  .report-result-summary dd { margin: 6px 0 0; font-size: 30px; line-height: 1.2; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
+  .access-shell .report-actions { position: sticky; top: calc(var(--access-header-height) + 12px); z-index: 4; padding: 14px; border-radius: 12px; background: var(--paper); box-shadow: var(--elevation-floating); }
+  .access-shell #rapor-semester :is(input,textarea,button,[tabindex]) { scroll-margin-top: calc(var(--access-header-height) + 160px); }
+  .access-shell #rapor-semester .annual-summary { margin-top: 28px; }
+  @media (min-width:1500px) { .access-shell .dashboard-detail-grid.has-trend .dashboard-classes { padding-left: 28px; border-left: 1px solid var(--border); } }
+  @media (max-width:760px) {
+    .access-shell .access-overview { gap: 12px; }
+    .access-shell .access-overview > div { padding: 16px; gap: 10px; }
+    .access-shell .access-overview > div > svg { width: 32px; height: 32px; padding: 5px; border-radius: 9px; }
+    .access-shell .access-overview strong { font-size: 28px; }
+    .access-shell .dashboard-panel .dashboard-filters, .access-shell .workspace-toolbar { padding: 14px; }
+    .access-shell .dashboard-metrics dd { font-size: 30px; }
+    .access-shell .report-score-groups { grid-template-columns: 1fr; gap: 20px; }
+    .access-shell .report-actions { top: calc(var(--access-header-height) + 8px); gap: 8px; padding: 10px; }
+    .access-shell .report-actions > :is(button,a) { flex: 1 1 130px; }
+    .confirmation-dialog { padding: 24px; }
+  }
+  @media (max-height:520px) { .access-shell .report-actions { position: static; box-shadow: none; border-top: 1px solid var(--border); border-radius: 0; } }
+}
+@media (prefers-reduced-motion:reduce) {
+  .access-shell :is(button,a,input,select,textarea,summary) { transition: none; }
+}
+

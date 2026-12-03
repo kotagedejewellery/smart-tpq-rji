@@ -1,5 +1,7 @@
 // Browser-only role fixtures; never send writes to an operational API.
 import assert from 'node:assert/strict';
+import {writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
 import { stringify } from 'devalue';
 import { reportWorkbook, studentProgressWorkbook } from '../src/lib/server/report-excel.ts';
 import { toCsv } from '../src/lib/operations.ts';
@@ -86,6 +88,48 @@ export async function checkAdminForms(api) {
   setAccept(false);
 }
 
+export async function checkMatrixSync(api) {
+  const {evaluate,until,setAccept}=api;
+  const {navigate,click,fill,button}=controls(api);
+  resetRoleCard('draft');workspaceFixture.matrixExtra=true;
+  await navigate('#rapor-semester');
+  await click('.class-card-workspace summary');
+  await fill('.class-card-workspace select','class-1','change');
+  await fill('.class-card-workspace label:last-child select','period-1','change');
+  await button('.class-card-workspace','Tampilkan rekap kelas');
+  await until(()=>evaluate('document.querySelectorAll(".report-matrix tbody tr").length===2'),'two-row matrix');
+  const first='.report-matrix tbody tr:first-child',second='.report-matrix tbody tr:last-child';
+  await fill(second+' input','88');
+  await button(first,'Buka rapor');
+  await until(()=>evaluate('document.querySelectorAll(".score-list input").length===17'),'individual editor ready');
+  await fill('.score-list input','89');await button('.annual-summary','Simpan draf');
+  await until(()=>evaluate(`document.querySelector('${first} input').value==='89'`),'clean matrix row follows individual save');
+  assert.equal(await evaluate(`document.querySelector('${second} input').value`),'88','Other dirty row preserved');
+  await fill(first+' input','90');await fill('.score-list input','92');await button('.annual-summary','Simpan draf');
+  await until(()=>evaluate(`document.querySelector('${first} .row-feedback').textContent.includes('Data rapor berubah')`),'dirty row conflict marked');
+  assert.equal(await evaluate(`document.querySelector('${first} input').value`),'90','Same-row dirty value retained');
+  assert.equal(await evaluate(`document.querySelector('${first} .row-actions button').disabled`),true,'Stale dirty row cannot overwrite server');
+  await fill(first+' input','90.5');
+  assert.match(await evaluate(`document.querySelector('${first} .row-feedback').textContent`),/muat ulang/i,'Editing stale values retains recovery instruction');
+  setAccept(true);await button('.class-card-workspace','Tampilkan rekap kelas');setAccept(false);
+  await until(()=>evaluate(`document.querySelector('${first} input').value==='92'`),'explicit reload resolves stale editor');
+  setAccept(true);await button('.annual-summary','Ajukan rapor');setAccept(false);
+  await until(()=>evaluate(`document.querySelector('${first} td:last-child strong').textContent==='Diajukan'`),'matrix follows submission');
+  setAccept(true);await button('.annual-summary','Sahkan rapor');setAccept(false);
+  await until(()=>evaluate(`document.querySelector('${first} td:last-child strong').textContent==='Disahkan'`),'matrix follows approval');
+  assert.equal(await evaluate(`document.querySelector('${first} input').disabled`),true,'Approved matrix locks values');
+  setAccept(true);await button('.annual-summary','Buat revisi');setAccept(false);
+  await until(()=>evaluate(`document.querySelector('${first} td:last-child strong').textContent==='Draf'&&!document.querySelector('${first} input').disabled`),'matrix follows new revision');
+  workspaceFixture.matrixElsewhere=true;
+  await button('.class-card-workspace','Tampilkan rekap kelas');
+  await until(()=>evaluate('document.querySelector(".report-matrix").textContent.includes("Rapor tersedia pada kelas lain")'),'transferred report status');
+  assert.equal(await evaluate('[...document.querySelectorAll(".report-matrix button")].some(e=>e.textContent==="Buat draf")'),false,'Existing other-class report cannot be recreated');
+  workspaceFixture.matrixElsewhere=false;workspaceFixture.matrixExtra=false;resetRoleCard('draft');
+  await button('.class-card-workspace','Tampilkan rekap kelas');
+  await until(()=>evaluate('document.querySelectorAll(".report-matrix tbody tr").length===1'),'matrix fixture reset');
+  await click('.class-card-workspace summary');await navigate('#ringkasan');
+}
+
 export async function checkRoleFlows(api) {
   const {role,evaluate,until,viewport,screenshot,key,send,setAccept,download} = api;
   workspaceFixture.roleFlows=true;
@@ -94,7 +138,7 @@ export async function checkRoleFlows(api) {
     for(const width of [320,390,768,1366,1920]) {
       await viewport(width,900);
       assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`${role} ${name} ${width}`);
-      if(width===390) await screenshot(`${role}-${name}-390.png`);
+      if(width===390 || (name==='rapor'&&width===1366)) await screenshot(`${role}-${name}-${width}.png`);
     }
   };
   const print = async (selector,backHash,name) => {
@@ -106,13 +150,64 @@ export async function checkRoleFlows(api) {
     assert.equal(await evaluate('window.__printCalls'),1,'Keyboard activates print');
     await send('Emulation.setEmulatedMedia',{media:'print'});
     assert.equal(await evaluate('getComputedStyle(document.querySelector(".print-controls")).display'),'none','Print controls absent on paper');
-    const pdf=await send('Page.printToPDF',{printBackground:true});
+    const pdf=await send('Page.printToPDF',{printBackground:true,preferCSSPageSize:true});
     assert.ok(Buffer.from(pdf.data,'base64').subarray(0,5).toString()==='%PDF-','Printable PDF generated');
+    if(name==='cetak-rapor') {
+      const bytes=Buffer.from(pdf.data,'base64');
+      assert.equal((bytes.toString('latin1').match(/\/Type \/Page\b/g)||[]).length,1,'Normal semester report fits one A4 page');
+      const box=bytes.toString('latin1').match(/\/MediaBox\s*\[0 0 ([\d.]+) ([\d.]+)\]/);
+      assert.ok(box && Math.abs(Number(box[1])-595.28)<1 && Math.abs(Number(box[2])-841.89)<1,'A4 portrait dimensions within browser rounding');
+      await writeFile(resolve(process.env.DASHBOARD_TEST_OUTPUT||'../.impeccable/dashboard',`${role}-rapor-a4.pdf`),bytes);
+      await viewport(794,1123);await screenshot(`${role}-rapor-print.png`);
+      await evaluate(`{const notes=document.querySelectorAll('.narrative p');notes[0].textContent='\u0633\u0648\u0631\u0629 \u0627\u0644\u0625\u062e\u0644\u0627\u0635';notes[1].textContent='Catatan panjang untuk memastikan seluruh nasihat tercetak. '.repeat(35);}`);
+      const long=await send('Page.printToPDF',{printBackground:true,preferCSSPageSize:true});
+      assert.ok((Buffer.from(long.data,'base64').toString('latin1').match(/\/Type \/Page\b/g)||[]).length>1,'Long advice continues across pages');
+      await writeFile(resolve(process.env.DASHBOARD_TEST_OUTPUT||'../.impeccable/dashboard',`${role}-rapor-long.pdf`),Buffer.from(long.data,'base64'));
+    }
     await send('Emulation.setEmulatedMedia',{media:''});
     assert.equal(await evaluate('document.querySelector(".print-controls a").getAttribute("href")'),`/akses${backHash}`);
     await click('.print-controls a');
     await until(()=>evaluate(`!!document.querySelector('nav a[href="${backHash}"][aria-current="page"]')`),'return from print');
   };
+
+  await navigate('#rapor-semester');
+  assert.equal(await evaluate('!!document.querySelector(".class-card-workspace")'),role!=='wali','Class matrix restricted to admin and guru');
+  if(role!=='wali') {
+    resetRoleCard('draft');
+    await click('.class-card-workspace summary');
+    await fill('.class-card-workspace select','class-1','change');
+    await fill('.class-card-workspace label:last-child select','period-1','change');
+    await button('.class-card-workspace','Tampilkan rekap kelas');
+    await until(()=>evaluate('document.querySelectorAll(".report-matrix input").length===17'),'class score matrix loaded');
+    await layout('matrix');
+    assert.equal(await evaluate(`(()=>{const e=document.querySelector('.report-matrix input'),s=getComputedStyle(e),cell=e.closest('td').getBoundingClientRect(),r=e.getBoundingClientRect();return e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)>=65 && r.right<=cell.right})()`),true,'Matrix decimals and spinner fit without overlapping adjacent cells');
+    await fill('.report-matrix input','100.00');
+    await screenshot(`${role}-matrix-decimal.png`);
+    await fill('.report-matrix input','91.25');
+    assert.equal(await evaluate('[...document.querySelectorAll(".report-matrix button")].find(e=>e.textContent==="Buka rapor").disabled'),true,'Save dirty row before opening another editor');
+    await click('nav a[href="#ringkasan"]');
+    assert.equal(await evaluate('location.hash'),'#rapor-semester','Cancelled navigation retains matrix');
+    workspaceFixture.path='/api/report-cards/card-1';workspaceFixture.fail=true;workspaceFixture.status=409;
+    await button('.report-matrix','Simpan draf');
+    await until(()=>evaluate('document.querySelector("#class-card-feedback").getAttribute("role")==="alert"'),'matrix conflict');
+    assert.equal(await evaluate('document.querySelector(".report-matrix input").value'),'91.25','Conflict preserves numeric draft');
+    workspaceFixture.fail=false;workspaceFixture.status=undefined;
+    workspaceFixture.path='/api/report-cards/class';workspaceFixture.fail=true;
+    await button('.report-matrix','Simpan draf');
+    await until(()=>evaluate('document.querySelector("#class-card-feedback").textContent.includes("rekap belum")'),'saved row with recap failure');
+    const writes=workspaceFixture.requests.filter(r=>r.path==='/api/report-cards/card-1'&&r.method==='PUT').length;
+    workspaceFixture.fail=false;
+    await button('#class-card-feedback','Muat ulang rekap');
+    await until(()=>evaluate('document.querySelector("#class-card-feedback").textContent.includes("berhasil diperbarui")'),'recap recovered');
+    assert.equal(workspaceFixture.requests.filter(r=>r.path==='/api/report-cards/card-1'&&r.method==='PUT').length,writes,'Recap retry does not repeat mutation');
+    workspaceFixture.newerCardList=true;
+    await button('.report-matrix','Buka rapor');
+    await until(()=>evaluate('document.activeElement.matches("#rapor-semester .annual-summary h3")'),'matrix opens editor with keyboard focus');
+    assert.equal(await evaluate('document.querySelector(".report-history tbody td").textContent'),'95','Older detail cannot overwrite newer approved list snapshot');
+    workspaceFixture.newerCardList=false;
+    await click('.class-card-workspace summary');
+    workspaceFixture.path='';
+  }
 
   if(role!=='wali') {
     await navigate('#pembelajaran');
@@ -166,19 +261,39 @@ export async function checkRoleFlows(api) {
   await fill('#rapor-semester > label:last-of-type select','card-1','change');
   await until(()=>evaluate('document.querySelectorAll(".score-list input").length===17'),'role card details');
   await layout('rapor');
+  assert.equal(await evaluate(`(()=>{const e=document.querySelector('.score-list input'),s=getComputedStyle(e);return e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)>=65})()`),true,'Score field leaves room for decimal values and spinner');
+  assert.equal(await evaluate(`(async()=>{const e=document.querySelector('.score-list input');e.setAttribute('aria-invalid','true');await new Promise(resolve=>setTimeout(resolve,200));const color=getComputedStyle(e).borderTopColor;e.removeAttribute('aria-invalid');await new Promise(resolve=>setTimeout(resolve,200));return color})()`),'rgb(161, 38, 34)','Invalid input border overrides normal control style');
+  assert.equal(await evaluate('document.querySelectorAll(".report-score-group").length'),3,'Report scores have three labelled groups');
+  assert.equal(await evaluate('[...document.querySelectorAll(".score-list label>span")].some(e=>/Materi pokok -|Materi penunjang -|Akhlak -/.test(e.textContent))'),false,'Component labels do not repeat group names');
+  for(const width of [390,1366]) {
+    await viewport(width,900);
+    await evaluate('window.scrollTo(0,0)');
+    assert.equal(await evaluate(`(()=>{const m=document.querySelector('.annual-summary>p'),a=document.querySelector('.report-actions');return !a || m.getBoundingClientRect().bottom<=a.getBoundingClientRect().top})()`),true,'Report metadata is not covered by actions');
+    await evaluate('document.querySelector(".score-list input").scrollIntoView({block:"start"})');
+    assert.equal(await evaluate(`(()=>{const e=document.querySelector('.score-list input'),a=document.querySelector('.report-actions');const r=e.getBoundingClientRect();return !a || r.top>=a.getBoundingClientRect().bottom})()`),true,'Scrolled score field remains below sticky actions');
+    await screenshot(`${role}-rapor-toolbar-${width}.png`);
+  }
+  if(role!=='wali') {
+    await viewport(390,400);
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".report-actions")).position'),'static','Short viewport keeps action bar in normal flow');
+    await viewport(1366,900);
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".report-actions")).position'),'sticky','Report actions remain reachable in tall viewport');
+  }
+
   if(role==='wali') {
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".score-list input")).backgroundColor'),'rgb(240, 243, 237)','Disabled report fields are visually distinct');
     assert.equal(await evaluate('document.querySelector("#rapor-semester fieldset").disabled'),true,'Wali report read only');
-    assert.equal(await evaluate('document.querySelectorAll("#rapor-semester button").length'),0,'Wali has no mutation actions');
+    assert.equal(await evaluate('document.querySelectorAll("#rapor-semester .annual-summary button").length'),0,'Wali has no mutation actions');
   } else {
     await fill('.score-list input','87');
     workspaceFixture.path='/api/report-cards/card-1'; workspaceFixture.fail=true;
-    await button('#rapor-semester','Simpan draf');
+    await button('#rapor-semester .annual-summary','Simpan draf');
     await until(()=>evaluate('!!document.querySelector("#rapor-semester [role=alert]")'),'role card error');
     assert.equal(await evaluate('document.querySelector(".score-list input").value'),'87','Role error retains score');
     workspaceFixture.fail=false;
-    await button('#rapor-semester','Simpan draf');
-    await until(()=>evaluate('document.querySelector("#rapor-semester .notice")?.textContent.includes("Draf rapor tersimpan")'),'role card retry');
-    setAccept(true); await button('#rapor-semester','Ajukan rapor'); setAccept(false);
+    await button('#rapor-semester .annual-summary','Simpan draf');
+    await until(()=>evaluate('document.querySelector("#card-feedback")?.textContent.includes("Draf rapor tersimpan")'),'role card retry');
+    setAccept(true); await button('#rapor-semester .annual-summary','Ajukan rapor'); setAccept(false);
     await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Diajukan"'),'card submitted');
     if(role==='admin') {
       await fill('#rapor-semester .annual-summary > label input','Periksa kembali nilai');
@@ -193,18 +308,18 @@ export async function checkRoleFlows(api) {
       await fill('#rapor-semester .annual-summary > label input','Periksa kembali nilai');
       workspaceFixture.path='/api/report-cards/card-1/action'; workspaceFixture.calls=0;
       let releaseReturn; workspaceFixture.gate=new Promise(resolve=>releaseReturn=resolve);
-      setAccept(true); await button('#rapor-semester','Kembalikan'); setAccept(false);
+      setAccept(true); await button('#rapor-semester .annual-summary','Kembalikan'); setAccept(false);
       await until(()=>workspaceFixture.calls===1,'return request pending');
       assert.equal(await evaluate('document.querySelector("#rapor-semester .annual-summary > label input").matches(":disabled")'),true,'Return reason locked pending');
       releaseReturn(); workspaceFixture.gate=null;
 
       await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Dikembalikan"'),'card returned');
-      setAccept(true); await button('#rapor-semester','Ajukan rapor'); setAccept(false);
+      setAccept(true); await button('#rapor-semester .annual-summary','Ajukan rapor'); setAccept(false);
       await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Diajukan"'),'card resubmitted');
-      setAccept(true); await button('#rapor-semester','Sahkan rapor');
+      setAccept(true); await button('#rapor-semester .annual-summary','Sahkan rapor');
       await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Disahkan"'),'card approved'); setAccept(false);
     } else {
-      assert.equal(await evaluate('Array.from(document.querySelectorAll("#rapor-semester button")).some(e=>/Sahkan|Kembalikan/.test(e.textContent))'),false,'Guru cannot approve');
+      assert.equal(await evaluate('Array.from(document.querySelectorAll("#rapor-semester .annual-summary button")).some(e=>/Sahkan|Kembalikan/.test(e.textContent))'),false,'Guru cannot approve');
       setCardState('approved');
       await fill('#rapor-semester > label:last-of-type select','card-1','change');
       await until(()=>evaluate('!!document.querySelector("#rapor-semester a[href*=rapor]")'),'approved teacher report');
@@ -212,16 +327,17 @@ export async function checkRoleFlows(api) {
   }
   if(role==='admin') {
     const approvedScores=structuredClone(reportFixture().scores);
-    setAccept(true); await button('#rapor-semester','Buat revisi'); setAccept(false);
+    setAccept(true); await button('#rapor-semester .annual-summary','Buat revisi'); setAccept(false);
     await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Draf"'),'revision draft');
     await until(()=>evaluate('!document.querySelector("#rapor-semester fieldset").disabled'),'revision fields ready');
-    await fill('.score-list input','92'); await button('#rapor-semester','Simpan draf');
-    await until(()=>evaluate('document.querySelector("#rapor-semester .notice")?.textContent.includes("Draf rapor tersimpan")'),'revision saved');
+    await fill('.score-list input','92'); await button('#rapor-semester .annual-summary','Simpan draf');
+    await until(()=>evaluate('document.querySelector("#card-feedback")?.textContent.includes("Draf rapor tersimpan")'),'revision saved');
     assert.deepEqual(reportFixture().scores,approvedScores,'Approved snapshot preserved in fixture');
     await fill('#rapor-semester > label:last-of-type select','card-1','change');
     await until(()=>evaluate('!!document.querySelector("#rapor-semester a[href*=rapor]")'),'original approved report');
     assert.equal(await evaluate('document.querySelector(".score-list input").value'),'87.00','Original score remains visible');
   }
+  assert.equal(await evaluate('document.querySelectorAll(".report-history circle").length'),1,'History has one approved point for the semester despite draft revisions');
   await print('#rapor-semester a[href^="/rapor/"]','#rapor-semester','cetak-rapor');
   await navigate('#santri-terakses');
   await click('#santri-terakses tbody button');
