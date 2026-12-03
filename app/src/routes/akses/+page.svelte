@@ -11,7 +11,8 @@
   let confirmation: ConfirmationDialog;
   const confirmAction = (message: string, title = 'Konfirmasi tindakan', confirm = 'Lanjutkan', danger = false) => confirmation.ask({title,message,confirm,danger});
   const confirmDiscard = (message: string) => confirmation.ask({title:'Perubahan belum disimpan',message,confirm:'Tinggalkan perubahan',danger:true,cancel:'Tetap mengedit'});
-  let allowedNavigation = '', navigationPrompt = false;
+  let allowedNavigation = '', discardAfterNavigation = '', navigationPrompt = false;
+  let matrixWorkspace = $state<ReportClassWorkspace>();
   let logoutPending = false;
   import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
   import Users from '@lucide/svelte/icons/users';
@@ -317,13 +318,17 @@
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     const target = (event.currentTarget as HTMLAnchorElement).href;
-    if (hasUnsavedChanges() && !await confirmDiscard('Ada isian yang belum disimpan. Tetap mengedit atau buka halaman tujuan?')) return;
+    if (target === window.location.href) return;
+    if (hasUnsavedChanges()) {
+      if (!await confirmDiscard('Ada isian yang belum disimpan. Tetap mengedit atau buka halaman tujuan?')) return;
+      discardAfterNavigation = target;
+    }
     allowedNavigation = target;
     // The router guard also protects Back/Forward and ordinary internal links.
     try {
       await goto(target);
       if (window.location.href === target) action?.();
-    } catch { feedbackTarget = ''; failed = true; message = 'Menu belum dapat dibuka. Silakan coba lagi.'; }
+    } catch { discardAfterNavigation = ''; allowedNavigation = ''; feedbackTarget = ''; failed = true; message = 'Menu belum dapat dibuka. Silakan coba lagi.'; }
   }
   function syncNavigation() {
     const hash = window.location.hash.slice(1);
@@ -334,11 +339,27 @@
   }
   let dirtyForms = $state<Record<string, boolean>>({});
   const formBaselines = new Map<string, () => void>();
+  const formDiscards = new Map<string, () => void>();
   // Track only mutation forms; filters and read-only selectors never block navigation.
   function protectForm(form: HTMLFormElement) {
     const values = () => JSON.stringify([...new FormData(form).entries()]);
     let baseline = values();
-    const clean = () => { baseline = values(); dirtyForms[form.id] = false; };
+    let restoreFields: (() => void)[] = [];
+    const clean = () => {
+      baseline = values(); dirtyForms[form.id] = false;
+      restoreFields = [...form.elements].flatMap(field => {
+        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+          const value = field.value;
+          return [() => { field.defaultValue = value; }];
+        }
+        if (field instanceof HTMLSelectElement) {
+          const selected = [...field.options].map(option => option.selected);
+          return [() => { [...field.options].forEach((option, index) => { option.defaultSelected = selected[index]; }); }];
+        }
+        return [];
+      });
+    };
+    formDiscards.set(form.id, () => { restoreFields.forEach(restore => restore()); form.reset(); dirtyForms[form.id] = false; });
     const changed = (event: Event) => { if (!(event.target as HTMLElement).hasAttribute('data-record-selector')) { dirtyForms[form.id] = values() !== baseline; if (feedbackTarget === form.id && !failed && !reloadNeeded.master) message = ''; } };
     const invalid = (event: Event) => {
       const field = event.target as HTMLInputElement;
@@ -370,7 +391,7 @@
     return { destroy() {
       form.removeEventListener('invalid', invalid, true); form.removeEventListener('input', clearInvalid);
       form.removeEventListener('input', changed); form.removeEventListener('change', changed); form.removeEventListener('reset', reset);
-      formBaselines.delete(form.id); delete dirtyForms[form.id];
+      formBaselines.delete(form.id); formDiscards.delete(form.id); delete dirtyForms[form.id];
     } };
   }
   const hasUnsavedChanges = () => matrixDirty || lessonDirty || cardDirty || teacherDirty || !!cardReason.trim() || importDirty || historyDirty || teacherHistoryDirty || Object.values(dirtyForms).some(Boolean);
@@ -379,7 +400,7 @@
     if (navigation.willUnload) return; // Closing/reloading a tab keeps the browser's native warning.
     const target = navigation.to?.url.href;
     if (allowedNavigation && allowedNavigation === target) { allowedNavigation = ''; return; }
-    if (!hasUnsavedChanges() || !target) return;
+    if (!hasUnsavedChanges() || !target || target === navigation.from?.url.href) return;
     navigation.cancel();
     if (navigationPrompt) return;
     navigationPrompt = true;
@@ -392,14 +413,37 @@
       try {
         await restored;
         if (!await confirmDiscard('Ada isian yang belum disimpan. Tetap mengedit atau buka halaman tujuan?')) return;
+        discardAfterNavigation = target;
         allowedNavigation = target;
         if (navigation.type === 'popstate') history.go(navigation.delta);
         else await goto(target);
-      } catch { allowedNavigation = ''; feedbackTarget = ''; failed = true; message = 'Menu belum dapat dibuka. Silakan coba lagi.'; }
+      } catch { discardAfterNavigation = ''; allowedNavigation = ''; feedbackTarget = ''; failed = true; message = 'Menu belum dapat dibuka. Silakan coba lagi.'; }
       finally { navigationPrompt = false; }
     })();
   });
-  afterNavigate(syncNavigation);
+  function discardLocalChanges() {
+    for (const [id, dirty] of Object.entries(dirtyForms)) if (dirty) formDiscards.get(id)?.();
+    if (matrixDirty) { matrixWorkspace?.discardChanges(); matrixDirty = false; }
+    if (lessonDirty) { lesson = null; lessonDirty = false; lessonCorrecting = false; lessonReason = ''; lessonMessage = ''; lessonFailed = false; }
+    if (cardDirty || cardReason.trim()) { if (card) displayCard(card); cardDirty = false; cardReason = ''; cardMessage = ''; cardError = false; }
+    if (teacherDirty) { teacherReport = null; teacherDirty = false; teacherMessage = ''; teacherError = false; }
+    if (importDirty) {
+      importCsv = ''; importDate = ''; importConfirmed = false; importDirty = false; importMessage = ''; importError = false;
+      const input = document.querySelector<HTMLInputElement>('#student-csv input[type=file]'); if (input) input.value = '';
+    }
+    if (historyDirty) {
+      historyFile = ''; historyPreview = null; historyDirty = false; historyMessage = ''; historyError = false;
+      const input = document.querySelector<HTMLInputElement>('#student-history-import input[type=file]'); if (input) input.value = '';
+    }
+    if (teacherHistoryDirty) {
+      teacherHistoryFile = ''; resetTeacherHistoryPreview(); teacherHistoryDirty = false; teacherHistoryMessage = ''; teacherHistoryError = false;
+      const input = document.querySelector<HTMLInputElement>('#teacher-history-import input[type=file]'); if (input) input.value = '';
+    }
+  }
+  afterNavigate(() => {
+    if (discardAfterNavigation === window.location.href) { discardAfterNavigation = ''; discardLocalChanges(); }
+    syncNavigation();
+  });
   // Ignore transient hashes during confirmation/rollback; native hashes remain supported.
   const syncNativeHash = () => { if (!navigating.to && !navigationPrompt) syncNavigation(); };
   onMount(() => {
@@ -923,7 +967,7 @@
     </section>
     {#if progressName}<section class="panel" id="student-history" tabindex="-1" aria-label="Riwayat pembelajaran santri" hidden={activeView !== 'santri'}><h2>Riwayat {progressName}</h2><p class="muted">Hanya pertemuan yang sudah dikirim dan berada dalam cakupan akses yang ditampilkan.</p>{#if progressLoading}<p role="status">Memuat riwayat...</p>{:else if progressError}<p role="alert">{progressError}</p>{:else}<div class="form-grid"><label>Periode<select bind:value={progressPeriod}><option>Semua</option><option>Harian</option><option>Pekanan</option><option>Bulanan</option><option>Tahunan</option></select></label>{#if progressPeriod !== 'Semua'}<label>Tanggal acuan<input type="date" bind:value={progressDate}/></label>{/if}</div>{#if progressPeriod !== 'Semua' && !progressDate}<p class="muted">Pilih tanggal acuan. Pekanan menggunakan Senin sampai Minggu.</p>{:else}<div class="report-stats"><div><span>Hadir</span><strong>{progressSummary.present}</strong></div><div><span>Izin</span><strong>{visibleProgress.filter(item => item.attendance === 'Izin').length}</strong></div><div><span>Sakit</span><strong>{visibleProgress.filter(item => item.attendance === 'Sakit').length}</strong></div><div><span>Alpa</span><strong>{visibleProgress.filter(item => item.attendance === 'Alpa').length}</strong></div><div><span>Kehadiran</span><strong>{progressSummary.attendancePercent === null ? '-' : `${progressSummary.attendancePercent}%`}</strong></div></div><p class="muted">Kehadiran = hadir dibagi seluruh catatan Hadir, Izin, Sakit, dan Alpa; dibulatkan ke bilangan bulat.</p><div class="form-actions"><DownloadLink href={`/api/progress/export?${new URLSearchParams({ studentId: progressStudentId, period: progressPeriod, date: progressDate, format: 'csv' })}`} label="Unduh CSV santri"/><DownloadLink href={`/api/progress/export?${new URLSearchParams({ studentId: progressStudentId, period: progressPeriod, date: progressDate, format: 'excel' })}`} label="Unduh Excel santri"/><a class="outline" target="_blank" rel="noopener" href={`/perkembangan/${encodeURIComponent(progressStudentId)}?${new URLSearchParams({ period: progressPeriod, date: progressDate })}`}>Cetak / simpan PDF santri</a></div>{#if progressPeriod === 'Tahunan'}<h3>Ringkasan bulanan tahun {progressDate.slice(0, 4)}</h3><p class="muted">Tahun kalender; tanda - berarti belum ada penyebut untuk persentase. Kelancaran dihitung dari catatan hadir yang dinilai.</p><div class="trend-list student-trend" aria-label="Grafik perkembangan bulanan santri">{#each monthlySummary as row}<div class="trend-row"><span>{row.month}</span><div class="trend-bars"><div class="trend-line"><span>Kehadiran</span><div class="trend-track"><div class="trend-fill" style:width={`${row.attendancePercent ?? 0}%`}></div></div><strong>{row.attendancePercent === null ? '-' : `${row.attendancePercent}%`}</strong></div><div class="trend-line"><span>Kelancaran</span><div class="trend-track"><div class="trend-fill fluency" style:width={`${row.fluencyPercent ?? 0}%`}></div></div><strong>{row.fluencyPercent === null ? '-' : `${row.fluencyPercent}%`}</strong></div></div><small>{row.records} catatan</small></div>{/each}</div><p class="table-scroll-hint">Geser tabel ke samping untuk melihat seluruh kolom.</p><!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) --><div class="table-wrap" role="region" aria-label="Ringkasan bulanan santri" tabindex="0"><table><thead><tr><th>Bulan</th><th>Catatan</th><th>Hadir</th><th>Izin</th><th>Sakit</th><th>Alpa</th><th>Kehadiran</th><th>Kelancaran</th></tr></thead><tbody>{#each monthlySummary as row}<tr><td>{row.month}</td><td>{row.records}</td><td>{row.hadir}</td><td>{row.izin}</td><td>{row.sakit}</td><td>{row.alpa}</td><td>{row.attendancePercent === null ? '-' : `${row.attendancePercent}%`}</td><td>{row.fluencyPercent === null ? '-' : `${row.fluencyPercent}%`}</td></tr>{/each}</tbody></table></div>{/if}<p class="table-scroll-hint">Geser tabel ke samping untuk melihat seluruh kolom.</p><!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) --><div class="table-wrap" role="region" aria-label="Riwayat pembelajaran" tabindex="0"><table><thead><tr><th>Tanggal</th><th>Pertemuan</th><th>Kelas</th><th>Kehadiran</th><th>Capaian</th><th>Kelancaran</th><th>Catatan</th></tr></thead><tbody>{#each visibleProgress as item}<tr><td>{item.date}</td><td>{item.number}</td><td>{item.className}</td><td>{item.attendance ?? '-'}</td><td>{item.attendance === 'Hadir' && item.jilid && item.page ? `Jilid ${item.jilid}, hal. ${item.page}` : '-'}</td><td>{item.attendance === 'Hadir' ? item.fluency ?? '-' : '-'}</td><td>{item.note ?? '-'}</td></tr>{:else}<tr><td colspan="7" class="empty">Belum ada pertemuan terkirim pada periode ini.</td></tr>{/each}</tbody></table></div>{/if}{/if}</section>{/if}
     <section class="panel" id="rapor-semester" hidden={activeView !== 'rapor'}><h2>Rapor semester</h2><p class="muted">Rapor menggunakan 17 komponen berbobot sama. Wali hanya melihat rapor yang telah disahkan.</p>
-        {#if data.role !== 'wali'}<ReportClassWorkspace revision={matrixRevision} {classes} {periods} {request} {confirmDiscard} onchange={(dirty, pending) => { matrixDirty = dirty; matrixBusy = pending; }} onopen={openMatrixCard}/>{/if}
+        {#if data.role !== 'wali'}<ReportClassWorkspace bind:this={matrixWorkspace} revision={matrixRevision} {classes} {periods} {request} {confirmDiscard} onchange={(dirty, pending) => { matrixDirty = dirty; matrixBusy = pending; }} onopen={openMatrixCard}/>{/if}
       {#if cardBusy}<p role="status">Memproses rapor...</p>{/if}{#if cardDirty}<p class="workspace-hint">Ada perubahan rapor yang belum disimpan.</p>{/if}{@render errorSummary('card')}{@render reloadFeedback('card')}{#if cardMessage}<div id="card-feedback" tabindex="-1" class="notice" role={cardError ? 'alert' : 'status'}>{cardMessage}{#if cardError && card}<button class="outline" disabled={cardBusy} onclick={() => reloadRecord('card')}>Muat ulang data terbaru</button>{/if}</div>{/if}
       <label class="field-label">Santri<select bind:value={cardStudent} onchange={switchCardStudent} disabled={cardBusy}><option value="">Pilih santri</option>{#each students as student}<option value={student.id}>{student.name} - {student.nis}</option>{/each}</select></label>
       {#if cardStudent}

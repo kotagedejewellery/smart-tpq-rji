@@ -111,6 +111,9 @@ export async function checkMatrixSync(api) {
   assert.equal(await evaluate(`document.querySelector('${first} .row-actions button').disabled`),true,'Stale dirty row cannot overwrite server');
   await fill(first+' input','90.5');
   assert.match(await evaluate(`document.querySelector('${first} .row-feedback').textContent`),/muat ulang/i,'Editing stale values retains recovery instruction');
+  setAccept(true);await navigate('#ringkasan');setAccept(false);await navigate('#rapor-semester');
+  assert.match(await evaluate(`document.querySelector('${first} .row-feedback').textContent`),/muat ulang/i,'Discard preserves stale recovery instruction');
+  assert.equal(await evaluate(`document.querySelector('${first} .row-actions button').disabled`),true,'Discard cannot unlock a stale baseline');
   setAccept(true);await button('.class-card-workspace','Tampilkan rekap kelas');setAccept(false);
   await until(()=>evaluate(`document.querySelector('${first} input').value==='92'`),'explicit reload resolves stale editor');
   setAccept(true);await button('.annual-summary','Ajukan rapor');setAccept(false);

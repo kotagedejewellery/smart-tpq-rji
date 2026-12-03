@@ -19,6 +19,10 @@
   const filtersChanged=$derived(!!page && (page.classId!==classId || page.periodId!==periodId));
   $effect(()=>onchange(hasDirty,busy));
   const editValues=(row:Row)=>Object.fromEntries(Object.entries(row.scores??{}).map(([key,cents])=>[key,cents/100]));
+  export function discardChanges() {
+    edits=Object.fromEntries((page?.items??[]).map(row=>[row.studentId,editValues(row)]));
+    dirty={};rowMessages=Object.fromEntries(Object.entries(rowMessages).filter(([id])=>stale[id]));invalid={};message='';failed=false;
+  }
   async function readPage(selectedClass:string,selectedPeriod:string,offset:number):Promise<Page> {
     return (await request(`/api/report-cards/class?${new URLSearchParams({classId:selectedClass,periodId:selectedPeriod,offset:String(offset)})}`)).json();
   }

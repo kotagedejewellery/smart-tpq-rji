@@ -1,6 +1,7 @@
 // Browser regression check using installed Chrome and Node's built-in CDP transport.
 // Run with DASHBOARD_TEST_URL=http://127.0.0.1:5174 and CHROME_PATH if needed.
 import assert from 'node:assert/strict';
+import { checkDiscard } from './discard-ui-scenarios.mjs';
 import { startChrome } from './chrome-startup.mjs';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -386,16 +387,12 @@ try {
   assert.equal(dialogs,beforeDialogs+1);
   acceptNavigation=false; beforeDialogs=dialogs;
   await evaluate('history.forward()');
-  await until(()=>dialogs===beforeDialogs+1,'forward confirmation');
-  await until(()=>evaluate('location.hash==="#ringkasan"'),'cancelled forward restored');
-  assert.equal(await evaluate('location.hash'),'#ringkasan','Cancelled forward keeps history position');
-  acceptNavigation=true;
-  await evaluate('history.forward()');
-  await until(()=>evaluate('location.hash==="#pembelajaran" && document.querySelector(".access-heading h1").textContent==="Pembelajaran"'),'confirmed forward');
+  await until(()=>evaluate('location.hash==="#pembelajaran" && document.querySelector(".access-heading h1").textContent==="Pembelajaran"'),'clean forward');
+  assert.equal(dialogs,beforeDialogs,'Forward after discarding does not prompt again');
+  assert.equal(await evaluate('!!document.querySelector("#pembelajaran .lesson-fields")'),false,'Discarded lesson editor is closed until reloaded');
   await evaluate(`document.querySelector('nav a[href="#ringkasan"]').click()`);
-  await until(()=>evaluate('!!document.querySelector(".dashboard-page")'),'confirmed menu link');
-  // The form stays mounted: confirming a view switch never discards its draft.
-  assert.equal(await evaluate('document.querySelector("#pembelajaran .lesson-fields input").value'),'Jilid edit');
+  await until(()=>evaluate('!!document.querySelector(".dashboard-page")'),'clean menu link');
+  assert.equal(dialogs,beforeDialogs,'No stale draft blocks the next menu');
   await send('Emulation.setCPUThrottlingRate',{rate:1});
   await evaluate('document.documentElement.style.zoom="2"'); await viewport(683,450);
   assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,'200% CSS zoom reflows');
@@ -435,6 +432,29 @@ try {
   assert.equal(await evaluate('!!document.querySelector(".dashboard-result")'),false,'Initial summary failure has no fake results');
   assert.equal(await evaluate('!!document.querySelector(".dashboard-error button")'),true);
   dashboardFailure=false; await evaluate('document.querySelector(".dashboard-error button").click()'); await waitResults();
+  role='admin'; await login();
+  await evaluate(`document.querySelector('nav a[href="#data-santri"]').click()`);
+  await until(()=>evaluate('!document.querySelector("#data-santri").hidden'),'discard test student page');
+  const masterDialogs=dialogs;
+  await evaluate(`const e=document.querySelector('#student-create input[name=name]');e.value='Draft to discard';e.dispatchEvent(new Event('input',{bubbles:true}));`);
+  await evaluate(`document.querySelector('nav a[href="#data-santri"]').click()`);
+  assert.equal(dialogs,masterDialogs,'Same menu does not ask to discard');
+  acceptNavigation=false;
+  await evaluate(`document.querySelector('nav a[href="#kelas"]').click()`);
+  await until(()=>dialogs===masterDialogs+1,'cancel master discard');
+  await until(()=>evaluate('!document.querySelector("dialog[open]")'),'master cancel closed');
+  assert.equal(await evaluate('document.querySelector("#student-create input[name=name]").value'),'Draft to discard','Cancel retains master input');
+  acceptNavigation=true;
+  await evaluate(`document.querySelector('nav a[href="#kelas"]').click()`);
+  await until(()=>evaluate('location.hash==="#kelas"'),'master discard accepted');
+  await until(()=>evaluate('document.querySelector("#student-create input[name=name]").value===""'),'master baseline restored');
+  acceptNavigation=false; const cleanDialogs=dialogs;
+  for(const hash of ['#ringkasan','#data-santri','#kelas']) {
+    await evaluate(`document.querySelector('nav a[href="${hash}"]').click()`);
+    await until(()=>evaluate(`location.hash==="${hash}"`),'clean navigation after discard');
+    assert.equal(dialogs,cleanDialogs,'Discarded master input does not prompt again');
+  }
+  await checkDiscard({evaluate,until,setAccept:value=>acceptNavigation=value,dialogCount:()=>dialogs});
   assert.deepEqual(failures,[]); assert.deepEqual(browserErrors,[]);
   await writeFile(join(output,'contrast.json'),JSON.stringify(contrastResults,null,2));
   console.log('PASS: dashboard and workspace layouts, role access, student search/filter/reset/history, contextual empty states, report stale-result feedback, audit, password validation, drawer, unsaved draft Back/Forward, retry, pagination, zoom, per-role academic flows, mutation form guards, official PDF and CSV/Excel downloads. All APIs intercepted; no database used.');
