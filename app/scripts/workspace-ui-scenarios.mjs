@@ -1,0 +1,179 @@
+// Synthetic UI fixtures: every request is intercepted, including writes and file imports.
+import assert from 'node:assert/strict';
+import { reportComponents } from '../src/lib/report-scoring.ts';
+
+export const workspaceFixture = { fail: false, path: '', gate: null, calls: 0, requests: [] };
+export function setCardState(state) { card = { ...card, state, attendance: { hadir: 1, izin: 0, sakit: 0, alpa: 0, percent: 100 }, approvedAt: '2026-12-01T00:00:00Z', approvedByName: 'Admin Uji' }; }
+export function reportFixture() { return approvedSnapshot ?? card; }
+export function resetRoleCard(state) { approvedSnapshot=null; card={...card,id:'card-1',revision:1}; setCardState(state); }
+let approvedSnapshot = null;
+let card = {
+  id: 'card-1', studentId: 's1', studentName: 'Santri Uji', studentNis: 'TEST-1', className: 'Kelas Uji',
+  schoolYear: '2026/2027', semester: 1, revision: 1, state: 'draft', version: 1,
+  periodStart: '2026-07-01', periodEnd: '2026-12-31', components: reportComponents,
+  scores: Object.fromEntries(reportComponents.map(c => [c.id, 8000])), jilid: '3', memorization: 'Surat pendek',
+  advice: 'Terus berlatih membaca.', returnReason: null, averageTenths: 800, grade: 'B', attendance: null
+};
+let teacher = { date: '2026-12-01', version: 1, h: true, session1: true, session2: false, session3: null, ev: false, tb: false, arrival: '15:00', departure: '16:30', note: 'Catatan uji' };
+export async function workspaceResponse(request) {
+  const path = new URL(request.url).pathname;
+  workspaceFixture.requests.push({path,method:request.method,input:request.postData ? JSON.parse(request.postData) : null, query:new URL(request.url).search});
+  if (path==='/api/report-cards/card-2' && request.method==='PUT') { const input=JSON.parse(request.postData); card={...card,...input,scores:Object.fromEntries(Object.entries(input.scores).map(([id,value])=>[id,Math.round(Number(value)*100)]))}; return {status:200,body:card}; }
+
+  if (path === workspaceFixture.path) {
+    workspaceFixture.calls++;
+    await workspaceFixture.gate;
+    if (workspaceFixture.fail) return { status: 503, body: { message: 'Permintaan uji gagal. Silakan coba lagi.' } };
+  }
+  if (!['/api/report-cards','/api/report-cards/card-1','/api/report-cards/card-1/action','/api/teacher-attendance','/api/history/students','/api/history/teachers','/api/students/import','/api/accounts/g1/reset-password','/api/periods'].includes(path)) return null;
+  const input = request.postData ? JSON.parse(request.postData) : {};
+  let body;
+  if (path === '/api/report-cards') body = request.method === 'POST' ? card : [card,...(approvedSnapshot?[approvedSnapshot]:[])];
+  else if (path === '/api/report-cards/card-1/action') { if(input.action==='revise') { approvedSnapshot=structuredClone(card); card={...card,id:'card-2',revision:card.revision+1,state:'draft',attendance:null}; return {status:200,body:card}; } card = {...card, state: {submit:'submitted',return:'returned',approve:'approved',revise:'draft'}[input.action], version:card.version+1, returnReason:input.reason}; setCardState(card.state); body=card; }
+  else if (path === '/api/report-cards/card-1') {
+    if (request.method === 'PUT') card = { ...card, ...input, version: card.version + 1, scores: Object.fromEntries(Object.entries(input.scores).map(([id,value])=>[id,Math.round(Number(value)*100)])) };
+    body = approvedSnapshot ?? card;
+  } else if (path === '/api/teacher-attendance') {
+    if (request.method === 'PUT') { teacher = { ...teacher, ...input, version: teacher.version + 1 }; body = teacher; }
+    else body = { teacherId: new URL(request.url).searchParams.get('teacherId'), date: teacher.date, current: teacher, monthCount: 1, summary: { h: 1, session1: 1, session2: 0, session3: 0, ev: 0, tb: 0, activities: 1 }, weeklyMinutes: 90, estimatedFourWeeksMinutes: 360, schedules: [{ id:'schedule-1', sourceLabel:'Jadwal sintetis', createdAt:'2026-12-01T00:00:00Z', entries:[{weekday:'Senin',arrival:'15:00',departure:'16:30'}] }] };
+  } else if (path === '/api/history/students') body = input.confirmed ? { imported:1,sessions:1 } : { className:'Kelas Uji',sheet:'Angk. 1',entries:[{date:'2026-12-01',name:'Santri Uji',nis:'TEST-1',attendance:'Hadir'}],issues:[] };
+  else if (path === '/api/history/teachers') body = input.confirmed ? { imported:1 } : { kind:input.kind,sourceName:'Guru Sumber',teacherName:'Guru Uji',entries:[{date:'2026-12-01',weekday:'Senin',h:true,session1:true,session2:null,session3:false,ev:false,tb:false,arrival:'15:00',departure:'16:30',note:'Uji pratinjau'}],issues:[] };
+  else if (path === '/api/students/import') body = { imported:1 };
+  else if (path === '/api/periods') body = [{id:'period-1',schoolYear:'2026/2027',semester:1,startsOn:'2026-07-01',endsOn:'2026-12-31'}];
+  else body = {};
+  return { status:200,body };
+}
+
+export async function checkWorkspaceDetails({evaluate,until,viewport,screenshot,key,className}) {
+  const navigate = async hash => {
+    await evaluate(`document.querySelector('nav a[href="${hash}"]').click()`);
+    await until(()=>evaluate(`document.querySelector('nav a[href="${hash}"]').getAttribute('aria-current')==='page'`),`workspace ${hash}`);
+  };
+  const fill = (selector,value,event='input') => evaluate(`{const e=document.querySelector(${JSON.stringify(selector)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event(${JSON.stringify(event)},{bubbles:true}));}`);
+  const click = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+  const hold = path => {
+    workspaceFixture.path=path; workspaceFixture.fail=false; workspaceFixture.calls=0;
+    let release; workspaceFixture.gate=new Promise(resolve=>release=resolve);
+    return release;
+  };
+  const live = async selector => {
+    assert.equal(await evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});return !!e?.textContent.trim() && !e.closest('[aria-busy="true"]') && !!e.getClientRects().length})()`),true,`${selector} is visible outside a busy ancestor`);
+  };
+  const populatedLayout = async (name,selector) => {
+    for (const width of [320,390,768,900,1366]) {
+      await viewport(width,900);
+      assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`${name} fits ${width}`);
+      const undersized = await evaluate(`Array.from(document.querySelectorAll(${JSON.stringify(selector+' input:not([type=checkbox]), '+selector+' select, '+selector+' textarea')})).filter(e=>e.getClientRects().length).flatMap(e=>{const r=e.getBoundingClientRect();return r.width>=44&&r.height>=44?[]:[{tag:e.tagName,type:e.type,width:r.width,height:r.height}]})`);
+      assert.deepEqual(undersized,[],`${name} controls ${width}`);
+      if (width===390 || width===768) await screenshot(`filled-${name}-${width}.png`);
+    }
+  };
+
+  await navigate('#akun-akses'); await viewport(390,844);
+  await fill('#account-password select','g1','change'); await fill('#account-password input','synthetic-password-123');
+  await evaluate('document.querySelector("#account-password button").scrollIntoView({block:"center"})');
+  let release=hold('/api/accounts/g1/reset-password');
+  await evaluate('document.querySelector("#account-password").requestSubmit()');
+  await until(()=>workspaceFixture.calls===1,'password action pending'); await live('#account-password [role=status]');
+  assert.equal(await evaluate('[...document.querySelectorAll("#account-password input,#account-password select")].every(e=>e.matches(":disabled"))'),true,'Pending mutation locks its fields');
+  await evaluate('document.querySelector("#account-password").requestSubmit()');
+  assert.equal(workspaceFixture.calls,1,'Duplicate generic write is blocked');
+  workspaceFixture.fail=true; release();
+  await until(()=>evaluate('!!document.querySelector("#account-password [role=alert]")'),'local error');
+  await until(()=>evaluate('document.activeElement.id==="feedback-account-password"'),'error feedback focus');
+  assert.equal(await evaluate('(()=>{const r=document.activeElement.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()'),true,'Error visible from lower form');
+  workspaceFixture.fail=false; workspaceFixture.gate=null;
+  await evaluate('document.querySelector("#account-password").requestSubmit()');
+  await until(()=>evaluate('document.querySelector("#account-password [role=status]")?.textContent.includes("Data tersimpan")'),'local success');
+
+  await navigate('#laporan-kelas');
+  await populatedLayout('laporan','#laporan-kelas');
+  await navigate('#rapor-semester');
+  await fill('#rapor-semester > label select','s1','change');
+  await until(()=>evaluate('!!document.querySelector("#rapor-semester option[value=card-1]")'),'card list');
+  release=hold('/api/report-cards/card-1');
+  await fill('#rapor-semester > label:last-of-type select','card-1','change');
+  await until(()=>workspaceFixture.calls===1,'card pending'); await live('#rapor-semester > p[role=status]'); release();
+  await until(()=>evaluate('document.querySelectorAll(".score-list input").length===17'),'17 scores loaded');
+  await populatedLayout('rapor','#rapor-semester');
+  await fill('.score-list input','91');
+  await click('nav a[href="#ringkasan"]');
+  assert.equal(await evaluate('location.hash'),'#rapor-semester','Dirty report cancels navigation');
+  workspaceFixture.fail=true; workspaceFixture.gate=null;
+  await click('#rapor-semester .annual-summary .form-actions button');
+  await until(()=>evaluate('!!document.querySelector("#rapor-semester [role=alert]")'),'card save error');
+  assert.equal(await evaluate('document.querySelector(".score-list input").value'),'91','Error retains edited score');
+  workspaceFixture.fail=false;
+  await click('#rapor-semester .annual-summary .form-actions button');
+  await until(()=>evaluate('document.querySelector("#rapor-semester .notice")?.textContent.includes("Draf rapor tersimpan")'),'card save retry');
+
+  await navigate('#presensi-guru');
+  await fill('#presensi-guru form select','g1','change'); await fill('#presensi-guru form input','2026-12-01');
+  release=hold('/api/teacher-attendance');
+  await evaluate('document.querySelector("#presensi-guru form").requestSubmit()');
+  await until(()=>workspaceFixture.calls===1,'attendance pending'); await live('#presensi-guru > p[role=status]'); release();
+  await until(()=>evaluate('!!document.querySelector(".teacher-checks")'),'attendance loaded');
+  await populatedLayout('presensi','#presensi-guru');
+  await fill('.teacher-checks textarea','Catatan baru');
+  await click('nav a[href="#ringkasan"]');
+  assert.equal(await evaluate('location.hash'),'#presensi-guru','Dirty attendance cancels navigation');
+  workspaceFixture.fail=true; workspaceFixture.gate=null;
+  await click('#presensi-guru > .form-actions button');
+  await until(()=>evaluate('!!document.querySelector("#presensi-guru [role=alert]")'),'attendance save error');
+  assert.equal(await evaluate('document.querySelector(".teacher-checks textarea").value'),'Catatan baru');
+  workspaceFixture.fail=false; await click('#presensi-guru > .form-actions button');
+  await until(()=>evaluate('document.querySelector("#presensi-guru .notice")?.textContent.includes("Presensi tersimpan")'),'attendance retry');
+
+  const file = async (selector,name,content) => evaluate(`{const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(content)}],${JSON.stringify(name)}));const e=document.querySelector(${JSON.stringify(selector)});e.files=dt.files;e.dispatchEvent(new Event('change',{bubbles:true}));}`);
+  for (const kind of ['student','teacher','csv']) {
+    const id=kind==='student'?'student-history-import':kind==='teacher'?'teacher-history-import':'student-csv';
+    const path=kind==='student'?'/api/history/students':kind==='teacher'?'/api/history/teachers':'/api/students/import';
+    await navigate(kind==='teacher'?'#presensi-guru':'#data-santri');
+    await click(`#${id} summary`);
+    await file(`#${id} input[type=file]`,kind==='csv'?'santri.csv':'riwayat.xlsx',kind==='csv'?`NIS,Nama,Kelas\nNEW-1,Santri Baru,${className}`:'synthetic workbook; parser is not under test');
+    if (kind==='csv') {
+      await fill(`#${id} input[type=date]`,'2026-12-01');
+      await until(()=>evaluate(`!!document.querySelector('#${id} input[type=checkbox]')`),'CSV preview');
+      await click(`#${id} input[type=checkbox]`);
+    } else {
+      await fill(`#${id} select`,kind==='teacher'?'g1':'class-1','change');
+      if(kind==='student') await fill(`#${id} input:not([type=file])`,'Angk. 1');
+    }
+    await until(()=>evaluate(`!document.querySelector('#${id} button').disabled`),'import ready');
+    release=hold(path); await click(`#${id} button`);
+    await until(()=>workspaceFixture.calls===1,'import pending');
+    await click(`#${id} summary`); await live(`#${id} > .import-feedback`);
+    workspaceFixture.fail=true; release();
+    await until(()=>evaluate(`document.querySelector('#${id} > .import-feedback').textContent.includes('gagal')`),'closed import error');
+    await live(`#${id} > .import-feedback`);
+    workspaceFixture.fail=false; workspaceFixture.gate=null;
+    await click(`#${id} summary`); await click(`#${id} button`);
+    if(kind==='csv') {
+      await until(()=>evaluate(`document.querySelector('#${id} > .import-feedback').textContent.includes('berhasil diimpor')`),'CSV success');
+    } else {
+      await until(()=>evaluate(`!!document.querySelector('#${id} table')`),'history preview');
+      await populatedLayout(`impor-${kind}`,`#${id}`);
+      if(kind==='teacher') await click(`#${id} input[type=checkbox]`);
+      await evaluate(`document.querySelectorAll('#${id} button')[document.querySelectorAll('#${id} button').length-1].click()`);
+      await until(()=>evaluate(`document.querySelector('#${id} > .import-feedback').textContent.includes('berhasil diimpor')`),'history import success');
+    }
+    if(kind!=='csv') {
+      await fill(`#${id} input:not([type=file])`,kind==='student'?'Angk. 2':'DES.26');
+      await click('nav a[href="#ringkasan"]');
+      assert.equal(await evaluate('location.hash'),kind==='teacher'?'#presensi-guru':'#data-santri','Second import context is protected before preview');
+      await click(`#${id} button`);
+      await until(()=>evaluate(`!!document.querySelector('#${id} table')`),'second import preview');
+      await click('nav a[href="#ringkasan"]');
+      assert.equal(await evaluate('location.hash'),kind==='teacher'?'#presensi-guru':'#data-santri','Second preview remains protected');
+      if(kind==='teacher') await click(`#${id} input[type=checkbox]`);
+      await evaluate(`document.querySelectorAll('#${id} button')[document.querySelectorAll('#${id} button').length-1].click()`);
+      await until(()=>evaluate(`!document.querySelector('#${id} table')`),'second import saved');
+    }
+    await click(`#${id} summary`); await live(`#${id} > .import-feedback`);
+    await evaluate(`document.querySelector('#${id} summary').focus()`); await key('Enter');
+    assert.equal(await evaluate(`document.querySelector('#${id} details').open`),true,'Import opens with keyboard');
+    await key('Enter');
+  }
+  workspaceFixture.path=''; workspaceFixture.gate=null; workspaceFixture.fail=false;
+  await navigate('#ringkasan'); await viewport(1366,900);
+}

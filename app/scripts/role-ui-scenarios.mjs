@@ -1,0 +1,252 @@
+// Browser-only role fixtures; never send writes to an operational API.
+import assert from 'node:assert/strict';
+import { stringify } from 'devalue';
+import { reportWorkbook, studentProgressWorkbook } from '../src/lib/server/report-excel.ts';
+import { toCsv } from '../src/lib/operations.ts';
+import { workspaceFixture, reportFixture, setCardState, resetRoleCard } from './workspace-ui-scenarios.mjs';
+
+export async function exportResponse(request) {
+  const url=new URL(request.url), path=url.pathname;
+  if(!['/api/reports/export','/api/reports/excel','/api/progress/export'].includes(path)) return null;
+  const row={date:'2026-12-01',number:1,name:'Santri Uji',nis:'TEST-1',className:'Kelas Uji',attendance:'Hadir',jilid:'3',page:12,fluency:'Lancar',note:'Catatan uji'};
+  const excel=path.endsWith('/excel') || url.searchParams.get('format')==='excel';
+  const buffer=excel ? await (path==='/api/progress/export' ? studentProgressWorkbook([row],row.name,row.nis,'Semua','') : reportWorkbook([row],row.className,'Bulanan',row.date)) : Buffer.from(toCsv([['Nama','NIS'],[row.name,row.nis]]));
+  return {responseCode:200,responseHeaders:[{name:'Content-Type',value:excel?'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':'text/csv; charset=utf-8'},{name:'Content-Disposition',value:`attachment; filename="uji.${excel?'xlsx':'csv'}"`}],body:Buffer.from(buffer).toString('base64')};
+}
+
+export function printResponse(request) {
+  const path = new URL(request.url).pathname;
+  if (!path.endsWith('/__data.json') || !/^\/(rapor|perkembangan|laporan-kelas)\//.test(path)) return null;
+  const rows = [{date:'2026-12-01',number:1,studentId:'s1',name:'Santri Uji',nis:'TEST-1',className:'Kelas Uji',attendance:'Hadir',jilid:'3',page:12,fluency:'Lancar',note:'Catatan perkembangan'}];
+  const report = path.startsWith('/rapor/') ? reportFixture() : {name:'Santri Uji',nis:'TEST-1',className:'Kelas Uji',rows};
+  return {status:200,body:{type:'data',nodes:[null,{type:'data',data:JSON.parse(stringify({report,period:'Bulanan',date:'2026-12-01'})),uses:{}}]}};
+}
+
+function controls({evaluate,until}) {
+  const fill = (selector,value,event='input') => evaluate(`{const e=document.querySelector(${JSON.stringify(selector)});e.value=${JSON.stringify(value)};if(e.tagName==='SELECT')e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event(${JSON.stringify(event)},{bubbles:true}));}`);
+  const click = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+  const button = async (area,label) => {
+    const expression=`Array.from(document.querySelectorAll(${JSON.stringify(area+' button')})).find(e=>e.textContent.trim()===${JSON.stringify(label)})`;
+    await until(()=>evaluate(`!!(${expression}) && !(${expression}).disabled`),`${label} ready`);
+    await evaluate(`(${expression}).click()`);
+  };
+  const navigate = async hash => { await click(`nav a[href="${hash}"]`); await until(()=>evaluate(`document.querySelector('nav a[href="${hash}"]')?.getAttribute('aria-current')==='page'`),`role navigation ${hash}`); };
+  return {fill,click,button,navigate};
+}
+
+export async function checkAdminForms(api) {
+  const {evaluate,until,setAccept} = api;
+  const {fill,navigate,click} = controls(api);
+  const forms = [
+    ['#kelas','class-create',{name:'Kelas Baru'}],
+    ['#data-santri','student-create',{name:'Santri Baru',classId:'class-1',startsOn:'2026-12-01'}],
+    ['#data-santri','student-update',{studentId:'s1',name:'Nama diperbarui'}],
+    ['#data-santri','student-transfer',{studentId:'s1',classId:'class-1',startsOn:'2026-12-02'}],
+    ['#periode','period-create',{schoolYear:'2027/2028',semester:'1',startsOn:'2027-07-01',endsOn:'2027-12-31'}],
+    ['#periode','period-update',{schoolYear:'2027/2028',startsOn:'2027-07-01',endsOn:'2027-12-31'}],
+    ['#akun-akses','account-create',{name:'Guru Baru',email:'guru@example.test',password:'synthetic-password-123'}],
+    ['#akun-akses','access-links',{userId:'g1',targetId:'class-1'}]
+  ];
+  for(const [hash,id,fields] of forms) {
+    await navigate(hash);
+    if(id==='period-update') await fill('#period-update select','period-1','change');
+    for(const [name,value] of Object.entries(fields)) {
+      const selector=`#${id} [name="${name}"]`;
+      const tag=await evaluate(`document.querySelector(${JSON.stringify(selector)})?.tagName`);
+      assert.ok(tag,`${id} field ${name}`);
+      await fill(selector,value,tag==='SELECT'?'change':'input');
+    }
+    await until(()=>evaluate(`!!document.querySelector('#feedback-${id}')?.previousElementSibling?.classList.contains('workspace-hint')`),`${id} dirty notice`);
+    await click('nav a[href="#ringkasan"]');
+    assert.equal(await evaluate('location.hash'),hash,`${id} cancels leaving unsaved form`);
+    assert.equal(await evaluate(`document.querySelector('#${id}').checkValidity()`),true,`${id} valid fixture: ${await evaluate(`[...document.querySelector('#${id}').elements].filter(e=>e.validity&&!e.validity.valid).map(e=>({name:e.name,value:e.value,message:e.validationMessage}))`)}`);
+    workspaceFixture.path=({ 'class-create':'/api/classes','student-create':'/api/students','student-update':'/api/students/s1','student-transfer':'/api/students/s1/transfer','period-create':'/api/periods','period-update':'/api/periods/period-1','account-create':'/api/accounts','access-links':'/api/access-links' })[id]; workspaceFixture.fail=true;
+    await evaluate(`document.querySelector('#${id}').requestSubmit()`);
+    await until(()=>evaluate(`document.querySelector('#feedback-${id}')?.getAttribute('role')==='alert'`),`${id} error`);
+    assert.equal(await evaluate(`document.querySelector('#feedback-${id}').previousElementSibling?.classList.contains('workspace-hint')`),true,`${id} retains dirty on error`);
+    workspaceFixture.fail=false;
+    await evaluate(`document.querySelector('#${id}').requestSubmit()`);
+    await until(()=>evaluate(`document.querySelector('#feedback-${id}')?.textContent.includes('Data tersimpan')`),`${id} save`);
+    assert.equal(await evaluate(`!!document.querySelector('#feedback-${id}')?.previousElementSibling?.classList.contains('workspace-hint')`),false,`${id} clean after save`);
+  }
+  await navigate('#data-santri');
+  await fill('#student-update [name=studentId]','s1','change');
+  await fill('#student-update [name=nis]','NIS-BELUM-DISIMPAN');
+  await fill('#student-update [name=studentId]','s2','change');
+  assert.equal(await evaluate('document.querySelector("#student-update [name=studentId]").value'),'s1','Cancel keeps student');
+  assert.equal(await evaluate('document.querySelector("#student-update [name=nis]").value'),'NIS-BELUM-DISIMPAN','Cancel keeps NIS');
+  setAccept(true); await fill('#student-update [name=studentId]','s2','change'); setAccept(false);
+  assert.equal(await evaluate('document.querySelector("#student-update [name=nis]").value'),'','Switch clears previous student NIS');
+  // Reset/revert and failed writes retain the correct dirty state.
+  await navigate('#kelas'); await fill('#class-create input','Belum tersimpan');
+  await fill('#class-create input','');
+  await navigate('#ringkasan');
+  setAccept(false);
+}
+
+export async function checkRoleFlows(api) {
+  const {role,evaluate,until,viewport,screenshot,key,send,setAccept,download} = api;
+  workspaceFixture.roleFlows=true;
+  const {fill,click,button,navigate} = controls(api);
+  const layout = async name => {
+    for(const width of [320,390,768,1366,1920]) {
+      await viewport(width,900);
+      assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`${role} ${name} ${width}`);
+      if(width===390) await screenshot(`${role}-${name}-390.png`);
+    }
+  };
+  const print = async (selector,backHash,name) => {
+    await evaluate(`{const a=document.querySelector(${JSON.stringify(selector)});a.removeAttribute('target');a.click();}`);
+    await until(()=>evaluate('!!document.querySelector(".official-report")'),`${role} ${name} rendered`);
+    await layout(name);
+    await evaluate('window.__printCalls=0;window.print=()=>window.__printCalls++');
+    await evaluate('document.querySelector(".print-controls button").focus()'); await key('Enter');
+    assert.equal(await evaluate('window.__printCalls'),1,'Keyboard activates print');
+    await send('Emulation.setEmulatedMedia',{media:'print'});
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".print-controls")).display'),'none','Print controls absent on paper');
+    const pdf=await send('Page.printToPDF',{printBackground:true});
+    assert.ok(Buffer.from(pdf.data,'base64').subarray(0,5).toString()==='%PDF-','Printable PDF generated');
+    await send('Emulation.setEmulatedMedia',{media:''});
+    assert.equal(await evaluate('document.querySelector(".print-controls a").getAttribute("href")'),`/akses${backHash}`);
+    await click('.print-controls a');
+    await until(()=>evaluate(`!!document.querySelector('nav a[href="${backHash}"][aria-current="page"]')`),'return from print');
+  };
+
+  if(role!=='wali') {
+    await navigate('#pembelajaran');
+    await fill('#pembelajaran > label select','class-1','change');
+    await until(()=>evaluate('!!document.querySelector("#pembelajaran option[value=lesson-1]")'),'assigned lesson');
+    await evaluate('{const e=document.querySelector("#pembelajaran option[value=lesson-1]").parentElement;e.value="lesson-1";e.dispatchEvent(new Event("change",{bubbles:true}));}');
+    await until(()=>evaluate('!!document.querySelector("#pembelajaran .lesson-fields")'),'lesson loaded');
+    await layout('pembelajaran');
+    await fill('#pembelajaran select[aria-label^=Kehadiran]','Hadir','change');
+    await fill('#pembelajaran .lesson-fields input','3');
+    await fill('#pembelajaran input[type=number][aria-label]','12');
+    await fill('#pembelajaran select[aria-label^=Kelancaran]','Lancar','change');
+    await click('nav a[href="#ringkasan"]');
+    assert.equal(await evaluate('location.hash'),'#pembelajaran','Lesson draft retained');
+    workspaceFixture.path='/api/lessons/lesson-1'; workspaceFixture.fail=true;
+    await button('#pembelajaran','Simpan draf');
+    await until(()=>evaluate('!!document.querySelector("#pembelajaran [role=alert]")'),'lesson save failure');
+    assert.equal(await evaluate('document.querySelector("#pembelajaran .lesson-fields input").value'),'3','Lesson error retains input');
+    workspaceFixture.fail=false;
+    await button('#pembelajaran','Simpan draf');
+    await until(()=>evaluate('document.querySelector("#pembelajaran .notice")?.textContent.includes("Draf tersimpan")'),'lesson saved');
+    await button('#pembelajaran','Kirim pertemuan');
+    await until(()=>evaluate('document.querySelector("#pembelajaran .notice")?.textContent.includes("Pertemuan dikirim")'),'lesson submitted');
+    assert.equal(await evaluate('document.querySelector("#pembelajaran fieldset").disabled'),true,'Submitted lesson read only');
+    const sent=workspaceFixture.requests.filter(r=>r.path==='/api/lessons/lesson-1' && r.method==='PUT').at(-1).input;
+    assert.deepEqual([sent.state,sent.entries[0].attendance,sent.entries[0].jilid,sent.entries[0].page,sent.entries[0].fluency],['submitted','Hadir','3',12,'Lancar']);
+
+    await navigate('#presensi-guru');
+    if(role==='admin') await fill('#presensi-guru form select','g1','change');
+    else {
+      assert.match(await evaluate('document.querySelector(".access-heading p").textContent'),/melihat presensi dan jam amal Anda/);
+      assert.equal(await evaluate('!!document.querySelector("#presensi-guru form select")'),false,'Guru cannot choose another teacher');
+    }
+    await fill('#presensi-guru form input','2026-12-01');
+    await evaluate('document.querySelector("#presensi-guru form").requestSubmit()');
+    await until(()=>evaluate('!!document.querySelector(".teacher-checks")'),'teacher attendance loaded');
+    await layout('presensi');
+    if(role==='guru') {
+      assert.equal(await evaluate('document.querySelector(".teacher-checks").disabled'),true,'Guru attendance read only');
+      assert.equal(await evaluate('!!document.querySelector("#teacher-history-import")'),false,'No teacher import');
+      assert.match(workspaceFixture.requests.filter(r=>r.path==='/api/teacher-attendance').at(-1).query,/teacherId=ui-test/);
+      assert.equal(await evaluate('document.querySelector("#presensi-guru").textContent.includes("Pilihan berubah")'),false,'Loaded attendance belongs to the current teacher');
+      assert.equal(await evaluate('document.querySelector(".teacher-checks legend").textContent'),'Kegiatan tercatat');
+    }
+  }
+
+  resetRoleCard(role==='wali'?'approved':'draft');
+  await navigate('#rapor-semester');
+  await fill('#rapor-semester > label select','s1','change');
+  await until(()=>evaluate('!!document.querySelector("#rapor-semester option[value=card-1]")'),'role card list');
+  await fill('#rapor-semester > label:last-of-type select','card-1','change');
+  await until(()=>evaluate('document.querySelectorAll(".score-list input").length===17'),'role card details');
+  await layout('rapor');
+  if(role==='wali') {
+    assert.equal(await evaluate('document.querySelector("#rapor-semester fieldset").disabled'),true,'Wali report read only');
+    assert.equal(await evaluate('document.querySelectorAll("#rapor-semester button").length'),0,'Wali has no mutation actions');
+  } else {
+    await fill('.score-list input','87');
+    workspaceFixture.path='/api/report-cards/card-1'; workspaceFixture.fail=true;
+    await button('#rapor-semester','Simpan draf');
+    await until(()=>evaluate('!!document.querySelector("#rapor-semester [role=alert]")'),'role card error');
+    assert.equal(await evaluate('document.querySelector(".score-list input").value'),'87','Role error retains score');
+    workspaceFixture.fail=false;
+    await button('#rapor-semester','Simpan draf');
+    await until(()=>evaluate('document.querySelector("#rapor-semester .notice")?.textContent.includes("Draf rapor tersimpan")'),'role card retry');
+    await button('#rapor-semester','Ajukan rapor');
+    await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Diajukan"'),'card submitted');
+    if(role==='admin') {
+      await fill('#rapor-semester .annual-summary > label input','Periksa kembali nilai');
+      await fill('#rapor-semester > label:last-of-type select','','change');
+      assert.equal(await evaluate('document.querySelector("#rapor-semester .annual-summary > label input").value'),'Periksa kembali nilai','Cancel preserves return reason');
+      setAccept(true); await fill('#rapor-semester > label:last-of-type select','','change'); setAccept(false);
+      await navigate('#ringkasan'); // No invisible reason may keep blocking navigation.
+      await navigate('#rapor-semester');
+      await fill('#rapor-semester > label:last-of-type select','card-1','change');
+      await until(()=>evaluate('!!document.querySelector("#rapor-semester .annual-summary > label input")'),'submitted report reopened');
+      assert.equal(await evaluate('document.querySelector("#rapor-semester .annual-summary > label input").value'),'','Confirmed switch clears reason');
+      await fill('#rapor-semester .annual-summary > label input','Periksa kembali nilai');
+      workspaceFixture.path='/api/report-cards/card-1/action'; workspaceFixture.calls=0;
+      let releaseReturn; workspaceFixture.gate=new Promise(resolve=>releaseReturn=resolve);
+      await button('#rapor-semester','Kembalikan');
+      await until(()=>workspaceFixture.calls===1,'return request pending');
+      assert.equal(await evaluate('document.querySelector("#rapor-semester .annual-summary > label input").matches(":disabled")'),true,'Return reason locked pending');
+      releaseReturn(); workspaceFixture.gate=null;
+
+      await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Dikembalikan"'),'card returned');
+      await button('#rapor-semester','Ajukan rapor');
+      await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Diajukan"'),'card resubmitted');
+      setAccept(true); await button('#rapor-semester','Sahkan rapor');
+      await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Disahkan"'),'card approved'); setAccept(false);
+    } else {
+      assert.equal(await evaluate('Array.from(document.querySelectorAll("#rapor-semester button")).some(e=>/Sahkan|Kembalikan/.test(e.textContent))'),false,'Guru cannot approve');
+      setCardState('approved');
+      await fill('#rapor-semester > label:last-of-type select','card-1','change');
+      await until(()=>evaluate('!!document.querySelector("#rapor-semester a[href*=rapor]")'),'approved teacher report');
+    }
+  }
+  if(role==='admin') {
+    const approvedScores=structuredClone(reportFixture().scores);
+    await button('#rapor-semester','Buat revisi');
+    await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Draf"'),'revision draft');
+    assert.equal(await evaluate('document.querySelector(".score-list input").disabled || document.querySelector("#rapor-semester fieldset").disabled'),false);
+    await fill('.score-list input','92'); await button('#rapor-semester','Simpan draf');
+    await until(()=>evaluate('document.querySelector("#rapor-semester .notice")?.textContent.includes("Draf rapor tersimpan")'),'revision saved');
+    assert.deepEqual(reportFixture().scores,approvedScores,'Approved snapshot preserved in fixture');
+    await fill('#rapor-semester > label:last-of-type select','card-1','change');
+    await until(()=>evaluate('!!document.querySelector("#rapor-semester a[href*=rapor]")'),'original approved report');
+    assert.equal(await evaluate('document.querySelector(".score-list input").value'),'87.00','Original score remains visible');
+  }
+  await print('#rapor-semester a[href^="/rapor/"]','#rapor-semester','cetak-rapor');
+  await navigate('#santri-terakses');
+  await click('#santri-terakses tbody button');
+  await until(()=>evaluate('!!document.querySelector("#student-history table")'),'student history loaded');
+  await layout('riwayat');
+  for(const format of ['csv','excel']) { const selector=`#student-history a[href*="format=${format}"]`; const href=await evaluate(`document.querySelector(${JSON.stringify(selector)}).href`); const q=new URL(href).searchParams; assert.deepEqual([q.get('studentId'),q.get('period'),q.get('format')],['s1','Semua',format]); await download(selector,format); }
+  await print('#student-history a[href^="/perkembangan/"]','#santri-terakses','cetak-perkembangan');
+  if(role!=='wali') {
+    await navigate('#laporan-kelas');
+    await fill('#laporan-kelas select','class-1','change'); await fill('#laporan-kelas input','2026-12-01');
+    await evaluate('document.querySelector("#laporan-kelas form").requestSubmit()');
+    await until(()=>evaluate(`!!document.querySelector('#laporan-kelas a[href^="/laporan-kelas"]')`),'class report loaded');
+    for(const path of ['/api/reports/export','/api/reports/excel']) { const selector=`#laporan-kelas a[href^="${path}"]`; const href=await evaluate(`document.querySelector(${JSON.stringify(selector)}).href`); const query=new URL(href).searchParams; assert.deepEqual([query.get('classId'),query.get('date'),query.get('period')],['class-1','2026-12-01','Bulanan']); await download(selector,path.endsWith('excel')?'excel':'csv'); }
+    await print('#laporan-kelas a[href^="/laporan-kelas"]','#laporan-kelas','cetak-kelas');
+  }
+  await navigate('#kata-sandi');
+  for(const name of ['currentPassword','newPassword','confirmation']) await fill(`#password-change [name=${name}]`,'synthetic-password-123');
+  await click('nav a[href="#ringkasan"]');
+  assert.equal(await evaluate('location.hash'),'#kata-sandi','Password draft guard');
+  workspaceFixture.path='/api/me/password'; workspaceFixture.calls=0;
+  let releasePassword; workspaceFixture.gate=new Promise(resolve=>releasePassword=resolve);
+  await evaluate('document.querySelector("#password-change").requestSubmit()');
+  await until(()=>workspaceFixture.calls===1,'password request pending');
+  assert.equal(await evaluate('[...document.querySelectorAll("#password-change input")].every(e=>e.matches(":disabled"))'),true,'Own-password fields locked pending');
+  assert.equal(await evaluate('!!document.querySelector("#feedback-password-change").closest("fieldset:disabled")'),false,'Feedback remains accessible');
+  releasePassword(); workspaceFixture.gate=null;
+  await until(()=>evaluate('document.querySelector("#feedback-password-change")?.textContent.includes("Kata sandi diubah")'),'own password success');
+  await navigate('#ringkasan');
+  workspaceFixture.path=''; workspaceFixture.fail=false;
+}

@@ -43,7 +43,7 @@ th,.summary span,.summary small,.metric-line span,.legend,.overview-note,.activi
 .student-trend{margin-top:16px}
 
 /* Dashboard scope keeps management forms and printable reports unchanged. */
-.access-shell .access-page.dashboard-page{max-width:none;padding-top:24px}
+.access-shell .access-page{width:100%;max-width:none;padding-top:24px}
 .access-shell .dashboard-page .access-heading{margin:8px 0 28px}
 .access-shell .overview-title{font-size:16px;margin-bottom:12px}
 .access-shell .access-overview{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:24px}
@@ -106,3 +106,102 @@ th,.summary span,.summary small,.metric-line span,.legend,.overview-note,.activi
 @media(max-width:760px){.access-shell .access-page.dashboard-page{padding:20px 16px 32px}.dashboard-panel{padding:20px}.access-shell .access-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.access-shell .access-overview span{font-size:13px}.access-shell .sidebar{width:280px}.access-shell .brand strong{font-size:15px}.dashboard-filters label,.dashboard-filters label:first-child{flex:1 1 100%}.dashboard-filters button{width:100%}.dashboard-metrics{gap:16px}.dashboard-metrics dd{font-size:26px}.dashboard-panel .trend-row{grid-template-columns:1fr auto}.dashboard-panel .trend-row>small{grid-column:2;grid-row:1}.dashboard-panel .trend-bars{grid-column:1/-1;grid-row:2}.dashboard-panel .trend-line{grid-template-columns:80px minmax(30px,1fr) 42px}}
 @media(max-width:400px){.dashboard-metrics{grid-template-columns:1fr}.dashboard-metrics>div{display:flex;align-items:center;justify-content:space-between;gap:12px}.dashboard-metrics dd{margin:0}}
 @media(max-width:360px){.access-shell .access-overview{grid-template-columns:1fr}}
+
+/* Operational views share the dashboard's scale without changing print routes. */
+.access-shell .workspace-page .access-heading{margin:8px 0 28px}
+.workspace-page{line-height:1.55;overflow-wrap:anywhere}
+.workspace-page>.panel{padding:24px}
+.workspace-page h2{font-size:18px}
+.workspace-page h3{font-size:16px}
+.workspace-page .access-heading p,.workspace-page .muted,.workspace-page .panel-head p{font-size:14px;color:#496253}
+.workspace-page .panel>p,.workspace-page .panel-head p{max-width:75ch;margin-top:8px}
+.workspace-page .panel-head{gap:16px;flex-wrap:wrap;align-items:center}
+.workspace-page .panel-head>div{min-width:0}
+.workspace-page table{font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums;min-width:680px;overflow-wrap:normal}
+.workspace-page th{font-size:14px;color:#496253;padding:14px 16px}
+.workspace-page td{padding:14px 16px;color:#294c3b;min-width:110px}
+.workspace-page td .outline{white-space:nowrap}
+.workspace-page #santri-terakses td:nth-child(2){min-width:160px}
+.workspace-page #santri-terakses td:nth-child(3){min-width:240px}
+.workspace-page .table-scroll-hint{display:none}
+.workspace-page #student-history:focus{outline:none}
+.workspace-page .under{font-size:13px;color:#496253;margin-top:4px}
+.workspace-page .empty{padding:32px 16px;color:#496253;font-size:14px}
+.workspace-page table:has(tbody .empty){min-width:0}
+.workspace-page table:has(tbody .empty) thead{display:none}
+.workspace-page td.empty{min-width:0;text-align:left}
+.workspace-page .table-scroll-hint:has(+ .table-wrap tbody .empty){display:none}
+.workspace-page .table-wrap{max-width:100%;overscroll-behavior-inline:contain}
+.workspace-page .form-grid{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1000px;gap:20px 24px;margin-top:20px}
+.workspace-page .form-grid:has(>label:only-child){grid-template-columns:minmax(0,1fr);max-width:480px}
+.workspace-page label,.workspace-page .field-label{font-size:14px;color:#294c3b;min-width:0}
+.workspace-page .field-label{max-width:680px;margin-top:20px}
+.workspace-page input:not([type=checkbox]),.workspace-page select,.workspace-page textarea{font-size:16px;font-weight:400;min-height:44px;max-width:100%;border-color:#7c9485;color:#17392c}
+.workspace-page input::placeholder,.workspace-page textarea::placeholder{color:#596e61;opacity:1}
+.workspace-page textarea{min-height:110px}
+.workspace-page .field-label>input,.workspace-page .field-label>select,.workspace-page .field-label>textarea{display:block;width:100%;margin-top:8px}
+.workspace-page .primary,.workspace-page .outline{font-size:14px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;white-space:normal}
+.workspace-page .panel a.primary{color:#fff;text-decoration:none}
+.workspace-page .panel a.outline{text-decoration:none}
+.workspace-page .form-actions{justify-content:flex-start;gap:12px;margin-top:20px}
+.workspace-page .compact-panel{max-width:760px}
+.workspace-page .compact-panel .form-grid{grid-template-columns:1fr;max-width:560px}
+.workspace-page .report-stats{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.workspace-page .report-stats span{font-size:13px;color:#496253}
+.workspace-page .report-stats strong{font-size:24px}
+.workspace-page .notice,.workspace-page p[role=alert],.workspace-page .workspace-hint{padding:12px 16px;border:1px solid #bbcfc2;border-radius:8px;background:#f1f7f3;color:#294c3b;font-size:14px}
+.workspace-page p[role=alert],.workspace-page .notice[role=alert]{background:#fff5f2;border-color:#d6a99c;color:#8b3326}
+.workspace-page .workspace-empty{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:32px 0;color:#294c3b}
+.workspace-page .workspace-empty h3{margin:0;font-size:18px}
+.workspace-page .workspace-empty p{max-width:65ch;color:#496253}
+.workspace-page .workspace-empty svg{color:#087047}
+.workspace-page .workspace-status{display:inline-flex;align-items:center;padding:4px 10px;border-radius:6px;background:#e4f3e9;color:#14613c;font-size:13px;font-weight:600;white-space:nowrap}
+.workspace-page .workspace-status.inactive{background:#edf0ee;color:#4b5e52}
+.workspace-page .workspace-filters{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin:24px 0 16px}
+.workspace-page .workspace-filters label{flex:1 1 180px;display:flex;flex-direction:column;gap:8px}
+.workspace-page .workspace-filters label:first-child{flex-grow:2}
+.workspace-page .workspace-filters input,.workspace-page .workspace-filters select{width:100%;min-width:0;padding:10px 12px;border:1px solid #7c9485;border-radius:7px;background:white}
+.workspace-page .result-count{font-size:14px;color:#496253;font-variant-numeric:tabular-nums}
+.workspace-page .workspace-list{list-style:none;padding:0;margin:0}
+.workspace-page .workspace-list li{display:flex;gap:12px;align-items:center;padding:16px 0;border-bottom:1px solid var(--border)}
+.workspace-page .workspace-list li:last-child{border:0}
+.workspace-page .workspace-list svg{flex:none;color:#087047}
+.workspace-page .workspace-toolbar{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end;margin-top:20px}
+.workspace-page .workspace-toolbar .form-grid{flex:1 1 560px;margin:0;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));max-width:none}
+.workspace-page .workspace-toolbar .form-actions{margin:0}
+.workspace-page .teacher-checks>div{gap:16px}
+.workspace-page .teacher-checks label{flex-wrap:wrap;min-width:0}
+.workspace-page .teacher-checks input:not([type=checkbox]){width:100%}
+.workspace-page .score-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:24px}
+.workspace-page .score-list label{display:grid;grid-template-columns:minmax(0,1fr) 85px;gap:16px;align-items:center}
+.workspace-page :is(button,input,select,textarea,a,summary,.table-wrap):focus-visible{outline:3px solid #936b16;outline-offset:3px}
+.workspace-page .workspace-import summary{font-size:18px;font-weight:650;min-height:44px;cursor:pointer;color:#1a3a2e;align-content:center}
+.workspace-page .workspace-import[open] summary{margin-bottom:16px}
+.workspace-page .import-feedback:not(:empty){margin-top:12px;padding:12px 16px;border:1px solid #bbcfc2;border-radius:8px;background:#f1f7f3;color:#294c3b}
+.workspace-page [id^=feedback-]:focus{outline:3px solid #936b16;outline-offset:3px}
+@media(max-width:760px){
+ .access-shell .workspace-page{padding:20px 16px 32px}
+ .workspace-page>.panel{padding:20px}
+ .workspace-page .form-grid{grid-template-columns:1fr;gap:16px}
+ .workspace-page .workspace-toolbar .form-grid{grid-template-columns:1fr;flex-basis:100%}
+ .workspace-page .workspace-toolbar .form-actions,.workspace-page .workspace-toolbar button{width:100%}
+ .workspace-page .workspace-filters label,.workspace-page .workspace-filters button{flex:1 1 100%}
+ .workspace-page .panel-head>.outline{width:100%}
+ .workspace-page .workspace-empty{padding:24px 0}
+ .workspace-page .table-scroll-hint{display:block;font-size:13px;color:#496253;margin:16px 0 0}
+ .workspace-page .score-list label{align-items:flex-start;flex-wrap:wrap}
+ .workspace-page .teacher-checks>div{display:grid;grid-template-columns:1fr}
+}
+
+/* Screen readability for official documents; printed formatting stays unchanged. */
+.print-scroll-hint{display:none}
+@media screen{
+ .official-report{overflow-wrap:anywhere}
+ .official-report table{font-size:14px;line-height:1.5}
+ .official-report .progress-print table{min-width:680px}
+ .official-report :is(a,button,.table-wrap):focus-visible{outline:3px solid #936b16;outline-offset:3px}
+ .official-report .print-controls :is(a,button){min-height:44px;font-size:14px;display:inline-flex;align-items:center;justify-content:center}
+}
+@media screen and (max-width:760px){.print-scroll-hint{display:block;font-size:14px;color:#496253;margin:12px 0}}
+
+.workspace-page .mutation-fields{border:0;margin:0;padding:0;min-width:0}

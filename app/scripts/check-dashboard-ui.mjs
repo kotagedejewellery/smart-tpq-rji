@@ -2,8 +2,10 @@
 // Run with DASHBOARD_TEST_URL=http://127.0.0.1:5174 and CHROME_PATH if needed.
 import assert from 'node:assert/strict';
 import { startChrome } from './chrome-startup.mjs';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
+import { checkRoleFlows, checkAdminForms, printResponse, exportResponse } from './role-ui-scenarios.mjs';
+import { workspaceResponse, checkWorkspaceDetails, setCardState, workspaceFixture } from './workspace-ui-scenarios.mjs';
 
 const origin = process.env.DASHBOARD_TEST_URL || 'http://127.0.0.1:5174';
 assert.ok(['127.0.0.1', 'localhost'].includes(new URL(origin).hostname), 'Use a local test server.');
@@ -28,8 +30,10 @@ try {
     pending.set(requestId, { resolve, reject, method });
     socket.send(JSON.stringify({ id: requestId, method, params }));
   });
+  const downloads = new Map();
   let role = 'admin', initialFailure = false, dashboardFailure = false, populated = false, holdResponse = null, noScores = false;
   let dashboardRequests = 0, lastQuery, dialogs = 0, acceptNavigation = false;
+  let reportFailure = false;
   const failures = [], browserErrors = [];
   const className = 'Kelas Al Quran tingkat lanjutan dengan nama yang panjang untuk pemeriksaan tampilan';
   const classes = () => populated ? [{ id: 'class-1', name: className }] : [];
@@ -42,7 +46,9 @@ try {
     if (event.id) {
       const task = pending.get(event.id); pending.delete(event.id);
       if (event.error) task?.reject(Error(event.error.message)); else task?.resolve(event.result);
-    } else if (event.method === 'Page.javascriptDialogOpening') {
+    } else if (event.method === 'Browser.downloadWillBegin') downloads.set(event.params.guid,{...event.params,state:'pending'});
+    else if (event.method === 'Browser.downloadProgress') Object.assign(downloads.get(event.params.guid)??{},event.params);
+    else if (event.method === 'Page.javascriptDialogOpening') {
       dialogs++;
       await send('Page.handleJavaScriptDialog', { accept: acceptNavigation });
     } else if (event.method === 'Runtime.exceptionThrown') browserErrors.push(event.params.exceptionDetails.text);
@@ -51,7 +57,11 @@ try {
       try {
         const url = new URL(request.url);
         let body = [], status = 200;
-        if (url.pathname.startsWith('/akses')) body = { type: 'data', nodes: [null, { type: 'data', data: [{ id: 1, name: 2, role: 3 }, 'ui-test', `Pengguna Uji ${role}`, role], uses: {} }] };
+        const exported=await exportResponse(request);
+        if(exported) { await send('Fetch.fulfillRequest',{requestId,...exported}); return; }
+        const workspace = printResponse(request) ?? await workspaceResponse(request);
+        if (workspace) { body=workspace.body; status=workspace.status; }
+        else if (url.pathname.startsWith('/akses')) body = { type: 'data', nodes: [null, { type: 'data', data: [{ id: 1, name: 2, role: 3 }, 'ui-test', `Pengguna Uji ${role}`, role], uses: {} }] };
         else if (url.pathname === '/api/auth/sign-in/email') body = {};
         else if (url.pathname === '/api/dashboard') {
           dashboardRequests++; lastQuery = url.searchParams;
@@ -60,9 +70,16 @@ try {
           body = summary(Number(url.searchParams.get('offset')));
         } else if (url.pathname === '/api/classes') { body = classes(); status = initialFailure ? 503 : 200; }
         else if (url.pathname === '/api/lessons') body = [{ id:'lesson-1', date:'2026-12-02', number:1, state:'draft' }];
-        else if (url.pathname === '/api/lessons/lesson-1') body = { id:'lesson-1', classId:'class-1', date:'2026-12-02', number:1, state:'draft', version:1, entries:[{studentId:'s1',name:'Santri Uji',nis:'TEST',attendance:null,jilid:null,page:null,fluency:null,note:null}] };
-        else if (url.pathname === '/api/students') body = populated ? [{ id: 's1', nis: 'TEST-1', name: 'Santri Uji', active: true, className }] : [];
+        else if (url.pathname === '/api/lessons/lesson-1') body = { id:'lesson-1', classId:'class-1', date:'2026-12-02', number:1, state: request.method==='PUT' ? JSON.parse(request.postData).state : 'draft', version:1, entries: request.method==='PUT' ? JSON.parse(request.postData).entries.map(e=>({...e,name:'Santri Uji',nis:'TEST'})) : [{studentId:'s1',name:'Santri Uji',nis:'TEST',attendance:null,jilid:null,page:null,fluency:null,note:null}] };
+        else if (url.pathname === '/api/students') body = populated ? [{ id: 's1', nis: 'TEST-1', nisTemporary: true, name: 'Santri Uji', active: true, className }, { id: 's2', nis: 'TEMP-2', nisTemporary: true, name: 'Santri Nonaktif', active: false, className: null }] : [];
         else if (url.pathname === '/api/accounts') body = [{ id: 'g1', name: 'Guru Uji', role: 'guru', enabled: true }];
+        else if (url.pathname === '/api/reports') {
+          status = reportFailure ? 503 : 200;
+          body = { classId: url.searchParams.get('classId'), date: url.searchParams.get('date'), period: url.searchParams.get('period'), offset: 0, limit: 50, summary: { sessions: 1, students: 1, records: 1, hadir: 1, izin: 0, sakit: 0, alpa: 0, attendancePercent: 100, fluencyPercent: 100 }, items: [{date:'2026-12-01',number:1,name:'Santri Uji',nis:'TEST-1',attendance:'Hadir',jilid:'3',page:12,fluency:'Lancar'}] };
+        }
+        else if (url.pathname === '/api/audit') body = { offset: 0, limit: 50, hasMore: false, items: [] };
+        else if (url.pathname === '/api/progress') body = !workspaceFixture.roleFlows ? [] : [{date:'2026-12-01',number:1,className,attendance:'Hadir',jilid:'3',page:12,fluency:'Lancar',note:'Catatan uji'}];
+        else if (['/api/me/password','/api/students/s1','/api/students/s1/transfer','/api/periods/period-1'].includes(url.pathname)) body = {};
         else if (!['/api/periods','/api/access-links','/api/lessons'].includes(url.pathname)) failures.push(`Unexpected API: ${url.pathname}`);
         await send('Fetch.fulfillRequest', { requestId, responseCode: status, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(JSON.stringify(body)+'\n').toString('base64') });
       } catch (error) { failures.push(error.message); }
@@ -91,11 +108,23 @@ try {
   };
   const key = async (key,code=key,modifiers=0) => {
     const windowsVirtualKeyCode = { Tab:9, Escape:27, Enter:13 }[key];
-    await send('Input.dispatchKeyEvent',{type:'keyDown',key,code,modifiers,windowsVirtualKeyCode});
+    await send('Input.dispatchKeyEvent',{type:'keyDown',key,code,modifiers,windowsVirtualKeyCode,text:key==='Enter'?'\r':undefined});
     await send('Input.dispatchKeyEvent',{type:'keyUp',key,code,modifiers,windowsVirtualKeyCode});
   };
+  const downloadPath=join(output,'downloads'); await mkdir(downloadPath,{recursive:true});
+  await send('Browser.setDownloadBehavior',{behavior:'allowAndName',downloadPath,eventsEnabled:true});
+  const download=async(selector,format)=>{
+    const before=new Set(downloads.keys());
+    await evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+    await until(()=>[...downloads.values()].some(item=>!before.has(item.guid)&&item.state==='completed'),'download completed');
+    const item=[...downloads.values()].find(item=>!before.has(item.guid));
+    assert.ok(item.suggestedFilename.endsWith(format==='excel'?'.xlsx':'.csv'));
+    const bytes=await readFile(join(downloadPath,item.guid));
+    if(format==='excel') assert.equal(bytes.subarray(0,2).toString(),'PK','XLSX downloaded');
+    else assert.match(bytes.toString(),/Santri Uji/,'CSV downloaded');
+  };
   await send('Page.enable'); await send('Runtime.enable');
-  await send('Fetch.enable',{patterns:[{urlPattern:`${origin}/api/*`},{urlPattern:`${origin}/akses*`}]});
+  await send('Fetch.enable',{patterns:[{urlPattern:`${origin}/api/*`},{urlPattern:`${origin}/akses*`},{urlPattern:`${origin}/rapor/*/__data.json*`},{urlPattern:`${origin}/perkembangan/*/__data.json*`},{urlPattern:`${origin}/laporan-kelas/__data.json*`}]});
   async function login() {
     await send('Page.navigate',{url:`${origin}/login`});
     await until(()=>evaluate('!!document.querySelector(".login-submit") && !document.querySelector(".login-submit").disabled'),'login ready');
@@ -115,6 +144,10 @@ try {
   assert.equal(await evaluate('!!document.querySelector(".trend-panel")'),false,'Empty state has no empty chart');
   await checkContrast('.dashboard-empty a.primary');
   await screenshot('admin-empty.png');
+  await evaluate(`document.querySelector('nav a[href="#santri-terakses"]').click()`);
+  await until(()=>evaluate('!!document.querySelector("#santri-terakses .workspace-empty")'),'admin student empty state');
+  assert.equal(await evaluate('document.querySelector("#santri-terakses .workspace-empty a").getAttribute("href")'),'#data-santri');
+  await screenshot('workspace-admin-empty.png');
   populated = true; await login(); await waitResults();
   assert.equal(await evaluate('document.querySelector(".access-overview").textContent.includes("Pertemuan")'),false);
   assert.match(await evaluate('document.querySelector(".dashboard-metrics").textContent'),/80%/);
@@ -203,7 +236,79 @@ try {
     await evaluate(`document.querySelector('nav a[href="${href}"]').click()`);
     await until(()=>evaluate(`document.querySelector('nav a[href="${href}"]').getAttribute('aria-current')==='page'`),`Navigate ${href}`);
     assert.ok(await evaluate('document.querySelector(".access-heading h1").textContent.length>0'));
+    if (href === '#ringkasan') continue;
+    for (const [width,height] of [[1920,1080],[1366,900],[768,1024],[390,844],[320,700]]) {
+      await viewport(width,height);
+      assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`${href} no overflow at ${width}`);
+      assert.ok(await evaluate('(()=>{const m=document.querySelector("main").getBoundingClientRect(),a=document.querySelector(".main-area").getBoundingClientRect();return Math.abs(m.left-a.left)+Math.abs(m.right-a.right)<2})()'),`${href} fills workspace`);
+      assert.equal(await evaluate('[...document.querySelectorAll("main button,main input:not([type=checkbox]),main select")].filter(e=>e.getClientRects().length).every(e=>e.getBoundingClientRect().height>=44)'),true,`${href} touch targets at ${width}`);
+      if (href === '#santri-terakses') assert.equal(await evaluate('[...document.querySelectorAll("#santri-terakses tbody tr")].every(e=>e.getBoundingClientRect().height<200)'),true,'Student rows remain readable instead of wrapping into vertical text');
+      if (width===390 || width===1920) await screenshot(`workspace-${href.slice(1)}-${width}.png`);
+    }
+    await evaluate('document.querySelectorAll("main section:not([hidden]) details.workspace-import").forEach(e=>e.open=true)');
+    assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`${href} expanded imports fit mobile`);
+    assert.equal(await evaluate('[...document.querySelectorAll("main td.empty")].filter(e=>e.getClientRects().length).every(e=>e.closest(".table-wrap").scrollWidth<=e.closest(".table-wrap").clientWidth+1)'),true,`${href} empty messages fit without horizontal scrolling`);
+    await evaluate('document.querySelectorAll("details.workspace-import").forEach(e=>e.open=false)');
   }
+  await viewport(1366,900);
+  await evaluate(`document.querySelector('nav a[href="#santri-terakses"]').click()`);
+  await until(()=>evaluate('!!document.querySelector(".workspace-filters")'),'student filters');
+  await checkContrast('#santri-terakses th'); await checkContrast('#santri-terakses td');
+  await checkContrast('.workspace-status'); await checkContrast('.workspace-status.inactive');
+  await checkContrast('.workspace-filters label'); await checkContrast('.workspace-filters input','borderTopColor',3);
+  await evaluate('document.querySelector(".workspace-filters input").focus()'); await key('Tab');
+  assert.equal(await evaluate('document.activeElement===document.querySelector(".workspace-filters select")'),true,'Student filters follow keyboard order');
+  await checkContrast('.workspace-filters select:focus','outlineColor',3);
+  await evaluate('document.documentElement.style.zoom="2"'); await viewport(683,450);
+  assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,'Student workspace reflows at 200% CSS zoom');
+  await evaluate('document.documentElement.style.zoom=""'); await viewport(1366,900);
+  const filter = (selector,value,event='change') => evaluate(`{const e=document.querySelector(${JSON.stringify(selector)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event(${JSON.stringify(event)},{bubbles:true}));}`);
+  await filter('.workspace-filters input','test-1','input');
+  await until(()=>evaluate('document.querySelectorAll("#santri-terakses tbody tr").length===1'),'search by NIS');
+  assert.match(await evaluate('document.querySelector("#santri-terakses tbody").textContent'),/Santri Uji/);
+  await filter('.workspace-filters input','nonaktif','input');
+  await until(()=>evaluate('document.querySelector("#santri-terakses tbody").textContent.includes("Nonaktif")'),'search by name');
+  await filter('.workspace-filters input','','input');
+  await filter('.workspace-filters label:last-of-type select','true');
+  await until(()=>evaluate('document.querySelectorAll("#santri-terakses tbody tr").length===1'),'filter active');
+  await filter('.workspace-filters label:last-of-type select','false');
+  await until(()=>evaluate('document.querySelector("#santri-terakses tbody").textContent.includes("TEMP-2")'),'filter inactive');
+  await filter('.workspace-filters label:nth-child(2) select',className);
+  await until(()=>evaluate('!!document.querySelector("#santri-terakses .workspace-empty")'),'combined filter no matches');
+  assert.match(await evaluate('document.querySelector("#santri-terakses .workspace-empty").textContent'),/Tidak ada santri yang cocok/);
+  await evaluate('document.querySelector("#santri-terakses .workspace-empty button").click()');
+  await until(()=>evaluate('document.querySelectorAll("#santri-terakses tbody tr").length===2'),'reset filters');
+  await evaluate('document.querySelector("#santri-terakses tbody button").click()');
+  await until(()=>evaluate('document.querySelector("main").textContent.includes("Belum ada pertemuan terkirim pada periode ini.")'),'student history');
+  assert.equal(await evaluate('document.activeElement.id'),'student-history','History action focuses its result');
+  await evaluate(`document.querySelector('nav a[href="#laporan-kelas"]').click()`);
+  await until(()=>evaluate('document.querySelector(".access-heading h1").textContent==="Laporan Kelas"'),'report view');
+  await filter('#laporan-kelas select','class-1');
+  await filter('#laporan-kelas input','2026-12-01','input');
+  await evaluate('document.querySelector("#laporan-kelas form").requestSubmit()');
+  await until(()=>evaluate('!!document.querySelector("#laporan-kelas h3")'),'report loaded');
+  reportFailure=true;
+  await filter('#laporan-kelas input','2026-11-01','input');
+  await evaluate('document.querySelector("#laporan-kelas form").requestSubmit()');
+  await until(()=>evaluate('!!document.querySelector("#laporan-kelas [role=alert]")'),'report error');
+  assert.match(await evaluate('document.querySelector("#laporan-kelas [role=alert]").textContent'),/Hasil terakhir masih ditampilkan/);
+  assert.match(await evaluate('document.querySelector("#laporan-kelas h3").textContent'),/2026-12-01/);
+  reportFailure=false;
+  await evaluate(`document.querySelector('nav a[href="#audit"]').click()`);
+  await until(()=>evaluate('document.querySelector(".access-heading h1").textContent==="Riwayat Audit"'),'audit view');
+  await evaluate('document.querySelector("#audit .panel-head button").click()');
+  await until(()=>evaluate('!!document.querySelector("#audit table")'),'audit loaded');
+  assert.match(await evaluate('document.querySelector("#audit table").textContent'),/Belum ada catatan audit/);
+  await evaluate(`document.querySelector('nav a[href="#kata-sandi"]').click()`);
+  await until(()=>evaluate('document.querySelector(".access-heading h1").textContent==="Kata Sandi"'),'password view');
+  await filter('#kata-sandi input[name=currentPassword]','synthetic-current','input');
+  await filter('#kata-sandi input[name=newPassword]','synthetic-new-password','input');
+  await filter('#kata-sandi input[name=confirmation]','synthetic-mismatch','input');
+  await evaluate('document.querySelector("#kata-sandi form").requestSubmit()');
+  await until(()=>evaluate('document.querySelector(".notice[role=alert]")?.textContent.includes("Konfirmasi kata sandi baru tidak cocok")'),'password validation');
+  assert.equal(await evaluate('!!document.querySelector("#kata-sandi form [role=alert]")'),true,'Validation feedback belongs to the submitting form');
+  await evaluate('document.querySelector("#password-change").reset()');
+  await checkWorkspaceDetails({evaluate,until,viewport,screenshot,key,className});
   await evaluate(`document.querySelector('nav a[href="#ringkasan"]').click()`);
   await until(()=>evaluate('!!document.querySelector(".dashboard-page")'),'return dashboard');
   await evaluate('location.hash="#pembelajaran"');
@@ -215,8 +320,8 @@ try {
   await evaluate(`{const e=document.querySelector('#pembelajaran > label select');e.value='class-1';e.dispatchEvent(new Event('change',{bubbles:true}));}`);
   await until(()=>evaluate(`!!document.querySelector('#pembelajaran option[value="lesson-1"]')`),'lesson list');
   await evaluate(`{const e=document.querySelector('#pembelajaran option[value="lesson-1"]').closest('select');e.value='lesson-1';e.dispatchEvent(new Event('change',{bubbles:true}));}`);
-  await until(()=>evaluate('!!document.querySelector(".lesson-fields input")'),'lesson inputs');
-  await evaluate(`{const e=document.querySelector('.lesson-fields input');e.value='Jilid edit';e.dispatchEvent(new Event('input',{bubbles:true}));}`);
+  await until(()=>evaluate('!!document.querySelector("#pembelajaran .lesson-fields input")'),'lesson inputs');
+  await evaluate(`{const e=document.querySelector('#pembelajaran .lesson-fields input');e.value='Jilid edit';e.dispatchEvent(new Event('input',{bubbles:true}));}`);
   async function checkCancelledNavigation(action) {
     const beforeDialogs=dialogs;
     await evaluate(action);
@@ -224,7 +329,7 @@ try {
     await until(()=>evaluate('location.hash==="#pembelajaran"'),'cancelled navigation restored');
     assert.equal(await evaluate('location.hash'),'#pembelajaran','Cancelled navigation preserves URL');
     assert.equal(await evaluate('document.querySelector(".access-heading h1").textContent'),'Pembelajaran');
-    assert.equal(await evaluate('document.querySelector(".lesson-fields input").value'),'Jilid edit');
+    assert.equal(await evaluate('document.querySelector("#pembelajaran .lesson-fields input").value'),'Jilid edit');
   }
   await checkCancelledNavigation(`document.querySelector('nav a[href="#ringkasan"]').click()`);
   await viewport(390,844);
@@ -253,20 +358,37 @@ try {
   await evaluate(`document.querySelector('nav a[href="#ringkasan"]').click()`);
   await until(()=>evaluate('!!document.querySelector(".dashboard-page")'),'confirmed menu link');
   // The form stays mounted: confirming a view switch never discards its draft.
-  assert.equal(await evaluate('document.querySelector(".lesson-fields input").value'),'Jilid edit');
+  assert.equal(await evaluate('document.querySelector("#pembelajaran .lesson-fields input").value'),'Jilid edit');
   await send('Emulation.setCPUThrottlingRate',{rate:1});
   await evaluate('document.documentElement.style.zoom="2"'); await viewport(683,450);
   assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,'200% CSS zoom reflows');
   await screenshot('zoom.png'); await evaluate('document.documentElement.style.zoom=""');
+  role='admin'; await login(); acceptNavigation=false;
+  await checkAdminForms({evaluate,until,viewport,key,setAccept:value=>acceptNavigation=value});
+  await checkRoleFlows({role,evaluate,until,viewport,screenshot,key,send,download,setAccept:value=>acceptNavigation=value});
   for (const nextRole of ['guru','wali']) {
+    setCardState(nextRole==='wali'?'approved':'draft');
     role=nextRole; populated=false; await viewport(390,844); await login(); await waitResults();
     assert.equal(await evaluate(`!!document.querySelector('nav a[href="#akun-akses"]')`),false,'Admin actions hidden');
     assert.match(await evaluate('document.querySelector(".dashboard-empty").textContent'),role==='guru'?/ditugaskan/:/terhubung/);
     assert.equal(await evaluate('!!document.querySelector(".dashboard-filters select")'),role!=='wali');
     await screenshot(`${role}-empty.png`);
+    await evaluate(`document.querySelector('nav a[href="#santri-terakses"]').click()`);
+    await until(()=>evaluate('!!document.querySelector("#santri-terakses .workspace-empty")'),'role student empty state');
+    assert.equal(await evaluate('!!document.querySelector("#santri-terakses a")'),false,'No administrative CTA for guru/wali');
+    assert.match(await evaluate('document.querySelector("#santri-terakses .workspace-empty").textContent'),/Hubungi pengelola/);
+    await screenshot(`workspace-${role}-empty.png`);
     populated=true; await login(); await waitResults();
     assert.equal(await evaluate('!!document.querySelector(".dashboard-classes table")'),role!=='wali');
     await screenshot(`${role}-populated.png`);
+    acceptNavigation=false;
+    const roleLinks = await evaluate('[...document.querySelectorAll(".sidebar nav a")].map(a=>a.getAttribute("href"))');
+    for (const href of roleLinks.filter(href=>href!=='#ringkasan')) {
+      await evaluate(`document.querySelector('nav a[href="${href}"]').click()`);
+      await until(()=>evaluate(`document.querySelector('nav a[href="${href}"]').getAttribute('aria-current')==='page'`),`${role} ${href}`);
+      for(const width of [320,390,768,1366,1920]) { await viewport(width,900); assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`${role} ${href} overflow ${width}`); }
+    }
+    await checkRoleFlows({role,evaluate,until,viewport,screenshot,key,send,download,setAccept:value=>acceptNavigation=value});
   }
   dashboardFailure=true; await login();
   assert.equal(await evaluate('!!document.querySelector(".dashboard-result")'),false,'Initial summary failure has no fake results');
@@ -274,6 +396,6 @@ try {
   dashboardFailure=false; await evaluate('document.querySelector(".dashboard-error button").click()'); await waitResults();
   assert.deepEqual(failures,[]); assert.deepEqual(browserErrors,[]);
   await writeFile(join(output,'contrast.json'),JSON.stringify(contrastResults,null,2));
-  console.log('PASS: dashboard layouts, roles, data states, filters, exact failed-request retry, pagination, drawer, unsaved draft cancel/confirm with menu and Back/Forward, and zoom. All APIs intercepted; no database used.');
+  console.log('PASS: dashboard and workspace layouts, role access, student search/filter/reset/history, contextual empty states, report stale-result feedback, audit, password validation, drawer, unsaved draft Back/Forward, retry, pagination, zoom, per-role academic flows, mutation form guards, official PDF and CSV/Excel downloads. All APIs intercepted; no database used.');
   await send('Browser.close');
 } finally { socket?.close(); chrome?.kill(); }
