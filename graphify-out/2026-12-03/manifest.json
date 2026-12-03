@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/akses/+page.svelte": {
-    "mtime": 1796283757.9978378,
-    "seen": 1796284184.7413764,
-    "ast_hash": "1706716f14e88610e46f9756231b15fd",
+    "mtime": 1796284932.4820087,
+    "seen": 1796285079.1227543,
+    "ast_hash": "511407ca637b530e976856e32b83fb14",
     "semantic_hash": ""
   },
   "app/migrations/003_access_audit.sql": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "app/scripts/role-ui-scenarios.mjs": {
-    "mtime": 1796284443.6669803,
-    "seen": 1796284498.8417542,
-    "ast_hash": "4a7685f7196f98ea53519fe59564315e",
+    "mtime": 1796284956.635309,
+    "seen": 1796285079.122485,
+    "ast_hash": "8a1abe27ae7f6305f0e1cd69426e26ee",
     "semantic_hash": ""
   },
   ".impeccable/workspace/admin-cetak-kelas-390.png": {
@@ -2376,9 +2376,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/ReportClassWorkspace.svelte": {
-    "mtime": 1796283758.0308373,
-    "seen": 1796284184.7410622,
-    "ast_hash": "e805b0b4566d39968afd0c4518bb541b",
+    "mtime": 1796284956.633308,
+    "seen": 1796285079.1225116,
+    "ast_hash": "c992fe3ff063d0bbaa7cd85fc4765022",
     "semantic_hash": ""
   },
   "app/src/lib/ReportHistory.svelte": {
@@ -3498,14 +3498,14 @@
     "semantic_hash": ""
   },
   ".impeccable/design-elevation-login/contrast.json": {
-    "mtime": 1796283822.1138003,
-    "seen": 1796284184.740848,
-    "ast_hash": "c36c8699038430c9032b0985bc754792",
+    "mtime": 1796284568.63773,
+    "seen": 1796285079.122282,
+    "ast_hash": "1bdc0e9e9bc33dcf7b99972e3f67536b",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/contrast.json": {
-    "mtime": 1796284057.498946,
-    "seen": 1796284184.7408552,
+    "mtime": 1796284562.715025,
+    "seen": 1796285079.1222901,
     "ast_hash": "719c5db7d7ca2478ecb5db7100bb6a61",
     "semantic_hash": ""
   },
@@ -3516,9 +3516,9 @@
     "semantic_hash": ""
   },
   "DESIGN.md": {
-    "mtime": 1796283758.0318356,
-    "seen": 1796284184.741559,
-    "ast_hash": "df319fff2a0df61327b881a1abc40e5d",
+    "mtime": 1796284932.4837334,
+    "seen": 1796285079.1229353,
+    "ast_hash": "f887e9f1af998cb33e19956e8f6fb5ae",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/admin-rapor-a4.pdf": {
@@ -3534,98 +3534,98 @@
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/guru-rapor-a4.pdf": {
-    "mtime": 1796284401.5993505,
-    "seen": 1796284498.8421652,
-    "ast_hash": "5a968f7ee243bf198b106516e05bb0d4",
+    "mtime": 1796284518.0323656,
+    "seen": 1796285079.123101,
+    "ast_hash": "4bbe34e18dc5f33db25b40625093fcec",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/guru-rapor-long.pdf": {
-    "mtime": 1796284401.8810778,
-    "seen": 1796284498.8421688,
-    "ast_hash": "7ada6f40fc1015f59251eb308823605e",
+    "mtime": 1796284518.2723682,
+    "seen": 1796285079.123104,
+    "ast_hash": "2ef1993c945c95fe537816c121ff98ee",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/wali-rapor-a4.pdf": {
-    "mtime": 1796284038.312517,
-    "seen": 1796284184.7417526,
-    "ast_hash": "1db4b682967f65433f585675d07ced13",
+    "mtime": 1796284542.0038886,
+    "seen": 1796285079.123107,
+    "ast_hash": "7297b570a1fe23675cf6e8165c5f61c0",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/wali-rapor-long.pdf": {
-    "mtime": 1796284038.5054412,
-    "seen": 1796284184.7417548,
-    "ast_hash": "e22b1266e6f43156d4c0316594449f7c",
+    "mtime": 1796284542.209403,
+    "seen": 1796285079.12311,
+    "ast_hash": "90759683b72e306f109a983baf307883",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation-login/desktop.png": {
-    "mtime": 1796283818.158534,
-    "seen": 1796284184.7418945,
+    "mtime": 1796284565.472598,
+    "seen": 1796285079.1234124,
     "ast_hash": "72ca7f1ab79aa97030569e4a96445279",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation-login/error.png": {
-    "mtime": 1796283821.0533886,
-    "seen": 1796284184.7418983,
-    "ast_hash": "dd17c2800c2fda4ba3a8c3922266d5ef",
+    "mtime": 1796284567.5200064,
+    "seen": 1796285079.1234157,
+    "ast_hash": "f602da5c0191692b650b05db9e28bd48",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation-login/favicon-sizes.png": {
-    "mtime": 1796283822.2077065,
-    "seen": 1796284184.741917,
-    "ast_hash": "97e077b0cc3a8bd775219b820416aa77",
+    "mtime": 1796284568.7153022,
+    "seen": 1796285079.1234202,
+    "ast_hash": "6e200edd54ba404150cd9ee0bc956f7c",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation-login/invalid.png": {
-    "mtime": 1796283818.9914827,
-    "seen": 1796284184.7419214,
+    "mtime": 1796284566.1556547,
+    "seen": 1796285079.1234238,
     "ast_hash": "f385f3cb58810e4e6803db1fa524e647",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation-login/mobile.png": {
-    "mtime": 1796283817.7039728,
-    "seen": 1796284184.7419255,
+    "mtime": 1796284565.028968,
+    "seen": 1796285079.1234274,
     "ast_hash": "bcdf99ba8e7b6c0ae24d85fbb98f3332",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation-login/session-rejected.png": {
-    "mtime": 1796283821.5168674,
-    "seen": 1796284184.7419293,
+    "mtime": 1796284568.0676067,
+    "seen": 1796285079.1234322,
     "ast_hash": "d1ae256e81bea1f1c6708005d7503307",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation-login/short-viewport.png": {
-    "mtime": 1796283818.7703898,
-    "seen": 1796284184.741932,
-    "ast_hash": "91a75ac6b44c2ed37598048251e45498",
+    "mtime": 1796284566.0361824,
+    "seen": 1796285079.1234355,
+    "ast_hash": "2cc3bdf434566d21780772d32cc3a62f",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation-login/small.png": {
-    "mtime": 1796283817.5084193,
-    "seen": 1796284184.7419362,
+    "mtime": 1796284564.8188734,
+    "seen": 1796285079.123439,
     "ast_hash": "15ead6f9b7abc7c6a5c80f31044d01d0",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation-login/success-destination.png": {
-    "mtime": 1796283822.1127295,
-    "seen": 1796284184.7419422,
+    "mtime": 1796284568.632273,
+    "seen": 1796285079.123443,
     "ast_hash": "a51a1c4f878829f4eb667765e1e65955",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation-login/tablet.png": {
-    "mtime": 1796283817.9196672,
-    "seen": 1796284184.7419453,
+    "mtime": 1796284565.2502935,
+    "seen": 1796285079.1234465,
     "ast_hash": "551f66ae1d69e65a228c960c792421dd",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation-login/user-1920.png": {
-    "mtime": 1796283818.439626,
-    "seen": 1796284184.7419496,
+    "mtime": 1796284565.7219899,
+    "seen": 1796285079.1234505,
     "ast_hash": "fb324089703125caafc1fd28ae92ded9",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation-login/zoom.png": {
-    "mtime": 1796283818.6213036,
-    "seen": 1796284184.7419534,
+    "mtime": 1796284565.8935735,
+    "seen": 1796285079.123454,
     "ast_hash": "559d9f4047378c114d6686276d5a2ce3",
     "semantic_hash": ""
   },
@@ -3654,8 +3654,8 @@
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/admin-logout-dialog-390.png": {
-    "mtime": 1796284393.6313908,
-    "seen": 1796284498.8423095,
+    "mtime": 1796284509.7907128,
+    "seen": 1796285079.123476,
     "ast_hash": "499ca878578b0a8e7d69c25c280e2118",
     "semantic_hash": ""
   },
@@ -3792,80 +3792,80 @@
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/guru-cetak-kelas-390.png": {
-    "mtime": 1796284404.6795075,
-    "seen": 1796284498.842358,
+    "mtime": 1796284521.4449472,
+    "seen": 1796285079.1235716,
     "ast_hash": "a1881c99517a1fccea625da561afb57b",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/guru-cetak-perkembangan-390.png": {
-    "mtime": 1796284403.5038805,
-    "seen": 1796284498.8423603,
+    "mtime": 1796284520.4224184,
+    "seen": 1796285079.123576,
     "ast_hash": "f2725f239c7a43236dd4b6d0421b8efe",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/guru-cetak-rapor-390.png": {
-    "mtime": 1796284401.3994744,
-    "seen": 1796284498.8423626,
+    "mtime": 1796284517.866213,
+    "seen": 1796285079.1235795,
     "ast_hash": "ada7edd35691dfd97accea262bd869b7",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/guru-empty.png": {
-    "mtime": 1796284395.8813934,
-    "seen": 1796284498.8423648,
+    "mtime": 1796284511.9331312,
+    "seen": 1796285079.1235836,
     "ast_hash": "d8c968cf9679c4b2bcc34b73167258c2",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/guru-logout-dialog-390.png": {
-    "mtime": 1796284420.96857,
-    "seen": 1796284498.8423665,
+    "mtime": 1796284537.9544165,
+    "seen": 1796285079.1235874,
     "ast_hash": "e0de69a667cdc5b3f7698b4b82501c94",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/guru-matrix-390.png": {
-    "mtime": 1796284398.0048177,
-    "seen": 1796284498.8423688,
+    "mtime": 1796284514.1502647,
+    "seen": 1796285079.1235912,
     "ast_hash": "528d06ce713b85f72cecc14a99fc4df8",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/guru-pembelajaran-390.png": {
-    "mtime": 1796284398.94191,
-    "seen": 1796284498.8423724,
+    "mtime": 1796284515.202072,
+    "seen": 1796285079.1235948,
     "ast_hash": "c0b88562b9a6786692e7a85e10a71507",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/guru-populated.png": {
-    "mtime": 1796284396.5242224,
-    "seen": 1796284498.842376,
+    "mtime": 1796284512.5590053,
+    "seen": 1796285079.123599,
     "ast_hash": "491f37b5ef425c1d02783b3aaf1afe1d",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/guru-presensi-390.png": {
-    "mtime": 1796284399.6795285,
-    "seen": 1796284498.8423789,
+    "mtime": 1796284516.0287738,
+    "seen": 1796285079.1236022,
     "ast_hash": "725789c2001704d83c67ead5eb45ab60",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/guru-rapor-1366.png": {
-    "mtime": 1796284400.4104767,
-    "seen": 1796284498.8423817,
-    "ast_hash": "d90038e567760be6fc30c44c95383ae8",
+    "mtime": 1796284516.704738,
+    "seen": 1796285079.1236062,
+    "ast_hash": "ce40a0e7e781ffd093922beec1ba7f56",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/guru-rapor-390.png": {
-    "mtime": 1796284400.1378148,
-    "seen": 1796284498.8423846,
+    "mtime": 1796284516.487677,
+    "seen": 1796285079.12361,
     "ast_hash": "0c9dce4cba00a766035c860d033764ab",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/guru-rapor-print.png": {
-    "mtime": 1796284401.7307706,
-    "seen": 1796284498.842389,
-    "ast_hash": "37228e8e206956fee48f014c41b3a970",
+    "mtime": 1796284518.1506839,
+    "seen": 1796285079.1236129,
+    "ast_hash": "6d7dd2706c6d6b4ca2d614121faa9693",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/guru-riwayat-390.png": {
-    "mtime": 1796284402.3918178,
-    "seen": 1796284498.8423917,
+    "mtime": 1796284518.6908789,
+    "seen": 1796285079.1236165,
     "ast_hash": "81feac4cd8131c427e3639fdf511a3b1",
     "semantic_hash": ""
   },
@@ -3924,57 +3924,57 @@
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/wali-cetak-perkembangan-390.png": {
-    "mtime": 1796284039.7933302,
-    "seen": 1796284184.742144,
+    "mtime": 1796284544.5294907,
+    "seen": 1796285079.1236584,
     "ast_hash": "f2725f239c7a43236dd4b6d0421b8efe",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/wali-cetak-rapor-390.png": {
-    "mtime": 1796284038.1655436,
-    "seen": 1796284184.7421513,
+    "mtime": 1796284541.8976986,
+    "seen": 1796285079.123662,
     "ast_hash": "ada7edd35691dfd97accea262bd869b7",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/wali-empty.png": {
-    "mtime": 1796284422.6521058,
-    "seen": 1796284498.8424323,
+    "mtime": 1796284539.6209831,
+    "seen": 1796285079.1236656,
     "ast_hash": "b4d809d948a46681994bb0ff82794171",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/wali-logout-dialog-390.png": {
-    "mtime": 1796284056.161657,
-    "seen": 1796284184.7421582,
+    "mtime": 1796284560.7725394,
+    "seen": 1796285079.12367,
     "ast_hash": "29f01b01f0ca7acaff3ed26f57b4952d",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/wali-populated.png": {
-    "mtime": 1796284423.157502,
-    "seen": 1796284498.8424401,
+    "mtime": 1796284540.0941143,
+    "seen": 1796285079.1236734,
     "ast_hash": "45807cef9298ca85a76586133efa1090",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/wali-rapor-1366.png": {
-    "mtime": 1796284424.3131106,
-    "seen": 1796284498.842444,
-    "ast_hash": "581497311c38db098bed5788fd63ac0d",
+    "mtime": 1796284541.2493215,
+    "seen": 1796285079.123677,
+    "ast_hash": "940c0a3705b49cd0cb38ab855a13014a",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/wali-rapor-390.png": {
-    "mtime": 1796284424.0994084,
-    "seen": 1796284498.8424473,
+    "mtime": 1796284541.0352893,
+    "seen": 1796285079.1236804,
     "ast_hash": "1798e8cc3a6aaccc5585ecc9fe6f60d4",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/wali-rapor-print.png": {
-    "mtime": 1796284038.4133792,
-    "seen": 1796284184.7421727,
+    "mtime": 1796284542.1096194,
+    "seen": 1796285079.123684,
     "ast_hash": "6d7dd2706c6d6b4ca2d614121faa9693",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/wali-riwayat-390.png": {
-    "mtime": 1796284038.9940348,
-    "seen": 1796284184.742176,
-    "ast_hash": "4f1782c5963cc1df5439f6dd7b808e96",
+    "mtime": 1796284542.6761575,
+    "seen": 1796285079.1236875,
+    "ast_hash": "81feac4cd8131c427e3639fdf511a3b1",
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/workspace-admin-empty.png": {
@@ -4020,8 +4020,8 @@
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/workspace-guru-empty.png": {
-    "mtime": 1796284395.9870179,
-    "seen": 1796284498.8424828,
+    "mtime": 1796284512.0464475,
+    "seen": 1796285079.123724,
     "ast_hash": "42088b0c36e6e738fbee2103fc8051e4",
     "semantic_hash": ""
   },
@@ -4122,8 +4122,8 @@
     "semantic_hash": ""
   },
   ".impeccable/design-elevation/workspace-wali-empty.png": {
-    "mtime": 1796284422.7640488,
-    "seen": 1796284498.8425198,
+    "mtime": 1796284539.6955695,
+    "seen": 1796285079.1237965,
     "ast_hash": "4966f0e0bbe77c95a40acf0cb818a31e",
     "semantic_hash": ""
   },
@@ -4134,9 +4134,351 @@
     "semantic_hash": ""
   },
   "docs/VALIDASI-DESIGN-ELEVATION.md": {
-    "mtime": 1796284396.3935459,
-    "seen": 1796284498.8421254,
-    "ast_hash": "a636b740c864ea6b55d8e580651e8090",
+    "mtime": 1796284587.8901362,
+    "seen": 1796285079.123061,
+    "ast_hash": "dbf22acc775051da532fab7681d2545d",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/admin-empty.png": {
+    "mtime": 1796285000.1951857,
+    "seen": 1796285079.1232235,
+    "ast_hash": "a2a83254a44286f120ca567086d29e23",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/admin-matrix-390.png": {
+    "mtime": 1796285050.316502,
+    "seen": 1796285079.1232274,
+    "ast_hash": "d45542319293f901152a58c51bd0e17b",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/admin-matrix-decimal.png": {
+    "mtime": 1796285050.8515234,
+    "seen": 1796285079.1232302,
+    "ast_hash": "8004c7c54dc5b93e9ae427ec6cc6f59f",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/admin-pembelajaran-390.png": {
+    "mtime": 1796285052.2133498,
+    "seen": 1796285079.123233,
+    "ast_hash": "c0b88562b9a6786692e7a85e10a71507",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/admin-presensi-390.png": {
+    "mtime": 1796285053.1582043,
+    "seen": 1796285079.1232357,
+    "ast_hash": "628ef88dc886c5cb062f0a9ae2826069",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/admin-rapor-1366.png": {
+    "mtime": 1796285054.003675,
+    "seen": 1796285079.1232393,
+    "ast_hash": "a38f140f2b43fd667f998ed649572b7f",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/admin-rapor-390.png": {
+    "mtime": 1796285053.705019,
+    "seen": 1796285079.123243,
+    "ast_hash": "08f3951ff5d6df9cc7f446cdb990fd99",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/admin-rapor-toolbar-1366.png": {
+    "mtime": 1796285055.1302252,
+    "seen": 1796285079.1232464,
+    "ast_hash": "a38f140f2b43fd667f998ed649572b7f",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/admin-rapor-toolbar-390.png": {
+    "mtime": 1796285054.6811137,
+    "seen": 1796285079.1232502,
+    "ast_hash": "08f3951ff5d6df9cc7f446cdb990fd99",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/feedback-download-desktop.png": {
+    "mtime": 1796285047.0539968,
+    "seen": 1796285079.1232536,
+    "ast_hash": "19eadb74df90a83cb82e5cdbba63abf4",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/feedback-error-403.png": {
+    "mtime": 1796285047.2954142,
+    "seen": 1796285079.123257,
+    "ast_hash": "3855bd320286f1385b358892a3fa6440",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/feedback-error-404.png": {
+    "mtime": 1796285047.9890637,
+    "seen": 1796285079.12326,
+    "ast_hash": "177b376ac599690cafc115d94623e5e3",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/feedback-error-500.png": {
+    "mtime": 1796285047.595973,
+    "seen": 1796285079.1232626,
+    "ast_hash": "0ace54e27ca690a4b8f1b960e861ed6e",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/feedback-validation-mobile.png": {
+    "mtime": 1796285044.6814282,
+    "seen": 1796285079.1232657,
+    "ast_hash": "f9b4cf38acba428b70e973ad7dbb3d66",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/filled-impor-student-390.png": {
+    "mtime": 1796285019.4427333,
+    "seen": 1796285079.1232698,
+    "ast_hash": "76eaf802ea939c0253e130bbd1a664a4",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/filled-impor-student-768.png": {
+    "mtime": 1796285019.6761715,
+    "seen": 1796285079.1232727,
+    "ast_hash": "80cfc7f308afce0e613021c9128049b3",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/filled-impor-teacher-390.png": {
+    "mtime": 1796285021.3472126,
+    "seen": 1796285079.123276,
+    "ast_hash": "f3f84cfea1b8b67dc95a8deceb4c9cf8",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/filled-impor-teacher-768.png": {
+    "mtime": 1796285021.6445916,
+    "seen": 1796285079.123279,
+    "ast_hash": "483b58f47816179a7908d56458a32386",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/filled-laporan-390.png": {
+    "mtime": 1796285015.9433763,
+    "seen": 1796285079.1232822,
+    "ast_hash": "fde238c0cc5fd7e289f91d22737b722d",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/filled-laporan-768.png": {
+    "mtime": 1796285016.1254323,
+    "seen": 1796285079.1232862,
+    "ast_hash": "6f611bf780014b999176fc69189d97db",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/filled-presensi-390.png": {
+    "mtime": 1796285018.183847,
+    "seen": 1796285079.1232896,
+    "ast_hash": "0c9b7a9d21df5eacb911d85067bd41cb",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/filled-presensi-768.png": {
+    "mtime": 1796285018.392411,
+    "seen": 1796285079.1232927,
+    "ast_hash": "96c55a62e61c9c281990bc879068e8ec",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/filled-rapor-390.png": {
+    "mtime": 1796285017.0107913,
+    "seen": 1796285079.1232958,
+    "ast_hash": "2bbdf6467b1617f9ea6ba6dec580042e",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/filled-rapor-768.png": {
+    "mtime": 1796285017.2904844,
+    "seen": 1796285079.123299,
+    "ast_hash": "f6fdc8d60e4460f63256badca2c538de",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/initial-error.png": {
+    "mtime": 1796284999.843221,
+    "seen": 1796285079.1233025,
+    "ast_hash": "8180e0fa63a033e6b0ea6640ad6dd050",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/mobile-menu.png": {
+    "mtime": 1796285003.8688717,
+    "seen": 1796285079.1233058,
+    "ast_hash": "7d58edf9248aa368088ab434855aa500",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/pending.png": {
+    "mtime": 1796285004.3976538,
+    "seen": 1796285079.123309,
+    "ast_hash": "d1f63d9280c542a9de7af2850d6d132e",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/populated-1366.png": {
+    "mtime": 1796285002.2313113,
+    "seen": 1796285079.1233122,
+    "ast_hash": "a2fd9cdd0a0235d93ab5c4a270064478",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/populated-1920.png": {
+    "mtime": 1796285001.7882502,
+    "seen": 1796285079.123315,
+    "ast_hash": "44f737b8da481c4fca86fe11bd4043f1",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/populated-320.png": {
+    "mtime": 1796285003.2879338,
+    "seen": 1796285079.1233184,
+    "ast_hash": "926d9ba0fb243151a6a23c9c300f8a61",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/populated-390.png": {
+    "mtime": 1796285002.9790204,
+    "seen": 1796285079.1233215,
+    "ast_hash": "9a64615eda9bf9187dc5e732cbe727ee",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/populated-768.png": {
+    "mtime": 1796285002.671038,
+    "seen": 1796285079.1233244,
+    "ast_hash": "b25eadb9f51e99bf7ff522b1fd596597",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/refresh-error.png": {
+    "mtime": 1796285004.7572534,
+    "seen": 1796285079.1233287,
+    "ast_hash": "a73a8267e9266e11ab505dbae910e729",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-admin-empty.png": {
+    "mtime": 1796285000.417509,
+    "seen": 1796285079.1233318,
+    "ast_hash": "d821d9f73122749d66cd58503cd62a34",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-akun-akses-1920.png": {
+    "mtime": 1796285012.2336688,
+    "seen": 1796285079.1233351,
+    "ast_hash": "3c845487d959c67646130e802d65fc0d",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-akun-akses-390.png": {
+    "mtime": 1796285012.4957852,
+    "seen": 1796285079.1233382,
+    "ast_hash": "0a7e5d95b27926a151bd9a1c0d89e122",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-audit-1920.png": {
+    "mtime": 1796285012.7707472,
+    "seen": 1796285079.1233418,
+    "ast_hash": "201c8a9103ecf7407ec3023b73a974d0",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-audit-390.png": {
+    "mtime": 1796285012.9804769,
+    "seen": 1796285079.123345,
+    "ast_hash": "a510ae1c53fa2ac726ac526ee8664764",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-data-santri-1920.png": {
+    "mtime": 1796285009.6322129,
+    "seen": 1796285079.123348,
+    "ast_hash": "32ec82d1717b3dfd90580f506c429b7c",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-data-santri-390.png": {
+    "mtime": 1796285009.9056463,
+    "seen": 1796285079.1233513,
+    "ast_hash": "8bd8e39de329ca46793187479042d8bc",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-kata-sandi-1920.png": {
+    "mtime": 1796285013.2511601,
+    "seen": 1796285079.1233542,
+    "ast_hash": "518034415df59a49eb545be88f2a641b",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-kata-sandi-390.png": {
+    "mtime": 1796285013.3949475,
+    "seen": 1796285079.1233585,
+    "ast_hash": "6d6e26bd87cf1472f8f972cfedfea076",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-kelas-1920.png": {
+    "mtime": 1796285006.702786,
+    "seen": 1796285079.1233618,
+    "ast_hash": "aa9327df5d6f0beedd25895d8ee82b24",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-kelas-390.png": {
+    "mtime": 1796285006.9847236,
+    "seen": 1796285079.1233654,
+    "ast_hash": "2884cf779db23c9bb088f9c4e988a361",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-laporan-kelas-1920.png": {
+    "mtime": 1796285007.8813188,
+    "seen": 1796285079.123369,
+    "ast_hash": "3abd45e2ffb211f869f6419c6f2df13f",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-laporan-kelas-390.png": {
+    "mtime": 1796285008.049636,
+    "seen": 1796285079.123372,
+    "ast_hash": "36258d5c9ecc1b25d6d2a15c4bb61784",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-pembelajaran-1920.png": {
+    "mtime": 1796285007.3234978,
+    "seen": 1796285079.123376,
+    "ast_hash": "5ebf5935c2602afc124852facbc3b758",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-pembelajaran-390.png": {
+    "mtime": 1796285007.5101857,
+    "seen": 1796285079.123379,
+    "ast_hash": "031e8a29e08936b36ca6ef1e1c1373c2",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-periode-1920.png": {
+    "mtime": 1796285011.5744267,
+    "seen": 1796285079.123382,
+    "ast_hash": "142a40429c432e1ad0e7f512422cd316",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-periode-390.png": {
+    "mtime": 1796285011.7728567,
+    "seen": 1796285079.1233854,
+    "ast_hash": "eab1954943c9642e7aa33a01c81ba512",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-presensi-guru-1920.png": {
+    "mtime": 1796285009.0410373,
+    "seen": 1796285079.1233885,
+    "ast_hash": "6aed127a44ddb2bd661d0e7160383dfa",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-presensi-guru-390.png": {
+    "mtime": 1796285009.1916957,
+    "seen": 1796285079.1233912,
+    "ast_hash": "92d0c43f44899b3086173844d975e9c5",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-rapor-semester-1920.png": {
+    "mtime": 1796285008.4583747,
+    "seen": 1796285079.1233945,
+    "ast_hash": "f3e067564443b22e13bd88f8ccec58f8",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-rapor-semester-390.png": {
+    "mtime": 1796285008.6503372,
+    "seen": 1796285079.1233976,
+    "ast_hash": "3844b4badb53bb7e9c2ba8d7e177dc27",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-santri-terakses-1920.png": {
+    "mtime": 1796285006.073543,
+    "seen": 1796285079.1234007,
+    "ast_hash": "77993cb585b2c9f0ab8a00d81530dfbf",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/workspace-santri-terakses-390.png": {
+    "mtime": 1796285006.3196635,
+    "seen": 1796285079.1234045,
+    "ast_hash": "809d6c078d8a9bc2d7f7276372f67104",
+    "semantic_hash": ""
+  },
+  ".impeccable/design-elevation-gapfix/zoom.png": {
+    "mtime": 1796285039.1116626,
+    "seen": 1796285079.1234076,
+    "ast_hash": "08d9c060d9abe26c032dfb9f63916a23",
     "semantic_hash": ""
   }
 }

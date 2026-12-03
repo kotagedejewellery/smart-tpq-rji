@@ -35,6 +35,7 @@
   .access-shell .sidebar nav a:hover:not(.active) { background: #ffffff18; }
   .access-shell .navigation-group .side-caption { color: #bed4c7; }
   .access-shell .topbar { background: var(--paper); }
+  .access-shell .top-right { flex-shrink: 0; }
   .access-shell .top-left strong { color: var(--ink); font-size: 14px; }
   .access-shell .profile-text span { color: var(--muted); font-size: 12px; }
   .access-shell .avatar { background: var(--surface-soft); color: var(--green); }

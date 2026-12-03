@@ -7777,7 +7777,7 @@
       "node_kind": "heading",
       "norm_label": "bukti dan batas validasi",
       "source_file": "docs/VALIDASI-DESIGN-ELEVATION.md",
-      "source_location": "L19"
+      "source_location": "L21"
     },
     {
       "id": "docs_validasi_design_elevation_cakupan",
@@ -8720,7 +8720,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/scripts/role-ui-scenarios.mjs",
-      "source_location": "L312",
+      "source_location": "L323",
       "weight": 1.0
     },
     {
@@ -8732,7 +8732,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/scripts/role-ui-scenarios.mjs",
-      "source_location": "L318",
+      "source_location": "L329",
       "weight": 1.0
     },
     {
@@ -25802,7 +25802,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "docs/VALIDASI-DESIGN-ELEVATION.md",
-      "source_location": "L19",
+      "source_location": "L21",
       "weight": 1.0
     },
     {

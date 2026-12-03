@@ -259,6 +259,14 @@ try {
       assert.ok(await evaluate('(()=>{const m=document.querySelector("main").getBoundingClientRect(),a=document.querySelector(".main-area").getBoundingClientRect();return Math.abs(m.left-a.left)+Math.abs(m.right-a.right)<2})()'),`${href} fills workspace`);
       assert.equal(await evaluate('[...document.querySelectorAll("main button,main input:not([type=checkbox]),main select")].filter(e=>e.getClientRects().length).every(e=>e.getBoundingClientRect().height>=44)'),true,`${href} touch targets at ${width}`);
       if (href === '#santri-terakses') assert.equal(await evaluate('[...document.querySelectorAll("#santri-terakses tbody tr")].every(e=>e.getBoundingClientRect().height<200)'),true,'Student rows remain readable instead of wrapping into vertical text');
+      if (width===320) {
+        const previousFont=await evaluate('document.documentElement.style.fontFamily');
+        try {
+          await evaluate('document.documentElement.style.fontFamily="Verdana, sans-serif"');
+          const header=await evaluate('(()=>{const b=document.querySelector(".topbar .top-right button").getBoundingClientRect();return {page:document.documentElement.scrollWidth,viewport:innerWidth,buttonRight:b.right}})()');
+          assert.ok(header.page<=header.viewport && header.buttonRight<=header.viewport-16,`${href} header fits at 320 with wide font metrics: ${JSON.stringify(header)}`);
+        } finally { await evaluate(`document.documentElement.style.fontFamily=${JSON.stringify(previousFont)}`); }
+      }
       if (width===390 || width===1920) await screenshot(`workspace-${href.slice(1)}-${width}.png`);
     }
     await evaluate('document.querySelectorAll("main section:not([hidden]) details.workspace-import").forEach(e=>e.open=true)');

@@ -43,32 +43,6 @@
       "source_location": "L1"
     },
     {
-      "id": "app_src_lib_server_access_access",
-      "label": "Access",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 14,
-      "community_name": "access.test.ts",
-      "file_type": "code",
-      "norm_label": "access",
-      "source_file": "app/src/lib/server/access.ts",
-      "source_location": "L3"
-    },
-    {
-      "id": "app_src_lib_server_access_role",
-      "label": "Role",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 14,
-      "community_name": "access.test.ts",
-      "file_type": "code",
-      "norm_label": "role",
-      "source_file": "app/src/lib/server/access.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "app_src_lib_report_presentation_historyitem",
       "label": "HistoryItem",
       "_callable": true,
@@ -95,13 +69,39 @@
       "source_location": "L1"
     },
     {
+      "id": "app_src_lib_server_access_access",
+      "label": "Access",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "access",
+      "source_file": "app/src/lib/server/access.ts",
+      "source_location": "L3"
+    },
+    {
+      "id": "app_src_lib_server_access_role",
+      "label": "Role",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "role",
+      "source_file": "app/src/lib/server/access.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "app_src_lib_server_report_excel_exportrow",
       "label": "ExportRow",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 54,
-      "community_name": "progress/export/+server.ts",
+      "community_name": "vitest",
       "file_type": "code",
       "norm_label": "exportrow",
       "source_file": "app/src/lib/server/report-excel.ts",
@@ -114,7 +114,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "code",
       "norm_label": "locals",
       "source_file": "app/src/app.d.ts",
@@ -217,6 +217,18 @@
       "source_location": "L118"
     },
     {
+      "id": "app_src_lib_server_accounts_createaccount",
+      "label": "createAccount()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "createaccount()",
+      "source_file": "app/src/lib/server/accounts.ts",
+      "source_location": "L13"
+    },
+    {
       "id": "app_src_lib_server_accounts_linkaccess",
       "label": "linkAccess()",
       "_callable": true,
@@ -227,6 +239,54 @@
       "norm_label": "linkaccess()",
       "source_file": "app/src/lib/server/accounts.ts",
       "source_location": "L35"
+    },
+    {
+      "id": "app_src_lib_server_accounts_listaccesslinks",
+      "label": "listAccessLinks()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "listaccesslinks()",
+      "source_file": "app/src/lib/server/accounts.ts",
+      "source_location": "L53"
+    },
+    {
+      "id": "app_src_lib_server_accounts_listaccounts",
+      "label": "listAccounts()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "listaccounts()",
+      "source_file": "app/src/lib/server/accounts.ts",
+      "source_location": "L6"
+    },
+    {
+      "id": "app_src_lib_server_accounts_resetaccountpassword",
+      "label": "resetAccountPassword()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "resetaccountpassword()",
+      "source_file": "app/src/lib/server/accounts.ts",
+      "source_location": "L80"
+    },
+    {
+      "id": "app_src_lib_server_accounts_setaccountenabled",
+      "label": "setAccountEnabled()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "setaccountenabled()",
+      "source_file": "app/src/lib/server/accounts.ts",
+      "source_location": "L97"
     },
     {
       "id": "app_src_lib_server_accounts_unlinkaccess",
@@ -263,18 +323,6 @@
       "norm_label": "listaudit()",
       "source_file": "app/src/lib/server/audit.ts",
       "source_location": "L4"
-    },
-    {
-      "id": "app_src_lib_server_history_archive_test_forgedarchive",
-      "label": "forgedArchive()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "forgedarchive()",
-      "source_file": "app/src/lib/server/history-archive.test.ts",
-      "source_location": "L7"
     },
     {
       "id": "app_src_lib_server_history_import_checkarchive",
@@ -589,6 +637,42 @@
       "source_location": "L14"
     },
     {
+      "id": "app_src_lib_server_migrate_integration_test_migrate",
+      "label": "migrate()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "migrate()",
+      "source_file": "app/src/lib/server/migrate.integration.test.ts",
+      "source_location": "L6"
+    },
+    {
+      "id": "app_src_lib_server_password_changeownpassword",
+      "label": "changeOwnPassword()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "changeownpassword()",
+      "source_file": "app/src/lib/server/password.ts",
+      "source_location": "L6"
+    },
+    {
+      "id": "app_src_lib_server_password_integration_test_login",
+      "label": "login()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "login()",
+      "source_file": "app/src/lib/server/password.integration.test.ts",
+      "source_location": "L16"
+    },
+    {
       "id": "app_src_lib_server_periods_createperiod",
       "label": "createPeriod()",
       "_callable": true,
@@ -623,6 +707,18 @@
       "norm_label": "updateperiod()",
       "source_file": "app/src/lib/server/periods.ts",
       "source_location": "L30"
+    },
+    {
+      "id": "app_src_lib_server_students_liststudents",
+      "label": "listStudents()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "liststudents()",
+      "source_file": "app/src/lib/server/students.ts",
+      "source_location": "L4"
     },
     {
       "id": "app_src_lib_server_teacher_history_import_teacherhistoryimport",
@@ -697,6 +793,30 @@
       "source_location": "L21"
     },
     {
+      "id": "app_src_routes_api_access_links_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/access-links/+server.ts",
+      "source_location": "L14"
+    },
+    {
+      "id": "app_src_routes_api_accounts_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/accounts/+server.ts",
+      "source_location": "L8"
+    },
+    {
       "id": "app_src_routes_api_audit_id_server_get",
       "label": "GET()",
       "_callable": true,
@@ -745,18 +865,6 @@
       "source_location": "L8"
     },
     {
-      "id": "app_src_routes_api_lessons_id_server_put",
-      "label": "PUT()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "put()",
-      "source_file": "app/src/routes/api/lessons/[id]/+server.ts",
-      "source_location": "L13"
-    },
-    {
       "id": "app_src_routes_api_lessons_server_get",
       "label": "GET()",
       "_callable": true,
@@ -793,6 +901,18 @@
       "source_location": "L7"
     },
     {
+      "id": "app_src_routes_api_students_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/students/+server.ts",
+      "source_location": "L8"
+    },
+    {
       "id": "app_src_routes_api_teacher_attendance_server_get",
       "label": "GET()",
       "_callable": true,
@@ -803,6 +923,18 @@
       "norm_label": "get()",
       "source_file": "app/src/routes/api/teacher-attendance/+server.ts",
       "source_location": "L8"
+    },
+    {
+      "id": "app_src_routes_api_teacher_attendance_server_put",
+      "label": "PUT()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "put()",
+      "source_file": "app/src/routes/api/teacher-attendance/+server.ts",
+      "source_location": "L13"
     },
     {
       "id": "app_src_routes_laporan_kelas_page_server_load",
@@ -827,54 +959,6 @@
       "norm_label": "load()",
       "source_file": "app/src/routes/perkembangan/[id]/+page.server.ts",
       "source_location": "L7"
-    },
-    {
-      "id": "app_src_lib_server_access_canaccessclass",
-      "label": "canAccessClass()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 14,
-      "community_name": "access.test.ts",
-      "file_type": "code",
-      "norm_label": "canaccessclass()",
-      "source_file": "app/src/lib/server/access.ts",
-      "source_location": "L9"
-    },
-    {
-      "id": "app_src_lib_server_access_canaccessstudent",
-      "label": "canAccessStudent()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 14,
-      "community_name": "access.test.ts",
-      "file_type": "code",
-      "norm_label": "canaccessstudent()",
-      "source_file": "app/src/lib/server/access.ts",
-      "source_location": "L13"
-    },
-    {
-      "id": "app_src_lib_server_access_caneditclass",
-      "label": "canEditClass()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 14,
-      "community_name": "access.test.ts",
-      "file_type": "code",
-      "norm_label": "caneditclass()",
-      "source_file": "app/src/lib/server/access.ts",
-      "source_location": "L17"
-    },
-    {
-      "id": "app_src_lib_server_access_test_user",
-      "label": "user()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 14,
-      "community_name": "access.test.ts",
-      "file_type": "code",
-      "norm_label": "user()",
-      "source_file": "app/src/lib/server/access.test.ts",
-      "source_location": "L4"
     },
     {
       "id": "app_src_routes_login_page_checkcapslock",
@@ -913,6 +997,30 @@
       "source_location": "L32"
     },
     {
+      "id": "app_src_hooks_server_handle",
+      "label": "handle()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "master.ts",
+      "file_type": "code",
+      "norm_label": "handle()",
+      "source_file": "app/src/hooks.server.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "app_src_lib_server_master_listclasses",
+      "label": "listClasses()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "master.ts",
+      "file_type": "code",
+      "norm_label": "listclasses()",
+      "source_file": "app/src/lib/server/master.ts",
+      "source_location": "L37"
+    },
+    {
       "id": "app_src_lib_server_master_request_masterinput",
       "label": "masterInput()",
       "_callable": true,
@@ -935,18 +1043,6 @@
       "norm_label": "masterresponse()",
       "source_file": "app/src/lib/server/master-request.ts",
       "source_location": "L30"
-    },
-    {
-      "id": "app_src_lib_server_master_request_test_request",
-      "label": "request()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 19,
-      "community_name": "master.ts",
-      "file_type": "code",
-      "norm_label": "request()",
-      "source_file": "app/src/lib/server/master-request.test.ts",
-      "source_location": "L5"
     },
     {
       "id": "app_src_lib_server_periods_listperiods",
@@ -1033,6 +1129,18 @@
       "source_location": "L13"
     },
     {
+      "id": "app_src_routes_api_classes_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "master.ts",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/classes/+server.ts",
+      "source_location": "L7"
+    },
+    {
       "id": "app_src_routes_api_classes_server_post",
       "label": "POST()",
       "_callable": true,
@@ -1067,6 +1175,18 @@
       "norm_label": "post()",
       "source_file": "app/src/routes/api/history/teachers/+server.ts",
       "source_location": "L7"
+    },
+    {
+      "id": "app_src_routes_api_lessons_id_server_put",
+      "label": "PUT()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "master.ts",
+      "file_type": "code",
+      "norm_label": "put()",
+      "source_file": "app/src/routes/api/lessons/[id]/+server.ts",
+      "source_location": "L13"
     },
     {
       "id": "app_src_routes_api_lessons_server_post",
@@ -1211,18 +1331,6 @@
       "norm_label": "post()",
       "source_file": "app/src/routes/api/students/+server.ts",
       "source_location": "L14"
-    },
-    {
-      "id": "app_src_routes_api_teacher_attendance_server_put",
-      "label": "PUT()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 19,
-      "community_name": "master.ts",
-      "file_type": "code",
-      "norm_label": "put()",
-      "source_file": "app/src/routes/api/teacher-attendance/+server.ts",
-      "source_location": "L13"
     },
     {
       "id": "app_src_routes_page_server_load",
@@ -1678,7 +1786,7 @@
       "file_type": "code",
       "norm_label": "checkcancellednavigation()",
       "source_file": "app/scripts/check-dashboard-ui.mjs",
-      "source_location": "L354"
+      "source_location": "L362"
     },
     {
       "id": "app_scripts_check_dashboard_ui_checkcontrast",
@@ -1969,54 +2077,6 @@
       "source_location": "L19"
     },
     {
-      "id": "app_src_lib_monthly_progress_monthlyprogress",
-      "label": "monthlyProgress()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "lib/operations.ts",
-      "file_type": "code",
-      "norm_label": "monthlyprogress()",
-      "source_file": "app/src/lib/monthly-progress.ts",
-      "source_location": "L5"
-    },
-    {
-      "id": "app_src_lib_operations_matchesreportperiod",
-      "label": "matchesReportPeriod()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "lib/operations.ts",
-      "file_type": "code",
-      "norm_label": "matchesreportperiod()",
-      "source_file": "app/src/lib/operations.ts",
-      "source_location": "L52"
-    },
-    {
-      "id": "app_src_lib_operations_parsestudentcsv",
-      "label": "parseStudentCsv()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "lib/operations.ts",
-      "file_type": "code",
-      "norm_label": "parsestudentcsv()",
-      "source_file": "app/src/lib/operations.ts",
-      "source_location": "L9"
-    },
-    {
-      "id": "app_src_lib_operations_summarizeattendance",
-      "label": "summarizeAttendance()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "lib/operations.ts",
-      "file_type": "code",
-      "norm_label": "summarizeattendance()",
-      "source_file": "app/src/lib/operations.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "app_src_lib_ui_request_requesterror_constructor",
       "label": ".constructor()",
       "_callable": true,
@@ -2058,11 +2118,59 @@
       "_callable": true,
       "_origin": "ast",
       "community": 54,
-      "community_name": "progress/export/+server.ts",
+      "community_name": "vitest",
       "file_type": "code",
       "norm_label": "exportresponse()",
       "source_file": "app/scripts/role-ui-scenarios.mjs",
       "source_location": "L10"
+    },
+    {
+      "id": "app_src_lib_monthly_progress_monthlyprogress",
+      "label": "monthlyProgress()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "monthlyprogress()",
+      "source_file": "app/src/lib/monthly-progress.ts",
+      "source_location": "L5"
+    },
+    {
+      "id": "app_src_lib_operations_matchesreportperiod",
+      "label": "matchesReportPeriod()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "matchesreportperiod()",
+      "source_file": "app/src/lib/operations.ts",
+      "source_location": "L52"
+    },
+    {
+      "id": "app_src_lib_operations_parsestudentcsv",
+      "label": "parseStudentCsv()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "parsestudentcsv()",
+      "source_file": "app/src/lib/operations.ts",
+      "source_location": "L9"
+    },
+    {
+      "id": "app_src_lib_operations_summarizeattendance",
+      "label": "summarizeAttendance()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "summarizeattendance()",
+      "source_file": "app/src/lib/operations.ts",
+      "source_location": "L1"
     },
     {
       "id": "app_src_lib_operations_tocsv",
@@ -2070,11 +2178,83 @@
       "_callable": true,
       "_origin": "ast",
       "community": 54,
-      "community_name": "progress/export/+server.ts",
+      "community_name": "vitest",
       "file_type": "code",
       "norm_label": "tocsv()",
       "source_file": "app/src/lib/operations.ts",
       "source_location": "L45"
+    },
+    {
+      "id": "app_src_lib_server_access_canaccessclass",
+      "label": "canAccessClass()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "canaccessclass()",
+      "source_file": "app/src/lib/server/access.ts",
+      "source_location": "L9"
+    },
+    {
+      "id": "app_src_lib_server_access_canaccessstudent",
+      "label": "canAccessStudent()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "canaccessstudent()",
+      "source_file": "app/src/lib/server/access.ts",
+      "source_location": "L13"
+    },
+    {
+      "id": "app_src_lib_server_access_caneditclass",
+      "label": "canEditClass()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "caneditclass()",
+      "source_file": "app/src/lib/server/access.ts",
+      "source_location": "L17"
+    },
+    {
+      "id": "app_src_lib_server_access_test_user",
+      "label": "user()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "user()",
+      "source_file": "app/src/lib/server/access.test.ts",
+      "source_location": "L4"
+    },
+    {
+      "id": "app_src_lib_server_history_archive_test_forgedarchive",
+      "label": "forgedArchive()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "forgedarchive()",
+      "source_file": "app/src/lib/server/history-archive.test.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "app_src_lib_server_master_request_test_request",
+      "label": "request()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "request()",
+      "source_file": "app/src/lib/server/master-request.test.ts",
+      "source_location": "L5"
     },
     {
       "id": "app_src_lib_server_report_excel_reportworkbook",
@@ -2082,7 +2262,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 54,
-      "community_name": "progress/export/+server.ts",
+      "community_name": "vitest",
       "file_type": "code",
       "norm_label": "reportworkbook()",
       "source_file": "app/src/lib/server/report-excel.ts",
@@ -2094,7 +2274,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 54,
-      "community_name": "progress/export/+server.ts",
+      "community_name": "vitest",
       "file_type": "code",
       "norm_label": "studentprogressworkbook()",
       "source_file": "app/src/lib/server/report-excel.ts",
@@ -2106,7 +2286,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 54,
-      "community_name": "progress/export/+server.ts",
+      "community_name": "vitest",
       "file_type": "code",
       "norm_label": "get()",
       "source_file": "app/src/routes/api/progress/export/+server.ts",
@@ -2118,7 +2298,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 54,
-      "community_name": "progress/export/+server.ts",
+      "community_name": "vitest",
       "file_type": "code",
       "norm_label": "get()",
       "source_file": "app/src/routes/api/reports/excel/+server.ts",
@@ -2130,83 +2310,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 54,
-      "community_name": "progress/export/+server.ts",
+      "community_name": "vitest",
       "file_type": "code",
       "norm_label": "get()",
       "source_file": "app/src/routes/api/reports/export/+server.ts",
       "source_location": "L8"
-    },
-    {
-      "id": "app_src_hooks_server_handle",
-      "label": "handle()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "handle()",
-      "source_file": "app/src/hooks.server.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "app_src_lib_server_accounts_createaccount",
-      "label": "createAccount()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "createaccount()",
-      "source_file": "app/src/lib/server/accounts.ts",
-      "source_location": "L13"
-    },
-    {
-      "id": "app_src_lib_server_accounts_listaccesslinks",
-      "label": "listAccessLinks()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "listaccesslinks()",
-      "source_file": "app/src/lib/server/accounts.ts",
-      "source_location": "L53"
-    },
-    {
-      "id": "app_src_lib_server_accounts_listaccounts",
-      "label": "listAccounts()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "listaccounts()",
-      "source_file": "app/src/lib/server/accounts.ts",
-      "source_location": "L6"
-    },
-    {
-      "id": "app_src_lib_server_accounts_resetaccountpassword",
-      "label": "resetAccountPassword()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "resetaccountpassword()",
-      "source_file": "app/src/lib/server/accounts.ts",
-      "source_location": "L80"
-    },
-    {
-      "id": "app_src_lib_server_accounts_setaccountenabled",
-      "label": "setAccountEnabled()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "setaccountenabled()",
-      "source_file": "app/src/lib/server/accounts.ts",
-      "source_location": "L97"
     },
     {
       "id": "app_src_lib_server_bootstrap_integration_test_bootstrap",
@@ -2214,119 +2322,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "code",
       "norm_label": "bootstrap()",
       "source_file": "app/src/lib/server/bootstrap.integration.test.ts",
       "source_location": "L6"
-    },
-    {
-      "id": "app_src_lib_server_master_listclasses",
-      "label": "listClasses()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "listclasses()",
-      "source_file": "app/src/lib/server/master.ts",
-      "source_location": "L37"
-    },
-    {
-      "id": "app_src_lib_server_migrate_integration_test_migrate",
-      "label": "migrate()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "migrate()",
-      "source_file": "app/src/lib/server/migrate.integration.test.ts",
-      "source_location": "L6"
-    },
-    {
-      "id": "app_src_lib_server_password_changeownpassword",
-      "label": "changeOwnPassword()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "changeownpassword()",
-      "source_file": "app/src/lib/server/password.ts",
-      "source_location": "L6"
-    },
-    {
-      "id": "app_src_lib_server_password_integration_test_login",
-      "label": "login()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "login()",
-      "source_file": "app/src/lib/server/password.integration.test.ts",
-      "source_location": "L16"
-    },
-    {
-      "id": "app_src_lib_server_students_liststudents",
-      "label": "listStudents()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "liststudents()",
-      "source_file": "app/src/lib/server/students.ts",
-      "source_location": "L4"
-    },
-    {
-      "id": "app_src_routes_api_access_links_server_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/access-links/+server.ts",
-      "source_location": "L14"
-    },
-    {
-      "id": "app_src_routes_api_accounts_server_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/accounts/+server.ts",
-      "source_location": "L8"
-    },
-    {
-      "id": "app_src_routes_api_classes_server_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/classes/+server.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "app_src_routes_api_students_server_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/students/+server.ts",
-      "source_location": "L8"
     },
     {
       "id": "agents",
@@ -2967,6 +2967,28 @@
       "source_location": "L1"
     },
     {
+      "id": "app_src_lib_server_accounts",
+      "label": "accounts.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "accounts.ts",
+      "source_file": "app/src/lib/server/accounts.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_accounts_integration_test",
+      "label": "accounts.integration.test.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "accounts.integration.test.ts",
+      "source_file": "app/src/lib/server/accounts.integration.test.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "app_src_lib_server_audit",
       "label": "audit.ts",
       "_origin": "ast",
@@ -2978,14 +3000,14 @@
       "source_location": "L1"
     },
     {
-      "id": "app_src_lib_server_history_archive_test",
-      "label": "history-archive.test.ts",
+      "id": "app_src_lib_server_audit_integration_test",
+      "label": "audit.integration.test.ts",
       "_origin": "ast",
       "community": 13,
       "community_name": "MasterError",
       "file_type": "code",
-      "norm_label": "history-archive.test.ts",
-      "source_file": "app/src/lib/server/history-archive.test.ts",
+      "norm_label": "audit.integration.test.ts",
+      "source_file": "app/src/lib/server/audit.integration.test.ts",
       "source_location": "L1"
     },
     {
@@ -3066,6 +3088,50 @@
       "source_location": "L1"
     },
     {
+      "id": "app_src_lib_server_master_integration_test",
+      "label": "master.integration.test.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "master.integration.test.ts",
+      "source_file": "app/src/lib/server/master.integration.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_migrate_integration_test",
+      "label": "migrate.integration.test.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "migrate.integration.test.ts",
+      "source_file": "app/src/lib/server/migrate.integration.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_password",
+      "label": "password.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "password.ts",
+      "source_file": "app/src/lib/server/password.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_password_integration_test",
+      "label": "password.integration.test.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "password.integration.test.ts",
+      "source_file": "app/src/lib/server/password.integration.test.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "app_src_lib_server_periods",
       "label": "periods.ts",
       "_origin": "ast",
@@ -3099,6 +3165,28 @@
       "source_location": "L1"
     },
     {
+      "id": "app_src_lib_server_students",
+      "label": "students.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "students.ts",
+      "source_file": "app/src/lib/server/students.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_students_integration_test",
+      "label": "students.integration.test.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "students.integration.test.ts",
+      "source_file": "app/src/lib/server/students.integration.test.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "app_src_lib_server_teacher_history_import",
       "label": "teacher-history-import.ts",
       "_origin": "ast",
@@ -3119,6 +3207,17 @@
       "norm_label": "days",
       "source_file": "app/src/lib/server/teacher-history-import.ts",
       "source_location": "L8"
+    },
+    {
+      "id": "app_src_lib_server_teacher_history_import_integration_test",
+      "label": "teacher-history-import.integration.test.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "teacher-history-import.integration.test.ts",
+      "source_file": "app/src/lib/server/teacher-history-import.integration.test.ts",
+      "source_location": "L1"
     },
     {
       "id": "app_src_lib_server_teacher_history_import_monthnumbers",
@@ -3154,6 +3253,17 @@
       "source_location": "L7"
     },
     {
+      "id": "app_src_lib_server_teacher_records_integration_test",
+      "label": "teacher-records.integration.test.ts",
+      "_origin": "ast",
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "teacher-records.integration.test.ts",
+      "source_file": "app/src/lib/server/teacher-records.integration.test.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "app_src_lib_teacher_attendance",
       "label": "teacher-attendance.ts",
       "_origin": "ast",
@@ -3176,37 +3286,26 @@
       "source_location": "L1"
     },
     {
-      "id": "app_src_routes_api_lessons_id_server",
-      "label": "lessons/[id]/+server.ts",
+      "id": "app_src_routes_api_teacher_attendance_server",
+      "label": "teacher-attendance/+server.ts",
       "_origin": "ast",
       "community": 13,
       "community_name": "MasterError",
       "file_type": "code",
-      "norm_label": "lessons/[id]/+server.ts",
-      "source_file": "app/src/routes/api/lessons/[id]/+server.ts",
+      "norm_label": "teacher-attendance/+server.ts",
+      "source_file": "app/src/routes/api/teacher-attendance/+server.ts",
       "source_location": "L1"
     },
     {
-      "id": "app_src_lib_server_access",
-      "label": "access.ts",
+      "id": "ref_pg",
+      "label": "pg",
       "_origin": "ast",
-      "community": 14,
-      "community_name": "access.test.ts",
-      "file_type": "code",
-      "norm_label": "access.ts",
-      "source_file": "app/src/lib/server/access.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_access_test",
-      "label": "access.test.ts",
-      "_origin": "ast",
-      "community": 14,
-      "community_name": "access.test.ts",
-      "file_type": "code",
-      "norm_label": "access.test.ts",
-      "source_file": "app/src/lib/server/access.test.ts",
-      "source_location": "L1"
+      "community": 13,
+      "community_name": "MasterError",
+      "file_type": "concept",
+      "norm_label": "pg",
+      "source_file": "app/package.json",
+      "source_location": "L35"
     },
     {
       "id": "app_migrations_017_report_card_jilid",
@@ -3543,6 +3642,17 @@
       "source_location": "L1"
     },
     {
+      "id": "app_src_hooks_server",
+      "label": "hooks.server.ts",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "master.ts",
+      "file_type": "code",
+      "norm_label": "hooks.server.ts",
+      "source_file": "app/src/hooks.server.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "app_src_lib_server_db",
       "label": "db.ts",
       "_origin": "ast",
@@ -3585,28 +3695,6 @@
       "norm_label": "master-request.ts",
       "source_file": "app/src/lib/server/master-request.ts",
       "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_master_request_test",
-      "label": "master-request.test.ts",
-      "_origin": "ast",
-      "community": 19,
-      "community_name": "master.ts",
-      "file_type": "code",
-      "norm_label": "master-request.test.ts",
-      "source_file": "app/src/lib/server/master-request.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_master_request_test_url",
-      "label": "url",
-      "_origin": "ast",
-      "community": 19,
-      "community_name": "master.ts",
-      "file_type": "code",
-      "norm_label": "url",
-      "source_file": "app/src/lib/server/master-request.test.ts",
-      "source_location": "L4"
     },
     {
       "id": "app_src_routes_akses_page_server",
@@ -3727,6 +3815,17 @@
       "file_type": "code",
       "norm_label": "teachers/+server.ts",
       "source_file": "app/src/routes/api/history/teachers/+server.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_routes_api_lessons_id_server",
+      "label": "lessons/[id]/+server.ts",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "master.ts",
+      "file_type": "code",
+      "norm_label": "lessons/[id]/+server.ts",
+      "source_file": "app/src/routes/api/lessons/[id]/+server.ts",
       "source_location": "L1"
     },
     {
@@ -3892,17 +3991,6 @@
       "file_type": "code",
       "norm_label": "api/students/+server.ts",
       "source_file": "app/src/routes/api/students/+server.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_routes_api_teacher_attendance_server",
-      "label": "teacher-attendance/+server.ts",
-      "_origin": "ast",
-      "community": 19,
-      "community_name": "master.ts",
-      "file_type": "code",
-      "norm_label": "teacher-attendance/+server.ts",
-      "source_file": "app/src/routes/api/teacher-attendance/+server.ts",
       "source_location": "L1"
     },
     {
@@ -5752,6 +5840,204 @@
       "source_location": "L1"
     },
     {
+      "id": "app_package_dependencies",
+      "label": "dependencies",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "dependencies",
+      "source_file": "app/package.json",
+      "source_location": "L31"
+    },
+    {
+      "id": "app_package_dependencies_better_auth",
+      "label": "better-auth",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "better-auth",
+      "source_file": "app/package.json",
+      "source_location": "L33"
+    },
+    {
+      "id": "app_package_dependencies_exceljs",
+      "label": "exceljs",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "exceljs",
+      "source_file": "app/package.json",
+      "source_location": "L34"
+    },
+    {
+      "id": "app_package_dependencies_lucide_svelte",
+      "label": "@lucide/svelte",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "@lucide/svelte",
+      "source_file": "app/package.json",
+      "source_location": "L32"
+    },
+    {
+      "id": "app_package_dependencies_pg",
+      "label": "pg",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "pg",
+      "source_file": "app/package.json",
+      "source_location": "L35"
+    },
+    {
+      "id": "app_package_dependencies_postgres",
+      "label": "postgres",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "postgres",
+      "source_file": "app/package.json",
+      "source_location": "L36"
+    },
+    {
+      "id": "app_package_devdependencies",
+      "label": "devDependencies",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "devdependencies",
+      "source_file": "app/package.json",
+      "source_location": "L19"
+    },
+    {
+      "id": "app_package_devdependencies_svelte",
+      "label": "svelte",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "svelte",
+      "source_file": "app/package.json",
+      "source_location": "L25"
+    },
+    {
+      "id": "app_package_devdependencies_svelte_check",
+      "label": "svelte-check",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "svelte-check",
+      "source_file": "app/package.json",
+      "source_location": "L26"
+    },
+    {
+      "id": "app_package_devdependencies_sveltejs_adapter_node",
+      "label": "@sveltejs/adapter-node",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "@sveltejs/adapter-node",
+      "source_file": "app/package.json",
+      "source_location": "L20"
+    },
+    {
+      "id": "app_package_devdependencies_sveltejs_kit",
+      "label": "@sveltejs/kit",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "@sveltejs/kit",
+      "source_file": "app/package.json",
+      "source_location": "L21"
+    },
+    {
+      "id": "app_package_devdependencies_sveltejs_vite_plugin_svelte",
+      "label": "@sveltejs/vite-plugin-svelte",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "@sveltejs/vite-plugin-svelte",
+      "source_file": "app/package.json",
+      "source_location": "L22"
+    },
+    {
+      "id": "app_package_devdependencies_types_node",
+      "label": "@types/node",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "@types/node",
+      "source_file": "app/package.json",
+      "source_location": "L23"
+    },
+    {
+      "id": "app_package_devdependencies_types_pg",
+      "label": "@types/pg",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "@types/pg",
+      "source_file": "app/package.json",
+      "source_location": "L24"
+    },
+    {
+      "id": "app_package_devdependencies_typescript",
+      "label": "typescript",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "typescript",
+      "source_file": "app/package.json",
+      "source_location": "L27"
+    },
+    {
+      "id": "app_package_devdependencies_vite",
+      "label": "vite",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "vite",
+      "source_file": "app/package.json",
+      "source_location": "L28"
+    },
+    {
+      "id": "app_package_devdependencies_vitest",
+      "label": "vitest",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "vitest",
+      "source_file": "app/package.json",
+      "source_location": "L29"
+    },
+    {
+      "id": "app_package_exceljs_uuid",
+      "label": "uuid",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "uuid",
+      "source_file": "app/package.json",
+      "source_location": "L40"
+    },
+    {
       "id": "app_package_imports",
       "label": "imports",
       "_origin": "ast",
@@ -5785,6 +6071,28 @@
       "source_location": "L2"
     },
     {
+      "id": "app_package_overrides",
+      "label": "overrides",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "overrides",
+      "source_file": "app/package.json",
+      "source_location": "L38"
+    },
+    {
+      "id": "app_package_overrides_exceljs",
+      "label": "exceljs",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "exceljs",
+      "source_file": "app/package.json",
+      "source_location": "L39"
+    },
+    {
       "id": "app_package_private",
       "label": "private",
       "_origin": "ast",
@@ -5794,6 +6102,94 @@
       "norm_label": "private",
       "source_file": "app/package.json",
       "source_location": "L4"
+    },
+    {
+      "id": "app_package_scripts",
+      "label": "scripts",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "scripts",
+      "source_file": "app/package.json",
+      "source_location": "L10"
+    },
+    {
+      "id": "app_package_scripts_build",
+      "label": "build",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "build",
+      "source_file": "app/package.json",
+      "source_location": "L12"
+    },
+    {
+      "id": "app_package_scripts_check",
+      "label": "check",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "check",
+      "source_file": "app/package.json",
+      "source_location": "L15"
+    },
+    {
+      "id": "app_package_scripts_check_watch",
+      "label": "check:watch",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "check:watch",
+      "source_file": "app/package.json",
+      "source_location": "L16"
+    },
+    {
+      "id": "app_package_scripts_dev",
+      "label": "dev",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "dev",
+      "source_file": "app/package.json",
+      "source_location": "L11"
+    },
+    {
+      "id": "app_package_scripts_prepare",
+      "label": "prepare",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "prepare",
+      "source_file": "app/package.json",
+      "source_location": "L14"
+    },
+    {
+      "id": "app_package_scripts_preview",
+      "label": "preview",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "preview",
+      "source_file": "app/package.json",
+      "source_location": "L13"
+    },
+    {
+      "id": "app_package_scripts_test",
+      "label": "test",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "package.json",
+      "file_type": "code",
+      "norm_label": "test",
+      "source_file": "app/package.json",
+      "source_location": "L17"
     },
     {
       "id": "app_package_type",
@@ -6850,94 +7246,6 @@
       "source_location": "L1"
     },
     {
-      "id": "app_src_lib_attendance_test",
-      "label": "attendance.test.ts",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "lib/operations.ts",
-      "file_type": "code",
-      "norm_label": "attendance.test.ts",
-      "source_file": "app/src/lib/attendance.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_attendance_test_students",
-      "label": "students",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "lib/operations.ts",
-      "file_type": "code",
-      "norm_label": "students",
-      "source_file": "app/src/lib/attendance.test.ts",
-      "source_location": "L4"
-    },
-    {
-      "id": "app_src_lib_csv_test",
-      "label": "csv.test.ts",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "lib/operations.ts",
-      "file_type": "code",
-      "norm_label": "csv.test.ts",
-      "source_file": "app/src/lib/csv.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_monthly_progress",
-      "label": "lib/monthly-progress.ts",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "lib/operations.ts",
-      "file_type": "code",
-      "norm_label": "lib/monthly-progress.ts",
-      "source_file": "app/src/lib/monthly-progress.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_monthly_progress_months",
-      "label": "months",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "lib/operations.ts",
-      "file_type": "code",
-      "norm_label": "months",
-      "source_file": "app/src/lib/monthly-progress.ts",
-      "source_location": "L3"
-    },
-    {
-      "id": "app_src_lib_monthly_progress_test",
-      "label": "monthly-progress.test.ts",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "lib/operations.ts",
-      "file_type": "code",
-      "norm_label": "monthly-progress.test.ts",
-      "source_file": "app/src/lib/monthly-progress.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_operations",
-      "label": "lib/operations.ts",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "lib/operations.ts",
-      "file_type": "code",
-      "norm_label": "lib/operations.ts",
-      "source_file": "app/src/lib/operations.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_period_test",
-      "label": "period.test.ts",
-      "_origin": "ast",
-      "community": 47,
-      "community_name": "lib/operations.ts",
-      "file_type": "code",
-      "norm_label": "period.test.ts",
-      "source_file": "app/src/lib/period.test.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "docs_validasi_navigasi_favicon",
       "label": "VALIDASI-NAVIGASI-FAVICON.md",
       "_origin": "ast",
@@ -7426,11 +7734,154 @@
       "source_location": "L22"
     },
     {
+      "id": "app_src_lib_attendance_test",
+      "label": "attendance.test.ts",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "attendance.test.ts",
+      "source_file": "app/src/lib/attendance.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_attendance_test_students",
+      "label": "students",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "students",
+      "source_file": "app/src/lib/attendance.test.ts",
+      "source_location": "L4"
+    },
+    {
+      "id": "app_src_lib_csv_test",
+      "label": "csv.test.ts",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "csv.test.ts",
+      "source_file": "app/src/lib/csv.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_monthly_progress",
+      "label": "lib/monthly-progress.ts",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "lib/monthly-progress.ts",
+      "source_file": "app/src/lib/monthly-progress.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_monthly_progress_months",
+      "label": "months",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "months",
+      "source_file": "app/src/lib/monthly-progress.ts",
+      "source_location": "L3"
+    },
+    {
+      "id": "app_src_lib_monthly_progress_test",
+      "label": "monthly-progress.test.ts",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "monthly-progress.test.ts",
+      "source_file": "app/src/lib/monthly-progress.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_operations",
+      "label": "lib/operations.ts",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "lib/operations.ts",
+      "source_file": "app/src/lib/operations.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_period_test",
+      "label": "period.test.ts",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "period.test.ts",
+      "source_file": "app/src/lib/period.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_access",
+      "label": "access.ts",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "access.ts",
+      "source_file": "app/src/lib/server/access.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_access_test",
+      "label": "access.test.ts",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "access.test.ts",
+      "source_file": "app/src/lib/server/access.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_history_archive_test",
+      "label": "history-archive.test.ts",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "history-archive.test.ts",
+      "source_file": "app/src/lib/server/history-archive.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_master_request_test",
+      "label": "master-request.test.ts",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "master-request.test.ts",
+      "source_file": "app/src/lib/server/master-request.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_master_request_test_url",
+      "label": "url",
+      "_origin": "ast",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "code",
+      "norm_label": "url",
+      "source_file": "app/src/lib/server/master-request.test.ts",
+      "source_location": "L4"
+    },
+    {
       "id": "app_src_lib_server_report_excel",
       "label": "report-excel.ts",
       "_origin": "ast",
       "community": 54,
-      "community_name": "progress/export/+server.ts",
+      "community_name": "vitest",
       "file_type": "code",
       "norm_label": "report-excel.ts",
       "source_file": "app/src/lib/server/report-excel.ts",
@@ -7441,7 +7892,7 @@
       "label": "report-excel.test.ts",
       "_origin": "ast",
       "community": 54,
-      "community_name": "progress/export/+server.ts",
+      "community_name": "vitest",
       "file_type": "code",
       "norm_label": "report-excel.test.ts",
       "source_file": "app/src/lib/server/report-excel.test.ts",
@@ -7452,7 +7903,7 @@
       "label": "progress/export/+server.ts",
       "_origin": "ast",
       "community": 54,
-      "community_name": "progress/export/+server.ts",
+      "community_name": "vitest",
       "file_type": "code",
       "norm_label": "progress/export/+server.ts",
       "source_file": "app/src/routes/api/progress/export/+server.ts",
@@ -7463,7 +7914,7 @@
       "label": "excel/+server.ts",
       "_origin": "ast",
       "community": 54,
-      "community_name": "progress/export/+server.ts",
+      "community_name": "vitest",
       "file_type": "code",
       "norm_label": "excel/+server.ts",
       "source_file": "app/src/routes/api/reports/excel/+server.ts",
@@ -7474,286 +7925,22 @@
       "label": "exceljs",
       "_origin": "ast",
       "community": 54,
-      "community_name": "progress/export/+server.ts",
+      "community_name": "vitest",
       "file_type": "concept",
       "norm_label": "exceljs",
       "source_file": "app/package.json",
       "source_location": "L34"
     },
     {
-      "id": "app_package_devdependencies",
-      "label": "devDependencies",
-      "_origin": "ast",
-      "community": 55,
-      "community_name": "devDependencies",
-      "file_type": "code",
-      "norm_label": "devdependencies",
-      "source_file": "app/package.json",
-      "source_location": "L19"
-    },
-    {
-      "id": "app_package_devdependencies_svelte",
-      "label": "svelte",
-      "_origin": "ast",
-      "community": 55,
-      "community_name": "devDependencies",
-      "file_type": "code",
-      "norm_label": "svelte",
-      "source_file": "app/package.json",
-      "source_location": "L25"
-    },
-    {
-      "id": "app_package_devdependencies_svelte_check",
-      "label": "svelte-check",
-      "_origin": "ast",
-      "community": 55,
-      "community_name": "devDependencies",
-      "file_type": "code",
-      "norm_label": "svelte-check",
-      "source_file": "app/package.json",
-      "source_location": "L26"
-    },
-    {
-      "id": "app_package_devdependencies_sveltejs_adapter_node",
-      "label": "@sveltejs/adapter-node",
-      "_origin": "ast",
-      "community": 55,
-      "community_name": "devDependencies",
-      "file_type": "code",
-      "norm_label": "@sveltejs/adapter-node",
-      "source_file": "app/package.json",
-      "source_location": "L20"
-    },
-    {
-      "id": "app_package_devdependencies_sveltejs_kit",
-      "label": "@sveltejs/kit",
-      "_origin": "ast",
-      "community": 55,
-      "community_name": "devDependencies",
-      "file_type": "code",
-      "norm_label": "@sveltejs/kit",
-      "source_file": "app/package.json",
-      "source_location": "L21"
-    },
-    {
-      "id": "app_package_devdependencies_sveltejs_vite_plugin_svelte",
-      "label": "@sveltejs/vite-plugin-svelte",
-      "_origin": "ast",
-      "community": 55,
-      "community_name": "devDependencies",
-      "file_type": "code",
-      "norm_label": "@sveltejs/vite-plugin-svelte",
-      "source_file": "app/package.json",
-      "source_location": "L22"
-    },
-    {
-      "id": "app_package_devdependencies_types_node",
-      "label": "@types/node",
-      "_origin": "ast",
-      "community": 55,
-      "community_name": "devDependencies",
-      "file_type": "code",
-      "norm_label": "@types/node",
-      "source_file": "app/package.json",
-      "source_location": "L23"
-    },
-    {
-      "id": "app_package_devdependencies_types_pg",
-      "label": "@types/pg",
-      "_origin": "ast",
-      "community": 55,
-      "community_name": "devDependencies",
-      "file_type": "code",
-      "norm_label": "@types/pg",
-      "source_file": "app/package.json",
-      "source_location": "L24"
-    },
-    {
-      "id": "app_package_devdependencies_typescript",
-      "label": "typescript",
-      "_origin": "ast",
-      "community": 55,
-      "community_name": "devDependencies",
-      "file_type": "code",
-      "norm_label": "typescript",
-      "source_file": "app/package.json",
-      "source_location": "L27"
-    },
-    {
-      "id": "app_package_devdependencies_vite",
-      "label": "vite",
-      "_origin": "ast",
-      "community": 55,
-      "community_name": "devDependencies",
-      "file_type": "code",
-      "norm_label": "vite",
-      "source_file": "app/package.json",
-      "source_location": "L28"
-    },
-    {
-      "id": "app_package_devdependencies_vitest",
+      "id": "ref_vitest",
       "label": "vitest",
       "_origin": "ast",
-      "community": 55,
-      "community_name": "devDependencies",
-      "file_type": "code",
+      "community": 54,
+      "community_name": "vitest",
+      "file_type": "concept",
       "norm_label": "vitest",
       "source_file": "app/package.json",
       "source_location": "L29"
-    },
-    {
-      "id": "app_package_scripts",
-      "label": "scripts",
-      "_origin": "ast",
-      "community": 56,
-      "community_name": "scripts",
-      "file_type": "code",
-      "norm_label": "scripts",
-      "source_file": "app/package.json",
-      "source_location": "L10"
-    },
-    {
-      "id": "app_package_scripts_build",
-      "label": "build",
-      "_origin": "ast",
-      "community": 56,
-      "community_name": "scripts",
-      "file_type": "code",
-      "norm_label": "build",
-      "source_file": "app/package.json",
-      "source_location": "L12"
-    },
-    {
-      "id": "app_package_scripts_check",
-      "label": "check",
-      "_origin": "ast",
-      "community": 56,
-      "community_name": "scripts",
-      "file_type": "code",
-      "norm_label": "check",
-      "source_file": "app/package.json",
-      "source_location": "L15"
-    },
-    {
-      "id": "app_package_scripts_check_watch",
-      "label": "check:watch",
-      "_origin": "ast",
-      "community": 56,
-      "community_name": "scripts",
-      "file_type": "code",
-      "norm_label": "check:watch",
-      "source_file": "app/package.json",
-      "source_location": "L16"
-    },
-    {
-      "id": "app_package_scripts_dev",
-      "label": "dev",
-      "_origin": "ast",
-      "community": 56,
-      "community_name": "scripts",
-      "file_type": "code",
-      "norm_label": "dev",
-      "source_file": "app/package.json",
-      "source_location": "L11"
-    },
-    {
-      "id": "app_package_scripts_prepare",
-      "label": "prepare",
-      "_origin": "ast",
-      "community": 56,
-      "community_name": "scripts",
-      "file_type": "code",
-      "norm_label": "prepare",
-      "source_file": "app/package.json",
-      "source_location": "L14"
-    },
-    {
-      "id": "app_package_scripts_preview",
-      "label": "preview",
-      "_origin": "ast",
-      "community": 56,
-      "community_name": "scripts",
-      "file_type": "code",
-      "norm_label": "preview",
-      "source_file": "app/package.json",
-      "source_location": "L13"
-    },
-    {
-      "id": "app_package_scripts_test",
-      "label": "test",
-      "_origin": "ast",
-      "community": 56,
-      "community_name": "scripts",
-      "file_type": "code",
-      "norm_label": "test",
-      "source_file": "app/package.json",
-      "source_location": "L17"
-    },
-    {
-      "id": "app_package_dependencies",
-      "label": "dependencies",
-      "_origin": "ast",
-      "community": 57,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "dependencies",
-      "source_file": "app/package.json",
-      "source_location": "L31"
-    },
-    {
-      "id": "app_package_dependencies_better_auth",
-      "label": "better-auth",
-      "_origin": "ast",
-      "community": 57,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "better-auth",
-      "source_file": "app/package.json",
-      "source_location": "L33"
-    },
-    {
-      "id": "app_package_dependencies_exceljs",
-      "label": "exceljs",
-      "_origin": "ast",
-      "community": 57,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "exceljs",
-      "source_file": "app/package.json",
-      "source_location": "L34"
-    },
-    {
-      "id": "app_package_dependencies_lucide_svelte",
-      "label": "@lucide/svelte",
-      "_origin": "ast",
-      "community": 57,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "@lucide/svelte",
-      "source_file": "app/package.json",
-      "source_location": "L32"
-    },
-    {
-      "id": "app_package_dependencies_pg",
-      "label": "pg",
-      "_origin": "ast",
-      "community": 57,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "pg",
-      "source_file": "app/package.json",
-      "source_location": "L35"
-    },
-    {
-      "id": "app_package_dependencies_postgres",
-      "label": "postgres",
-      "_origin": "ast",
-      "community": 57,
-      "community_name": "dependencies",
-      "file_type": "code",
-      "norm_label": "postgres",
-      "source_file": "app/package.json",
-      "source_location": "L36"
     },
     {
       "id": "docs_validasi_design_elevation",
@@ -7804,6 +7991,18 @@
       "source_location": "L9"
     },
     {
+      "id": "docs_validasi_design_elevation_tindak_lanjut_audit_toolbar_dan_matriks",
+      "label": "Tindak lanjut audit: toolbar dan matriks",
+      "_origin": "ast",
+      "community": 58,
+      "community_name": "Validasi elevasi desain \u2014 3 Desember 2026",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "tindak lanjut audit: toolbar dan matriks",
+      "source_file": "docs/VALIDASI-DESIGN-ELEVATION.md",
+      "source_location": "L29"
+    },
+    {
       "id": "docs_validasi_design_elevation_validasi_elevasi_desain_3_desember_2026",
       "label": "Validasi elevasi desain \u2014 3 Desember 2026",
       "_origin": "ast",
@@ -7816,44 +8015,11 @@
       "source_location": "L1"
     },
     {
-      "id": "app_package_exceljs_uuid",
-      "label": "uuid",
-      "_origin": "ast",
-      "community": 59,
-      "community_name": "overrides",
-      "file_type": "code",
-      "norm_label": "uuid",
-      "source_file": "app/package.json",
-      "source_location": "L40"
-    },
-    {
-      "id": "app_package_overrides",
-      "label": "overrides",
-      "_origin": "ast",
-      "community": 59,
-      "community_name": "overrides",
-      "file_type": "code",
-      "norm_label": "overrides",
-      "source_file": "app/package.json",
-      "source_location": "L38"
-    },
-    {
-      "id": "app_package_overrides_exceljs",
-      "label": "exceljs",
-      "_origin": "ast",
-      "community": 59,
-      "community_name": "overrides",
-      "file_type": "code",
-      "norm_label": "exceljs",
-      "source_file": "app/package.json",
-      "source_location": "L39"
-    },
-    {
       "id": "app_scripts_bootstrap_admin",
       "label": "bootstrap-admin.mjs",
       "_origin": "ast",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "code",
       "norm_label": "bootstrap-admin.mjs",
       "source_file": "app/scripts/bootstrap-admin.mjs",
@@ -7864,7 +8030,7 @@
       "label": "email",
       "_origin": "ast",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "code",
       "norm_label": "email",
       "source_file": "app/scripts/bootstrap-admin.mjs",
@@ -7875,7 +8041,7 @@
       "label": "entered",
       "_origin": "ast",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "code",
       "norm_label": "entered",
       "source_file": "app/scripts/bootstrap-admin.mjs",
@@ -7886,7 +8052,7 @@
       "label": "lines",
       "_origin": "ast",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "code",
       "norm_label": "lines",
       "source_file": "app/scripts/bootstrap-admin.mjs",
@@ -7897,7 +8063,7 @@
       "label": "muted",
       "_origin": "ast",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "code",
       "norm_label": "muted",
       "source_file": "app/scripts/bootstrap-admin.mjs",
@@ -7908,7 +8074,7 @@
       "label": "name",
       "_origin": "ast",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "code",
       "norm_label": "name",
       "source_file": "app/scripts/bootstrap-admin.mjs",
@@ -7919,7 +8085,7 @@
       "label": "[nameArg, emailArg]",
       "_origin": "ast",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "code",
       "norm_label": "[namearg, emailarg]",
       "source_file": "app/scripts/bootstrap-admin.mjs",
@@ -7930,7 +8096,7 @@
       "label": "pool",
       "_origin": "ast",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "code",
       "norm_label": "pool",
       "source_file": "app/scripts/bootstrap-admin.mjs",
@@ -7941,7 +8107,7 @@
       "label": "app.d.ts",
       "_origin": "ast",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "code",
       "norm_label": "app.d.ts",
       "source_file": "app/src/app.d.ts",
@@ -7952,62 +8118,18 @@
       "label": "App",
       "_origin": "ast",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "code",
       "norm_label": "app",
       "source_file": "app/src/app.d.ts",
       "source_location": "L4"
     },
     {
-      "id": "app_src_hooks_server",
-      "label": "hooks.server.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "hooks.server.ts",
-      "source_file": "app/src/hooks.server.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_accounts",
-      "label": "accounts.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "accounts.ts",
-      "source_file": "app/src/lib/server/accounts.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_accounts_integration_test",
-      "label": "accounts.integration.test.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "accounts.integration.test.ts",
-      "source_file": "app/src/lib/server/accounts.integration.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_audit_integration_test",
-      "label": "audit.integration.test.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "audit.integration.test.ts",
-      "source_file": "app/src/lib/server/audit.integration.test.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "app_src_lib_server_auth",
       "label": "auth.ts",
       "_origin": "ast",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "code",
       "norm_label": "auth.ts",
       "source_file": "app/src/lib/server/auth.ts",
@@ -8018,7 +8140,7 @@
       "label": "auth",
       "_origin": "ast",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "code",
       "norm_label": "auth",
       "source_file": "app/src/lib/server/auth.ts",
@@ -8029,7 +8151,7 @@
       "label": "auth.integration.test.ts",
       "_origin": "ast",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "code",
       "norm_label": "auth.integration.test.ts",
       "source_file": "app/src/lib/server/auth.integration.test.ts",
@@ -8040,98 +8162,10 @@
       "label": "bootstrap.integration.test.ts",
       "_origin": "ast",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "code",
       "norm_label": "bootstrap.integration.test.ts",
       "source_file": "app/src/lib/server/bootstrap.integration.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_master_integration_test",
-      "label": "master.integration.test.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "master.integration.test.ts",
-      "source_file": "app/src/lib/server/master.integration.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_migrate_integration_test",
-      "label": "migrate.integration.test.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "migrate.integration.test.ts",
-      "source_file": "app/src/lib/server/migrate.integration.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_password",
-      "label": "password.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "password.ts",
-      "source_file": "app/src/lib/server/password.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_password_integration_test",
-      "label": "password.integration.test.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "password.integration.test.ts",
-      "source_file": "app/src/lib/server/password.integration.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_students",
-      "label": "students.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "students.ts",
-      "source_file": "app/src/lib/server/students.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_students_integration_test",
-      "label": "students.integration.test.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "students.integration.test.ts",
-      "source_file": "app/src/lib/server/students.integration.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_teacher_history_import_integration_test",
-      "label": "teacher-history-import.integration.test.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "teacher-history-import.integration.test.ts",
-      "source_file": "app/src/lib/server/teacher-history-import.integration.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_teacher_records_integration_test",
-      "label": "teacher-records.integration.test.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "code",
-      "norm_label": "teacher-records.integration.test.ts",
-      "source_file": "app/src/lib/server/teacher-records.integration.test.ts",
       "source_location": "L1"
     },
     {
@@ -8139,33 +8173,11 @@
       "label": "better-auth",
       "_origin": "ast",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "concept",
       "norm_label": "better-auth",
       "source_file": "app/package.json",
       "source_location": "L33"
-    },
-    {
-      "id": "ref_pg",
-      "label": "pg",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "concept",
-      "norm_label": "pg",
-      "source_file": "app/package.json",
-      "source_location": "L35"
-    },
-    {
-      "id": "ref_vitest",
-      "label": "vitest",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "pg",
-      "file_type": "concept",
-      "norm_label": "vitest",
-      "source_file": "app/package.json",
-      "source_location": "L29"
     },
     {
       "id": "app_tsconfig",
@@ -8350,6 +8362,18 @@
       "source_location": "L1"
     },
     {
+      "id": "ref_node_crypto",
+      "label": "ref_node_crypto",
+      "_origin": "semantic",
+      "community": 13,
+      "community_name": "MasterError",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "ref_node_crypto",
+      "source_file": "",
+      "type": "external"
+    },
+    {
       "id": "ref_node_util",
       "label": "ref_node_util",
       "_origin": "semantic",
@@ -8362,14 +8386,14 @@
       "type": "external"
     },
     {
-      "id": "ref_node_zlib",
-      "label": "ref_node_zlib",
+      "id": "ref_app",
+      "label": "ref_app",
       "_origin": "semantic",
-      "community": 13,
-      "community_name": "MasterError",
+      "community": 19,
+      "community_name": "master.ts",
       "external": true,
       "file_type": "concept",
-      "norm_label": "ref_node_zlib",
+      "norm_label": "ref_app",
       "source_file": "",
       "type": "external"
     },
@@ -8506,26 +8530,14 @@
       "type": "external"
     },
     {
-      "id": "ref_app",
-      "label": "ref_app",
+      "id": "ref_node_zlib",
+      "label": "ref_node_zlib",
       "_origin": "semantic",
-      "community": 6,
-      "community_name": "pg",
+      "community": 54,
+      "community_name": "vitest",
       "external": true,
       "file_type": "concept",
-      "norm_label": "ref_app",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "ref_node_crypto",
-      "label": "ref_node_crypto",
-      "_origin": "semantic",
-      "community": 6,
-      "community_name": "pg",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "ref_node_crypto",
+      "norm_label": "ref_node_zlib",
       "source_file": "",
       "type": "external"
     },
@@ -8534,7 +8546,7 @@
       "label": "ref_node_readline",
       "_origin": "semantic",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "external": true,
       "file_type": "concept",
       "norm_label": "ref_node_readline",
@@ -8546,7 +8558,7 @@
       "label": "ref_node_stream",
       "_origin": "semantic",
       "community": 6,
-      "community_name": "pg",
+      "community_name": "bootstrap-admin.mjs",
       "external": true,
       "file_type": "concept",
       "norm_label": "ref_node_stream",
@@ -8588,7 +8600,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/scripts/check-dashboard-ui.mjs",
-      "source_location": "L357",
+      "source_location": "L365",
       "weight": 1.0
     },
     {
@@ -22117,7 +22129,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/scripts/check-dashboard-ui.mjs",
-      "source_location": "L354",
+      "source_location": "L362",
       "weight": 1.0
     },
     {
@@ -25807,6 +25819,17 @@
     },
     {
       "source": "docs_validasi_design_elevation_validasi_elevasi_desain_3_desember_2026",
+      "target": "docs_validasi_design_elevation_tindak_lanjut_audit_toolbar_dan_matriks",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/VALIDASI-DESIGN-ELEVATION.md",
+      "source_location": "L29",
+      "weight": 1.0
+    },
+    {
+      "source": "docs_validasi_design_elevation_validasi_elevasi_desain_3_desember_2026",
       "target": "docs_validasi_design_elevation_cakupan",
       "relation": "contains",
       "_origin": "ast",
@@ -27818,7 +27841,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "app/scripts/check-dashboard-ui.mjs",
-      "source_location": "L331",
+      "source_location": "L339",
       "weight": 1.0
     },
     {
@@ -27830,7 +27853,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "app/scripts/check-dashboard-ui.mjs",
-      "source_location": "L400",
+      "source_location": "L408",
       "weight": 1.0
     },
     {
@@ -28039,5 +28062,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "1e6a140788fa56631b2ff94fec7b5eaaf45ca7b3"
+  "built_at_commit": "f0fd013b34dcfcfbf263bb883ef7db474fb385c6"
 }
