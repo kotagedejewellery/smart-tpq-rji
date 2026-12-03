@@ -143,6 +143,8 @@ try {
     await until(()=>evaluate('!!document.querySelector(".login-submit") && !document.querySelector(".login-submit").disabled'),'login ready');
     await evaluate(`document.querySelector('#email').value='test@example.test';document.querySelector('#email').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('#password').value='synthetic-password';document.querySelector('#password').dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('form').requestSubmit()`);
     await until(()=>evaluate('!!document.querySelector(".access-shell") && !document.querySelector(".dashboard-loading")'),'dashboard ready');
+    await evaluate('document.querySelector(".rji-brand-mark").decode()');
+    assert.equal(await evaluate('document.querySelector(".rji-brand-mark").naturalWidth'),98,'Official sidebar mark loads for each role');
   }
   const submit = () => evaluate('document.querySelector(".dashboard-filters").requestSubmit()');
   const waitResults = () => until(()=>evaluate('!!document.querySelector(".dashboard-result") && document.querySelector(".dashboard-result").getAttribute("aria-busy")==="false"'),'results ready');
@@ -335,6 +337,15 @@ try {
   await evaluate(`{const e=document.querySelector('#pembelajaran option[value="lesson-1"]').closest('select');e.value='lesson-1';e.dispatchEvent(new Event('change',{bubbles:true}));}`);
   await until(()=>evaluate('!!document.querySelector("#pembelajaran .lesson-fields input")'),'lesson inputs');
   await evaluate(`{const e=document.querySelector('#pembelajaran .lesson-fields input');e.value='Jilid edit';e.dispatchEvent(new Event('input',{bubbles:true}));}`);
+  // Delay the router's rollback to expose premature hash-driven view changes.
+  await evaluate(`window.__historyGo=history.go;history.go=function(delta){if(delta===1){window.__releaseRollback=()=>window.__historyGo.call(history,delta);}else window.__historyGo.call(history,delta);};history.back();`);
+  await until(()=>evaluate('typeof window.__releaseRollback==="function"'),'cancelled Back rollback scheduled');
+  await evaluate('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
+  assert.equal(await evaluate('document.querySelector(".access-heading h1").textContent'),'Pembelajaran','Unconfirmed Back must not render its destination');
+  const rollbackDialogs=dialogs;
+  await evaluate('history.go=window.__historyGo;window.__releaseRollback()');
+  await until(()=>dialogs===rollbackDialogs+1,'confirmation after delayed rollback');
+  await until(()=>evaluate('location.hash==="#pembelajaran" && !document.querySelector("dialog[open]")'),'cancelled delayed Back');
   async function checkCancelledNavigation(action) {
     const beforeDialogs=dialogs;
     await evaluate(action);

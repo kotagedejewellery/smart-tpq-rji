@@ -1,7 +1,7 @@
 <script lang="ts">
   import { afterNavigate, goto } from '$app/navigation';
   import { onMount } from 'svelte';
-  import BookOpen from '@lucide/svelte/icons/book-open';
+  import rjiLogo from '#lib/assets/rji-logo.webp';
   import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
   import Eye from '@lucide/svelte/icons/eye';
@@ -70,8 +70,8 @@
   <div class="login-layout">
     <section class="login-intro" aria-label="Tentang RJI Smart TPQ">
       <div class="login-identity">
-        <BookOpen size={32} strokeWidth={1.5} aria-hidden="true" />
-        <div><strong>RJI Smart TPQ</strong><span>Riyadhul Jannah Indonesia</span></div>
+        <img src={rjiLogo} width="248" height="98" alt="Yayasan Riyadhul Jannah Indonesia" />
+        <strong>RJI Smart TPQ</strong>
       </div>
       <div class="login-story">
         <h2>Mendampingi setiap<br class="desktop-break" /> langkah belajar.</h2>
@@ -141,10 +141,9 @@
   .login-page ::selection { background: #d9eaca; color: #17392c; }
   .login-layout { display: grid; grid-template-columns: 45% 55%; width: 100%; min-height: 100svh; background: var(--paper); }
   .login-intro { background: var(--deep); color: #fff; padding: clamp(32px, 4vw, 80px); display: flex; flex-direction: column; gap: 64px; min-width: 0; }
-  .login-identity { display: flex; align-items: center; gap: 14px; }
-  .login-identity :global(svg) { color: #e7d499; flex-shrink: 0; }
+  .login-identity { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+  .login-identity img { display: block; width: 232px; max-width: 100%; height: auto; padding: 8px; background: #fff; border-radius: 8px; }
   .login-identity strong { display: block; font-size: 19px; font-weight: 650; }
-  .login-identity span { display: block; margin-top: 5px; font-size: 13px; color: #c5d9ce; }
   .login-story { margin: auto 0; }
   .login-story h2 { color: #fff; font-size: clamp(32px, 3.2vw, 52px); font-weight: 550; line-height: 1.2; letter-spacing: -.025em; text-wrap: balance; }
   .login-story p { margin-top: 24px; max-width: 32ch; font-size: 16px; line-height: 1.75; color: #c5d9ce; }

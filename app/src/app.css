@@ -207,6 +207,7 @@ th,.summary span,.summary small,.metric-line span,.legend,.overview-note,.activi
 .workspace-page .mutation-fields{border:0;margin:0;padding:0;min-width:0}
 
 /* One shared baseline for the workspace header and sidebar brand. */
+.rji-brand-mark{display:block;flex-shrink:0;width:42px;height:42px}
 .access-shell{--access-header-height:82px}
 .access-shell .topbar{height:var(--access-header-height);position:sticky;top:0;z-index:10;flex-shrink:0}
 .access-shell .sidebar{padding-top:0;overflow:hidden}

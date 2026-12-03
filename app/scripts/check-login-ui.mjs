@@ -117,7 +117,10 @@ try {
   };
   await viewport(1366, 900);
   await load();
-  for (const selector of ['.login-story h2','.login-story p','.login-identity strong','.login-identity span','.login-intro-footer span','.login-intro-footer p','#login-title','.login-description','.login-field label','.login-support h2','.login-support p','.login-support a','.login-submit','.login-reveal','.login-footer','#email','#password']) await checkContrast('normal', selector);
+  await evaluate('document.querySelector(".login-identity img").decode()');
+  assert.equal(await evaluate('document.querySelector(".login-identity img").naturalWidth'),248,'Official logo loads');
+  await evaluate('(async()=>{const image=new Image();image.src=document.querySelector("link[rel=icon]").href;await image.decode();if(image.naturalWidth!==98||image.naturalHeight!==98)throw Error("Favicon must be square");})()');
+  for (const selector of ['.login-story h2','.login-story p','.login-identity strong','.login-intro-footer span','.login-intro-footer p','#login-title','.login-description','.login-field label','.login-support h2','.login-support p','.login-support a','.login-submit','.login-reveal','.login-footer','#email','#password']) await checkContrast('normal', selector);
   for (const selector of ['#email','#password']) {
     await checkContrast('normal', selector, 'borderTopColor', 3);
     await checkContrast('placeholder', selector, 'color', 4.5, '::placeholder');
@@ -277,6 +280,9 @@ try {
   await screenshot('success-destination.png');
   assert.deepEqual(failures, []);
   await writeFile(join(output, 'contrast.json'), JSON.stringify(measurements, null, 2));
+  await evaluate(`(() => {const src=document.querySelector('link[rel=icon]').href;document.body.replaceChildren();document.body.style.cssText='margin:0;background:white';for(const background of ['#fff','#17392c']){const row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:24px;padding:20px;background:'+background;for(const size of [16,32,48,98]){const image=new Image(size,size);image.src=src;row.append(image);}document.body.append(row);}})()`);
+  await evaluate('Promise.all([...document.images].map(image=>image.decode()))');
+  await viewport(390,300); await screenshot('favicon-sizes.png');
   console.log('PASS: responsive layouts, zoom, short-viewport reachability, validation, keyboard, password visibility, Caps Lock, pending/duplicate, 401/429/503/network, autofill attributes, help link, reduced motion, session rejection recovery and successful retry to rendered destination.');
   console.log(`Screenshots: ${output}. Auth responses were intercepted; no account or database was used.`);
   await send('Browser.close');

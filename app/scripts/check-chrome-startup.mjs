@@ -36,3 +36,11 @@ test('waits for the DevTools port from a running process', async () => {
     assert.equal(await waitForChrome(child, profile, 3000), '9222');
   });
 });
+
+test('waits when Windows temporarily locks the DevTools port file', {skip:process.platform!=='win32'}, async () => {
+  await withProcess('powershell.exe', profile => ['-NoProfile','-Command', `$file=[IO.File]::Open('${join(profile,'DevToolsActivePort').replaceAll("'","''")}',[IO.FileMode]::Create,[IO.FileAccess]::Write,[IO.FileShare]::None);$bytes=[Text.Encoding]::UTF8.GetBytes("9222");$file.Write($bytes,0,$bytes.Length);[Console]::Error.WriteLine('locked');Start-Sleep -Milliseconds 600;$file.Dispose();Start-Sleep -Seconds 60`], async (child, profile) => {
+    await new Promise(resolve=>child.stderr.once('data',resolve));
+    try { assert.equal(await waitForChrome(child, profile, 3000),'9222'); }
+    finally { await new Promise(resolve=>setTimeout(resolve,700)); }
+  });
+});

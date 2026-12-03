@@ -11,7 +11,7 @@
   import LayoutDashboard from '@lucide/svelte/icons/layout-dashboard';
   import Users from '@lucide/svelte/icons/users';
   import School from '@lucide/svelte/icons/school';
-  import BookOpen from '@lucide/svelte/icons/book-open';
+  import rjiMark from '#lib/assets/rji-mark.svg';
   import BookOpenCheck from '@lucide/svelte/icons/book-open-check';
   import ClipboardList from '@lucide/svelte/icons/clipboard-list';
   import FileText from '@lucide/svelte/icons/file-text';
@@ -333,8 +333,8 @@
     })();
   });
   afterNavigate(syncNavigation);
-  // Managed history updates the view after navigation finishes; native hashes remain supported.
-  const syncNativeHash = () => { if (!navigating.to) syncNavigation(); };
+  // Ignore transient hashes during confirmation/rollback; native hashes remain supported.
+  const syncNativeHash = () => { if (!navigating.to && !navigationPrompt) syncNavigation(); };
   onMount(() => {
     if (data.role === 'guru') attendanceTeacher = data.id;
     const today = new Date();
@@ -662,7 +662,7 @@
 <div class="app-shell access-shell">
   {#if menuOpen}<button class="backdrop" aria-label="Tutup navigasi" onclick={() => closeMenu()}></button>{/if}
   <aside id="access-navigation" class:open={menuOpen} class="sidebar" aria-label="Navigasi utama">
-    <div class="brand"><div class="brand-mark"><BookOpen size={22}/></div><div><strong>RJI Smart TPQ</strong><span>Riyadhul Jannah Indonesia</span></div><button class="close-nav icon-button" aria-label="Tutup navigasi" onclick={() => closeMenu()}><X size={20}/></button></div>
+    <div class="brand"><img class="rji-brand-mark" src={rjiMark} width="42" height="42" alt=""/><div><strong>RJI Smart TPQ</strong><span>Riyadhul Jannah Indonesia</span></div><button class="close-nav icon-button" aria-label="Tutup navigasi" onclick={() => closeMenu()}><X size={20}/></button></div>
     <nav aria-label="Menu utama">{#each navigationGroups as group}
       {@const items = availableNavigation.filter(item => group.ids.includes(item.id))}
       {#if items.length}<div class="navigation-group"><p class="side-caption">{group.label}</p>

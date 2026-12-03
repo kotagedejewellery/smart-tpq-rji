@@ -1,8 +1,8 @@
 <script lang="ts">
   import '../app.css';
-  import favicon from '#lib/assets/favicon.svg';
+  import favicon from '#lib/assets/rji-mark.svg';
   import type { LayoutProps } from './$types';
   let { children }: LayoutProps = $props();
 </script>
-<svelte:head><link rel="icon" href={favicon}/></svelte:head>
+<svelte:head><link rel="icon" type="image/svg+xml" sizes="any" href={favicon}/></svelte:head>
 {@render children()}

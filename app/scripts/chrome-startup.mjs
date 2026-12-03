@@ -18,7 +18,7 @@ export async function waitForChrome(chrome, profile, timeoutMs = 30_000) {
       try {
         const port = (await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0].trim();
         if (/^\d+$/.test(port) && Number(port) > 0 && Number(port) <= 65535) return port;
-      } catch (error) { if (error.code !== 'ENOENT') throw error; }
+      } catch (error) { if (!['ENOENT', 'EBUSY'].includes(error.code)) throw error; }
       await new Promise(resolve => setTimeout(resolve, 100));
     }
     throw Error(`Timed out: Chrome startup after ${timeoutMs}ms`);
