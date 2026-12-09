@@ -63,7 +63,7 @@
     const target = document.getElementById(`feedback-${feedbackTarget}`);
     if (target?.getClientRects().length) { target.focus(); target.scrollIntoView({ block: 'nearest' }); }
   }
-  let loading = $state(true), busy = $state(false), message = $state(''), failed = $state(false);
+  let loading = $state(true), busy = $state(false), message = $state(''), failed = $state(false), failedStatus = $state(0);
   let dashboard = $state<Dashboard | null>(null), dashboardMonth = $state(''), dashboardClass = $state(''), dashboardBusy = $state(false), dashboardError = $state('');
   let linkRole = $state<'guru' | 'wali'>('guru');
   let editStudentId = $state(''), editStudentName = $state(''), editStudentActive = $state('true');
@@ -486,7 +486,7 @@
       'account-create': `Akun ${input.name} berhasil dibuat.`, 'account-password': `Kata sandi ${accountName} berhasil diatur ulang. Sesi akun tersebut telah diakhiri.`,
       'access-links': `Akses ke ${targetName} berhasil diberikan.`
     };
-    busy = true; message = ''; failed = false; reloadNeeded.master = false;
+    busy = true; message = ''; failed = false; failedStatus = 0; reloadNeeded.master = false;
     try {
       const actionLabel = ({'account-password':'Atur ulang kata sandi','student-transfer':'Pindahkan santri','student-update':'Nonaktifkan santri','access-links':'Berikan akses'} as Record<string,string>)[form.id];
       if (prompts[form.id] && !await confirmAction(prompts[form.id], `${actionLabel}?`, actionLabel, form.id === 'student-update' || form.id === 'account-password')) return;
@@ -501,7 +501,7 @@
       if (method === 'PATCH' && url.startsWith('/api/periods/')) { editPeriodId = ''; editPeriodYear = ''; editPeriodSemester = '1'; editPeriodStart = ''; editPeriodEnd = ''; }
       message = success[form.id] ?? 'Perubahan berhasil disimpan.';
       try { await refresh(); } catch { reloadNeeded.master = true; message += ' Daftar belum diperbarui.'; }
-    } catch (err) { failed = true; message = err instanceof Error ? err.message : 'Data tidak dapat disimpan.'; }
+    } catch (err) { failed = true; failedStatus = err instanceof RequestError ? err.status : 0; message = err instanceof Error ? err.message : 'Data tidak dapat disimpan.'; }
     finally { busy = false; await tick(); if (saved) formBaselines.get(form.id)?.(); await focusActionFeedback(); }
   }
   function changeStudent(event: SubmitEvent, transfer: boolean) {
@@ -850,7 +850,7 @@
 {#snippet actionFeedback(target: string)}
   {#if feedbackTarget === target}{@render reloadFeedback('master')}{/if}
   {#if dirtyForms[target]}<p class="workspace-hint">Ada isian yang belum disimpan.</p>{/if}
-  <div id={'feedback-' + target} tabindex="-1" class:notice={feedbackTarget === target && !!(busy || message)} role={feedbackTarget === target && failed ? 'alert' : 'status'} aria-atomic="true">{#if feedbackTarget === target}{busy ? 'Sedang memproses tindakan Anda...' : message}{#if failed && !busy && target !== 'password-change'}<button class="outline" disabled={retryBusy} onclick={() => retryList('master')}>Periksa daftar terbaru</button>{/if}{/if}</div>
+  <div id={'feedback-' + target} tabindex="-1" class:notice={feedbackTarget === target && !!(busy || message)} role={feedbackTarget === target && failed ? 'alert' : 'status'} aria-atomic="true">{#if feedbackTarget === target}{busy ? 'Sedang memproses tindakan Anda...' : message}{#if failed && !busy && failedStatus !== 403 && target !== 'password-change'}<button class="outline" disabled={retryBusy} onclick={() => retryList('master')}>Periksa daftar terbaru</button>{/if}{/if}</div>
 {/snippet}
 
 <svelte:head><title>{currentTitle} | RJI Smart TPQ</title></svelte:head>

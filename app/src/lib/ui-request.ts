@@ -15,7 +15,10 @@ export async function uiRequest(url: string, init: RequestInit = {}, timeout = 3
       try { detail = JSON.parse(await body.text()).message ?? ''; } catch { /* Non-JSON server errors use safe copy. */ }
       const messages: Record<number, string> = {
         401: 'Sesi Anda berakhir. Masuk kembali melalui tab baru, lalu coba lagi. Isian di halaman ini tetap tersedia.',
-        403: 'Anda tidak memiliki akses untuk tindakan ini. Hubungi pengelola TPQ.',
+        // Only the application answers with a JSON reason; anything else was rejected upstream (proxy/WAF).
+        403: detail
+          ? `${detail.replace(/\.$/, '')}. Muat ulang halaman lalu coba lagi. Jika tetap ditolak, hubungi pengelola TPQ.`
+          : 'Permintaan diblokir sebelum diproses aplikasi. Hubungi pengelola server dan sebutkan waktu kejadian.',
         409: `${detail || 'Data telah berubah.'} Muat ulang data terbaru sebelum mencoba lagi; periksa isian Anda terlebih dahulu.`,
         429: 'Terlalu banyak permintaan. Tunggu beberapa saat sebelum mencoba lagi.'
       };

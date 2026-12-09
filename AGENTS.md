@@ -81,6 +81,24 @@ Jika satu-satunya solusi berisiko kehilangan data: berhenti, jelaskan risiko, da
 
 Deploy, build, startup, CI/CD, Dockerfile, entrypoint, dan post-deploy tidak boleh mengandung database reset.
 
+## Aturan Docker
+
+1. Gunakan container existing bila cukup. Command aplikasi, formatter, lint, unit test, dan validasi sederhana dijalankan pada service/container project yang sudah tersedia. Buat container atau image temporary hanya jika ada kebutuhan isolasi yang jelas.
+2. Gunakan environment test terisolasi. Integration test, migration test, dan operasi database disposable memakai container atau database test terpisah dengan target yang sudah diverifikasi. Database development, staging, dan production tidak dipakai untuk destructive test.
+3. Bersihkan temporary resource. Container, network, image, atau volume temporary untuk testing/validation memakai `--rm` bila memungkinkan; sisanya dihapus setelah task selesai. Laporkan resource yang tidak dapat dibersihkan.
+4. Lindungi persistent data. Aturan [Perlindungan data dan database](#perlindungan-data-dan-database) berlaku untuk Docker. Tanpa persetujuan eksplisit user, jangan menjalankan `docker compose down -v`, `docker system prune --volumes`, `docker volume rm`, atau tindakan lain yang dapat menghapus volume/data project.
+5. Batasi aksi pada service yang terkait task. Container/service project yang tidak terkait langsung dengan task tetap berjalan apa adanya: tidak di-stop, recreate, remove, atau diubah konfigurasinya. Selalu sebutkan compose project, env file, dan compose file secara eksplisit agar target tidak tertukar.
+
+Prinsip:
+
+```text
+Existing command      → existing container
+Isolated test         → disposable test container
+Destructive DB test   → isolated test database
+Task selesai          → cleanup temporary resources
+Persistent data       → never delete without approval
+```
+
 ## Validasi dan performa
 
 Uji secara proporsional terhadap risiko perubahan. Prioritaskan test untuk:
