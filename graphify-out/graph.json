@@ -2210,7 +2210,7 @@
       "file_type": "code",
       "norm_label": "checkmatrixsync()",
       "source_file": "app/scripts/role-ui-scenarios.mjs",
-      "source_location": "L91"
+      "source_location": "L104"
     },
     {
       "id": "app_scripts_role_ui_scenarios_checkroleflows",
@@ -2222,7 +2222,7 @@
       "file_type": "code",
       "norm_label": "checkroleflows()",
       "source_file": "app/scripts/role-ui-scenarios.mjs",
-      "source_location": "L136"
+      "source_location": "L149"
     },
     {
       "id": "app_scripts_role_ui_scenarios_controls",
@@ -9905,7 +9905,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/scripts/discard-ui-scenarios.mjs",
-      "source_location": "L56",
+      "source_location": "L62",
       "weight": 1.0
     },
     {
@@ -9941,7 +9941,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/scripts/role-ui-scenarios.mjs",
-      "source_location": "L93",
+      "source_location": "L106",
       "weight": 1.0
     },
     {
@@ -9953,7 +9953,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/scripts/role-ui-scenarios.mjs",
-      "source_location": "L94",
+      "source_location": "L107",
       "weight": 1.0
     },
     {
@@ -9965,7 +9965,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/scripts/role-ui-scenarios.mjs",
-      "source_location": "L139",
+      "source_location": "L152",
       "weight": 1.0
     },
     {
@@ -9977,7 +9977,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/scripts/role-ui-scenarios.mjs",
-      "source_location": "L179",
+      "source_location": "L192",
       "weight": 1.0
     },
     {
@@ -9989,7 +9989,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/scripts/role-ui-scenarios.mjs",
-      "source_location": "L326",
+      "source_location": "L339",
       "weight": 1.0
     },
     {
@@ -10001,7 +10001,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/scripts/role-ui-scenarios.mjs",
-      "source_location": "L332",
+      "source_location": "L345",
       "weight": 1.0
     },
     {
@@ -26210,13 +26210,24 @@
     },
     {
       "source": "app_scripts_role_ui_scenarios",
+      "target": "app_scripts_role_ui_scenarios_checkmatrixsync",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/scripts/role-ui-scenarios.mjs",
+      "source_location": "L104",
+      "weight": 1.0
+    },
+    {
+      "source": "app_scripts_role_ui_scenarios",
       "target": "app_scripts_role_ui_scenarios_checkroleflows",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/scripts/role-ui-scenarios.mjs",
-      "source_location": "L136",
+      "source_location": "L149",
       "weight": 1.0
     },
     {
@@ -26250,17 +26261,6 @@
       "confidence_score": 1.0,
       "source_file": "app/scripts/role-ui-scenarios.mjs",
       "source_location": "L41",
-      "weight": 1.0
-    },
-    {
-      "source": "app_scripts_role_ui_scenarios",
-      "target": "app_scripts_role_ui_scenarios_checkmatrixsync",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "app/scripts/role-ui-scenarios.mjs",
-      "source_location": "L91",
       "weight": 1.0
     },
     {
@@ -33207,5 +33207,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "fc49413c3e49e95d8e0518908f802a22ca2efc04"
+  "built_at_commit": "1243ba5a24240dbdb963466fb1d3153ecd71c483"
 }

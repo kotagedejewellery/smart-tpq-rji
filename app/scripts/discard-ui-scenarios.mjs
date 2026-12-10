@@ -13,25 +13,31 @@ export async function checkDiscard({evaluate,until,setAccept,dialogCount}) {
     await verify();await navigate(hash);
     await navigate('#ringkasan');assert.equal(dialogCount(),before+1,'Discard does not prompt on subsequent navigation');
   };
+  const drawerOpen=()=>evaluate('document.querySelector("#student-form").closest("dialog").open');
+  const openStudent=async opener=>{await evaluate(`document.querySelector(${JSON.stringify(opener)}).click()`);await until(drawerOpen,'student drawer open');};
   await navigate('#data-santri');
-  await fill('#student-create input[name=name]','Keep if navigation fails');
+  await openStudent('#data-santri .records-add');
+  await fill('#student-form input','Keep if navigation fails');
   await evaluate(`const link=document.querySelector('nav a[href="#kelas"]');link.id='failed-navigation-test';link.href='https://invalid.example.test/';`);
   setAccept(true);const failedDialogs=dialogCount();
   await evaluate(`document.querySelector('#failed-navigation-test').click()`);
   await until(()=>dialogCount()===failedDialogs+1,'failed navigation confirmation');
-  await until(()=>evaluate('!document.querySelector("dialog[open]")'),'failed navigation dialog closed');
+  await until(()=>evaluate('!document.querySelector(".confirmation-dialog[open]")'),'failed navigation dialog closed');
   await evaluate(`document.querySelector('#failed-navigation-test').href='#kelas'`);
   assert.equal(await evaluate('location.hash'),'#data-santri','Failed navigation retains original view');
-  assert.equal(await evaluate('document.querySelector("#student-create input[name=name]").value'),'Keep if navigation fails','Failed navigation preserves draft');
-  await leave('#data-santri',async()=>await until(()=>evaluate('document.querySelector("#student-create input[name=name]").value===""'),'retry discards after success'));
+  assert.equal(await evaluate('document.querySelector("#student-form input").value'),'Keep if navigation fails','Failed navigation preserves draft');
+  await leave('#data-santri',async()=>await until(async()=>!await drawerOpen(),'retry discards after success'));
   await navigate('#data-santri');
-  await fill('#student-update select[name=studentId]','s1');
-  await until(()=>evaluate('!!document.querySelector("#student-update input[name=name]").value'),'student baseline loaded');
-  const original=await evaluate('document.querySelector("#student-update input[name=name]").value');
-  await fill('#student-update input[name=name]','Edited identity');
+  await openStudent('#data-santri button[aria-label="Ubah santri Santri Uji"]');
+  const original=await evaluate('document.querySelector("#student-form input").value');
+  assert.equal(original,'Santri Uji','student baseline loaded');
+  await fill('#student-form input','Edited identity');
   await leave('#data-santri',async()=>{
-    await until(()=>evaluate(`document.querySelector('#student-update input[name=name]').value===${JSON.stringify(original)}`),'bound edit baseline restored');
-    assert.equal(await evaluate('document.querySelector("#student-update select[name=studentId]").value'),'s1');
+    assert.equal(await drawerOpen(),false,'Discard closes the edit drawer');
+    await openStudent('#data-santri button[aria-label="Ubah santri Santri Uji"]');
+    assert.equal(await evaluate('document.querySelector("#student-form input").value'),original,'bound edit baseline restored');
+    await evaluate('document.querySelector("#student-form .drawer-close").click()');
+    await until(async()=>!await drawerOpen(),'clean edit drawer closes');
   });
 
   for(const [hash,id] of [['#data-santri','student-csv'],['#data-santri','student-history-import'],['#presensi-guru','teacher-history-import']]) {

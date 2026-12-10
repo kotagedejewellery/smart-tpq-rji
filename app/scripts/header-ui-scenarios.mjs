@@ -17,14 +17,14 @@ export async function checkHeader({role,evaluate,until,viewport,screenshot,key,s
       ? new Promise((resolve,reject)=>options.signal.addEventListener('abort',()=>reject(new DOMException('Aborted','AbortError')),{once:true}))
       : window.__logoutFetch(url,options);`);
   await open(); await click('[data-confirm]');
-  await until(()=>evaluate('document.querySelector("dialog [data-confirm]").disabled'),'hung logout pending');
+  await until(()=>evaluate('document.querySelector(".confirmation-dialog [data-confirm]").disabled'),'hung logout pending');
   await evaluate('history.back()');
   await until(()=>evaluate('window.__logoutPops>=2'),'cross-route Back rollback during logout');
-  assert.equal(await evaluate('location.pathname==="/akses" && document.querySelector("dialog").open'),true,'Clean pending logout survives cross-route Back');
+  assert.equal(await evaluate('location.pathname==="/akses" && document.querySelector(".confirmation-dialog").open'),true,'Clean pending logout survives cross-route Back');
   // Exercise the real 15-second request deadline, without shortening production timers.
   await new Promise(resolve=>setTimeout(resolve,8000));
-  await until(()=>evaluate('document.querySelector("dialog [role=alert]")?.textContent.includes("Status keluar belum dapat dipastikan")'),'logout timeout recovery');
-  assert.equal(await evaluate('[...document.querySelectorAll("dialog button")].every(e=>!e.disabled)'),true,'Timeout restores cancel and retry');
+  await until(()=>evaluate('document.querySelector(".confirmation-dialog [role=alert]")?.textContent.includes("Status keluar belum dapat dipastikan")'),'logout timeout recovery');
+  assert.equal(await evaluate('[...document.querySelectorAll(".confirmation-dialog button")].every(e=>!e.disabled)'),true,'Timeout restores cancel and retry');
   assert.equal(await evaluate('document.activeElement.hasAttribute("data-confirm")'),true,'Timeout focuses retry');
   await evaluate('window.fetch=window.__logoutFetch');
   await click('[data-cancel]'); await closed();
@@ -32,13 +32,24 @@ export async function checkHeader({role,evaluate,until,viewport,screenshot,key,s
     workspaceFixture.regularSecond=true; await login();
     await click('nav a[href="#data-santri"]');
     await until(()=>evaluate('location.hash==="#data-santri"'),'student edit view');
-    await evaluate('{const e=document.querySelector("#student-update select");e.value="s1";e.dispatchEvent(new Event("change",{bubbles:true}));}');
-    await until(()=>evaluate('!!document.querySelector("#student-update input[name=nis]")'),'temporary NIS field');
-    await evaluate('{const e=document.querySelector("#student-update input[name=nis]");e.value="NIS-DRAF";e.dispatchEvent(new Event("input",{bubbles:true}));const s=document.querySelector("#student-update select");s.value="s2";s.dispatchEvent(new Event("change",{bubbles:true}));}');
-    await until(()=>evaluate('!!document.querySelector("dialog[open]")'),'student discard confirmation');
-    await click('[data-cancel]'); await closed();
-    assert.equal(await evaluate('document.querySelector("#student-update input[name=nis]")?.value'),'NIS-DRAF','Cancel retains unbound NIS across temporary/permanent switch');
-    await evaluate('document.querySelector("#student-update").reset()');
+    const nis='#student-form .drawer-fields label:nth-child(2) input';
+    const drawerOpen=()=>evaluate('document.querySelector("#student-form").closest("dialog").open');
+    await click('#data-santri .records-filter button:last-child');
+    await click('#data-santri button[aria-label="Ubah santri Santri Nonaktif"]');
+    await until(drawerOpen,'regular NIS student drawer');
+    assert.equal(await evaluate(`!!document.querySelector(${JSON.stringify(nis)})`),false,'Official NIS is not editable');
+    await click('#student-form .drawer-close'); await until(async()=>!await drawerOpen(),'clean drawer closed');
+    await click('#data-santri button[aria-label="Ubah santri Santri Uji"]');
+    await until(()=>evaluate(`!!document.querySelector(${JSON.stringify(nis)})`),'temporary NIS field');
+    await evaluate(`{const e=document.querySelector(${JSON.stringify(nis)});e.value="NIS-DRAF";e.dispatchEvent(new Event("input",{bubbles:true}));}`);
+    await click('#student-form .drawer-close');
+    await until(()=>evaluate('!!document.querySelector(".confirmation-dialog[open]")'),'student discard confirmation');
+    await click('.confirmation-dialog [data-cancel]'); await closed();
+    assert.equal(await evaluate(`document.querySelector(${JSON.stringify(nis)})?.value`),'NIS-DRAF','Cancel retains unsaved temporary NIS');
+    await click('#student-form .drawer-close');
+    await until(()=>evaluate('!!document.querySelector(".confirmation-dialog[open]")'),'student discard confirmation again');
+    await click('.confirmation-dialog [data-confirm]'); await closed();
+    await until(async()=>!await drawerOpen(),'discarded student drawer closed');
     workspaceFixture.regularSecond=false; await login();
   }
   for(const width of [1920,1366,768,390,320]) {
@@ -54,7 +65,7 @@ export async function checkHeader({role,evaluate,until,viewport,screenshot,key,s
     assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,'Modal fits viewport');
     await key('Tab'); assert.equal(await evaluate('document.activeElement.hasAttribute("data-confirm")'),true,'Confirm keyboard reachable');
     await key('Tab');
-    assert.equal(await evaluate('document.querySelector("dialog").contains(document.activeElement)'),true,'Keyboard stays in dialog');
+    assert.equal(await evaluate('document.querySelector(".confirmation-dialog").contains(document.activeElement)'),true,'Keyboard stays in dialog');
     await key('Tab','Tab',8); assert.equal(await evaluate('document.activeElement.hasAttribute("data-confirm")'),true,'Shift Tab wraps to final control');
     if(width===390) await screenshot(`${role}-logout-dialog-390.png`);
     await key('Escape'); await closed();
@@ -62,7 +73,7 @@ export async function checkHeader({role,evaluate,until,viewport,screenshot,key,s
     assert.equal(await evaluate('document.documentElement.style.overflow'),'','Scroll restored');
   }
   await viewport(390,320); await open();
-  assert.equal(await evaluate('(()=>{const r=document.querySelector("dialog").getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()'),true,'Short viewport dialog reachable');
+  assert.equal(await evaluate('(()=>{const r=document.querySelector(".confirmation-dialog").getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()'),true,'Short viewport dialog reachable');
   await key('Escape'); await closed();
 
   await evaluate('document.documentElement.style.zoom="2"'); await viewport(683,450); await open();
@@ -81,14 +92,14 @@ export async function checkHeader({role,evaluate,until,viewport,screenshot,key,s
   workspaceFixture.path='/api/auth/sign-out'; workspaceFixture.calls=0; workspaceFixture.fail=true;
   let release; workspaceFixture.gate=new Promise(resolve=>release=resolve);
   await click('[data-confirm]'); await until(()=>workspaceFixture.calls===1,'logout pending');
-  assert.equal(await evaluate('[...document.querySelectorAll("dialog button")].every(e=>e.disabled)'),true,'Pending prevents duplicate action');
+  assert.equal(await evaluate('[...document.querySelectorAll(".confirmation-dialog button")].every(e=>e.disabled)'),true,'Pending prevents duplicate action');
   assert.match(await evaluate('document.querySelector(".confirmation-feedback").textContent'),/Sedang keluar/);
-  assert.equal(await evaluate('document.activeElement===document.querySelector("dialog")'),true,'Pending focuses dialog');
-  await key('Tab'); assert.equal(await evaluate('document.activeElement===document.querySelector("dialog")'),true,'Pending focus stays within dialog');
+  assert.equal(await evaluate('document.activeElement===document.querySelector(".confirmation-dialog")'),true,'Pending focuses dialog');
+  await key('Tab'); assert.equal(await evaluate('document.activeElement===document.querySelector(".confirmation-dialog")'),true,'Pending focus stays within dialog');
   await click('[data-confirm]'); assert.equal(workspaceFixture.calls,1,'One logout request');
-  await key('Escape'); assert.equal(await evaluate('document.querySelector("dialog").open'),true,'Pending cannot dismiss');
+  await key('Escape'); assert.equal(await evaluate('document.querySelector(".confirmation-dialog").open'),true,'Pending cannot dismiss');
   release(); workspaceFixture.gate=null;
-  await until(()=>evaluate('document.querySelector("dialog [role=alert]")?.textContent.includes("Tidak dapat keluar")'),'logout error');
+  await until(()=>evaluate('document.querySelector(".confirmation-dialog [role=alert]")?.textContent.includes("Tidak dapat keluar")'),'logout error');
   assert.equal(await evaluate('document.querySelector("#password-change input").value'),'synthetic-unsaved','Failed logout preserves draft');
   assert.equal(await evaluate('document.activeElement.hasAttribute("data-confirm")'),true,'Failed request focuses retry');
   workspaceFixture.fail=false;

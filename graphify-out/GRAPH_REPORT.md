@@ -1,7 +1,7 @@
 # Graph Report - tpq-rji  (2026-12-10)
 
 ## Corpus Check
-- 210 files · ~2,095,367 words
+- 210 files · ~2,095,694 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 352 file(s) not represented in the graph (top: (none) 320, .log 18, .crdownload 9)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `fc49413c`
+- Built from commit: `1243ba5a`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 

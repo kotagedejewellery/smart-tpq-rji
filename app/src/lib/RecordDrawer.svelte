@@ -28,7 +28,8 @@
     if (dialog?.open) dialog.close();
     const target = opener; void tick().then(() => { if (target?.isConnected) target.focus(); });
   }
-  export function focusFirstInvalid() { form.querySelector<HTMLElement>('[aria-invalid=true], input, select')?.focus(); }
+  // Callers in a catch block still hold busy (disabled fields); wait for `finally` to re-enable them.
+  export async function focusFirstInvalid() { await tick(); form.querySelector<HTMLElement>('[aria-invalid=true], input, select')?.focus(); }
 </script>
 
 <dialog class="record-drawer" bind:this={dialog} aria-labelledby={`${id}-title`} oncancel={event => { event.preventDefault(); if (event.cancelable && !busy) onrequestclose(); }} onclose={closedByBrowser}>

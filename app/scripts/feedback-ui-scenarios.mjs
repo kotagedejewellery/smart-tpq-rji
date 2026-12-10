@@ -7,43 +7,43 @@ export async function checkFeedback({evaluate,until,viewport,screenshot,setAuto,
   const navigate = async hash => { await click(`nav a[href="${hash}"]`); await until(()=>evaluate(`location.hash===${JSON.stringify(hash)}`),'feedback navigation'); };
   const submit = id => evaluate(`document.querySelector('#${id}').requestSubmit()`);
   await navigate('#kelas');
-  await fill('#class-create input','Kelas Dipertahankan');
+  const drawerOpen=id=>evaluate(`document.querySelector("#${id}").closest("dialog").open`);
+  await click('section[aria-labelledby=class-list-title] .records-add');
+  await until(()=>drawerOpen('class-form'),'class drawer open');
+  await fill('#class-form input','Kelas Dipertahankan');
   workspaceFixture.path='/api/classes'; workspaceFixture.fail=true;
-  for(const [status,copy] of [[401,'Sesi Anda berakhir'],[403,'tidak memiliki akses'],[409,'Muat ulang data terbaru']]) {
+  for(const [status,copy] of [[401,'Sesi Anda berakhir'],[403,'Jika tetap ditolak'],[409,'Muat ulang data terbaru']]) {
     workspaceFixture.status=status;
-    await submit('class-create');
-    await until(()=>evaluate(`document.querySelector('#feedback-class-create').textContent.includes(${JSON.stringify(copy)})`),`classified error ${status}`);
-    assert.equal(await evaluate('document.querySelector("#class-create input").value'),'Kelas Dipertahankan','Failure preserves input');
+    await submit('class-form');
+    await until(()=>evaluate(`document.querySelector('#class-form-error')?.textContent.includes(${JSON.stringify(copy)})`),`classified error ${status}`);
+    assert.equal(await evaluate('document.querySelector("#class-form input").value'),'Kelas Dipertahankan','Failure preserves input');
   }
   assert.equal(await evaluate("!!document.querySelector('a[href=\"/login\"][target=_blank]')"),true,'Reauthentication keeps original draft tab');
   workspaceFixture.status=503; workspaceFixture.failMethod='GET';
   const before=workspaceFixture.requests.filter(r=>r.path==='/api/classes'&&r.method==='POST').length;
-  await submit('class-create');
-  await until(()=>evaluate('!!document.querySelector("#class-create .warning")'),'saved but refresh failed');
-  assert.equal(await evaluate('document.querySelector("#feedback-class-create").getAttribute("role")'),'status','Successful save is not an error');
-  assert.match(await evaluate('document.querySelector("#feedback-class-create").textContent'),/Kelas Dipertahankan berhasil dibuat/);
-  workspaceFixture.fail=false;
-  await click('#class-create .warning button');
-  await until(()=>evaluate('!document.querySelector("#class-create .warning")'),'read-only refresh retry');
-  assert.match(await evaluate('document.querySelector("#feedback-class-create").textContent'),/Daftar berhasil diperbarui/);
+  await submit('class-form');
+  await until(()=>evaluate('document.querySelector("section[aria-labelledby=class-list-title] .records-feedback").textContent.includes("belum dapat dimuat ulang")'),'saved but refresh failed');
+  assert.equal(await evaluate('document.querySelector("section[aria-labelledby=class-list-title] .records-feedback").getAttribute("role")'),'status','Successful save is not an error');
+  assert.match(await evaluate('document.querySelector("section[aria-labelledby=class-list-title] .records-feedback").textContent'),/Kelas Dipertahankan.*berhasil dibuat/);
+  assert.equal(await drawerOpen('class-form'),false,'Saved form closes even when the list cannot refresh');
   assert.equal(workspaceFixture.requests.filter(r=>r.path==='/api/classes'&&r.method==='POST').length,before+1,'Refresh never repeats mutation');
   assert.equal(await evaluate("!!document.querySelector('a[href=\"/login\"][target=_blank]')"),false,'Session warning clears after authenticated recovery');
-  await fill('#class-create input','Edit baru');
-  assert.equal(await evaluate('document.querySelector("#feedback-class-create").textContent'),'','Old success clears after new edit');
-  await evaluate('document.querySelector("#class-create").reset()');
-  workspaceFixture.failMethod=''; workspaceFixture.status=0; workspaceFixture.path='';
+  workspaceFixture.fail=false; workspaceFixture.failMethod=''; workspaceFixture.status=0; workspaceFixture.path='';
 
   await navigate('#akun-akses');
-  await fill('#account-password select','g1'); await fill('#account-password input','synthetic-secret-123');
+  await click('#akun-akses button[aria-label="Atur ulang kata sandi Guru Uji"]');
+  await until(()=>drawerOpen('account-form'),'password drawer open');
+  await fill('#account-form input[type=password]','synthetic-secret-123');
   const calls=workspaceFixture.requests.length;
-  setAuto(false); await submit('account-password');
-  await until(()=>evaluate('!!document.querySelector("dialog[open]")'),'reset confirmation');
-  const dialog=await evaluate('document.querySelector("dialog").textContent');
+  setAuto(false); await submit('account-form');
+  await until(()=>evaluate('!!document.querySelector(".confirmation-dialog[open]")'),'reset confirmation');
+  const dialog=await evaluate('document.querySelector(".confirmation-dialog").textContent');
   assert.match(dialog,/Guru Uji/); assert.match(dialog,/sesi/); assert.ok(!dialog.includes('synthetic-secret'));
-  await click('dialog [data-cancel]');
+  await click('.confirmation-dialog [data-cancel]');
   assert.equal(workspaceFixture.requests.length,calls,'Cancelling sends no API request');
-  assert.equal(await evaluate('document.querySelector("#account-password input").value'),'synthetic-secret-123');
-  setAuto(true); setAccept(false); await evaluate('document.querySelector("#account-password").reset()');
+  assert.equal(await evaluate('document.querySelector("#account-form input[type=password]").value'),'synthetic-secret-123');
+  setAuto(true); setAccept(true); await click('#account-form .drawer-close');
+  await until(async()=>!await drawerOpen('account-form'),'password drawer discarded'); setAccept(false);
 
   await navigate('#pembelajaran');
   await fill('#pembelajaran > label select','class-1');

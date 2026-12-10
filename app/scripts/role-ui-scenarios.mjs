@@ -41,49 +41,62 @@ function controls({evaluate,until}) {
 export async function checkAdminForms(api) {
   const {evaluate,until,setAccept} = api;
   const {fill,navigate,click} = controls(api);
+  const section = title => `section[aria-labelledby=${title}]`;
+  const drawerOpen = id => evaluate(`document.querySelector('#${id}').closest('dialog').open`);
+  const openDrawer = async (opener,id) => { await click(opener); await until(()=>drawerOpen(id),`${id} drawer open`); };
+  const closeDrawer = async id => { await click(`#${id} .drawer-close`); await until(async()=>!await drawerOpen(id),`${id} drawer closed`); };
+  // Record forms live in drawers: [view, opener, form id, list section, fields, API path, success text].
   const forms = [
-    ['#kelas','class-create',{name:'Kelas Baru'}],
-    ['#data-santri','student-create',{name:'Santri Baru',classId:'class-1',startsOn:'2026-12-01'}],
-    ['#data-santri','student-update',{studentId:'s1',name:'Nama diperbarui'}],
-    ['#data-santri','student-transfer',{studentId:'s1',classId:'class-1',startsOn:'2026-12-02'}],
-    ['#periode','period-create',{schoolYear:'2027/2028',semester:'1',startsOn:'2027-07-01',endsOn:'2027-12-31'}],
-    ['#periode','period-update',{schoolYear:'2027/2028',startsOn:'2027-07-01',endsOn:'2027-12-31'}],
-    ['#akun-akses','account-create',{name:'Guru Baru',email:'guru@example.test',password:'synthetic-password-123'}],
-    ['#akun-akses','access-links',{userId:'g1',targetId:'class-1'}]
+    ['#kelas',`${section('class-list-title')} .records-add`,'class-form','class-list-title',[['#class-form input','Kelas Baru']],'/api/classes','Kelas Baru'],
+    ['#data-santri',`${section('student-list-title')} .records-add`,'student-form','student-list-title',[['#student-form .drawer-fields label:nth-child(1) input','Santri Baru'],['#student-form select','class-1'],['#student-form input[type=date]','2026-12-01']],'/api/students','Santri Baru'],
+    ['#data-santri','button[aria-label="Ubah santri Santri Uji"]','student-form','student-list-title',[['#student-form .drawer-fields label:nth-child(1) input','Nama diperbarui']],'/api/students/s1','Nama diperbarui'],
+    ['#data-santri','button[aria-label="Pindahkan santri Santri Uji"]','student-form','student-list-title',[['#student-form select','class-1'],['#student-form input[type=date]','2026-12-02']],'/api/students/s1/transfer','dipindahkan'],
+    ['#periode',`${section('period-list-title')} .records-add`,'period-form','period-list-title',[['#period-form label:nth-child(1) input','2027/2028'],['#period-form select','1'],['#period-form label:nth-child(3) input','2027-07-01'],['#period-form label:nth-child(4) input','2027-12-31']],'/api/periods','berhasil dibuat'],
+    ['#periode','button[aria-label^="Ubah periode"]','period-form','period-list-title',[['#period-form label:nth-child(1) input','2027/2028'],['#period-form label:nth-child(3) input','2027-07-01'],['#period-form label:nth-child(4) input','2027-12-31']],'/api/periods/period-1','berhasil diperbarui'],
+    ['#akun-akses',`${section('account-list-title')} .records-add`,'account-form','account-list-title',[['#account-form .drawer-fields label:nth-child(1) input','Guru Baru'],['#account-form input[type=email]','guru@example.test'],['#account-form input[type=password]','synthetic-password-123']],'/api/accounts','Guru Baru'],
+    ['#akun-akses',`${section('link-list-title')} .records-add`,'account-form','link-list-title',[['#account-form .drawer-fields label:nth-child(2) select','g1'],['#account-form .drawer-fields label:nth-child(3) select','class-1']],'/api/access-links','berhasil diberikan']
   ];
-  for(const [hash,id,fields] of forms) {
+  for(const [hash,opener,id,list,fields,path,success] of forms) {
     await navigate(hash);
-    if(id==='period-update') await fill('#period-update select','period-1','change');
-    for(const [name,value] of Object.entries(fields)) {
-      const selector=`#${id} [name="${name}"]`;
+    await openDrawer(opener,id);
+    for(const [selector,value] of fields) {
       const tag=await evaluate(`document.querySelector(${JSON.stringify(selector)})?.tagName`);
-      assert.ok(tag,`${id} field ${name}`);
+      assert.ok(tag,`${id} field ${selector}`);
       await fill(selector,value,tag==='SELECT'?'change':'input');
     }
-    await until(()=>evaluate(`!!document.querySelector('#feedback-${id}')?.previousElementSibling?.classList.contains('workspace-hint')`),`${id} dirty notice`);
+    await until(()=>evaluate(`!!document.querySelector('#${id} .drawer-dirty')`),`${path} dirty notice`);
     await click('nav a[href="#ringkasan"]');
-    assert.equal(await evaluate('location.hash'),hash,`${id} cancels leaving unsaved form`);
-    assert.equal(await evaluate(`document.querySelector('#${id}').checkValidity()`),true,`${id} valid fixture: ${await evaluate(`[...document.querySelector('#${id}').elements].filter(e=>e.validity&&!e.validity.valid).map(e=>({name:e.name,value:e.value,message:e.validationMessage}))`)}`);
-    workspaceFixture.path=({ 'class-create':'/api/classes','student-create':'/api/students','student-update':'/api/students/s1','student-transfer':'/api/students/s1/transfer','period-create':'/api/periods','period-update':'/api/periods/period-1','account-create':'/api/accounts','access-links':'/api/access-links' })[id]; workspaceFixture.fail=true;
+    assert.equal(await evaluate('location.hash'),hash,`${path} cancels leaving unsaved form`);
+    assert.equal(await drawerOpen(id),true,`${path} keeps its drawer after cancelled navigation`);
+    assert.equal(await evaluate(`document.querySelector('#${id}').checkValidity()`),true,`${path} valid fixture: ${await evaluate(`[...document.querySelector('#${id}').elements].filter(e=>e.validity&&!e.validity.valid).map(e=>({value:e.value,message:e.validationMessage}))`)}`);
+    workspaceFixture.path=path; workspaceFixture.fail=true;
     setAccept(true); await evaluate(`document.querySelector('#${id}').requestSubmit()`); setAccept(false);
-    await until(()=>evaluate(`document.querySelector('#feedback-${id}')?.getAttribute('role')==='alert'`),`${id} error`);
-    assert.equal(await evaluate(`document.querySelector('#feedback-${id}').previousElementSibling?.classList.contains('workspace-hint')`),true,`${id} retains dirty on error`);
+    await until(()=>evaluate(`document.querySelector('#${id}-error')?.getAttribute('role')==='alert'`),`${path} error`);
+    assert.equal(await evaluate(`!!document.querySelector('#${id} .drawer-dirty')`),true,`${path} retains dirty on error`);
     workspaceFixture.fail=false;
     setAccept(true); await evaluate(`document.querySelector('#${id}').requestSubmit()`); setAccept(false);
-    await until(()=>evaluate(`document.querySelector('#feedback-${id}')?.textContent.includes('berhasil')`),`${id} save`);
-    assert.equal(await evaluate(`!!document.querySelector('#feedback-${id}')?.previousElementSibling?.classList.contains('workspace-hint')`),false,`${id} clean after save`);
+    await until(()=>evaluate(`document.querySelector('${section(list)} .records-feedback')?.textContent.includes(${JSON.stringify(success)})`),`${path} save`);
+    assert.equal(await drawerOpen(id),false,`${path} closes after save`);
+    assert.equal(await evaluate(`!!document.querySelector('#${id} .drawer-dirty')`),false,`${path} clean after save`);
   }
+  // A temporary NIS typed for one student is kept on cancel and never carried into the next opening.
+  const nis='#student-form .drawer-fields label:nth-child(2) input';
   await navigate('#data-santri');
-  await fill('#student-update [name=studentId]','s1','change');
-  await fill('#student-update [name=nis]','NIS-BELUM-DISIMPAN');
-  await fill('#student-update [name=studentId]','s2','change');
-  assert.equal(await evaluate('document.querySelector("#student-update [name=studentId]").value'),'s1','Cancel keeps student');
-  assert.equal(await evaluate('document.querySelector("#student-update [name=nis]").value'),'NIS-BELUM-DISIMPAN','Cancel keeps NIS');
-  setAccept(true); await fill('#student-update [name=studentId]','s2','change'); setAccept(false);
-  assert.equal(await evaluate('document.querySelector("#student-update [name=nis]").value'),'','Switch clears previous student NIS');
-  // Reset/revert and failed writes retain the correct dirty state.
-  await navigate('#kelas'); await fill('#class-create input','Belum tersimpan');
-  await fill('#class-create input','');
+  await openDrawer('button[aria-label="Ubah santri Santri Uji"]','student-form');
+  await fill(nis,'NIS-BELUM-DISIMPAN');
+  await click('#student-form .drawer-close');
+  assert.equal(await drawerOpen('student-form'),true,'Cancel keeps student drawer');
+  assert.equal(await evaluate(`document.querySelector(${JSON.stringify(nis)}).value`),'NIS-BELUM-DISIMPAN','Cancel keeps NIS');
+  setAccept(true); await closeDrawer('student-form'); setAccept(false);
+  await openDrawer('button[aria-label="Ubah santri Santri Uji"]','student-form');
+  assert.equal(await evaluate(`document.querySelector(${JSON.stringify(nis)}).value`),'','Reopening clears previous unsaved NIS');
+  await closeDrawer('student-form');
+  // Reverting an edit leaves the form clean, so closing it asks nothing.
+  await navigate('#kelas'); await openDrawer(`${section('class-list-title')} .records-add`,'class-form');
+  await fill('#class-form input','Belum tersimpan');
+  await fill('#class-form input','');
+  assert.equal(await evaluate(`!!document.querySelector('#class-form .drawer-dirty')`),false,'Reverted input is clean');
+  await closeDrawer('class-form');
   await navigate('#ringkasan');
   setAccept(false);
 }

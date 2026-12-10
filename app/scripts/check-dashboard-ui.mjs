@@ -40,7 +40,7 @@ try {
   let autoConfirm=true, handlingConfirmation=Promise.resolve();
   const failures = [], browserErrors = [];
   const className = 'Kelas Al Quran tingkat lanjutan dengan nama yang panjang untuk pemeriksaan tampilan';
-  const classes = () => populated ? [{ id: 'class-1', name: className }] : [];
+  const classes = () => populated ? [{ id: 'class-1', name: className, active: true }] : [];
   const summary = offset => ({ sessions: populated ? 4 : 0, records: populated ? 10 : 0, hadir: populated && !noScores ? 8 : 0, izin: populated ? 1 : 0, sakit: populated ? 1 : 0, alpa: populated && noScores ? 8 : 0, lancar: populated && !noScores ? 6 : 0,
     attendancePercent: populated ? noScores ? 0 : 80 : null, fluencyPercent: populated && !noScores ? 75 : null, offset,
     trend: Array.from({ length: 5 }, (_, i) => ({ week: i+1, records: populated && i===0 ? 10 : 0, attendancePercent: populated && i===0 ? 80 : null, fluencyPercent: populated && i===0 ? 75 : null })),
@@ -81,8 +81,8 @@ try {
         } else if (url.pathname === '/api/classes') { body = classes(); status = initialFailure ? 503 : 200; }
         else if (url.pathname === '/api/lessons') body = [{ id:'lesson-1', date:'2026-12-02', number:1, state:'draft' }];
         else if (url.pathname === '/api/lessons/lesson-1') body = { id:'lesson-1', classId:'class-1', date:'2026-12-02', number:1, state: request.method==='PUT' ? JSON.parse(request.postData).state : 'draft', version:1, entries: request.method==='PUT' ? JSON.parse(request.postData).entries.map(e=>({...e,name:'Santri Uji',nis:'TEST'})) : [{studentId:'s1',name:'Santri Uji',nis:'TEST',attendance:null,jilid:null,page:null,fluency:null,note:null}] };
-        else if (url.pathname === '/api/students') body = populated ? [{ id: 's1', nis: 'TEST-1', nisTemporary: true, name: 'Santri Uji', active: true, className }, { id: 's2', nis: 'TEMP-2', nisTemporary: !workspaceFixture.regularSecond, name: 'Santri Nonaktif', active: false, className: null }] : [];
-        else if (url.pathname === '/api/accounts') body = [{ id: 'g1', name: 'Guru Uji', role: 'guru', enabled: true }];
+        else if (url.pathname === '/api/students') body = populated ? [{ id: 's1', nis: 'TEST-1', nisTemporary: true, name: 'Santri Uji', active: true, classId: 'class-0', className }, { id: 's2', nis: 'TEMP-2', nisTemporary: !workspaceFixture.regularSecond, name: 'Santri Nonaktif', active: false, classId: null, className: null }] : [];
+        else if (url.pathname === '/api/accounts') body = [{ id: 'g1', name: 'Guru Uji', email: 'guru.uji@example.test', role: 'guru', enabled: true }];
         else if (url.pathname === '/api/reports') {
           status = reportFailure ? 503 : 200;
           body = { classId: url.searchParams.get('classId'), date: url.searchParams.get('date'), period: url.searchParams.get('period'), offset: 0, limit: 50, summary: { sessions: 1, students: 1, records: 1, hadir: 1, izin: 0, sakit: 0, alpa: 0, attendancePercent: 100, fluencyPercent: 100 }, items: [{date:'2026-12-01',number:1,name:'Santri Uji',nis:'TEST-1',attendance:'Hadir',jilid:'3',page:12,fluency:'Lancar'}] };
@@ -436,18 +436,20 @@ try {
   await evaluate(`document.querySelector('nav a[href="#data-santri"]').click()`);
   await until(()=>evaluate('!document.querySelector("#data-santri").hidden'),'discard test student page');
   const masterDialogs=dialogs;
-  await evaluate(`const e=document.querySelector('#student-create input[name=name]');e.value='Draft to discard';e.dispatchEvent(new Event('input',{bubbles:true}));`);
+  await evaluate('document.querySelector("#data-santri .records-add").click()');
+  await until(()=>evaluate('document.querySelector("#student-form").closest("dialog").open'),'student drawer for discard');
+  await evaluate(`const e=document.querySelector('#student-form input');e.value='Draft to discard';e.dispatchEvent(new Event('input',{bubbles:true}));`);
   await evaluate(`document.querySelector('nav a[href="#data-santri"]').click()`);
   assert.equal(dialogs,masterDialogs,'Same menu does not ask to discard');
   acceptNavigation=false;
   await evaluate(`document.querySelector('nav a[href="#kelas"]').click()`);
   await until(()=>dialogs===masterDialogs+1,'cancel master discard');
-  await until(()=>evaluate('!document.querySelector("dialog[open]")'),'master cancel closed');
-  assert.equal(await evaluate('document.querySelector("#student-create input[name=name]").value'),'Draft to discard','Cancel retains master input');
+  await until(()=>evaluate('!document.querySelector(".confirmation-dialog[open]")'),'master cancel closed');
+  assert.equal(await evaluate('document.querySelector("#student-form input").value'),'Draft to discard','Cancel retains master input');
   acceptNavigation=true;
   await evaluate(`document.querySelector('nav a[href="#kelas"]').click()`);
   await until(()=>evaluate('location.hash==="#kelas"'),'master discard accepted');
-  await until(()=>evaluate('document.querySelector("#student-create input[name=name]").value===""'),'master baseline restored');
+  await until(()=>evaluate('!document.querySelector("#student-form").closest("dialog").open'),'master drawer discarded');
   acceptNavigation=false; const cleanDialogs=dialogs;
   for(const hash of ['#ringkasan','#data-santri','#kelas']) {
     await evaluate(`document.querySelector('nav a[href="${hash}"]').click()`);

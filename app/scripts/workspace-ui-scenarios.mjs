@@ -80,21 +80,25 @@ export async function checkWorkspaceDetails({evaluate,until,viewport,screenshot,
   };
 
   await navigate('#akun-akses'); await viewport(390,844);
-  await fill('#account-password select','g1','change'); await fill('#account-password input','synthetic-password-123');
-  await evaluate('document.querySelector("#account-password button").scrollIntoView({block:"center"})');
+  await click('#akun-akses button[aria-label="Atur ulang kata sandi Guru Uji"]');
+  await until(()=>evaluate('document.querySelector("#account-form").closest("dialog").open'),'password drawer open');
+  await fill('#account-form input[type=password]','synthetic-password-123');
   let release=hold('/api/accounts/g1/reset-password');
-  setAccept(true); await evaluate('document.querySelector("#account-password").requestSubmit()'); setAccept(false);
-  await until(()=>workspaceFixture.calls===1,'password action pending'); await live('#account-password [role=status]');
-  assert.equal(await evaluate('[...document.querySelectorAll("#account-password input,#account-password select")].every(e=>e.matches(":disabled"))'),true,'Pending mutation locks its fields');
-  setAccept(true); await evaluate('document.querySelector("#account-password").requestSubmit()'); setAccept(false);
+  setAccept(true); await evaluate('document.querySelector("#account-form").requestSubmit()'); setAccept(false);
+  await until(()=>workspaceFixture.calls===1,'password action pending');
+  assert.equal(await evaluate('document.querySelector("#account-form button.primary").textContent.trim()'),'Menyimpan...','Pending mutation is announced on its button');
+  assert.equal(await evaluate('[...document.querySelectorAll("#account-form input,#account-form .drawer-actions button,#account-form .drawer-close")].every(e=>e.matches(":disabled"))'),true,'Pending mutation locks its fields');
+  setAccept(true); await evaluate('document.querySelector("#account-form").requestSubmit()'); setAccept(false);
   assert.equal(workspaceFixture.calls,1,'Duplicate generic write is blocked');
   workspaceFixture.fail=true; release();
-  await until(()=>evaluate('!!document.querySelector("#account-password [role=alert]")'),'local error');
-  await until(()=>evaluate('document.activeElement.id==="feedback-account-password"'),'error feedback focus');
-  assert.equal(await evaluate('(()=>{const r=document.activeElement.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()'),true,'Error visible from lower form');
+  await until(()=>evaluate('!!document.querySelector("#account-form-error[role=alert]")'),'local error');
+  await until(()=>evaluate('document.querySelector("#account-form").contains(document.activeElement) && document.activeElement.matches("input")'),'error returns focus to the form');
+  assert.equal(await evaluate('(()=>{const r=document.querySelector("#account-form-error").getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})()'),true,'Error visible in the drawer');
+  assert.equal(await evaluate('document.querySelector("#account-form input[type=password]").value'),'synthetic-password-123','Error keeps the typed password');
   workspaceFixture.fail=false; workspaceFixture.gate=null;
-  setAccept(true); await evaluate('document.querySelector("#account-password").requestSubmit()'); setAccept(false);
-  await until(()=>evaluate('document.querySelector("#account-password [role=status]")?.textContent.includes("berhasil diatur ulang")'),'local success');
+  setAccept(true); await evaluate('document.querySelector("#account-form").requestSubmit()'); setAccept(false);
+  await until(()=>evaluate('document.querySelector("#akun-akses .records-feedback[role=status]")?.textContent.includes("berhasil diatur ulang")'),'local success');
+  assert.equal(await evaluate('document.querySelector("#account-form").closest("dialog").open'),false,'Successful reset closes the drawer');
 
   await navigate('#laporan-kelas');
   await populatedLayout('laporan','#laporan-kelas');

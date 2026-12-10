@@ -30,7 +30,7 @@
 <style>
   .password-field { position: relative; display: block; min-width: 0; }
   .password-field input { width: 100%; padding-right: 52px; }
-  .password-reveal { position: absolute; right: 3px; top: 3px; bottom: 3px; width: 44px; min-height: 0; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; color: var(--muted); background: transparent; transition: background-color var(--motion-fast), color var(--motion-fast); }
+  .password-reveal { position: absolute; right: 1px; top: 1px; bottom: 1px; width: 44px; min-height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 8px; color: var(--muted); background: transparent; transition: background-color var(--motion-fast), color var(--motion-fast); }
   .password-reveal:hover { background: var(--surface-soft); color: var(--green); }
   .password-reveal:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { .password-reveal { transition: none; } }

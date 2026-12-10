@@ -152,7 +152,7 @@
   .access-shell .records-search input { width: 100%; min-height: 44px; padding-left: 38px; }
   .access-shell .records-toolbar select { min-height: 44px; max-width: 240px; }
   .access-shell .records-filter { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: var(--control-radius); background: var(--paper); }
-  .access-shell .records-filter button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-weight: 600; transition: background-color var(--motion-fast), color var(--motion-fast); }
+  .access-shell .records-filter button { min-height: 44px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-weight: 600; transition: background-color var(--motion-fast), color var(--motion-fast); }
   .access-shell .records-filter button[aria-pressed='true'] { background: var(--green); color: #fff; }
   .access-shell .records-feedback:empty { display: none; }
   .access-shell .records-feedback { max-width: none; margin: 14px 0 0; padding: 10px 12px; border-radius: var(--control-radius); background: var(--surface-soft); color: var(--ink); }
@@ -172,7 +172,7 @@
   .access-shell .record-state.off { background: #eef1ee; color: #4b5d52; }
   .access-shell .record-state.warn { background: var(--surface-warm); color: #6b4e0f; }
   .access-shell .record-actions { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
-  .access-shell .record-actions button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
+  .access-shell .record-actions button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
   .access-shell .record-actions .danger-text, .access-shell .form-actions .danger-text { color: #9b3028; }
   .access-shell .record-actions .danger-text:hover:not(:disabled), .access-shell .form-actions .danger-text:hover:not(:disabled) { border-color: #9b3028; background: #fbeeee; }
   /* Destructive action sits apart from save/submit at the end of the row. */
@@ -193,7 +193,6 @@
   .access-shell .drawer-actions { margin-top: auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--border); }
   .access-shell .drawer-dirty { margin-right: auto; font-size: 13px; color: var(--muted); }
   .access-shell :is(.records-filter button, .drawer-close):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
-  @media (max-width: 760px) { .access-shell :is(.records-filter button, .record-actions button) { min-height: 44px; } }
   @media (max-width: 640px) {
     .access-shell .record-row { grid-template-columns: 20px minmax(0, 1fr) auto; }
     .access-shell .record-actions { grid-column: 1 / -1; display: flex; justify-content: stretch; }

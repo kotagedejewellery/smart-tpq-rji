@@ -1,7 +1,7 @@
 # Graph Report - tpq-rji  (2026-12-10)
 
 ## Corpus Check
-- 210 files · ~2,095,342 words
+- 210 files · ~2,095,367 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 352 file(s) not represented in the graph (top: (none) 320, .log 18, .crdownload 9)
 
