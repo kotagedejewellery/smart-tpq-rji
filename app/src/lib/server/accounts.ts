@@ -1,7 +1,21 @@
 import { randomUUID } from 'node:crypto';
 import { hashPassword } from 'better-auth/crypto';
 import type { Pool } from 'pg';
-import { adminTransaction, MasterError, requiredText } from './master';
+import type { PoolClient } from 'pg';
+import { adminTransaction, MasterError, requireActiveClass, requiredText } from './master';
+
+function parseEmail(value: unknown) {
+  const email = requiredText(value, 'Email', 254).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new MasterError(400, 'Email tidak valid.');
+  return email;
+}
+
+// The advisory lock serialises concurrent writers of the same address until the transaction ends.
+async function requireUnusedEmail(client: PoolClient, email: string, exceptUserId = '') {
+  await client.query("select pg_advisory_xact_lock(hashtext('rji-account-email'), hashtext($1))", [email]);
+  if ((await client.query('select 1 from "user" where lower(email) = $1 and id <> $2', [email, exceptUserId])).rowCount)
+    throw new MasterError(409, 'Email sudah digunakan.');
+}
 
 export async function listAccounts(db: Pool, actorId: string) {
   return adminTransaction(db, actorId, async client => {
@@ -13,15 +27,12 @@ export async function listAccounts(db: Pool, actorId: string) {
 export async function createAccount(db: Pool, actorId: string, input: Record<string, unknown>) {
   return adminTransaction(db, actorId, async client => {
     const name = requiredText(input.name, 'Nama', 150);
-    const email = requiredText(input.email, 'Email', 254).toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new MasterError(400, 'Email tidak valid.');
+    const email = parseEmail(input.email);
     const role = input.role;
     if (role !== 'guru' && role !== 'wali') throw new MasterError(400, 'Peran harus guru atau wali.');
     const password = input.password;
     if (typeof password !== 'string' || password.length < 12 || password.length > 128) throw new MasterError(400, 'Kata sandi harus 12 sampai 128 karakter.');
-    await client.query("select pg_advisory_xact_lock(hashtext('rji-account-email'), hashtext($1))", [email]);
-    const duplicate = await client.query('select 1 from "user" where lower(email) = $1', [email]);
-    if (duplicate.rowCount) throw new MasterError(409, 'Email sudah digunakan.');
+    await requireUnusedEmail(client, email);
     const id = randomUUID();
     const passwordHash = await hashPassword(password);
     await client.query('insert into "user" (id, name, email, "emailVerified") values ($1, $2, $3, false)', [id, name, email]);
@@ -40,8 +51,8 @@ export async function linkAccess(db: Pool, actorId: string, input: Record<string
     if (role !== 'guru' && role !== 'wali') throw new MasterError(400, 'Peran harus guru atau wali.');
     const user = await client.query('select role from user_role where user_id = $1 and enabled for share', [userId]);
     if (user.rows[0]?.role !== role) throw new MasterError(400, 'Akun tidak memiliki peran yang sesuai.');
-    const target = await client.query(role === 'guru' ? 'select id from school_class where id = $1' : 'select id from student where id = $1', [targetId]);
-    if (!target.rowCount) throw new MasterError(400, 'Kelas atau santri tidak ditemukan.');
+    if (role === 'guru') await requireActiveClass(client, targetId, 'Kelas atau santri tidak ditemukan.');
+    else if (!(await client.query('select id from student where id = $1', [targetId])).rowCount) throw new MasterError(400, 'Kelas atau santri tidak ditemukan.');
     const inserted = await client.query(role === 'guru'
       ? 'insert into teacher_class (user_id, class_id) values ($1, $2) on conflict do nothing returning user_id'
       : 'insert into guardian_student (user_id, student_id) values ($1, $2) on conflict do nothing returning user_id', [userId, targetId]);
@@ -91,6 +102,24 @@ export async function resetAccountPassword(db: Pool, actorId: string, targetId: 
     await client.query('update "session" set "expiresAt" = now() where "userId" = $1 and "expiresAt" > now()', [targetId]);
     await client.query('insert into credential_audit (id, actor_id, target_user_id, action) values ($1,$2,$3,$4)', [randomUUID(), actorId, targetId, 'password_reset']);
     return { id: targetId, reset: true };
+  });
+}
+
+// Admins correct a teacher's or guardian's name and sign-in email; the role stays fixed.
+export async function updateAccount(db: Pool, actorId: string, targetId: string, input: Record<string, unknown>) {
+  return adminTransaction(db, actorId, async client => {
+    const name = requiredText(input.name, 'Nama', 150);
+    const email = parseEmail(input.email);
+    const target = await client.query(`select u.name, u.email, r.role from "user" u join user_role r on r.user_id = u.id where u.id = $1 for update of u`, [targetId]);
+    if (!target.rowCount || !['guru', 'wali'].includes(target.rows[0].role)) throw new MasterError(404, 'Akun guru atau wali tidak ditemukan.');
+    const before = { name: target.rows[0].name as string, email: target.rows[0].email as string };
+    await requireUnusedEmail(client, email, targetId);
+    const after = { name, email };
+    if (before.name !== after.name || before.email !== after.email) {
+      await client.query('update "user" set name = $1, email = $2, "updatedAt" = now() where id = $3', [name, email, targetId]);
+      await client.query('insert into account_profile_audit (id, actor_id, target_user_id, before_data, after_data) values ($1,$2,$3,$4,$5)', [randomUUID(), actorId, targetId, before, after]);
+    }
+    return { id: targetId, ...after };
   });
 }
 

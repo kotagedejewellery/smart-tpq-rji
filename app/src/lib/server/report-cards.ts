@@ -3,11 +3,12 @@ import type { Pool, PoolClient } from 'pg';
 import { calculateReport, parseReportScores, reportComponents } from '../report-scoring';
 import { MasterError, requiredText } from './master';
 import { authorizeClass } from './lessons';
+import { recordDeletion, requireCurrentVersion, requireDraftOwner, takeAuditTrail } from './deletion';
 
 const fields = `id, student_id as "studentId", class_id as "classId", student_name as "studentName", student_nis as "studentNis", class_name as "className",
   school_year as "schoolYear", semester, period_id as "periodId", period_start::text as "periodStart", period_end::text as "periodEnd", revision, version, state,
   components, scores, jilid, memorization, advice, return_reason as "returnReason", average_tenths as "averageTenths", grade, attendance,
-  approved_by as "approvedBy", coalesce((select a.after_data->>'approvedByName' from report_card_audit a
+  approved_by as "approvedBy", created_by as "createdBy", coalesce((select a.after_data->>'approvedByName' from report_card_audit a
     where a.report_id=report_card.id and a.action='approved' order by a.created_at desc, a.id desc limit 1),
     (select name from "user" where id = report_card.approved_by)) as "approvedByName", approved_at as "approvedAt"`;
 
@@ -137,6 +138,20 @@ export async function saveReportCard(db: Pool, actorId: string, id: string, inpu
     const after = await readReport(client, id);
     await audit(client, actorId, id, 'saved', before, after);
     return after;
+  });
+}
+
+// Only never-submitted drafts (including abandoned revision drafts) can be deleted; see deleteLessonDraft.
+export async function deleteReportDraft(db: Pool, actorId: string, id: string, version: unknown) {
+  return transaction(db, async client => {
+    const report = await readReport(client, id, true);
+    requireDraftOwner(await authorizeClass(client, actorId, report.classId), actorId, report.createdBy);
+    if (report.state !== 'draft') throw new MasterError(409, 'Hanya rapor berstatus draf yang dapat dihapus.');
+    requireCurrentVersion(version, report.version);
+    const audit = await takeAuditTrail(client, 'report', id);
+    await client.query('delete from report_card where id = $1', [id]);
+    await recordDeletion(client, actorId, 'report', id, `${report.studentName} - ${report.schoolYear} - Semester ${report.semester} - Revisi ${report.revision}`, { report, audit });
+    return { id, deleted: true };
   });
 }
 

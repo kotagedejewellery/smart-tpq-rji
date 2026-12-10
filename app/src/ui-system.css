@@ -139,3 +139,74 @@
   .access-shell :is(button,a,input,select,textarea,summary) { transition: none; }
 }
 
+
+/* Record workspaces: list-first data pages (toolbar, rows with actions, side drawer form). */
+@media screen {
+  .access-shell .records-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .access-shell .records-head h2 { margin: 0; }
+  .access-shell .records-head p { margin: 6px 0 0; max-width: 64ch; }
+  .access-shell .records-add { display: inline-flex; align-items: center; gap: 8px; }
+  .access-shell .records-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; padding: 12px; background: var(--surface-soft); border-radius: var(--control-radius); }
+  .access-shell .records-search { position: relative; flex: 1 1 240px; max-width: 360px; display: block; }
+  .access-shell .records-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+  .access-shell .records-search input { width: 100%; min-height: 44px; padding-left: 38px; }
+  .access-shell .records-toolbar select { min-height: 44px; max-width: 240px; }
+  .access-shell .records-filter { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--border); border-radius: var(--control-radius); background: var(--paper); }
+  .access-shell .records-filter button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-weight: 600; transition: background-color var(--motion-fast), color var(--motion-fast); }
+  .access-shell .records-filter button[aria-pressed='true'] { background: var(--green); color: #fff; }
+  .access-shell .records-feedback:empty { display: none; }
+  .access-shell .records-feedback { max-width: none; margin: 14px 0 0; padding: 10px 12px; border-radius: var(--control-radius); background: var(--surface-soft); color: var(--ink); }
+  .access-shell .records-feedback.failed { background: #fbeeee; color: #8a2b24; border: 1px solid #e2b7b2; }
+  .access-shell .records-feedback:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .access-shell .records-none { margin: 16px 0 0; color: var(--muted); }
+  .access-shell .records-more { margin-top: 12px; }
+  .access-shell .records-rows { list-style: none; margin: 14px 0 0; padding: 0; border: 1px solid var(--border); border-radius: var(--control-radius); }
+  .access-shell .record-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; color: var(--green); }
+  .access-shell .record-row + .record-row { border-top: 1px solid var(--border); }
+  .access-shell .record-row:hover, .access-shell .record-row:focus-within { background: #f7faf6; }
+  .access-shell .record-row.inactive { color: var(--muted); }
+  .access-shell .record-main { display: grid; gap: 2px; min-width: 0; }
+  .access-shell .record-name { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+  .access-shell .record-meta { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .access-shell .record-state { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #e9f7ed; color: #146a3d; white-space: nowrap; }
+  .access-shell .record-state.off { background: #eef1ee; color: #4b5d52; }
+  .access-shell .record-state.warn { background: var(--surface-warm); color: #6b4e0f; }
+  .access-shell .record-actions { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .access-shell .record-actions button { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 10px; font-size: 13px; white-space: nowrap; }
+  .access-shell .record-actions .danger-text, .access-shell .form-actions .danger-text { color: #9b3028; }
+  .access-shell .record-actions .danger-text:hover:not(:disabled), .access-shell .form-actions .danger-text:hover:not(:disabled) { border-color: #9b3028; background: #fbeeee; }
+  /* Destructive action sits apart from save/submit at the end of the row. */
+  .access-shell .form-actions .danger-text { margin-inline-start: auto; }
+  .access-shell .record-drawer { margin: 0 0 0 auto; height: 100dvh; max-height: none; width: min(440px, 100vw); max-width: 100vw; padding: 0; border: 0; border-left: 1px solid var(--border); box-shadow: var(--elevation-floating); background: var(--paper); color: var(--ink); }
+  .access-shell .record-drawer::backdrop { background: #10251b66; }
+  .access-shell .record-drawer form { display: flex; flex-direction: column; gap: 16px; height: 100%; padding: 20px 24px; overflow-y: auto; }
+  .access-shell .drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .access-shell .record-drawer h2 { margin: 0; font-size: 20px; }
+  .access-shell .record-drawer label { display: grid; gap: 8px; font-weight: 600; color: #294c3b; }
+  .access-shell .record-drawer :is(input, select) { width: 100%; min-height: 44px; font-size: 16px; }
+  .access-shell .drawer-fields { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .access-shell .drawer-fields > .wide { grid-column: 1 / -1; }
+  .access-shell .drawer-note { margin: 0; font-size: 13px; color: var(--muted); }
+  .access-shell .drawer-close { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--control-radius); background: transparent; color: var(--muted); }
+  .access-shell .drawer-close:hover:not(:disabled) { background: var(--surface-soft); color: var(--green); }
+  .access-shell .drawer-error { margin: 0; padding: 10px 12px; border-radius: var(--control-radius); background: #fbeeee; color: #8a2b24; border: 1px solid #e2b7b2; }
+  .access-shell .drawer-actions { margin-top: auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--border); }
+  .access-shell .drawer-dirty { margin-right: auto; font-size: 13px; color: var(--muted); }
+  .access-shell :is(.records-filter button, .drawer-close):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  @media (max-width: 760px) { .access-shell :is(.records-filter button, .record-actions button) { min-height: 44px; } }
+  @media (max-width: 640px) {
+    .access-shell .record-row { grid-template-columns: 20px minmax(0, 1fr) auto; }
+    .access-shell .record-actions { grid-column: 1 / -1; display: flex; justify-content: stretch; }
+    .access-shell .record-actions button { flex: 1 1 auto; justify-content: center; }
+    .access-shell .record-actions svg { display: none; }
+    .access-shell .records-search, .access-shell .records-toolbar select { max-width: none; flex: 1 1 100%; }
+    .access-shell .records-filter { flex: 1 1 100%; }
+    .access-shell .records-filter button { flex: 1 1 auto; padding: 0 8px; }
+    .access-shell .record-drawer { width: 100vw; border-left: 0; }
+    .access-shell .record-drawer form { padding: 16px; }
+    .access-shell .drawer-fields { grid-template-columns: minmax(0, 1fr); }
+    .access-shell .drawer-actions button { flex: 1 1 0; }
+    .access-shell .drawer-dirty { flex-basis: 100%; }
+  }
+}
+@media (prefers-reduced-motion: reduce) { .access-shell .records-filter button { transition: none; } }

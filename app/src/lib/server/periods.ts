@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';
 import { adminTransaction, MasterError, requiredText, validDate } from './master';
+import { recordDeletion, takeAuditTrail } from './deletion';
 
 function parsePeriod(input: Record<string, unknown>) {
   const schoolYear = requiredText(input.schoolYear, 'Tahun ajaran', 20).replace(/\s/g, '');
@@ -13,7 +14,8 @@ function parsePeriod(input: Record<string, unknown>) {
 }
 
 export async function listPeriods(db: Pool, actorId: string) {
-  const result = await db.query(`select p.id, p.school_year as "schoolYear", p.semester, p.starts_on::text as "startsOn", p.ends_on::text as "endsOn"
+  const result = await db.query(`select p.id, p.school_year as "schoolYear", p.semester, p.starts_on::text as "startsOn", p.ends_on::text as "endsOn",
+      exists (select 1 from report_card c where c.period_id = p.id) as used
     from academic_period p join user_role r on r.user_id = $1 and r.enabled order by p.starts_on desc, p.semester`, [actorId]);
   return result.rows;
 }
@@ -37,5 +39,20 @@ export async function updatePeriod(db: Pool, actorId: string, id: string, input:
     await client.query('update academic_period set school_year=$1, semester=$2, starts_on=$3, ends_on=$4 where id=$5', [data.schoolYear, data.semester, data.startsOn, data.endsOn, id]);
     await client.query('insert into academic_period_audit (id,actor_id,period_id,action,before_data,after_data) values ($1,$2,$3,$4,$5,$6)', [randomUUID(), actorId, id, 'updated', JSON.stringify(existing.rows[0]), JSON.stringify(data)]);
     return { id, ...data };
+  });
+}
+
+// A period never used by a report card may be erased; its creation/edit audit rows are kept in record_deletion_audit.
+export async function deletePeriod(db: Pool, actorId: string, id: string) {
+  return adminTransaction(db, actorId, async client => {
+    const existing = await client.query('select school_year as "schoolYear", semester, starts_on::text as "startsOn", ends_on::text as "endsOn" from academic_period where id=$1 for update', [id]);
+    if (!existing.rowCount) throw new MasterError(404, 'Periode tidak ditemukan.');
+    const references = await client.query('select 1 from report_card where period_id=$1 limit 1', [id]);
+    if (references.rowCount) throw new MasterError(409, 'Periode sudah digunakan oleh rapor sehingga tidak dapat dihapus.');
+    const period = existing.rows[0];
+    const audit = await takeAuditTrail(client, 'period', id);
+    await client.query('delete from academic_period where id=$1', [id]);
+    await recordDeletion(client, actorId, 'period', id, `${period.schoolYear} - Semester ${period.semester}`, { period, audit });
+    return { id, deleted: true };
   });
 }

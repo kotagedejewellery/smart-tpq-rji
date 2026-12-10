@@ -1,15 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
-import { MasterError, requiredText, validDate } from './master';
+import { MasterError, requireActiveClass, requiredText, validDate } from './master';
+import { recordDeletion, requireCurrentVersion, requireDraftOwner, takeAuditTrail } from './deletion';
 
 type Entry = { studentId: string; attendance: string | null; jilid: string | null; page: number | null; fluency: string | null; note: string | null };
 
-export async function authorizeClass(client: PoolClient, actorId: string, classId: string) {
+// Returns the actor's role so callers can apply role rules without querying it again.
+export async function authorizeClass(client: PoolClient, actorId: string, classId: string): Promise<'admin' | 'guru'> {
   const role = await client.query('select role from user_role where user_id = $1 and enabled for share', [actorId]);
-  if (role.rows[0]?.role === 'admin') return;
+  if (role.rows[0]?.role === 'admin') return 'admin';
   if (role.rows[0]?.role === 'guru') {
     const assignment = await client.query('select 1 from teacher_class where user_id = $1 and class_id = $2 for share', [actorId, classId]);
-    if (assignment.rowCount) return;
+    if (assignment.rowCount) return 'guru';
   }
   throw new MasterError(403, 'Akses ditolak.');
 }
@@ -203,7 +205,7 @@ export async function classReportExport(db: Pool, actorId: string, classId: stri
 
 export async function getLesson(db: Pool, actorId: string, id: string) {
   return transaction(db, async client => {
-    const found = await client.query('select id, class_id as "classId", session_date::text as date, number, state, version, source from lesson_session where id = $1', [id]);
+    const found = await client.query('select id, class_id as "classId", session_date::text as date, number, state, version, source, created_by as "createdBy" from lesson_session where id = $1', [id]);
     if (!found.rowCount) throw new MasterError(404, 'Pertemuan tidak ditemukan.');
     await authorizeClass(client, actorId, found.rows[0].classId);
     return { ...found.rows[0], entries: await entriesFor(client, id) };
@@ -217,6 +219,7 @@ export async function createLesson(db: Pool, actorId: string, input: Record<stri
     const number = input.number;
     if (typeof number !== 'number' || !Number.isInteger(number) || number < 1 || number > 99) throw new MasterError(400, 'Nomor pertemuan tidak valid.');
     await authorizeClass(client, actorId, classId);
+    await requireActiveClass(client, classId, 'Kelas tidak ditemukan.', 'Kelas nonaktif. Pertemuan baru tidak dapat dibuat.');
     const roster = await client.query(`select s.id, s.name, s.nis from student s join class_enrollment e on e.student_id = s.id
       where e.class_id = $1 and e.starts_on <= $2::date and (e.ends_on is null or e.ends_on >= $2::date)
       order by s.name, s.id for share of s, e`, [classId, date]);
@@ -229,7 +232,28 @@ export async function createLesson(db: Pool, actorId: string, input: Record<stri
       select $1, x.id, x.name, x.nis from jsonb_to_recordset($2::jsonb) as x(id text, name text, nis text)`, [id, JSON.stringify(roster.rows)]);
     const entries = await entriesFor(client, id);
     await client.query('insert into lesson_audit (id, session_id, actor_id, action, after_data) values ($1,$2,$3,$4,$5)', [randomUUID(), id, actorId, 'created', JSON.stringify(entries)]);
-    return { id, classId, date, number, state: 'draft', version: 1, entries };
+    return { id, classId, date, number, state: 'draft', version: 1, createdBy: actorId, entries };
+  });
+}
+
+// Draft deletion: a teacher may remove only drafts they created; admins any draft. Submitted lessons
+// are corrected, never deleted. The draft and its audit trail are kept in record_deletion_audit.
+export async function deleteLessonDraft(db: Pool, actorId: string, id: string, version: unknown) {
+  return transaction(db, async client => {
+    const found = await client.query(`select l.id, l.class_id as "classId", l.session_date::text as date, l.number, l.state, l.version, l.source,
+      l.created_by as "createdBy", c.name as "className" from lesson_session l join school_class c on c.id = l.class_id where l.id = $1 for update of l`, [id]);
+    if (!found.rowCount) throw new MasterError(404, 'Pertemuan tidak ditemukan.');
+    const session = found.rows[0];
+    requireDraftOwner(await authorizeClass(client, actorId, session.classId), actorId, session.createdBy);
+    if (session.state !== 'draft') throw new MasterError(409, 'Pertemuan yang sudah dikirim tidak dapat dihapus. Gunakan koreksi.');
+    requireCurrentVersion(version, session.version);
+    const entries = await entriesFor(client, id);
+    const audit = await takeAuditTrail(client, 'lesson', id);
+    await client.query('delete from lesson_entry where session_id = $1', [id]);
+    await client.query('delete from lesson_session where id = $1', [id]);
+    const { className, ...lesson } = session;
+    await recordDeletion(client, actorId, 'lesson', id, `${className} - ${session.date} - Pertemuan ${session.number}`, { lesson, entries, audit });
+    return { id, deleted: true };
   });
 }
 

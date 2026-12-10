@@ -3,6 +3,7 @@ import type { Pool } from 'pg';
 import { summarizeTeacherAttendance, teacherWorkMinutes } from '../teacher-attendance';
 import { adminTransaction, MasterError, requiredText, validDate } from './master';
 import { reportBounds } from './lessons';
+import { recordDeletion, requireCurrentVersion } from './deletion';
 
 const fields = ['h', 'session1', 'session2', 'session3', 'ev', 'tb'] as const;
 
@@ -62,5 +63,20 @@ export async function saveTeacherAttendance(db: Pool, actorId: string, input: Re
     const after = { date, ...flags, arrival, departure, note, version };
     await client.query('insert into teacher_attendance_audit (id, actor_id, teacher_id, attendance_date, before_data, after_data) values ($1,$2,$3,$4,$5,$6)', [randomUUID(), actorId, teacherId, date, before ? JSON.stringify(before) : null, JSON.stringify(after)]);
     return after;
+  });
+}
+
+export async function deleteTeacherAttendance(db: Pool, actorId: string, input: Record<string, unknown>) {
+  return adminTransaction(db, actorId, async client => {
+    const teacherId = requiredText(input.teacherId, 'Guru', 100), date = validDate(input.date);
+    const existing = await client.query(`select a.attendance_date::text as date, a.h, a.session1, a.session2, a.session3, a.ev, a.tb,
+      to_char(a.arrival, 'HH24:MI') as arrival, to_char(a.departure, 'HH24:MI') as departure, a.note, a.version, u.name as "teacherName"
+      from teacher_attendance a join "user" u on u.id = a.user_id where a.user_id = $1 and a.attendance_date = $2::date for update of a`, [teacherId, date]);
+    if (!existing.rowCount) throw new MasterError(404, 'Presensi guru tidak ditemukan.');
+    const { teacherName, ...before } = existing.rows[0];
+    requireCurrentVersion(input.version, before.version);
+    await client.query('delete from teacher_attendance where user_id = $1 and attendance_date = $2::date', [teacherId, date]);
+    await recordDeletion(client, actorId, 'attendance', `${teacherId}:${date}`, `${teacherName} - ${date}`, before);
+    return { teacherId, date, deleted: true };
   });
 }

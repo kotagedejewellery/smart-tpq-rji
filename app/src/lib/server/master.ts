@@ -34,8 +34,15 @@ export async function adminTransaction<T>(db: Pool, userId: string, action: (cli
   } finally { client.release(); }
 }
 
+// New placements, assignments and lessons need an existing, active class; the share lock waits for a concurrent deactivate/delete.
+export async function requireActiveClass(client: PoolClient, classId: string, notFound = 'Kelas tidak ditemukan.', inactive = 'Kelas nonaktif. Aktifkan kelas terlebih dahulu atau pilih kelas lain.') {
+  const cls = await client.query('select active from school_class where id = $1 for share', [classId]);
+  if (!cls.rowCount) throw new MasterError(400, notFound);
+  if (!cls.rows[0].active) throw new MasterError(409, inactive);
+}
+
 export async function listClasses(db: Pool, userId: string) {
-  const result = await db.query(`select c.id, c.name from school_class c
+  const result = await db.query(`select c.id, c.name, c.active from school_class c
     join user_role r on r.user_id = $1 and r.enabled
     where r.role = 'admin' or (r.role = 'guru' and exists (
       select 1 from teacher_class t where t.user_id = r.user_id and t.class_id = c.id
@@ -52,6 +59,44 @@ export async function createClass(db: Pool, userId: string, input: Record<string
   });
 }
 
+export async function updateClass(db: Pool, userId: string, classId: string, input: Record<string, unknown>) {
+  return adminTransaction(db, userId, async client => {
+    // Fields left out keep their stored value, so a rename never undoes a concurrent status change and vice versa.
+    if (input.name === undefined && input.active === undefined) throw new MasterError(400, 'Tidak ada perubahan kelas.');
+    if (input.active !== undefined && typeof input.active !== 'boolean') throw new MasterError(400, 'Status kelas tidak valid.');
+    const current = await client.query('select name, active from school_class where id = $1 for update', [classId]);
+    if (!current.rowCount) throw new MasterError(404, 'Kelas tidak ditemukan.');
+    const before = { name: current.rows[0].name as string, active: current.rows[0].active as boolean };
+    const name = input.name === undefined ? before.name : requiredText(input.name, 'Nama kelas', 100);
+    const after = { name, active: input.active === undefined ? before.active : input.active as boolean };
+    if (name !== before.name && (await client.query('select 1 from school_class where name = $1 and id <> $2', [name, classId])).rowCount)
+      throw new MasterError(409, 'Nama kelas sudah digunakan.');
+    if (before.active && !after.active && (await client.query('select 1 from class_enrollment where class_id = $1 and (ends_on is null or ends_on >= current_date) limit 1', [classId])).rowCount)
+      throw new MasterError(409, 'Kelas masih memiliki santri aktif. Pindahkan santri ke kelas lain sebelum menonaktifkan.');
+    if (before.name !== after.name || before.active !== after.active) {
+      await client.query('update school_class set name = $1, active = $2 where id = $3', [name, after.active, classId]);
+      const action = before.active === after.active ? 'class_updated' : after.active ? 'class_activated' : 'class_deactivated';
+      await client.query('insert into class_audit (id, actor_id, class_id, action, before_data, after_data) values ($1,$2,$3,$4,$5,$6)', [randomUUID(), userId, classId, action, before, after]);
+    }
+    return { id: classId, ...after };
+  });
+}
+
+// Only a class that nothing has ever referenced may be erased; anything with history is deactivated instead.
+export async function deleteClass(db: Pool, userId: string, classId: string) {
+  return adminTransaction(db, userId, async client => {
+    const current = await client.query('select name, active from school_class where id = $1 for update', [classId]);
+    if (!current.rowCount) throw new MasterError(404, 'Kelas tidak ditemukan.');
+    const used = await client.query(`select exists (select 1 from class_enrollment where class_id = $1)
+      or exists (select 1 from teacher_class where class_id = $1) or exists (select 1 from lesson_session where class_id = $1)
+      or exists (select 1 from report_card where class_id = $1) or exists (select 1 from access_audit where target_id = $1) as used`, [classId]);
+    if (used.rows[0].used) throw new MasterError(409, 'Kelas sudah memiliki riwayat sehingga tidak dapat dihapus. Nonaktifkan kelas ini.');
+    await client.query('delete from school_class where id = $1', [classId]);
+    await client.query('insert into class_audit (id, actor_id, class_id, action, before_data, after_data) values ($1,$2,$3,$4,$5,null)', [randomUUID(), userId, classId, 'class_deleted', current.rows[0]]);
+    return { id: classId, deleted: true };
+  });
+}
+
 export async function createStudent(db: Pool, userId: string, input: Record<string, unknown>) {
   return adminTransaction(db, userId, async client => {
     if (input.nis !== undefined && typeof input.nis !== 'string') throw new MasterError(400, 'NIS tidak valid.');
@@ -65,8 +110,7 @@ export async function createStudent(db: Pool, userId: string, input: Record<stri
     const name = requiredText(input.name, 'Nama santri', 150);
     const classId = requiredText(input.classId, 'Kelas', 100);
     const startsOn = validDate(input.startsOn);
-    const cls = await client.query('select id from school_class where id = $1', [classId]);
-    if (!cls.rowCount) throw new MasterError(400, 'Kelas tidak ditemukan.');
+    await requireActiveClass(client, classId);
     const id = randomUUID();
     await client.query('insert into student (id, nis, name, nis_temporary) values ($1, $2, $3, $4)', [id, nis, name, temporary]);
     await client.query('insert into class_enrollment (student_id, class_id, starts_on) values ($1, $2, $3)', [id, classId, startsOn]);
@@ -83,7 +127,7 @@ export async function importStudents(db: Pool, userId: string, input: Record<str
     if (parsed.errors.length) throw new MasterError(400, parsed.errors[0]);
     if (!parsed.valid.length || parsed.valid.length > 500) throw new MasterError(400, 'Berkas harus berisi 1 sampai 500 santri.');
     if (parsed.valid.some(row => row.id)) await client.query('lock table student in share row exclusive mode');
-    const classes = await client.query('select id, name from school_class');
+    const classes = await client.query('select id, name, active from school_class for share');
     const existing = await client.query('select lower(nis) as nis from student where lower(nis) = any($1::text[])', [parsed.valid.filter(row => row.id).map(row => row.id.toLowerCase())]);
     if (existing.rowCount) throw new MasterError(409, 'Ada NIS yang sudah tersimpan. Tidak ada data yang diimpor.');
     const rows = parsed.valid.map(row => {
@@ -93,6 +137,7 @@ export async function importStudents(db: Pool, userId: string, input: Record<str
       const name = requiredText(row.name, 'Nama santri', 150);
       const matches = classes.rows.filter(cls => cls.name === row.className);
       if (matches.length !== 1) throw new MasterError(400, `Kelas ${row.className} tidak ditemukan secara tepat.`);
+      if (!matches[0].active) throw new MasterError(409, `Kelas ${row.className} nonaktif. Tidak ada data yang diimpor.`);
       return { nis, name, classId: matches[0].id, nisTemporary: temporary };
     });
     const provisional = rows.filter(row => row.nisTemporary);
@@ -118,23 +163,43 @@ export async function importStudents(db: Pool, userId: string, input: Record<str
 
 export async function updateStudent(db: Pool, userId: string, studentId: string, input: Record<string, unknown>) {
   return adminTransaction(db, userId, async client => {
-    const name = requiredText(input.name, 'Nama santri', 150);
-    if (typeof input.active !== 'boolean') throw new MasterError(400, 'Status tidak valid.');
+    // Fields left out keep their stored value (see updateClass).
+    if (input.name === undefined && input.active === undefined && input.nis === undefined) throw new MasterError(400, 'Tidak ada perubahan santri.');
+    if (input.active !== undefined && typeof input.active !== 'boolean') throw new MasterError(400, 'Status tidak valid.');
     if (typeof input.nis === 'string' && input.nis.trim()) await client.query('lock table student in share row exclusive mode');
     const current = await client.query('select name, active, nis, nis_temporary as "nisTemporary" from student where id = $1 for update', [studentId]);
     if (!current.rowCount) throw new MasterError(404, 'Santri tidak ditemukan.');
     const before = current.rows[0];
+    const name = input.name === undefined ? before.name as string : requiredText(input.name, 'Nama santri', 150);
+    const active = input.active === undefined ? before.active as boolean : input.active as boolean;
     if (input.nis !== undefined && typeof input.nis !== 'string') throw new MasterError(400, 'NIS tidak valid.');
     const nis = typeof input.nis === 'string' && input.nis.trim() ? requiredText(input.nis, 'NIS', 50) : before.nis;
     if (!before.nisTemporary && nis !== before.nis) throw new MasterError(400, 'NIS resmi tidak dapat diubah melalui formulir ini.');
     if (before.nisTemporary && nis !== before.nis && /^ID-SEMENTARA-/i.test(nis)) throw new MasterError(400, 'Masukkan NIS resmi, bukan ID sementara.');
     if (nis !== before.nis && (await client.query('select 1 from student where lower(nis)=lower($1) and id<>$2 limit 1', [nis, studentId])).rowCount) throw new MasterError(409, 'NIS sudah tersimpan.');
-    const after = { name, active: input.active, nis, nisTemporary: before.nisTemporary && nis === before.nis };
+    const after = { name, active, nis, nisTemporary: before.nisTemporary && nis === before.nis };
     if (before.name !== after.name || before.active !== after.active || before.nis !== after.nis) {
-      await client.query('update student set name = $1, active = $2, nis = $3, nis_temporary = $4 where id = $5', [name, input.active, nis, after.nisTemporary, studentId]);
+      await client.query('update student set name = $1, active = $2, nis = $3, nis_temporary = $4 where id = $5', [name, active, nis, after.nisTemporary, studentId]);
       await client.query('insert into student_audit (id, actor_id, student_id, action, before_data, after_data) values ($1,$2,$3,$4,$5,$6)', [randomUUID(), userId, studentId, 'student_updated', before, after]);
     }
     return { id: studentId, ...after };
+  });
+}
+
+// Only a student with a single placement and no lessons, report cards, guardians or audit history may be erased.
+export async function deleteStudent(db: Pool, userId: string, studentId: string) {
+  return adminTransaction(db, userId, async client => {
+    const student = await client.query('select name, nis, nis_temporary as "nisTemporary", active from student where id = $1 for update', [studentId]);
+    if (!student.rowCount) throw new MasterError(404, 'Santri tidak ditemukan.');
+    const enrollments = await client.query('select class_id as "classId", starts_on::text as "startsOn" from class_enrollment where student_id = $1 for update', [studentId]);
+    const history = await client.query(`select exists (select 1 from lesson_entry where student_id = $1)
+      or exists (select 1 from report_card where student_id = $1) or exists (select 1 from guardian_student where student_id = $1)
+      or exists (select 1 from student_audit where student_id = $1) or exists (select 1 from access_audit where target_id = $1) as used`, [studentId]);
+    if (enrollments.rowCount !== 1 || history.rows[0].used) throw new MasterError(409, 'Santri sudah memiliki riwayat sehingga tidak dapat dihapus. Nonaktifkan santri ini.');
+    await client.query('delete from class_enrollment where student_id = $1', [studentId]);
+    await client.query('delete from student where id = $1', [studentId]);
+    await client.query('insert into student_deletion_audit (id, actor_id, student_id, before_data) values ($1,$2,$3,$4)', [randomUUID(), userId, studentId, { ...student.rows[0], ...enrollments.rows[0] }]);
+    return { id: studentId, deleted: true };
   });
 }
 
@@ -144,8 +209,7 @@ export async function transferStudent(db: Pool, userId: string, studentId: strin
     const startsOn = validDate(input.startsOn);
     const student = await client.query('select id from student where id = $1 for update', [studentId]);
     if (!student.rowCount) throw new MasterError(404, 'Santri tidak ditemukan.');
-    const cls = await client.query('select id from school_class where id = $1', [classId]);
-    if (!cls.rowCount) throw new MasterError(400, 'Kelas tidak ditemukan.');
+    await requireActiveClass(client, classId);
     const old = await client.query(`select class_id as "classId", starts_on::text as "startsOn", ends_on::text as "endsOn"
       from class_enrollment where student_id = $1 and starts_on <= $2::date and (ends_on is null or ends_on >= $2::date) for update`, [studentId, startsOn]);
     if (old.rowCount !== 1) throw new MasterError(409, 'Tidak ada penempatan tunggal pada tanggal tersebut.');
