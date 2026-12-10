@@ -82,6 +82,7 @@ try {
         else if (url.pathname === '/api/lessons') body = [{ id:'lesson-1', date:'2026-12-02', number:1, state:'draft' }];
         else if (url.pathname === '/api/lessons/lesson-1') body = { id:'lesson-1', classId:'class-1', date:'2026-12-02', number:1, state: request.method==='PUT' ? JSON.parse(request.postData).state : 'draft', version:1, entries: request.method==='PUT' ? JSON.parse(request.postData).entries.map(e=>({...e,name:'Santri Uji',nis:'TEST'})) : [{studentId:'s1',name:'Santri Uji',nis:'TEST',attendance:null,jilid:null,page:null,fluency:null,note:null}] };
         else if (url.pathname === '/api/students') body = populated ? [{ id: 's1', nis: 'TEST-1', nisTemporary: true, name: 'Santri Uji', active: true, classId: 'class-0', className }, { id: 's2', nis: 'TEMP-2', nisTemporary: !workspaceFixture.regularSecond, name: 'Santri Nonaktif', active: false, classId: null, className: null }] : [];
+        else if (/^\/api\/students\/[^/]+\/profile$/.test(url.pathname)) body = { studentId: url.pathname.split('/')[3], version: 0, canEdit: role !== 'wali', photo: null, values: role === 'wali' ? { nickname: 'Uji', gender: 'P', birthPlace: null, birthDate: '2017-07-10', acceptedOn: null } : { nickname: 'Uji', gender: 'P', birthPlace: null, birthDate: '2017-07-10', childOrder: null, siblingCount: null, aspiration: null, address: null, acceptedOn: null, initialJilid: null, schoolName: null, schoolLevel: null, schoolGrade: null, fatherName: null, fatherJob: null, motherName: null, motherJob: null, parentPhone: null } };
         else if (url.pathname === '/api/accounts') body = [{ id: 'g1', name: 'Guru Uji', email: 'guru.uji@example.test', role: 'guru', enabled: true }];
         else if (url.pathname === '/api/reports') {
           status = reportFailure ? 503 : 200;
@@ -303,7 +304,7 @@ try {
   assert.match(await evaluate('document.querySelector("#santri-terakses .workspace-empty").textContent'),/Tidak ada santri yang cocok/);
   await evaluate('document.querySelector("#santri-terakses .workspace-empty button").click()');
   await until(()=>evaluate('document.querySelectorAll("#santri-terakses tbody tr").length===2'),'reset filters');
-  await evaluate('document.querySelector("#santri-terakses tbody button").click()');
+  await evaluate('document.querySelector("#santri-terakses tbody button[aria-label^=\\"Lihat riwayat\\"]").click()');
   await until(()=>evaluate('document.querySelector("main").textContent.includes("Belum ada pertemuan terkirim pada periode ini.")'),'student history');
   assert.equal(await evaluate('document.activeElement.id'),'student-history','History action focuses its result');
   await evaluate(`document.querySelector('nav a[href="#laporan-kelas"]').click()`);

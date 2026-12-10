@@ -159,7 +159,18 @@
   .access-shell .records-feedback.failed { background: #fbeeee; color: #8a2b24; border: 1px solid #e2b7b2; }
   .access-shell .records-feedback:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
   .access-shell .records-none { margin: 16px 0 0; color: var(--muted); }
-  .access-shell .records-more { margin-top: 12px; }
+  .access-shell .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 12px; }
+  .access-shell .pager-range { margin: 0; color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .access-shell .pager-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .access-shell .pager button { min-height: 44px; }
+  .access-shell .pager .pager-number { min-width: 44px; padding: 0 10px; justify-content: center; font-variant-numeric: tabular-nums; }
+  .access-shell .pager .pager-number[aria-current='page'] { border-color: var(--green); background: var(--green); color: #fff; }
+  .access-shell .pager-gap { padding: 0 4px; color: var(--muted); }
+  @media (max-width: 520px) {
+    .access-shell .pager-buttons { flex: 1 1 100%; flex-wrap: nowrap; }
+    .access-shell .pager-buttons > .outline:not(.pager-number) { flex: 1 1 0; padding: 0 8px; white-space: nowrap; }
+    .access-shell .pager :is(.pager-number:not([aria-current='page']), .pager-gap) { display: none; }
+  }
   .access-shell .records-rows { list-style: none; margin: 14px 0 0; padding: 0; border: 1px solid var(--border); border-radius: var(--control-radius); }
   .access-shell .record-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; color: var(--green); }
   .access-shell .record-row + .record-row { border-top: 1px solid var(--border); }
@@ -193,6 +204,31 @@
   .access-shell .drawer-actions { margin-top: auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--border); }
   .access-shell .drawer-dirty { margin-right: auto; font-size: 13px; color: var(--muted); }
   .access-shell :is(.records-filter button, .drawer-close):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .access-shell .table-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .access-shell .record-drawer textarea { width: 100%; min-height: 88px; font-size: 16px; resize: vertical; }
+  .access-shell .drawer-group { margin: 0; padding: 0; border: 0; min-width: 0; }
+  .access-shell .drawer-group legend { margin-bottom: 10px; padding: 0; font-weight: 700; color: var(--ink); }
+  .access-shell .detail-drawer { width: min(960px, 100vw); }
+  .access-shell .detail-body { display: flex; flex-direction: column; gap: 16px; height: 100%; padding: 20px 24px; overflow-y: auto; }
+  .access-shell .detail-identity { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .access-shell .detail-identity h2 { overflow-wrap: anywhere; }
+  .access-shell .detail-identity .record-meta { margin: 4px 0 0; }
+  .access-shell .detail-photo { flex: none; width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 1px solid var(--border); background: var(--surface-soft); }
+  .access-shell .detail-photo.placeholder { display: grid; place-items: center; color: var(--green); }
+  .access-shell .detail-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .access-shell .detail-tabs button { min-height: 44px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; color: var(--muted); font-weight: 650; white-space: nowrap; }
+  .access-shell .detail-tabs button[aria-selected='true'] { border-bottom-color: var(--green); color: var(--green); }
+  .access-shell .detail-tabs button:focus-visible, .access-shell .detail-panel:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+  .access-shell .detail-panel { display: grid; gap: 18px; align-content: start; min-width: 0; }
+  .access-shell .detail-panel[hidden] { display: none; }
+  .access-shell .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .access-shell .detail-actions button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+  .access-shell .detail-section h3 { margin: 0 0 10px; font-size: 16px; }
+  .access-shell .detail-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px 20px; margin: 0; }
+  .access-shell .detail-list div { display: grid; align-content: start; gap: 2px; min-width: 0; }
+  .access-shell .detail-list dt { font-size: 13px; color: var(--muted); }
+  .access-shell .detail-list dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+  .access-shell .detail-list dd.detail-empty { font-weight: 400; color: var(--muted); }
   @media (max-width: 640px) {
     .access-shell .record-row { grid-template-columns: 20px minmax(0, 1fr) auto; }
     .access-shell .record-actions { grid-column: 1 / -1; display: flex; justify-content: stretch; }
@@ -203,6 +239,7 @@
     .access-shell .records-filter button { flex: 1 1 auto; padding: 0 8px; }
     .access-shell .record-drawer { width: 100vw; border-left: 0; }
     .access-shell .record-drawer form { padding: 16px; }
+    .access-shell .detail-body { padding: 16px; }
     .access-shell .drawer-fields { grid-template-columns: minmax(0, 1fr); }
     .access-shell .drawer-actions button { flex: 1 1 0; }
     .access-shell .drawer-dirty { flex-basis: 100%; }

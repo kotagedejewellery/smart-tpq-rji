@@ -12,6 +12,7 @@ export async function listAudit(db: Pool, actorId: string, offset: number) {
         union all select a.id,a.actor_id,a.created_at,'akun',case when a.enabled then 'account_enabled' else 'account_disabled' end,target.name from account_status_audit a join "user" target on target.id=a.target_user_id
         union all select a.id,a.actor_id,a.created_at,'santri',a.action,s.name from student_audit a join student s on s.id=a.student_id
         union all select a.id,a.actor_id,a.created_at,'santri','student_deleted',a.before_data->>'name' from student_deletion_audit a
+        union all select a.id,a.actor_id,a.created_at,'santri',a.action,coalesce(s.name,'Santri terhapus') || coalesce(' (' || nullif(array_to_string(a.fields,', '),'') || ')','') from student_profile_audit a left join student s on s.id=a.student_id
         union all select a.id,a.actor_id,a.created_at,'akun','account_updated',target.name from account_profile_audit a join "user" target on target.id=a.target_user_id
         union all select a.id,a.actor_id,a.created_at,'kelas',a.action,coalesce(a.after_data->>'name',a.before_data->>'name') from class_audit a
         union all select a.id,a.actor_id,a.created_at,'periode',a.action,p.school_year || ' - Semester ' || p.semester from academic_period_audit a join academic_period p on p.id=a.period_id

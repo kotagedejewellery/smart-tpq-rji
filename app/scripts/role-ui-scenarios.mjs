@@ -356,10 +356,17 @@ export async function checkRoleFlows(api) {
   assert.equal(await evaluate('document.querySelectorAll(".report-history circle").length'),1,'History has one approved point for the semester despite draft revisions');
   await print('#rapor-semester a[href^="/rapor/"]','#rapor-semester','cetak-rapor');
   await navigate('#santri-terakses');
-  await click('#santri-terakses tbody button');
+  await click('#santri-terakses tbody button[aria-label^="Lihat riwayat"]');
   await until(()=>evaluate('!!document.querySelector("#student-history table")'),'student history loaded');
   await until(()=>evaluate(`!!document.querySelector('#student-history a[href*="format=csv"]')`),'history export actions ready');
   await layout('riwayat');
+  // The same panel shows biodata: guardians read a limited set and cannot edit.
+  await click('#student-tab-biodata');
+  await until(()=>evaluate('!!document.querySelector("#student-biodata dl")'),'biodata panel');
+  assert.equal(await evaluate('document.querySelector("#student-history").hidden'),true,'Tabs show one panel at a time');
+  assert.equal(await evaluate('[...document.querySelectorAll("#student-biodata button")].some(b=>b.textContent.includes("Ubah biodata"))'),role!=='wali',`${role} biodata edit action`);
+  assert.equal(await evaluate('document.querySelectorAll("#student-biodata dt").length'),role==='wali'?5:18,`${role} biodata fields`);
+  await click('#student-tab-riwayat');
   for(const format of ['csv','excel']) { const selector=`#student-history a[href*="format=${format}"]`; const href=await evaluate(`document.querySelector(${JSON.stringify(selector)}).href`); const q=new URL(href).searchParams; assert.deepEqual([q.get('studentId'),q.get('period'),q.get('format')],['s1','Semua',format]); await download(selector,format); }
   await print('#student-history a[href^="/perkembangan/"]','#santri-terakses','cetak-perkembangan');
   if(role!=='wali') {

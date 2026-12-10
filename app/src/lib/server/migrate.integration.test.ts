@@ -19,7 +19,7 @@ describe.skipIf(process.env.MIGRATION_TEST_DATABASE !== '1')('migrations on a ne
     const target = `${url.hostname}:${url.port || '5432'}/${url.pathname.slice(1)}`;
     expect(await migrate('wrong:5432/wrong')).not.toBe(0);
     expect(await Promise.all([migrate(target), migrate(target)])).toEqual([0, 0]);
-    expect((await db.query('select count(*)::int as n from migration_history')).rows[0].n).toBe(22);
+    expect((await db.query('select count(*)::int as n from migration_history')).rows[0].n).toBe(23);
     const id = randomUUID();
     await db.query('insert into "user" (id, name, email, "emailVerified") values ($1,$2,$3,false)', [id, 'Test', `${id}@example.test`]);
     expect(await migrate(target)).toBe(0);

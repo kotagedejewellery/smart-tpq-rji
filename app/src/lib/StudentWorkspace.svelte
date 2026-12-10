@@ -9,6 +9,8 @@
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import RecordDrawer from './RecordDrawer.svelte';
   import { sendJson, type Ask, type RequestFn } from './record-workspace';
+  import Pagination from './Pagination.svelte';
+  import { pageItems } from './pagination';
 
   type Student = { id: string; nis: string; nisTemporary: boolean; name: string; active: boolean; classId?: string | null; className: string | null };
   type Class = { id: string; name: string; active: boolean };
@@ -20,8 +22,7 @@
     onchange: (dirty: boolean, busy: boolean) => void; onsaved: () => Promise<void>;
   } = $props();
 
-  const PAGE = 50;
-  let query = $state(''), classFilter = $state(''), status = $state<'semua' | 'aktif' | 'nonaktif'>('aktif'), limit = $state(PAGE);
+  let query = $state(''), classFilter = $state(''), status = $state<'semua' | 'aktif' | 'nonaktif'>('aktif'), page = $state(0);
   let busy = $state(false), message = $state(''), failed = $state(false), feedback = $state<HTMLElement>();
   let drawer = $state<RecordDrawer>(), mode = $state<Mode>('create'), target = $state<Student | null>(null), open = $state(false), formError = $state('');
   let form = $state({ name: '', nis: '', classId: '', startsOn: '' }), initial = $state('');
@@ -36,8 +37,8 @@
       && (!classFilter || s.classId === classFilter)
       && (!text || s.name.toLocaleLowerCase('id').includes(text) || (!s.nisTemporary && s.nis.toLocaleLowerCase('id').includes(text))));
   });
-  const visible = $derived(filtered.slice(0, limit));
-  $effect(() => { void query; void classFilter; void status; limit = PAGE; });
+  const visible = $derived(pageItems(filtered, page));
+  $effect(() => { void query; void classFilter; void status; page = 0; });
   const transferTargets = $derived(activeClasses.filter(cls => cls.id !== target?.classId));
   const titles: Record<Mode, string> = { create: 'Tambah santri', edit: 'Ubah santri', transfer: 'Pindahkan santri' };
 
@@ -160,7 +161,7 @@
         </li>
       {/each}
     </ul>
-    {#if filtered.length > visible.length}<button type="button" class="outline records-more" onclick={() => { limit += PAGE; }}>Tampilkan {Math.min(PAGE, filtered.length - visible.length)} santri lagi ({visible.length} dari {filtered.length})</button>{/if}
+    <Pagination total={filtered.length} bind:page noun="santri" label="Halaman daftar santri" />
   {/if}
 </section>
 

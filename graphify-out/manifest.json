@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/akses/+page.svelte": {
-    "mtime": 1796867748.5380602,
-    "seen": 1796867839.7892065,
-    "ast_hash": "0e6cb30f95fb7a6e282e1d2775ff933f",
+    "mtime": 1796877210.6405597,
+    "seen": 1796877881.6870503,
+    "ast_hash": "f5af66e9b3f696f3b332b6d29bbb8e10",
     "semantic_hash": ""
   },
   "app/migrations/003_access_audit.sql": {
@@ -378,9 +378,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/audit.ts": {
-    "mtime": 1796864786.2597537,
-    "seen": 1796865191.4468894,
-    "ast_hash": "d4d6424271bc26f2e0abe8dab3313844",
+    "mtime": 1796875639.9727502,
+    "seen": 1796876682.7653704,
+    "ast_hash": "1114538fa9d4ff1e131d46ee3e7aab20",
     "semantic_hash": ""
   },
   "app/src/lib/server/lessons.integration.test.ts": {
@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/migrate.integration.test.ts": {
-    "mtime": 1796866663.6076715,
-    "seen": 1796866995.3171942,
-    "ast_hash": "c1e756003011d0aff3861970ffb0263e",
+    "mtime": 1796875553.2829058,
+    "seen": 1796876682.7654314,
+    "ast_hash": "bec3cdbaa3e9d984f7f591150fa5c6cc",
     "semantic_hash": ""
   },
   "app/src/lib/server/password.integration.test.ts": {
@@ -834,9 +834,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/operations.ts": {
-    "mtime": 1796186231.9926834,
-    "seen": 1796186320.4989362,
-    "ast_hash": "73627acd5da9094ea37b391e47aa0468",
+    "mtime": 1796877092.274363,
+    "seen": 1796877881.6867933,
+    "ast_hash": "759abafa0ce35f83bbd31975062d7809",
     "semantic_hash": ""
   },
   "docs/BRIEF-SISTEM.md": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "app/scripts/check-dashboard-ui.mjs": {
-    "mtime": 1796869642.98583,
-    "seen": 1796870557.5516772,
-    "ast_hash": "3683e349c22cb1308e536e73ffff463f",
+    "mtime": 1796875939.7389536,
+    "seen": 1796876682.7652118,
+    "ast_hash": "a75e77bfb4f149c7624a8fe65c46f258",
     "semantic_hash": ""
   },
   "docs/ANALISIS-DASHBOARD-UX.md": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "app/scripts/role-ui-scenarios.mjs": {
-    "mtime": 1796869738.0433452,
-    "seen": 1796870557.5517068,
-    "ast_hash": "4eff70d295132841621c722d211d2772",
+    "mtime": 1796875916.1523707,
+    "seen": 1796876682.7652428,
+    "ast_hash": "72a2f9fcb2a83ddcfb7c53641cfda1b2",
     "semantic_hash": ""
   },
   ".impeccable/workspace/admin-cetak-kelas-390.png": {
@@ -6570,9 +6570,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/AccountWorkspace.svelte": {
-    "mtime": 1796867191.7118397,
-    "seen": 1796867563.4871764,
-    "ast_hash": "ee7b915f70715897d3451387491c9f41",
+    "mtime": 1796874893.141694,
+    "seen": 1796875277.5947113,
+    "ast_hash": "2a4b34eb10f59d3ce0b93e877deb00cb",
     "semantic_hash": ""
   },
   "app/src/lib/PeriodWorkspace.svelte": {
@@ -6588,9 +6588,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/StudentWorkspace.svelte": {
-    "mtime": 1796867191.7108345,
-    "seen": 1796867563.4872112,
-    "ast_hash": "bf9e1c85b936bd5785f680847882314a",
+    "mtime": 1796874881.39862,
+    "seen": 1796875277.5947406,
+    "ast_hash": "58e120b4a96f7517f1b0a3df7970f617",
     "semantic_hash": ""
   },
   "app/src/lib/server/records.integration.test.ts": {
@@ -6639,6 +6639,90 @@
     "mtime": 1796867079.007645,
     "seen": 1796867563.4872925,
     "ast_hash": "3e6646d75299deb7edf6e95fc27ec5c7",
+    "semantic_hash": ""
+  },
+  "app/src/lib/Pagination.svelte": {
+    "mtime": 1796874864.178141,
+    "seen": 1796875277.5947254,
+    "ast_hash": "9e751ab38c903dafb33f07579739d883",
+    "semantic_hash": ""
+  },
+  "app/src/lib/pagination.test.ts": {
+    "mtime": 1796874836.9989192,
+    "seen": 1796875277.594756,
+    "ast_hash": "7725c9354a2b8fc04640bab16a6f8e99",
+    "semantic_hash": ""
+  },
+  "app/src/lib/pagination.ts": {
+    "mtime": 1796874851.0075173,
+    "seen": 1796875277.594758,
+    "ast_hash": "741225b36cc80d6b0ef144a1139e7e01",
+    "semantic_hash": ""
+  },
+  "app/migrations/023_student_profile.sql": {
+    "mtime": 1796875467.3228462,
+    "seen": 1796876682.765194,
+    "ast_hash": "3f45c9cc5521b54417d58eb9c51630ab",
+    "semantic_hash": ""
+  },
+  "app/src/lib/StudentDetail.svelte": {
+    "mtime": 1796876206.2917655,
+    "seen": 1796876682.765297,
+    "ast_hash": "2feb191903bd7b5c0d6e8cd955584f92",
+    "semantic_hash": ""
+  },
+  "app/src/lib/photo-resize.ts": {
+    "mtime": 1796875697.898575,
+    "seen": 1796876682.7653313,
+    "ast_hash": "a2ccd94cf2af648a13e1c8c3f63f79e8",
+    "semantic_hash": ""
+  },
+  "app/src/lib/server/student-profile.integration.test.ts": {
+    "mtime": 1796875647.1393614,
+    "seen": 1796876682.7654734,
+    "ast_hash": "6b3040be9fd863b550199a88d4323479",
+    "semantic_hash": ""
+  },
+  "app/src/lib/server/student-profile.ts": {
+    "mtime": 1796877103.5340388,
+    "seen": 1796877881.6869833,
+    "ast_hash": "a96c75ee34a194a1d75ee75762487ff9",
+    "semantic_hash": ""
+  },
+  "app/src/lib/student-profile-fields.ts": {
+    "mtime": 1796875479.1072285,
+    "seen": 1796876682.765501,
+    "ast_hash": "02351f66f36ea91de99e5c76309749ec",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/students/[id]/photo/+server.ts": {
+    "mtime": 1796875601.1092548,
+    "seen": 1796876682.7656457,
+    "ast_hash": "05490c87e16f3955a83a2be16861eee7",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/students/[id]/profile/+server.ts": {
+    "mtime": 1796875600.9869268,
+    "seen": 1796876682.7656484,
+    "ast_hash": "c836cdd9ba0c2f711f6ff40ef3d88ac7",
+    "semantic_hash": ""
+  },
+  "app/src/lib/server/student-profile-import.integration.test.ts": {
+    "mtime": 1796877156.0806358,
+    "seen": 1796877881.6869707,
+    "ast_hash": "7227f9e9c2adda3ec06ab1161e457484",
+    "semantic_hash": ""
+  },
+  "app/src/lib/server/student-profile-import.ts": {
+    "mtime": 1796877124.9574215,
+    "seen": 1796877881.686975,
+    "ast_hash": "585d63cda6d87f07380ad9b78c25de65",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/students/profile-import/+server.ts": {
+    "mtime": 1796877125.2562656,
+    "seen": 1796877881.6871862,
+    "ast_hash": "c87089f542778db64cf69d8c11bd44f1",
     "semantic_hash": ""
   }
 }

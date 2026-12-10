@@ -11,6 +11,8 @@
   import RecordDrawer from './RecordDrawer.svelte';
   import { sendJson, type Ask, type RequestFn } from './record-workspace';
   import PasswordField from './PasswordField.svelte';
+  import Pagination from './Pagination.svelte';
+  import { pageItems } from './pagination';
 
   type Account = { id: string; name: string; email: string; role: string; enabled: boolean };
   type Link = { userId: string; userName: string; role: 'guru' | 'wali'; targetId: string; targetName: string };
@@ -35,6 +37,9 @@
   const dirty = $derived(open && JSON.stringify(form) !== initial);
   $effect(() => onchange(dirty, busy));
 
+  let accountPage = $state(0), linkPage = $state(0);
+  $effect(() => { void accountQuery; void accountRole; accountPage = 0; });
+  $effect(() => { void linkQuery; void linkFilter; linkPage = 0; });
   const visibleAccounts = $derived.by(() => {
     const text = accountQuery.trim().toLocaleLowerCase('id');
     return accounts.filter(a => (accountRole === 'semua' || a.role === accountRole)
@@ -149,7 +154,7 @@
     <p class="records-none">Tidak ada akun yang cocok dengan pencarian atau filter.</p>
   {:else}
     <ul class="records-rows" aria-label="Daftar akun">
-      {#each visibleAccounts as account (account.id)}
+      {#each pageItems(visibleAccounts, accountPage) as account (account.id)}
         <li class="record-row" class:inactive={!account.enabled}>
           <UserRound size={20} aria-hidden="true" />
           <span class="record-main"><span class="record-name">{account.name}</span><span class="record-meta">{account.email} · {roleLabel[account.role] ?? account.role}</span></span>
@@ -164,6 +169,7 @@
         </li>
       {/each}
     </ul>
+    <Pagination total={visibleAccounts.length} bind:page={accountPage} noun="akun" label="Halaman daftar akun" />
   {/if}
 </section>
 
@@ -189,7 +195,7 @@
     <p class="records-none">Tidak ada penugasan yang cocok dengan pencarian atau filter.</p>
   {:else}
     <ul class="records-rows" aria-label="Daftar penugasan">
-      {#each visibleLinks as link (`${link.role}:${link.userId}:${link.targetId}`)}
+      {#each pageItems(visibleLinks, linkPage) as link (`${link.role}:${link.userId}:${link.targetId}`)}
         <li class="record-row">
           <Link2 size={20} aria-hidden="true" />
           <span class="record-main"><span class="record-name">{link.targetName}</span><span class="record-meta">{link.role === 'guru' ? 'Guru' : 'Wali'}: {link.userName}</span></span>
@@ -198,6 +204,7 @@
         </li>
       {/each}
     </ul>
+    <Pagination total={visibleLinks.length} bind:page={linkPage} noun="penugasan" label="Halaman daftar penugasan" />
   {/if}
 </section>
 

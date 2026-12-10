@@ -7,25 +7,9 @@ export function summarizeAttendance(records: { attendance: string; fluency: stri
 }
 
 export function parseStudentCsv(text: string): { valid: { id: string; name: string; className: string }[]; errors: string[] } {
-  const rows: string[][] = [];
-  let row: string[] = [], field = '', quoted = false, closed = false;
-  text = text.replace(/^\uFEFF/, '');
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
-    if (quoted) {
-      if (ch === '"' && text[i + 1] === '"') { field += '"'; i++; }
-      else if (ch === '"') { quoted = false; closed = true; }
-      else field += ch;
-    } else if (ch === '"' && !field && !closed) quoted = true;
-    else if (ch === ',') { row.push(field); field = ''; closed = false; }
-    else if (ch === '\n' || ch === '\r') {
-      row.push(field); rows.push(row); row = []; field = ''; closed = false;
-      if (ch === '\r' && text[i + 1] === '\n') i++;
-    } else if (closed || ch === '"') return { valid: [], errors: ['Format CSV tidak valid.'] };
-    else field += ch;
-  }
-  if (quoted) return { valid: [], errors: ['Tanda kutip CSV tidak lengkap.'] };
-  if (field || row.length || closed) { row.push(field); rows.push(row); }
+  const parsed = parseCsvRows(text);
+  if ('error' in parsed) return { valid: [], errors: [parsed.error] };
+  const { rows } = parsed;
   const header = rows.shift()?.map((s) => s.trim().toLowerCase());
   if (!header || header.length !== 3 || header.join(',') !== 'nis,nama,kelas') return { valid: [], errors: ['Header harus: NIS,Nama,Kelas.'] };
   const valid: { id: string; name: string; className: string }[] = [];
@@ -40,6 +24,30 @@ export function parseStudentCsv(text: string): { valid: { id: string; name: stri
     else { if (id) ids.add(id.toLowerCase()); valid.push({ id, name, className }); }
   });
   return { valid, errors };
+}
+
+// RFC 4180 style rows (quoted fields, "" escapes, CRLF or LF); a leading BOM is ignored.
+export function parseCsvRows(text: string): { rows: string[][] } | { error: string } {
+  const rows: string[][] = [];
+  let row: string[] = [], field = '', quoted = false, closed = false;
+  text = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') { field += '"'; i++; }
+      else if (ch === '"') { quoted = false; closed = true; }
+      else field += ch;
+    } else if (ch === '"' && !field && !closed) quoted = true;
+    else if (ch === ',') { row.push(field); field = ''; closed = false; }
+    else if (ch === '\n' || ch === '\r') {
+      row.push(field); rows.push(row); row = []; field = ''; closed = false;
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+    } else if (closed || ch === '"') return { error: 'Format CSV tidak valid.' };
+    else field += ch;
+  }
+  if (quoted) return { error: 'Tanda kutip CSV tidak lengkap.' };
+  if (field || row.length || closed) { row.push(field); rows.push(row); }
+  return { rows };
 }
 
 export function toCsv(rows: readonly (readonly string[])[]): string {
