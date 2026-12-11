@@ -150,7 +150,6 @@
   .access-shell .records-add { display: inline-flex; align-items: center; gap: 8px; }
   .access-shell .records-head-actions { display: flex; flex-wrap: wrap; gap: 10px; }
   .access-shell .records-head-actions button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
-  .access-shell .student-imports > .panel { margin-top: 18px; }
   .access-shell #data-santri .result-count { margin: 12px 0 0; }
   /* Student rows carry two read actions plus the admin menu; on a narrow list the actions move under the name. */
   .access-shell #data-santri .records-rows { container-type: inline-size; }
@@ -163,12 +162,56 @@
   .access-shell .record-actions .record-menu-toggle { min-width: 44px; justify-content: center; }
   .access-shell .record-menu-items { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; display: grid; min-width: 200px; padding: 6px; border: 1px solid var(--border); border-radius: var(--control-radius); background: var(--paper); box-shadow: var(--elevation-floating); }
   .access-shell .record-menu-items[hidden] { display: none; }
-  .access-shell .record-actions .record-menu-items button { justify-content: flex-start; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font-size: 14px; }
-  .access-shell .record-actions .record-menu-items button:hover:not(:disabled) { background: var(--surface-soft); }
+  .access-shell :is(.record-actions, .records-head-actions) .record-menu-items button { justify-content: flex-start; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font-size: 14px; }
+  .access-shell :is(.record-actions, .records-head-actions) .record-menu-items button:hover:not(:disabled) { background: var(--surface-soft); }
   .access-shell .record-actions .record-menu-items button.danger-text { color: #9b3028; }
   .access-shell .record-actions .record-menu-items button.danger-text:hover:not(:disabled) { background: #fbeeee; }
   .access-shell .record-actions .record-menu-items button:disabled { color: var(--muted); }
   .access-shell .record-menu-items button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+  /* "Impor data" opens a menu of import kinds; each kind opens its own dialog. */
+  .access-shell .import-menu .record-menu-items { left: 0; right: auto; min-width: 220px; }
+  .access-shell .import-menu > button svg:last-child { margin-inline-start: -2px; }
+  /* Import dialog: large centered modal with a step strip, scrolling body and fixed action bar. */
+  .access-shell .import-dialog { width: min(960px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 48px); padding: 0; border: 1px solid var(--border); border-radius: var(--panel-radius); box-shadow: var(--elevation-floating); background: var(--paper); color: var(--ink); }
+  .access-shell .import-dialog[open] { display: flex; flex-direction: column; }
+  .access-shell .import-dialog::backdrop { background: #10251b66; }
+  .access-shell .import-dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px 0; }
+  .access-shell .import-dialog h2 { margin: 0; font-size: 20px; }
+  .access-shell .import-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; padding: 12px 24px 16px; list-style: none; border-bottom: 1px solid var(--border); }
+  .access-shell .import-steps li { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+  .access-shell .import-steps li + li::before { content: ""; width: 24px; height: 1px; background: var(--border); }
+  .access-shell .import-steps li > span:first-child { display: grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--control-border); border-radius: 50%; font-size: 13px; font-weight: 700; }
+  .access-shell .import-steps li[aria-current] { color: var(--ink); font-weight: 650; }
+  .access-shell .import-steps li[aria-current] > span:first-child { border-color: var(--green); background: var(--green); color: #fff; }
+  .access-shell .import-steps li.done > span:first-child { border-color: var(--green); color: var(--green); }
+  .access-shell .import-dialog-body { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; overflow-y: auto; }
+  .access-shell .import-dialog-body > * { flex-shrink: 0; margin-top: 0; margin-bottom: 0; }
+  .access-shell .import-dialog-body form { display: flex; flex-direction: column; gap: 16px; }
+  .access-shell .import-dialog-body form > * { margin-top: 0; margin-bottom: 0; }
+  .access-shell .import-dialog-body .import-feedback:empty { display: none; }
+  .access-shell .import-dialog-body .import-feedback:not(:empty) { margin-top: 0; }
+  .access-shell .import-dialog-body [data-step-focus]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .access-shell .import-preview-title { font-weight: 650; }
+  .access-shell .import-hint { margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--control-radius); background: var(--surface-soft); color: #294c3b; font-size: 14px; line-height: 1.5; }
+  .access-shell .trend-empty { margin: 0; align-self: center; color: var(--muted); font-size: 14px; }
+  .access-shell .audit-pager { align-items: center; }
+  @media (max-width: 760px) {
+    .access-shell .audit-pager > span { flex-basis: 100%; }
+    .access-shell .audit-pager > button { flex: 1 1 0; }
+  }
+  /* File field: Indonesian button and file name; the transparent native input covers the whole field. */
+  .access-shell .file-field { display: grid; gap: 7px; align-content: start; min-width: 0; font-size: 14px; }
+  .access-shell .file-field-label { font-weight: 700; color: #294c3b; }
+  .access-shell .file-picker { position: relative; display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 12px 4px 4px; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--paper); }
+  .access-shell .file-picker input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+  .access-shell .file-button { flex: none; display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border: 1px solid var(--green); border-radius: 8px; background: var(--paper); color: var(--green); font-weight: 650; }
+  .access-shell .file-picker:hover:not(.disabled) .file-button { background: var(--surface-soft); }
+  .access-shell .file-picker:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .access-shell .file-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+  .access-shell .file-picker.disabled { background: #edf1eb; }
+  .access-shell .file-picker.disabled .file-button { border-color: #c7d3c9; color: #627368; background: transparent; }
+  .access-shell .file-picker.disabled input { cursor: not-allowed; }
+  .access-shell .import-dialog-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding: 14px 24px; border-top: 1px solid var(--border); }
   .access-shell .record-menu-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .access-shell .records-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; padding: 12px; background: var(--surface-soft); border-radius: var(--control-radius); }
   .access-shell .records-search { position: relative; flex: 1 1 240px; max-width: 360px; display: block; }
@@ -319,7 +362,16 @@
     .access-shell .record-actions .record-menu { flex: 1 1 auto; }
     .access-shell .record-actions .record-menu-toggle { width: 100%; }
     .access-shell .record-actions .record-menu-toggle .record-menu-text { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-    .access-shell .records-head-actions, .access-shell .records-head-actions button { flex: 1 1 auto; justify-content: center; }
+    .access-shell .records-head-actions, .access-shell .records-head-actions button, .access-shell .records-head-actions .import-menu { flex: 1 1 auto; justify-content: center; }
+    .access-shell .import-menu > button { width: 100%; }
+    .access-shell .import-dialog { width: 100vw; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
+    .access-shell .import-dialog-head { padding: 12px 16px 0; }
+    .access-shell .import-steps { padding: 10px 16px 12px; gap: 8px; }
+    .access-shell .import-steps li + li::before { width: 12px; }
+    .access-shell .import-steps li:not([aria-current]) .import-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .access-shell .import-dialog-body { padding: 16px; }
+    .access-shell .import-dialog-actions { padding: 12px 16px; }
+    .access-shell .import-dialog-actions button { flex: 1 1 0; }
     .access-shell #data-santri .record-row { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
     .access-shell #data-santri .record-row > svg { display: none; }
     .access-shell #data-santri .record-actions { grid-column: 1 / -1; flex-wrap: nowrap; }
@@ -341,9 +393,21 @@
 @media screen {
   .access-shell .report-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 22px 0 16px; }
   .access-shell .panel .report-head h3 { margin: 0; }
-  .access-shell .report-head .report-exports { margin: 0; }
+  .access-shell .report-head .report-exports { margin: 0 0 0 auto; }
+  /* Export menu: one Unduh toggle; CSV/Excel download in place, print opens a new tab. */
+  .access-shell .export-menu { display: grid; justify-items: start; gap: 4px; }
+  .access-shell .report-head .export-menu { justify-items: end; max-width: none; }
+  .access-shell .export-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+  .access-shell .export-menu .record-menu.align-start .record-menu-items { left: 0; right: auto; }
+  .access-shell .export-menu .record-menu-items a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; color: var(--ink); font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+  .access-shell .export-menu .record-menu-items a:hover { background: var(--surface-soft); }
+  .access-shell .export-menu .record-menu-items a[aria-disabled=true] { color: var(--muted); pointer-events: none; }
+  .access-shell .export-menu .record-menu-items a:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+  .access-shell .export-menu .download-feedback { margin: 0; }
   @media (max-width: 760px) {
-    .access-shell .report-exports > * { flex: 1 1 auto; }
+    .access-shell .report-exports { flex: 1 1 100%; }
+    .access-shell .report-head .export-menu { justify-items: stretch; }
+    .access-shell .report-head :is(.export-menu .record-menu, .export-toggle) { width: 100%; }
     .access-shell :is(.report-scroll-hint, .card-scroll-hint) { display: none; }
     .access-shell :is(.report-wrap, .card-wrap) { overflow: visible; border: 0; }
     .access-shell :is(.report-table, .card-table), .access-shell :is(.report-table, .card-table) tbody { display: block; min-width: 0; width: 100%; }

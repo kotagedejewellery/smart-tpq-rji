@@ -282,8 +282,9 @@ export async function checkRoleFlows(api) {
   await navigate('#rapor-semester');
   if(role==='wali') {
     await fill('#rapor-semester > label select','s1','change');
-    await until(()=>evaluate('!!document.querySelector("#rapor-semester option[value=card-1]")'),'role card list');
-    await fill('#rapor-semester > label:last-of-type select','card-1','change');
+    // The latest approved rapor opens by itself; with only one, no second chooser is shown.
+    await until(()=>evaluate('document.querySelectorAll(".score-list input").length===17'),'wali rapor opens automatically');
+    assert.equal(await evaluate('document.querySelectorAll("#rapor-semester > label select").length'),1,'Single rapor needs no rapor chooser');
   } else {
     await evaluate("document.querySelector('#rapor-semester .report-back a')?.click()"); await until(()=>evaluate('!document.querySelector("#rapor-semester .report-class-list").hidden'),'class list shown');
     await until(()=>evaluate("!!document.querySelector('.report-students button[aria-label^=\"Buka rapor\"]:not(:disabled)')"),'role card list');
@@ -373,7 +374,8 @@ export async function checkRoleFlows(api) {
     await until(()=>evaluate('!!document.querySelector("#rapor-semester a[href*=rapor]")'),'original approved report');
     assert.equal(await evaluate('document.querySelector(".score-list input").value'),'87.00','Original score remains visible');
   }
-  assert.equal(await evaluate('document.querySelectorAll(".report-history circle").length'),1,'History has one approved point for the semester despite draft revisions');
+  assert.equal(await evaluate('document.querySelectorAll(".report-history tbody tr").length'),1,'History has one approved row for the semester despite draft revisions');
+  assert.equal(await evaluate('!!document.querySelector(".report-history svg")'),false,'A single semester shows no trend chart');
   await print('#rapor-semester a[href^="/rapor/"]','#rapor-semester','cetak-rapor');
   await navigate('#santri-terakses');
   await click('#santri-terakses button[aria-label^="Lihat riwayat"]');

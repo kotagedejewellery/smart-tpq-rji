@@ -91,12 +91,19 @@ export async function checkFeedback({evaluate,until,viewport,screenshot,setAuto,
   await fill('#laporan-kelas form select','class-1'); await fill('#laporan-kelas form input','2026-12-01');
   await evaluate('document.querySelector("#laporan-kelas form").requestSubmit()');
   await until(()=>evaluate('!!document.querySelector("#laporan-kelas .download-control") && !!document.querySelector("#laporan-kelas .report-exports a[target]")?.getAttribute("href").includes("date=2026-12-01")'),'download action');
+  // Exports sit in one Unduh menu: CSV, Excel and the print page.
+  await click('#class-report-export-toggle');
+  await until(()=>evaluate('!document.querySelector("#class-report-export-menu").hidden'),'export menu opens');
+  assert.deepEqual(await evaluate('[...document.querySelectorAll("#class-report-export-menu a")].map(a=>a.textContent.trim())'),['Unduh CSV','Unduh Excel','Cetak / simpan PDF'],'Export menu items');
+  assert.equal(await evaluate('document.activeElement?.textContent.trim()'),'Unduh CSV','Export menu focuses its first item');
+  await screenshot('feedback-export-menu.png');
   workspaceFixture.downloadFailure=true;
-  await click('#laporan-kelas .download-control a');
+  await click('#class-report-export-menu a');
+  await until(()=>evaluate('document.querySelector("#class-report-export-menu").hidden'),'export menu closes after choosing');
   await until(()=>evaluate('!!document.querySelector(".download-feedback[role=alert]")'),'download inline failure');
   assert.equal(await evaluate('location.hash'),'#laporan-kelas','Download failure stays on original page');
   workspaceFixture.downloadFailure=false;
-  await click('#laporan-kelas .download-control button');
+  await click('#laporan-kelas .download-retry');
   await until(()=>evaluate('document.querySelector(".download-feedback")?.textContent.includes("Unduhan dimulai")'),'download retry');
   await viewport(1366,900); await screenshot('feedback-download-desktop.png');
   await navigate('#ringkasan');

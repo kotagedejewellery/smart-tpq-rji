@@ -141,10 +141,21 @@ export async function checkWorkspaceDetails({evaluate,until,viewport,screenshot,
   for (const kind of ['student','teacher','csv']) {
     const id=kind==='student'?'student-history-import':kind==='teacher'?'teacher-history-import':'student-csv';
     const path=kind==='student'?'/api/history/students':kind==='teacher'?'/api/history/teachers':'/api/students/import';
+    const action=`#${id} .import-dialog-actions .primary`, feedback=`#${id} .import-feedback`;
+    const fileName=kind==='csv'?'santri.csv':'riwayat.xlsx', fileContent=kind==='csv'?`NIS,Nama,Kelas\nNEW-1,Santri Baru,${className}`:'synthetic workbook; parser is not under test';
+    // Student imports open from the "Impor data" menu; teacher history from its own button.
+    const openImport=async()=>{
+      if(kind==='teacher') await click('#teacher-history-open');
+      else {
+        await click('#student-import-toggle');
+        await until(()=>evaluate('!document.querySelector("#student-import-menu").hidden'),'import menu');
+        await evaluate(`document.querySelectorAll('#student-import-menu button')[${kind==='csv'?0:2}].click()`);
+      }
+      await until(()=>evaluate(`document.querySelector('#${id}').open`),'import dialog open');
+    };
     await navigate(kind==='teacher'?'#presensi-guru':'#santri-terakses');
-    if(kind!=='teacher') await evaluate("{const b=document.querySelector('[aria-controls=student-imports]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();}");
-    await click(`#${id} summary`);
-    await file(`#${id} input[type=file]`,kind==='csv'?'santri.csv':'riwayat.xlsx',kind==='csv'?`NIS,Nama,Kelas\nNEW-1,Santri Baru,${className}`:'synthetic workbook; parser is not under test');
+    await openImport();
+    await file(`#${id} input[type=file]`,fileName,fileContent);
     if (kind==='csv') {
       await fill(`#${id} input[type=date]`,'2026-12-01');
       await until(()=>evaluate(`!!document.querySelector('#${id} input[type=checkbox]')`),'CSV preview');
@@ -153,41 +164,56 @@ export async function checkWorkspaceDetails({evaluate,until,viewport,screenshot,
       await fill(`#${id} select`,kind==='teacher'?'g1':'class-1','change');
       if(kind==='student') await fill(`#${id} input:not([type=file])`,'Angk. 1');
     }
-    await until(()=>evaluate(`!document.querySelector('#${id} button').disabled`),'import ready');
-    release=hold(path); await click(`#${id} button`);
+    await until(()=>evaluate(`!document.querySelector('${action}').disabled`),'import ready');
+    release=hold(path); await click(action);
     await until(()=>workspaceFixture.calls===1,'import pending');
     assert.equal(await evaluate(`[...document.querySelectorAll('#${id} input,#${id} select')].every(e=>e.matches(':disabled'))`),true,'Import context is locked while pending');
-    await click(`#${id} summary`); await live(`#${id} > .import-feedback`);
+    assert.equal(await evaluate(`document.querySelector('#${id} .drawer-close').disabled`),true,'Import dialog cannot close while pending');
+    await live(feedback);
     workspaceFixture.fail=true; release();
-    await until(()=>evaluate(`document.querySelector('#${id} > .import-feedback').getAttribute('role')==='alert'`),'closed import error');
-    await live(`#${id} > .import-feedback`);
+    await until(()=>evaluate(`document.querySelector('${feedback}').getAttribute('role')==='alert'`),'import error');
+    await live(feedback);
     workspaceFixture.fail=false; workspaceFixture.gate=null;
-    await click(`#${id} summary`); await click(`#${id} button`);
+    await click(action);
     if(kind==='csv') {
-      await until(()=>evaluate(`document.querySelector('#${id} > .import-feedback').textContent.includes('berhasil diimpor')`),'CSV success');
+      await until(()=>evaluate(`document.querySelector('${feedback}').textContent.includes('berhasil diimpor')`),'CSV success');
     } else {
       await until(()=>evaluate(`!!document.querySelector('#${id} table')`),'history preview');
       await populatedLayout(`impor-${kind}`,`#${id}`);
       if(kind==='teacher') await click(`#${id} input[type=checkbox]`);
-      await evaluate(`document.querySelectorAll('#${id} button')[document.querySelectorAll('#${id} button').length-1].click()`);
-      await until(()=>evaluate(`document.querySelector('#${id} > .import-feedback').textContent.includes('berhasil diimpor')`),'history import success');
+      await click(action);
+      await until(()=>evaluate(`document.querySelector('${feedback}').textContent.includes('berhasil diimpor')`),'history import success');
     }
+    await live(feedback);
+    assert.equal(await evaluate(`document.querySelector('#${id} [aria-current=step]').textContent.trim()`),'3Selesai','Import dialog reaches the final step');
+    await click(action);
+    await until(()=>evaluate(`!document.querySelector('#${id}').open`),'finished import closes');
     if(kind!=='csv') {
+      await openImport(); await file(`#${id} input[type=file]`,fileName,fileContent);
       await fill(`#${id} input:not([type=file])`,kind==='student'?'Angk. 2':'DES.26');
+      await until(()=>evaluate(`!document.querySelector('${action}').disabled`),'second import ready');
       await click('nav a[href="#ringkasan"]');
       assert.equal(await evaluate('location.hash'),kind==='teacher'?'#presensi-guru':'#santri-terakses','Second import context is protected before preview');
-      await click(`#${id} button`);
+      assert.equal(await evaluate(`document.querySelector('#${id}').open`),true,'Declined navigation keeps the import dialog open');
+      await click(action);
       await until(()=>evaluate(`!!document.querySelector('#${id} table')`),'second import preview');
       await click('nav a[href="#ringkasan"]');
       assert.equal(await evaluate('location.hash'),kind==='teacher'?'#presensi-guru':'#santri-terakses','Second preview remains protected');
       if(kind==='teacher') await click(`#${id} input[type=checkbox]`);
-      await evaluate(`document.querySelectorAll('#${id} button')[document.querySelectorAll('#${id} button').length-1].click()`);
+      await click(action);
       await until(()=>evaluate(`!document.querySelector('#${id} table')`),'second import saved');
+      await click(action); await until(()=>evaluate(`!document.querySelector('#${id}').open`),'second import closes');
     }
-    await click(`#${id} summary`); await live(`#${id} > .import-feedback`);
-    await evaluate(`document.querySelector('#${id} summary').focus()`); await key('Enter');
-    assert.equal(await evaluate(`document.querySelector('#${id} details').open`),true,'Import opens with keyboard');
-    await key('Enter');
+    // Keyboard: the opener works with Enter, Escape closes a clean import and focus returns to the opener.
+    const opener=kind==='teacher'?'teacher-history-open':'student-import-toggle';
+    await evaluate(`document.querySelector('#${opener}').focus()`); await key('Enter');
+    if(kind!=='teacher') {
+      await until(()=>evaluate(`document.activeElement===document.querySelector('#student-import-menu button')`),'import menu keyboard focus');
+      await evaluate(`document.querySelectorAll('#student-import-menu button')[${kind==='csv'?0:2}].focus()`); await key('Enter');
+    }
+    await until(()=>evaluate(`document.querySelector('#${id}').open && document.querySelector('#${id}').contains(document.activeElement)`),'Import dialog opens with keyboard');
+    await key('Escape');
+    await until(()=>evaluate(`!document.querySelector('#${id}').open && document.activeElement?.id==='${opener}'`),'Escape closes clean import and returns focus');
   }
   workspaceFixture.path=''; workspaceFixture.gate=null; workspaceFixture.fail=false;
   await navigate('#ringkasan'); await viewport(1366,900);

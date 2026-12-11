@@ -175,9 +175,8 @@ th,.summary span,.summary small,.metric-line span,.legend,.overview-note,.activi
 .workspace-page .score-list{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:24px}
 .workspace-page .score-list label{display:grid;grid-template-columns:minmax(0,1fr) 85px;gap:16px;align-items:center}
 .workspace-page :is(button,input,select,textarea,a,summary,.table-wrap):focus-visible{outline:3px solid #936b16;outline-offset:3px}
-.workspace-page .workspace-import summary{font-size:18px;font-weight:650;min-height:44px;cursor:pointer;color:#1a3a2e;align-content:center}
-.workspace-page .workspace-import[open] summary{margin-bottom:16px}
 .workspace-page .import-feedback:not(:empty){margin-top:12px;padding:12px 16px;border:1px solid #bbcfc2;border-radius:8px;background:#f1f7f3;color:#294c3b}
+.workspace-page .import-feedback[role=alert]:not(:empty){border-color:#e2b7b2;background:#fbeeee;color:#8a2b24}
 .workspace-page [id^=feedback-]:focus{outline:3px solid #936b16;outline-offset:3px}
 @media(max-width:760px){
  .access-shell .workspace-page{padding:20px 16px 32px}

@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/akses/+page.svelte": {
-    "mtime": 1796964530.6529274,
-    "seen": 1796964831.3477767,
-    "ast_hash": "ed6eefea0119e9fdabf4d68d3953bb64",
+    "mtime": 1796976057.3274047,
+    "seen": 1796976514.30741,
+    "ast_hash": "eb2a3f0e1e450c4f748b608d593d4a95",
     "semantic_hash": ""
   },
   "app/migrations/003_access_audit.sql": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "app/scripts/check-dashboard-ui.mjs": {
-    "mtime": 1796964062.7537515,
-    "seen": 1796964831.3474355,
-    "ast_hash": "3d7cce59906c989dae4d0fb162401072",
+    "mtime": 1796976057.3299277,
+    "seen": 1796976514.307182,
+    "ast_hash": "ba6a8edecc9b0257d7a1d4ccfd65c7ee",
     "semantic_hash": ""
   },
   "docs/ANALISIS-DASHBOARD-UX.md": {
@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "app/scripts/workspace-ui-scenarios.mjs": {
-    "mtime": 1796954538.1070566,
-    "seen": 1796956100.1406288,
-    "ast_hash": "a9108ad9479a286bb48e57148af4fe09",
+    "mtime": 1796971923.5177588,
+    "seen": 1796971958.7039309,
+    "ast_hash": "2f1e1f336702c09851c0a06834e8fb34",
     "semantic_hash": ""
   },
   ".impeccable/workspace/filled-impor-student-390.png": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "app/scripts/role-ui-scenarios.mjs": {
-    "mtime": 1796961771.0921626,
-    "seen": 1796962217.125696,
-    "ast_hash": "81fe9692ae64175f2e2ef0f3fefd77e3",
+    "mtime": 1796974898.6837893,
+    "seen": 1796975970.905836,
+    "ast_hash": "c533e81255c968f144852651eda816a3",
     "semantic_hash": ""
   },
   ".impeccable/workspace/admin-cetak-kelas-390.png": {
@@ -1698,15 +1698,9 @@
     "semantic_hash": ""
   },
   "app/scripts/feedback-ui-scenarios.mjs": {
-    "mtime": 1796959374.1815834,
-    "seen": 1796959934.7169483,
-    "ast_hash": "b2bfa0917da801dc2cc524b938b04f3e",
-    "semantic_hash": ""
-  },
-  "app/src/lib/DownloadLink.svelte": {
-    "mtime": 1796270488.0620947,
-    "seen": 1796271128.3542116,
-    "ast_hash": "b7fb7cae4673d0598dc1964afea0ec64",
+    "mtime": 1796973098.5140834,
+    "seen": 1796973645.2489827,
+    "ast_hash": "e8e33ff9278b817c8749042d0e9cf0e9",
     "semantic_hash": ""
   },
   "app/src/lib/ui-request.test.ts": {
@@ -2382,9 +2376,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/ReportHistory.svelte": {
-    "mtime": 1796962288.1541889,
-    "seen": 1796962516.4035995,
-    "ast_hash": "56bb7516dda51607b375763d3174c014",
+    "mtime": 1796975756.1786728,
+    "seen": 1796975970.905901,
+    "ast_hash": "69a50e5a61e36389244d7e074bf52c7d",
     "semantic_hash": ""
   },
   "app/src/lib/report-presentation.test.ts": {
@@ -5598,9 +5592,9 @@
     "semantic_hash": ""
   },
   "app/scripts/discard-ui-scenarios.mjs": {
-    "mtime": 1796954855.8186574,
-    "seen": 1796956100.1406066,
-    "ast_hash": "5f71e58d8aa6b7b52ac11ecf40515b21",
+    "mtime": 1796971719.3185413,
+    "seen": 1796971958.7039196,
+    "ast_hash": "f036f420e9e625fc4be5bbf8457205c9",
     "semantic_hash": ""
   },
   "docs/VALIDASI-HEADER-OVERFLOW.md": {
@@ -6588,9 +6582,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/StudentWorkspace.svelte": {
-    "mtime": 1796961708.132345,
-    "seen": 1796962217.1257503,
-    "ast_hash": "63ea36035e13ae05d892d047f42d29dd",
+    "mtime": 1796970832.2042902,
+    "seen": 1796971502.7580504,
+    "ast_hash": "00701634792bb7b77c4bf1d1ebe65167",
     "semantic_hash": ""
   },
   "app/src/lib/server/records.integration.test.ts": {
@@ -6777,6 +6771,30 @@
     "mtime": 1796963647.2314398,
     "seen": 1796964831.3478854,
     "ast_hash": "426377927b0e5c3dedb9271f94a23bc8",
+    "semantic_hash": ""
+  },
+  "app/src/lib/ImportDialog.svelte": {
+    "mtime": 1796970815.4028566,
+    "seen": 1796971502.7580147,
+    "ast_hash": "22427ea54d6ecb0ae6efc3192aa75272",
+    "semantic_hash": ""
+  },
+  "app/src/lib/ExportMenu.svelte": {
+    "mtime": 1796973042.4810798,
+    "seen": 1796973645.2490077,
+    "ast_hash": "43b204ed6cf6033a7149771deeaecbb1",
+    "semantic_hash": ""
+  },
+  "app/src/lib/FilePicker.svelte": {
+    "mtime": 1796974827.0208528,
+    "seen": 1796975970.9058683,
+    "ast_hash": "e12e1890d4bf812590f26f19b8a019af",
+    "semantic_hash": ""
+  },
+  ".impeccable/critique/2026-12-11T12-00-00Z__app-src-routes-akses-page-svelte.md": {
+    "mtime": 1796974680.3083987,
+    "seen": 1796975970.9063547,
+    "ast_hash": "c3047f8228b94aed8787a88beec74ccd",
     "semantic_hash": ""
   }
 }

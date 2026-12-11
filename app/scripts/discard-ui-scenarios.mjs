@@ -41,14 +41,20 @@ export async function checkDiscard({evaluate,until,setAccept,dialogCount}) {
   });
 
   for(const [hash,id] of [['#santri-terakses','student-csv'],['#santri-terakses','student-history-import'],['#presensi-guru','teacher-history-import']]) {
-    await navigate(hash);
-    if(hash==='#santri-terakses') await evaluate("{const b=document.querySelector('[aria-controls=student-imports]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();}");
-    await evaluate(`document.querySelector('#${id} details').open=true`);
+    // Student imports open as dialogs from the "Impor data" menu; teacher history from its own button.
+    const open=async()=>{
+      if(hash!=='#santri-terakses') { await evaluate("document.querySelector('#teacher-history-open').click()"); return until(()=>evaluate(`document.querySelector('#${id}').open`),'teacher import dialog open'); }
+      await evaluate("document.querySelector('#student-import-toggle').click()");
+      await until(()=>evaluate("!document.querySelector('#student-import-menu').hidden"),'import menu');
+      await evaluate(`document.querySelectorAll('#student-import-menu button')[${id==='student-csv'?0:2}].click()`);
+      await until(()=>evaluate(`document.querySelector('#${id}').open`),'import dialog open');
+    };
+    await navigate(hash);await open();
     const choose=()=>evaluate(`{const e=document.querySelector('#${id} input[type=file]'),d=new DataTransfer();d.items.add(new File([${JSON.stringify('NIS,Nama,Kelas\nTEST,Santri,Kelas')}],${JSON.stringify(id==='student-csv'?'test.csv':'test.xlsx')}));e.files=d.files;e.dispatchEvent(new Event('change',{bubbles:true}));}`);
     await choose();
     await evaluate('new Promise(resolve=>setTimeout(resolve,100))');
     await leave(hash,async()=>assert.equal(await evaluate(`document.querySelector('#${id} input[type=file]').files.length`),0,'Discard clears selected file'));
-    await navigate(hash);await choose();
+    await navigate(hash);await open();await choose();
     await evaluate('new Promise(resolve=>setTimeout(resolve,100))');
     await leave(hash,async()=>assert.equal(await evaluate(`document.querySelector('#${id} input[type=file]').value`),'','Same file can be selected again'));
   }

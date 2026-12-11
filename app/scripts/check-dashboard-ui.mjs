@@ -272,10 +272,8 @@ try {
       }
       if (width===390 || width===1920) await screenshot(`workspace-${href.slice(1)}-${width}.png`);
     }
-    await evaluate('document.querySelectorAll("main section:not([hidden]) details.workspace-import").forEach(e=>e.open=true)');
-    assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`${href} expanded imports fit mobile`);
+    assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`${href} fits mobile`);
     assert.equal(await evaluate('[...document.querySelectorAll("main td.empty")].filter(e=>e.getClientRects().length).every(e=>e.closest(".table-wrap").scrollWidth<=e.closest(".table-wrap").clientWidth+1)'),true,`${href} empty messages fit without horizontal scrolling`);
-    await evaluate('document.querySelectorAll("details.workspace-import").forEach(e=>e.open=false)');
   }
   await viewport(1366,900);
   await evaluate(`document.querySelector('nav a[href="#santri-terakses"]').click()`);
@@ -330,7 +328,7 @@ try {
   reportFailure=false;
   await evaluate(`document.querySelector('nav a[href="#audit"]').click()`);
   await until(()=>evaluate('document.querySelector(".access-heading h1").textContent==="Riwayat Audit"'),'audit view');
-  await evaluate('document.querySelector("#audit .panel-head button").click()');
+  await evaluate('document.querySelector("#audit .audit-filters .form-actions button").click()');
   await until(()=>evaluate('!!document.querySelector("#audit table")'),'audit loaded');
   assert.match(await evaluate('document.querySelector("#audit table").textContent'),/Belum ada catatan audit/);
   await filter('#audit .audit-filters select','rapor');

@@ -9,6 +9,7 @@
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import Ellipsis from '@lucide/svelte/icons/ellipsis';
   import Upload from '@lucide/svelte/icons/upload';
+  import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import RecordDrawer from './RecordDrawer.svelte';
   import { sendJson, type Ask, type RequestFn } from './record-workspace';
   import Pagination from './Pagination.svelte';
@@ -19,10 +20,13 @@
   type Student = { id: string; nis: string; nisTemporary: boolean; name: string; active: boolean; classId: string | null; className: string | null };
   type Class = { id: string; name: string; active: boolean };
   type Mode = 'create' | 'edit' | 'transfer';
+  type ImportKind = 'csv' | 'profile' | 'history';
+  const importChoices: { kind: ImportKind; label: string }[] = [{ kind: 'csv', label: 'Santri baru' }, { kind: 'profile', label: 'Biodata santri' }, { kind: 'history', label: 'Riwayat presensi santri' }];
   // One student list for every role. Admin also gets add/import in the header and a per-row "⋯" menu.
-  let { students, classes, role, request, confirm, confirmDiscard, onchange, onsaved, ondetail, importsOpen = $bindable(false) }: {
+  let { students, classes, role, request, confirm, confirmDiscard, onchange, onsaved, ondetail, onimport }: {
     students: Student[]; classes: Class[]; role: string;
-    ondetail: (student: Student, tab: 'biodata' | 'riwayat', trigger: EventTarget | null) => void; importsOpen?: boolean;
+    ondetail: (student: Student, tab: 'biodata' | 'riwayat', trigger: EventTarget | null) => void;
+    onimport?: (kind: ImportKind, trigger: HTMLElement | null) => void;
     request: RequestFn;
     confirm: Ask; confirmDiscard: (message: string) => Promise<boolean>;
     onchange: (dirty: boolean, busy: boolean) => void; onsaved: () => Promise<void>;
@@ -32,7 +36,7 @@
   // Admin starts on active students; guru and wali see their whole scope, as before.
   const defaultStatus = (): 'semua' | 'aktif' => role === 'admin' ? 'aktif' : 'semua';
   let query = $state(''), classFilter = $state(''), status = $state<'semua' | 'aktif' | 'nonaktif'>(defaultStatus()), page = $state(0);
-  let menuFor = $state<string | null>(null);
+  let menuFor = $state<string | null>(null), importMenu = $state(false);
   let busy = $state(false), message = $state(''), failed = $state(false), feedback = $state<HTMLElement>();
   let drawer = $state<RecordDrawer>(), mode = $state<Mode>('create'), target = $state<Student | null>(null), open = $state(false), formError = $state('');
   let form = $state({ name: '', nis: '', classId: '', startsOn: '' }), initial = $state('');
@@ -83,12 +87,17 @@
   // Close the row menu as soon as focus or a pointer goes elsewhere.
   function menuFocusOut(event: FocusEvent) { const wrap = event.currentTarget as HTMLElement; if (!wrap.contains(event.relatedTarget as Node | null)) menuFor = null; }
   $effect(() => {
-    if (!menuFor) return;
-    const outside = (event: PointerEvent) => { if (!(event.target as Element).closest?.('.record-menu')) menuFor = null; };
+    if (!menuFor && !importMenu) return;
+    const outside = (event: PointerEvent) => { if (!(event.target as Element).closest?.('.record-menu')) { menuFor = null; importMenu = false; } };
     document.addEventListener('pointerdown', outside);
     return () => document.removeEventListener('pointerdown', outside);
   });
   function menuAction(student: Student, action: (student: Student, trigger: EventTarget | null) => void) { const trigger = menuTrigger(student.id); menuFor = null; action(student, trigger); }
+  async function toggleImportMenu() {
+    importMenu = !importMenu;
+    if (importMenu) { await tick(); document.querySelector<HTMLButtonElement>('#student-import-menu button')?.focus(); }
+  }
+  function chooseImport(kind: ImportKind) { importMenu = false; onimport?.(kind, document.getElementById('student-import-toggle')); }
   const nisLabel = (s: Student) => s.nisTemporary ? `ID sementara ${s.nis}` : `NIS ${s.nis}`;
 
   function invalid(): string {
@@ -150,7 +159,13 @@
   <div class="records-head">
     <div><h2 id="student-list-title">{admin ? 'Data santri' : 'Santri yang dapat diakses'}</h2><p class="muted">{admin ? 'Ubah, pindahkan, atau nonaktifkan santri melalui tombol Kelola di tiap baris. Santri nonaktif tetap menyimpan riwayat.' : 'Daftar ini mengikuti hubungan akses akun Anda.'}</p></div>
     {#if admin}<div class="records-head-actions">
-      <button class="outline records-add-secondary" type="button" aria-expanded={importsOpen} aria-controls="student-imports" onclick={() => { importsOpen = !importsOpen; }}><Upload size={18} aria-hidden="true" />{importsOpen ? 'Tutup impor' : 'Impor data'}</button>
+      <!-- svelte-ignore a11y_no_static_element_interactions (Escape closes the disclosure; the buttons inside stay native) -->
+      <span class="record-menu import-menu" onfocusout={event => { if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) importMenu = false; }} onkeydown={event => { if (event.key === 'Escape' && importMenu) { event.stopPropagation(); importMenu = false; document.getElementById('student-import-toggle')?.focus(); } }}>
+        <button class="outline records-add-secondary" id="student-import-toggle" type="button" aria-expanded={importMenu} aria-controls="student-import-menu" onclick={toggleImportMenu}><Upload size={18} aria-hidden="true" />Impor data<ChevronDown size={16} aria-hidden="true" /></button>
+        <span class="record-menu-items" id="student-import-menu" hidden={!importMenu}>
+          {#each importChoices as choice}<button type="button" onclick={() => chooseImport(choice.kind)}>{choice.label}</button>{/each}
+        </span>
+      </span>
       <button class="primary records-add" type="button" disabled={busy || !activeClasses.length} onclick={event => openDrawer('create', null, event.currentTarget)}><Plus size={18} aria-hidden="true" />Tambah santri</button>
     </div>{/if}
   </div>
