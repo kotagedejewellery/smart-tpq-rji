@@ -19,5 +19,10 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('audit access on an is
     expect(pages.some(page => page.items.some(item => item.actor_id === admin && item.action === 'password_reset'))).toBe(true);
     expect(JSON.stringify(pages)).not.toContain('Synthetic-password');
     await expect(listAudit(db, admin, -1)).rejects.toMatchObject({ status: 400 });
+    const filtered = await listAudit(db, admin, 0, { category: 'akun', actor: admin });
+    expect(filtered.items.length).toBeGreaterThan(0);
+    expect(filtered.items.every(item => item.category === 'akun' && item.actor_id === admin)).toBe(true);
+    expect((await listAudit(db, admin, 0, { category: 'rapor', actor: admin })).items).toEqual([]);
+    await expect(listAudit(db, admin, 0, { category: 'bukan-modul' })).rejects.toMatchObject({ status: 400 });
   });
 });

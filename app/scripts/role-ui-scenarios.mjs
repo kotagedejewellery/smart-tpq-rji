@@ -48,9 +48,9 @@ export async function checkAdminForms(api) {
   // Record forms live in drawers: [view, opener, form id, list section, fields, API path, success text].
   const forms = [
     ['#kelas',`${section('class-list-title')} .records-add`,'class-form','class-list-title',[['#class-form input','Kelas Baru']],'/api/classes','Kelas Baru'],
-    ['#data-santri',`${section('student-list-title')} .records-add`,'student-form','student-list-title',[['#student-form .drawer-fields label:nth-child(1) input','Santri Baru'],['#student-form select','class-1'],['#student-form input[type=date]','2026-12-01']],'/api/students','Santri Baru'],
-    ['#data-santri','button[aria-label="Ubah santri Santri Uji"]','student-form','student-list-title',[['#student-form .drawer-fields label:nth-child(1) input','Nama diperbarui']],'/api/students/s1','Nama diperbarui'],
-    ['#data-santri','button[aria-label="Pindahkan santri Santri Uji"]','student-form','student-list-title',[['#student-form select','class-1'],['#student-form input[type=date]','2026-12-02']],'/api/students/s1/transfer','dipindahkan'],
+    ['#santri-terakses',`${section('student-list-title')} .records-add`,'student-form','student-list-title',[['#student-form .drawer-fields label:nth-child(1) input','Santri Baru'],['#student-form select','class-1'],['#student-form input[type=date]','2026-12-01']],'/api/students','Santri Baru'],
+    ['#santri-terakses','button[aria-label="Ubah santri Santri Uji"]','student-form','student-list-title',[['#student-form .drawer-fields label:nth-child(1) input','Nama diperbarui']],'/api/students/s1','Nama diperbarui'],
+    ['#santri-terakses','button[aria-label="Pindahkan santri Santri Uji"]','student-form','student-list-title',[['#student-form select','class-1'],['#student-form input[type=date]','2026-12-02']],'/api/students/s1/transfer','dipindahkan'],
     ['#periode',`${section('period-list-title')} .records-add`,'period-form','period-list-title',[['#period-form label:nth-child(1) input','2027/2028'],['#period-form select','1'],['#period-form label:nth-child(3) input','2027-07-01'],['#period-form label:nth-child(4) input','2027-12-31']],'/api/periods','berhasil dibuat'],
     ['#periode','button[aria-label^="Ubah periode"]','period-form','period-list-title',[['#period-form label:nth-child(1) input','2027/2028'],['#period-form label:nth-child(3) input','2027-07-01'],['#period-form label:nth-child(4) input','2027-12-31']],'/api/periods/period-1','berhasil diperbarui'],
     ['#akun-akses',`${section('account-list-title')} .records-add`,'account-form','account-list-title',[['#account-form .drawer-fields label:nth-child(1) input','Guru Baru'],['#account-form input[type=email]','guru@example.test'],['#account-form input[type=password]','synthetic-password-123']],'/api/accounts','Guru Baru'],
@@ -81,7 +81,7 @@ export async function checkAdminForms(api) {
   }
   // A temporary NIS typed for one student is kept on cancel and never carried into the next opening.
   const nis='#student-form .drawer-fields label:nth-child(2) input';
-  await navigate('#data-santri');
+  await navigate('#santri-terakses');
   await openDrawer('button[aria-label="Ubah santri Santri Uji"]','student-form');
   await fill(nis,'NIS-BELUM-DISIMPAN');
   await click('#student-form .drawer-close');
@@ -109,7 +109,7 @@ export async function checkMatrixSync(api) {
   await click('.class-card-workspace summary');
   await fill('.class-card-workspace select','class-1','change');
   await fill('.class-card-workspace label:last-child select','period-1','change');
-  await button('.class-card-workspace','Tampilkan rekap kelas');
+  await button('.class-card-workspace','Muat ulang');
   await until(()=>evaluate('document.querySelectorAll(".report-matrix tbody tr").length===2'),'two-row matrix');
   const first='.report-matrix tbody tr:first-child',second='.report-matrix tbody tr:last-child';
   await fill(second+' input','88');
@@ -127,7 +127,7 @@ export async function checkMatrixSync(api) {
   setAccept(true);await navigate('#ringkasan');setAccept(false);await navigate('#rapor-semester');
   assert.match(await evaluate(`document.querySelector('${first} .row-feedback').textContent`),/muat ulang/i,'Discard preserves stale recovery instruction');
   assert.equal(await evaluate(`document.querySelector('${first} .row-actions button').disabled`),true,'Discard cannot unlock a stale baseline');
-  setAccept(true);await button('.class-card-workspace','Tampilkan rekap kelas');setAccept(false);
+  setAccept(true);await button('.class-card-workspace','Muat ulang');setAccept(false);
   await until(()=>evaluate(`document.querySelector('${first} input').value==='92'`),'explicit reload resolves stale editor');
   setAccept(true);await button('.annual-summary','Ajukan rapor');setAccept(false);
   await until(()=>evaluate(`document.querySelector('${first} td:last-child strong').textContent==='Diajukan'`),'matrix follows submission');
@@ -137,11 +137,11 @@ export async function checkMatrixSync(api) {
   setAccept(true);await button('.annual-summary','Buat revisi');setAccept(false);
   await until(()=>evaluate(`document.querySelector('${first} td:last-child strong').textContent==='Draf'&&!document.querySelector('${first} input').disabled`),'matrix follows new revision');
   workspaceFixture.matrixElsewhere=true;
-  await button('.class-card-workspace','Tampilkan rekap kelas');
+  await button('.class-card-workspace','Muat ulang');
   await until(()=>evaluate('document.querySelector(".report-matrix").textContent.includes("Rapor tersedia pada kelas lain")'),'transferred report status');
   assert.equal(await evaluate('[...document.querySelectorAll(".report-matrix button")].some(e=>e.textContent==="Buat draf")'),false,'Existing other-class report cannot be recreated');
   workspaceFixture.matrixElsewhere=false;workspaceFixture.matrixExtra=false;resetRoleCard('draft');
-  await button('.class-card-workspace','Tampilkan rekap kelas');
+  await button('.class-card-workspace','Muat ulang');
   await until(()=>evaluate('document.querySelectorAll(".report-matrix tbody tr").length===1'),'matrix fixture reset');
   await click('.class-card-workspace summary');await navigate('#ringkasan');
 }
@@ -190,10 +190,11 @@ export async function checkRoleFlows(api) {
   assert.equal(await evaluate('!!document.querySelector(".class-card-workspace")'),role!=='wali','Class matrix restricted to admin and guru');
   if(role!=='wali') {
     resetRoleCard('draft');
+    setAccept(true); await evaluate("document.querySelector('#rapor-semester .report-back a')?.click()"); await until(()=>evaluate('!document.querySelector("#rapor-semester .report-class-list").hidden'),'class list shown'); setAccept(false); // An open card replaces the class list.
     await click('.class-card-workspace summary');
     await fill('.class-card-workspace select','class-1','change');
     await fill('.class-card-workspace label:last-child select','period-1','change');
-    await button('.class-card-workspace','Tampilkan rekap kelas');
+    await button('.class-card-workspace','Muat ulang');
     await until(()=>evaluate('document.querySelectorAll(".report-matrix input").length===17'),'class score matrix loaded');
     await layout('matrix');
     assert.equal(await evaluate(`(()=>{const e=document.querySelector('.report-matrix input'),s=getComputedStyle(e),cell=e.closest('td').getBoundingClientRect(),r=e.getBoundingClientRect();return e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)>=65 && r.right<=cell.right})()`),true,'Matrix decimals and spinner fit without overlapping adjacent cells');
@@ -228,8 +229,8 @@ export async function checkRoleFlows(api) {
   if(role!=='wali') {
     await navigate('#pembelajaran');
     await fill('#pembelajaran > label select','class-1','change');
-    await until(()=>evaluate('!!document.querySelector("#pembelajaran option[value=lesson-1]")'),'assigned lesson');
-    await evaluate('{const e=document.querySelector("#pembelajaran option[value=lesson-1]").parentElement;e.value="lesson-1";e.dispatchEvent(new Event("change",{bubbles:true}));}');
+    await until(()=>evaluate('!!document.querySelector("#pembelajaran .lesson-list button:not(:disabled)")'),'assigned lesson');
+    await evaluate(`{const e=document.querySelector('#pembelajaran .lesson-list button:not(:disabled)');e.click();}`);
     await until(()=>evaluate('!!document.querySelector("#pembelajaran .lesson-fields")'),'lesson loaded');
     await layout('pembelajaran');
     await fill('#pembelajaran select[aria-label^=Kehadiran]','Hadir','change');
@@ -271,10 +272,23 @@ export async function checkRoleFlows(api) {
   }
 
   resetRoleCard(role==='wali'?'approved':'draft');
+  if(role==='guru') {
+    await navigate('#kelas');
+    const classId=await evaluate('document.querySelector("#laporan-kelas select").options[1]?.value');
+    await evaluate("document.querySelector('a[href=\"#laporan-kelas\"][aria-label^=\"Laporan \"]').click()");
+    await until(()=>evaluate('location.hash==="#laporan-kelas"'),'class row opens laporan');
+    assert.equal(await evaluate('document.querySelector("#laporan-kelas select").value'),classId,'Class row preselects its class in Laporan');
+  }
   await navigate('#rapor-semester');
-  await fill('#rapor-semester > label select','s1','change');
-  await until(()=>evaluate('!!document.querySelector("#rapor-semester option[value=card-1]")'),'role card list');
-  await fill('#rapor-semester > label:last-of-type select','card-1','change');
+  if(role==='wali') {
+    await fill('#rapor-semester > label select','s1','change');
+    await until(()=>evaluate('!!document.querySelector("#rapor-semester option[value=card-1]")'),'role card list');
+    await fill('#rapor-semester > label:last-of-type select','card-1','change');
+  } else {
+    await evaluate("document.querySelector('#rapor-semester .report-back a')?.click()"); await until(()=>evaluate('!document.querySelector("#rapor-semester .report-class-list").hidden'),'class list shown');
+    await until(()=>evaluate("!!document.querySelector('.report-students button[aria-label^=\"Buka rapor\"]:not(:disabled)')"),'role card list');
+  await evaluate("document.activeElement?.blur()"); await evaluate("document.querySelector('.report-students button[aria-label^=\"Buka rapor\"]').click()"); await until(()=>evaluate("!!document.activeElement?.matches('#rapor-semester .annual-summary h3, #card-feedback')"),'card opened');
+  }
   await until(()=>evaluate('document.querySelectorAll(".score-list input").length===17'),'role card details');
   await layout('rapor');
   assert.equal(await evaluate(`(()=>{const e=document.querySelector('.score-list input'),s=getComputedStyle(e);return e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)>=65})()`),true,'Score field leaves room for decimal values and spinner');
@@ -313,12 +327,16 @@ export async function checkRoleFlows(api) {
     await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Diajukan"'),'card submitted');
     if(role==='admin') {
       await fill('#rapor-semester .annual-summary > label input','Periksa kembali nilai');
-      await fill('#rapor-semester > label:last-of-type select','','change');
+      await evaluate("document.querySelector('#rapor-semester .report-back a')?.click()");
+      await until(()=>evaluate('!!document.querySelector(".confirmation-dialog[open]")===false'),'close cancelled');
+      assert.equal(await evaluate('document.querySelector("#rapor-semester .report-class-list").hidden'),true,'Cancelled close keeps the card open');
       assert.equal(await evaluate('document.querySelector("#rapor-semester .annual-summary > label input").value'),'Periksa kembali nilai','Cancel preserves return reason');
-      setAccept(true); await fill('#rapor-semester > label:last-of-type select','','change'); setAccept(false);
+      setAccept(true); await evaluate("document.querySelector('#rapor-semester .report-back a')?.click()"); await until(()=>evaluate('!document.querySelector("#rapor-semester .report-class-list").hidden'),'class list shown'); setAccept(false);
+      assert.equal(await evaluate('document.activeElement?.id'),'report-class-title','Closing the card returns focus to the class list');
       await navigate('#ringkasan'); // No invisible reason may keep blocking navigation.
       await navigate('#rapor-semester');
-      await fill('#rapor-semester > label:last-of-type select','card-1','change');
+      await until(()=>evaluate("!!document.querySelector('.report-students button[aria-label^=\"Buka rapor\"]:not(:disabled)')"),'submitted card listed');
+  await evaluate("document.activeElement?.blur()"); await evaluate("document.querySelector('.report-students button[aria-label^=\"Buka rapor\"]').click()"); await until(()=>evaluate("!!document.activeElement?.matches('#rapor-semester .annual-summary h3, #card-feedback')"),'card opened');
       await until(()=>evaluate('!!document.querySelector("#rapor-semester .annual-summary > label input")'),'submitted report reopened');
       assert.equal(await evaluate('document.querySelector("#rapor-semester .annual-summary > label input").value'),'','Confirmed switch clears reason');
       await fill('#rapor-semester .annual-summary > label input','Periksa kembali nilai');
@@ -337,7 +355,9 @@ export async function checkRoleFlows(api) {
     } else {
       assert.equal(await evaluate('Array.from(document.querySelectorAll("#rapor-semester .annual-summary button")).some(e=>/Sahkan|Kembalikan/.test(e.textContent))'),false,'Guru cannot approve');
       setCardState('approved');
-      await fill('#rapor-semester > label:last-of-type select','card-1','change');
+      await evaluate("document.querySelector('#rapor-semester .report-back a')?.click()"); await until(()=>evaluate('!document.querySelector("#rapor-semester .report-class-list").hidden'),'class list shown');
+      await until(()=>evaluate("!!document.querySelector('.report-students button[aria-label^=\"Buka rapor\"]:not(:disabled)')"),'approved card listed');
+  await evaluate("document.activeElement?.blur()"); await evaluate("document.querySelector('.report-students button[aria-label^=\"Buka rapor\"]').click()"); await until(()=>evaluate("!!document.activeElement?.matches('#rapor-semester .annual-summary h3, #card-feedback')"),'card opened');
       await until(()=>evaluate('!!document.querySelector("#rapor-semester a[href*=rapor]")'),'approved teacher report');
     }
   }
@@ -349,14 +369,14 @@ export async function checkRoleFlows(api) {
     await fill('.score-list input','92'); await button('#rapor-semester .annual-summary','Simpan draf');
     await until(()=>evaluate('document.querySelector("#card-feedback")?.textContent.includes("Draf rapor tersimpan")'),'revision saved');
     assert.deepEqual(reportFixture().scores,approvedScores,'Approved snapshot preserved in fixture');
-    await fill('#rapor-semester > label:last-of-type select','card-1','change');
+    await evaluate('document.querySelector(".report-history button").click()');
     await until(()=>evaluate('!!document.querySelector("#rapor-semester a[href*=rapor]")'),'original approved report');
     assert.equal(await evaluate('document.querySelector(".score-list input").value'),'87.00','Original score remains visible');
   }
   assert.equal(await evaluate('document.querySelectorAll(".report-history circle").length'),1,'History has one approved point for the semester despite draft revisions');
   await print('#rapor-semester a[href^="/rapor/"]','#rapor-semester','cetak-rapor');
   await navigate('#santri-terakses');
-  await click('#santri-terakses tbody button[aria-label^="Lihat riwayat"]');
+  await click('#santri-terakses button[aria-label^="Lihat riwayat"]');
   await until(()=>evaluate('!!document.querySelector("#student-history table")'),'student history loaded');
   await until(()=>evaluate(`!!document.querySelector('#student-history a[href*="format=csv"]')`),'history export actions ready');
   await layout('riwayat');
@@ -373,7 +393,7 @@ export async function checkRoleFlows(api) {
     await navigate('#laporan-kelas');
     await fill('#laporan-kelas select','class-1','change'); await fill('#laporan-kelas input','2026-12-01');
     await evaluate('document.querySelector("#laporan-kelas form").requestSubmit()');
-    await until(()=>evaluate(`!!document.querySelector('#laporan-kelas a[href^="/laporan-kelas"]')`),'class report loaded');
+    await until(()=>evaluate(`!!document.querySelector('#laporan-kelas a[href^="/laporan-kelas"]')?.getAttribute('href').includes('date=2026-12-01')`),'class report loaded for chosen date');
     for(const path of ['/api/reports/export','/api/reports/excel']) { const selector=`#laporan-kelas a[href^="${path}"]`; const href=await evaluate(`document.querySelector(${JSON.stringify(selector)}).href`); const query=new URL(href).searchParams; assert.deepEqual([query.get('classId'),query.get('date'),query.get('period')],['class-1','2026-12-01','Bulanan']); await download(selector,path.endsWith('excel')?'excel':'csv'); }
     await print('#laporan-kelas a[href^="/laporan-kelas"]','#laporan-kelas','cetak-kelas');
   }

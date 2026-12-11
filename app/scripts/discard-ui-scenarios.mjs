@@ -15,7 +15,7 @@ export async function checkDiscard({evaluate,until,setAccept,dialogCount}) {
   };
   const drawerOpen=()=>evaluate('document.querySelector("#student-form").closest("dialog").open');
   const openStudent=async opener=>{await evaluate(`document.querySelector(${JSON.stringify(opener)}).click()`);await until(drawerOpen,'student drawer open');};
-  await navigate('#data-santri');
+  await navigate('#santri-terakses');
   await openStudent('#data-santri .records-add');
   await fill('#student-form input','Keep if navigation fails');
   await evaluate(`const link=document.querySelector('nav a[href="#kelas"]');link.id='failed-navigation-test';link.href='https://invalid.example.test/';`);
@@ -24,15 +24,15 @@ export async function checkDiscard({evaluate,until,setAccept,dialogCount}) {
   await until(()=>dialogCount()===failedDialogs+1,'failed navigation confirmation');
   await until(()=>evaluate('!document.querySelector(".confirmation-dialog[open]")'),'failed navigation dialog closed');
   await evaluate(`document.querySelector('#failed-navigation-test').href='#kelas'`);
-  assert.equal(await evaluate('location.hash'),'#data-santri','Failed navigation retains original view');
+  assert.equal(await evaluate('location.hash'),'#santri-terakses','Failed navigation retains original view');
   assert.equal(await evaluate('document.querySelector("#student-form input").value'),'Keep if navigation fails','Failed navigation preserves draft');
-  await leave('#data-santri',async()=>await until(async()=>!await drawerOpen(),'retry discards after success'));
-  await navigate('#data-santri');
+  await leave('#santri-terakses',async()=>await until(async()=>!await drawerOpen(),'retry discards after success'));
+  await navigate('#santri-terakses');
   await openStudent('#data-santri button[aria-label="Ubah santri Santri Uji"]');
   const original=await evaluate('document.querySelector("#student-form input").value');
   assert.equal(original,'Santri Uji','student baseline loaded');
   await fill('#student-form input','Edited identity');
-  await leave('#data-santri',async()=>{
+  await leave('#santri-terakses',async()=>{
     assert.equal(await drawerOpen(),false,'Discard closes the edit drawer');
     await openStudent('#data-santri button[aria-label="Ubah santri Santri Uji"]');
     assert.equal(await evaluate('document.querySelector("#student-form input").value'),original,'bound edit baseline restored');
@@ -40,8 +40,9 @@ export async function checkDiscard({evaluate,until,setAccept,dialogCount}) {
     await until(async()=>!await drawerOpen(),'clean edit drawer closes');
   });
 
-  for(const [hash,id] of [['#data-santri','student-csv'],['#data-santri','student-history-import'],['#presensi-guru','teacher-history-import']]) {
+  for(const [hash,id] of [['#santri-terakses','student-csv'],['#santri-terakses','student-history-import'],['#presensi-guru','teacher-history-import']]) {
     await navigate(hash);
+    if(hash==='#santri-terakses') await evaluate("{const b=document.querySelector('[aria-controls=student-imports]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();}");
     await evaluate(`document.querySelector('#${id} details').open=true`);
     const choose=()=>evaluate(`{const e=document.querySelector('#${id} input[type=file]'),d=new DataTransfer();d.items.add(new File([${JSON.stringify('NIS,Nama,Kelas\nTEST,Santri,Kelas')}],${JSON.stringify(id==='student-csv'?'test.csv':'test.xlsx')}));e.files=d.files;e.dispatchEvent(new Event('change',{bubbles:true}));}`);
     await choose();
@@ -60,9 +61,8 @@ export async function checkDiscard({evaluate,until,setAccept,dialogCount}) {
   await leave('#presensi-guru',async()=>assert.equal(await evaluate('!!document.querySelector(".teacher-checks")'),false,'Discarded attendance closes until reload'));
 
   resetRoleCard('draft');await navigate('#rapor-semester');
-  await fill('#rapor-semester > label select','s1');
-  await until(()=>evaluate('!!document.querySelector("#rapor-semester option[value=card-1]")'),'card list for discard');
-  await fill('#rapor-semester > label:last-of-type select','card-1');
+  await until(()=>evaluate("!!document.querySelector('.report-students button[aria-label^=\"Buka rapor\"]:not(:disabled)')"),'card list for discard');
+  await evaluate("document.activeElement?.blur()"); await evaluate("document.querySelector('.report-students button[aria-label^=\"Buka rapor\"]').click()"); await until(()=>evaluate("!!document.activeElement?.matches('#rapor-semester .annual-summary h3, #card-feedback')"),'card opened');
   await until(()=>evaluate('!!document.querySelector(".score-list input")'),'card for discard');
   const score=await evaluate('document.querySelector(".score-list input").value');
   await fill('.score-list input','13');
@@ -70,7 +70,7 @@ export async function checkDiscard({evaluate,until,setAccept,dialogCount}) {
   await navigate('#rapor-semester');await evaluate('document.querySelector(".class-card-workspace").open=true');
   await fill('.class-card-workspace select','class-1');await fill('.class-card-workspace label:last-child select','period-1');
   await evaluate('document.querySelector(".class-card-workspace form").requestSubmit()');
-  await until(()=>evaluate('!!document.querySelector(".report-matrix input")'),'matrix for discard');
+  await until(()=>evaluate('!!document.querySelector(".report-matrix input") && document.querySelector(".class-card-workspace form button").textContent==="Muat ulang"'),'matrix for discard');
   const matrixScore=await evaluate('document.querySelector(".report-matrix input").value');
   await fill('.report-matrix input','14');
   await leave('#rapor-semester',async()=>assert.equal(await evaluate('document.querySelector(".report-matrix input").value'),matrixScore,'Matrix values restored'));

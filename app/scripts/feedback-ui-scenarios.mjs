@@ -47,8 +47,8 @@ export async function checkFeedback({evaluate,until,viewport,screenshot,setAuto,
 
   await navigate('#pembelajaran');
   await fill('#pembelajaran > label select','class-1');
-  await until(()=>evaluate('!!document.querySelector("#pembelajaran option[value=lesson-1]")'),'lesson for validation');
-  await fill('#pembelajaran > label:last-of-type select','lesson-1');
+  await until(()=>evaluate('!!document.querySelector("#pembelajaran .lesson-list button:not(:disabled)")'),'lesson for validation');
+  await evaluate(`{const e=document.querySelector('#pembelajaran .lesson-list button:not(:disabled)');e.click();}`);
   await until(()=>evaluate('!!document.querySelector("#lesson-s1-attendance")'),'lesson entry');
   await evaluate(`Array.from(document.querySelectorAll('#pembelajaran button')).find(e=>e.textContent==='Kirim pertemuan').click()`);
   await until(()=>evaluate('document.activeElement.id==="lesson-s1-attendance"'),'first invalid field focus');
@@ -58,15 +58,14 @@ export async function checkFeedback({evaluate,until,viewport,screenshot,setAuto,
   await evaluate(`Array.from(document.querySelectorAll('#pembelajaran button')).find(e=>e.textContent==='Simpan draf').click()`);
   await until(()=>evaluate('document.querySelector("#lesson-feedback")?.textContent.includes("Draf tersimpan")'),'partial draft allowed');
   await navigate('#rapor-semester');
-  await fill('#rapor-semester > label select','s1');
-  await until(()=>evaluate('!!document.querySelector("#rapor-semester option[value=card-1]")'),'card list validation');
-  await fill('#rapor-semester > label:last-of-type select','card-1');
+  await until(()=>evaluate("!!document.querySelector('.report-students button[aria-label^=\"Buka rapor\"]:not(:disabled)')"),'card list validation');
+  await evaluate("document.activeElement?.blur()"); await evaluate("document.querySelector('.report-students button[aria-label^=\"Buka rapor\"]').click()"); await until(()=>evaluate("!!document.activeElement?.matches('#rapor-semester .annual-summary h3, #card-feedback')"),'card opened');
   await until(()=>evaluate('!!document.querySelector(".score-list input")'),'card validation');
   await fill('.score-list input','101');
-  await evaluate(`Array.from(document.querySelectorAll('#rapor-semester button')).find(e=>e.textContent==='Simpan draf').click()`);
+  await evaluate(`Array.from(document.querySelectorAll('#rapor-semester .annual-summary button')).find(e=>e.textContent==='Simpan draf').click()`);
   await until(()=>evaluate('document.querySelector(".score-list input").getAttribute("aria-invalid")==="true"'),'score range');
   await fill('.score-list input','80');
-  await evaluate(`Array.from(document.querySelectorAll('#rapor-semester button')).find(e=>e.textContent==='Simpan draf').click()`);
+  await evaluate(`Array.from(document.querySelectorAll('#rapor-semester .annual-summary button')).find(e=>e.textContent==='Simpan draf').click()`);
   await until(()=>evaluate('document.querySelector("#card-feedback")?.textContent.includes("Draf rapor tersimpan")'),'score recovery');
   await navigate('#presensi-guru');
   await fill('#presensi-guru form select','g1'); await fill('#presensi-guru form input','2026-12-01');
@@ -91,7 +90,7 @@ export async function checkFeedback({evaluate,until,viewport,screenshot,setAuto,
   await navigate('#laporan-kelas');
   await fill('#laporan-kelas form select','class-1'); await fill('#laporan-kelas form input','2026-12-01');
   await evaluate('document.querySelector("#laporan-kelas form").requestSubmit()');
-  await until(()=>evaluate('!!document.querySelector("#laporan-kelas .download-control")'),'download action');
+  await until(()=>evaluate('!!document.querySelector("#laporan-kelas .download-control") && !!document.querySelector("#laporan-kelas .report-exports a[target]")?.getAttribute("href").includes("date=2026-12-01")'),'download action');
   workspaceFixture.downloadFailure=true;
   await click('#laporan-kelas .download-control a');
   await until(()=>evaluate('!!document.querySelector(".download-feedback[role=alert]")'),'download inline failure');

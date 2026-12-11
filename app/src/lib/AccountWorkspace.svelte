@@ -158,7 +158,7 @@
         <li class="record-row" class:inactive={!account.enabled}>
           <UserRound size={20} aria-hidden="true" />
           <span class="record-main"><span class="record-name">{account.name}</span><span class="record-meta">{account.email} · {roleLabel[account.role] ?? account.role}</span></span>
-          <span class="record-state" class:off={!account.enabled}>{account.enabled ? 'Aktif' : 'Nonaktif'}</span>
+          {#if !account.enabled}<span class="record-state off">Nonaktif</span>{:else}<span aria-hidden="true"></span>{/if}
           <span class="record-actions">
             {#if account.role !== 'admin'}
               <button type="button" class="outline" disabled={busy} onclick={event => openDrawer('edit', account, event)} aria-label={`Ubah akun ${account.name}`}><Pencil size={16} aria-hidden="true" /><span>Ubah</span></button>

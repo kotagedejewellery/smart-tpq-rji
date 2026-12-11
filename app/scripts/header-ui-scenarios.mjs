@@ -30,8 +30,8 @@ export async function checkHeader({role,evaluate,until,viewport,screenshot,key,s
   await click('[data-cancel]'); await closed();
   if(role==='admin') {
     workspaceFixture.regularSecond=true; await login();
-    await click('nav a[href="#data-santri"]');
-    await until(()=>evaluate('location.hash==="#data-santri"'),'student edit view');
+    await click('nav a[href="#santri-terakses"]');
+    await until(()=>evaluate('location.hash==="#santri-terakses"'),'student edit view');
     const nis='#student-form .drawer-fields label:nth-child(2) input';
     const drawerOpen=()=>evaluate('document.querySelector("#student-form").closest("dialog").open');
     await click('#data-santri .records-filter button:last-child');

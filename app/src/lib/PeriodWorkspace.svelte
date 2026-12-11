@@ -6,6 +6,8 @@
   import Trash2 from '@lucide/svelte/icons/trash-2';
   import RecordDrawer from './RecordDrawer.svelte';
   import { sendJson, type Ask, type RequestFn } from './record-workspace';
+  import { formatDate } from './date-format';
+  import DateHint from './DateHint.svelte';
 
   type Period = { id: string; schoolYear: string; semester: number; startsOn: string; endsOn: string; used?: boolean };
   let { periods, request, confirm, confirmDiscard, onchange, onsaved }: {
@@ -22,7 +24,6 @@
   const dirty = $derived(open && JSON.stringify(form) !== initial);
   $effect(() => onchange(dirty, busy));
 
-  const formatDate = (value: string) => new Date(`${value}T00:00:00Z`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const label = (period: Period) => `${period.schoolYear} · Semester ${period.semester}`;
 
   export function discardChanges() { closeDrawer(); }
@@ -83,10 +84,11 @@
           <CalendarDays size={20} aria-hidden="true" />
           <span class="record-main"><span class="record-name">{label(period)}</span><span class="record-meta">{formatDate(period.startsOn)} – {formatDate(period.endsOn)}</span></span>
           {#if period.used}<span class="record-state warn">Dipakai rapor</span>{:else}<span></span>{/if}
-          <span class="record-actions">
+          <!-- A period used by a report card is locked; its badge explains why, so no dead buttons are shown. -->
+          <span class="record-actions">{#if !period.used}
             <button type="button" class="outline" disabled={busy || period.used} title={period.used ? 'Periode sudah dipakai rapor dan tidak dapat diubah.' : undefined} onclick={event => openDrawer(period, event)} aria-label={`Ubah periode ${label(period)}`}><Pencil size={16} aria-hidden="true" /><span>Ubah</span></button>
             <button type="button" class="outline danger-text" disabled={busy || period.used} title={period.used ? 'Periode sudah dipakai rapor dan tidak dapat dihapus.' : undefined} onclick={() => remove(period)} aria-label={`Hapus periode ${label(period)}`}><Trash2 size={16} aria-hidden="true" /><span>Hapus</span></button>
-          </span>
+          {/if}</span>
         </li>
       {/each}
     </ul>
@@ -98,7 +100,7 @@
   <div class="drawer-fields">
     <label>Tahun ajaran<input bind:value={form.schoolYear} placeholder="2026/2027" maxlength="20" required autocomplete="off" disabled={busy} /></label>
     <label>Semester<select bind:value={form.semester} disabled={busy}><option value="1">1</option><option value="2">2</option></select></label>
-    <label>Tanggal mulai<input type="date" bind:value={form.startsOn} required disabled={busy} /></label>
-    <label>Tanggal selesai<input type="date" bind:value={form.endsOn} required disabled={busy} /></label>
+    <label>Tanggal mulai<input type="date" bind:value={form.startsOn} required disabled={busy} /><DateHint value={form.startsOn} /></label>
+    <label>Tanggal selesai<input type="date" bind:value={form.endsOn} required disabled={busy} /><DateHint value={form.endsOn} /></label>
   </div>
 </RecordDrawer>

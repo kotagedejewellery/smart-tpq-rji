@@ -9,6 +9,8 @@
   import { sendJson, type Ask, type RequestFn } from './record-workspace';
   import { genderLabel, profileFields, profileGroups, type ProfileField, type ProfileValues } from './student-profile-fields';
   import { resizePhoto } from './photo-resize';
+  import { formatDate } from './date-format';
+  import DateHint from './DateHint.svelte';
 
   type Profile = { studentId: string; version: number; canEdit: boolean; values: ProfileValues; photo: number | null };
   type Tab = 'biodata' | 'riwayat';
@@ -65,7 +67,7 @@
     void selectTab(next).then(() => dialog.querySelector<HTMLElement>(`#student-tab-${next}`)?.focus());
   }
 
-  const formatDate = (value: string) => new Date(`${value}T00:00:00Z`).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const formatLong = (value: string) => formatDate(value, 'long');
   function age(birthDate: string) {
     const born = new Date(`${birthDate}T00:00:00Z`), now = new Date();
     let years = now.getUTCFullYear() - born.getUTCFullYear();
@@ -75,7 +77,7 @@
   function display(field: ProfileField, value: string | number | null) {
     if (value === null || value === '') return '';
     if (field.type === 'gender') return genderLabel[String(value)] ?? String(value);
-    if (field.type === 'date') return field.key === 'birthDate' ? `${formatDate(String(value))} (${age(String(value))} tahun)` : formatDate(String(value));
+    if (field.type === 'date') return field.key === 'birthDate' ? `${formatLong(String(value))} (${age(String(value))} tahun)` : formatLong(String(value));
     return String(value);
   }
   async function announce(text: string, error = false) { message = text; failed = error; await tick(); feedback?.focus(); }
@@ -193,7 +195,7 @@
             {#if field.type === 'gender'}
               <select bind:value={form[field.key]} disabled={busy}><option value="">Belum diisi</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>
             {:else if field.type === 'date'}
-              <input type="date" bind:value={form[field.key]} max={new Date().toISOString().slice(0, 10)} disabled={busy} />
+              <input type="date" bind:value={form[field.key]} max={new Date().toISOString().slice(0, 10)} disabled={busy} /><DateHint value={String(form[field.key] ?? '')} />
             {:else if field.type === 'count'}
               <input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" bind:value={form[field.key]} disabled={busy} />
             {:else if field.key === 'address'}

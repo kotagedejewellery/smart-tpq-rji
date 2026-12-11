@@ -38,7 +38,9 @@
   .access-shell .top-right { flex-shrink: 0; }
   .access-shell .top-left strong { color: var(--ink); font-size: 14px; }
   .access-shell .profile-text span { color: var(--muted); font-size: 12px; }
-  .access-shell .avatar { background: var(--surface-soft); color: var(--green); }
+  .access-shell .avatar { background: var(--surface-soft); color: var(--green); font-size: 13px; }
+  /* Shell captions inherited 10-11px from the prototype stylesheet; keep every label at 12px or more. */
+  .access-shell :is(.brand span, .side-footer, .navigation-group .side-caption) { font-size: 12px; }
   .access-shell .access-heading h1 { font-size: clamp(25px, 2.2vw, 32px); font-weight: 700; }
   .access-shell .access-heading p { color: var(--muted); font-size: 14px; line-height: 1.6; }
   .access-shell .panel { border-color: var(--border); border-radius: var(--panel-radius); }
@@ -146,6 +148,28 @@
   .access-shell .records-head h2 { margin: 0; }
   .access-shell .records-head p { margin: 6px 0 0; max-width: 64ch; }
   .access-shell .records-add { display: inline-flex; align-items: center; gap: 8px; }
+  .access-shell .records-head-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .access-shell .records-head-actions button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+  .access-shell .student-imports > .panel { margin-top: 18px; }
+  .access-shell #data-santri .result-count { margin: 12px 0 0; }
+  /* Student rows carry two read actions plus the admin menu; on a narrow list the actions move under the name. */
+  .access-shell #data-santri .records-rows { container-type: inline-size; }
+  @container (max-width: 720px) {
+    .access-shell #data-santri .record-row { grid-template-columns: 20px minmax(0, 1fr) auto; }
+    .access-shell #data-santri .record-actions { grid-column: 2 / -1; justify-content: flex-start; }
+  }
+  /* Per-row admin menu: a disclosure of native buttons, anchored under its toggle. */
+  .access-shell .record-menu { position: relative; display: inline-flex; }
+  .access-shell .record-actions .record-menu-toggle { min-width: 44px; justify-content: center; }
+  .access-shell .record-menu-items { position: absolute; top: calc(100% + 4px); right: 0; z-index: 20; display: grid; min-width: 200px; padding: 6px; border: 1px solid var(--border); border-radius: var(--control-radius); background: var(--paper); box-shadow: var(--elevation-floating); }
+  .access-shell .record-menu-items[hidden] { display: none; }
+  .access-shell .record-actions .record-menu-items button { justify-content: flex-start; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font-size: 14px; }
+  .access-shell .record-actions .record-menu-items button:hover:not(:disabled) { background: var(--surface-soft); }
+  .access-shell .record-actions .record-menu-items button.danger-text { color: #9b3028; }
+  .access-shell .record-actions .record-menu-items button.danger-text:hover:not(:disabled) { background: #fbeeee; }
+  .access-shell .record-actions .record-menu-items button:disabled { color: var(--muted); }
+  .access-shell .record-menu-items button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+  .access-shell .record-menu-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .access-shell .records-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; padding: 12px; background: var(--surface-soft); border-radius: var(--control-radius); }
   .access-shell .records-search { position: relative; flex: 1 1 240px; max-width: 360px; display: block; }
   .access-shell .records-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
@@ -205,11 +229,14 @@
   .access-shell .drawer-dirty { margin-right: auto; font-size: 13px; color: var(--muted); }
   .access-shell :is(.records-filter button, .drawer-close):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   .access-shell .table-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .access-shell .date-hint { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
   .access-shell .record-drawer textarea { width: 100%; min-height: 88px; font-size: 16px; resize: vertical; }
   .access-shell .drawer-group { margin: 0; padding: 0; border: 0; min-width: 0; }
   .access-shell .drawer-group legend { margin-bottom: 10px; padding: 0; font-weight: 700; color: var(--ink); }
   .access-shell .detail-drawer { width: min(960px, 100vw); }
   .access-shell .detail-body { display: flex; flex-direction: column; gap: 16px; height: 100%; padding: 20px 24px; overflow-y: auto; }
+  /* The drawer body scrolls; its sections must keep their size (scroll containers like the tab strip would otherwise shrink to 0). */
+  .access-shell :is(.detail-body, .record-drawer form) > * { flex-shrink: 0; }
   .access-shell .detail-identity { display: flex; align-items: center; gap: 14px; min-width: 0; }
   .access-shell .detail-identity h2 { overflow-wrap: anywhere; }
   .access-shell .detail-identity .record-meta { margin: 4px 0 0; }
@@ -218,7 +245,8 @@
   .access-shell .detail-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); overflow-x: auto; }
   .access-shell .detail-tabs button { min-height: 44px; padding: 0 14px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; color: var(--muted); font-weight: 650; white-space: nowrap; }
   .access-shell .detail-tabs button[aria-selected='true'] { border-bottom-color: var(--green); color: var(--green); }
-  .access-shell .detail-tabs button:focus-visible, .access-shell .detail-panel:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+  .access-shell .detail-tabs button:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+  .access-shell .detail-panel:focus-visible { outline: 3px solid var(--focus); outline-offset: 6px; }
   .access-shell .detail-panel { display: grid; gap: 18px; align-content: start; min-width: 0; }
   .access-shell .detail-panel[hidden] { display: none; }
   .access-shell .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -229,11 +257,73 @@
   .access-shell .detail-list dt { font-size: 13px; color: var(--muted); }
   .access-shell .detail-list dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
   .access-shell .detail-list dd.detail-empty { font-weight: 400; color: var(--muted); }
+  /* Wali home: one card per child, plain sentences. */
+  .access-shell .guardian-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; margin-top: 16px; }
+  .access-shell .guardian-card { display: grid; align-content: start; gap: 14px; padding: 20px; border: 1px solid var(--border); border-radius: var(--panel-radius); background: var(--paper); }
+  .access-shell .guardian-card header { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .access-shell .guardian-avatar { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--surface-soft); color: var(--green); }
+  .access-shell .guardian-card h4 { margin: 0; font-size: 18px; color: var(--ink); overflow-wrap: anywhere; }
+  .access-shell .guardian-card .record-meta { margin: 2px 0 0; }
+  .access-shell .guardian-facts { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 15px; line-height: 1.5; color: var(--ink); }
+  .access-shell .guardian-facts li { padding-top: 10px; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+  .access-shell .guardian-facts q { font-style: italic; }
+  .access-shell .guardian-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .access-shell .guardian-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; flex: 1 1 auto; text-decoration: none; }
+  /* Guru lesson flow: start actions, lesson list, editor tally and sticky save bar. */
+  .access-shell .lesson-start { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; margin: 16px 0 0; }
+  .access-shell .lesson-start button { min-height: 44px; }
+  .access-shell .lesson-start p { margin: 0; flex-basis: 100%; font-size: 14px; color: var(--muted); }
+  .access-shell .lesson-other-date { margin-top: 14px; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); }
+  .access-shell .lesson-other-date label { align-content: start; }
+  .access-shell .lesson-list-title { margin: 24px 0 8px; font-size: 16px; }
+  .access-shell .lesson-list { display: grid; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+  .access-shell .lesson-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  .access-shell .lesson-list li.current { background: var(--surface-soft); }
+  .access-shell .lesson-list-main { display: grid; gap: 2px; min-width: 0; }
+  .access-shell .lesson-list-date { font-weight: 650; color: var(--ink); }
+  .access-shell .lesson-list .record-meta { margin: 0; }
+  .access-shell .lesson-list button { min-height: 44px; min-width: 112px; }
+  .access-shell .lesson-editor-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .access-shell .lesson-editor-title:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+  .access-shell .lesson-tally { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 14px; }
+  .access-shell .lesson-tally p { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; font-size: 14px; color: var(--muted); }
+  .access-shell .lesson-tally b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .access-shell .lesson-tally button { min-height: 44px; }
+  .access-shell .lesson-table .lesson-student { min-width: 200px; }
+  .access-shell .lesson-table .lesson-note input { min-width: 200px; max-width: none; width: 100%; }
+  .access-shell .lesson-actions { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 16px; padding: 12px 0; border-top: 1px solid var(--border); background: var(--paper); }
+  .access-shell .lesson-actions .form-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin: 0; }
+  @media (max-height: 520px) { .access-shell .lesson-actions { position: static; } }
+  @media (max-width: 760px) {
+    .access-shell .lesson-list li { grid-template-columns: minmax(0, 1fr) auto; }
+    .access-shell .lesson-list button { grid-column: 1 / -1; width: 100%; }
+    .access-shell .lesson-start > button { flex: 1 1 auto; }
+    /* Each student becomes a card; inputs fill the width. */
+    .access-shell .lesson-scroll-hint { display: none; }
+    .access-shell .lesson-wrap { overflow: visible; border: 0; }
+    .access-shell .lesson-table, .access-shell .lesson-table tbody { display: block; min-width: 0; width: 100%; }
+    .access-shell .lesson-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .access-shell .lesson-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin-bottom: 12px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--paper); }
+    .access-shell .lesson-table td { display: grid; gap: 6px; padding: 0; border: 0; min-width: 0; }
+    .access-shell .lesson-table td[data-label]::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--muted); }
+    .access-shell .lesson-table :is(.lesson-student, .lesson-attendance, .lesson-fluency, .lesson-note) { grid-column: 1 / -1; }
+    .access-shell .lesson-table .lesson-student { min-width: 0; font-weight: 650; }
+    .access-shell .lesson-table :is(input, select), .access-shell .lesson-table input[type=number] { width: 100%; min-width: 0; max-width: none; min-height: 44px; font-size: 16px; }
+    .access-shell .lesson-actions .form-actions, .access-shell .lesson-actions .form-actions button { flex: 1 1 auto; }
+  }
   @media (max-width: 640px) {
     .access-shell .record-row { grid-template-columns: 20px minmax(0, 1fr) auto; }
     .access-shell .record-actions { grid-column: 1 / -1; display: flex; justify-content: stretch; }
     .access-shell .record-actions button { flex: 1 1 auto; justify-content: center; }
     .access-shell .record-actions svg { display: none; }
+    .access-shell .record-actions .record-menu { flex: 1 1 auto; }
+    .access-shell .record-actions .record-menu-toggle { width: 100%; }
+    .access-shell .record-actions .record-menu-toggle .record-menu-text { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+    .access-shell .records-head-actions, .access-shell .records-head-actions button { flex: 1 1 auto; justify-content: center; }
+    .access-shell #data-santri .record-row { grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+    .access-shell #data-santri .record-row > svg { display: none; }
+    .access-shell #data-santri .record-actions { grid-column: 1 / -1; flex-wrap: nowrap; }
+    .access-shell #data-santri .record-actions > button, .access-shell #data-santri .record-actions .record-menu { flex: 1 1 0; min-width: 0; padding: 0 6px; }
     .access-shell .records-search, .access-shell .records-toolbar select { max-width: none; flex: 1 1 100%; }
     .access-shell .records-filter { flex: 1 1 100%; }
     .access-shell .records-filter button { flex: 1 1 auto; padding: 0 8px; }
@@ -246,3 +336,43 @@
   }
 }
 @media (prefers-reduced-motion: reduce) { .access-shell .records-filter button { transition: none; } }
+
+/* Class report: exports sit with the title. On phones, .report-table and .card-table rows become cards instead of a sideways-scrolling table. */
+@media screen {
+  .access-shell .report-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin: 22px 0 16px; }
+  .access-shell .panel .report-head h3 { margin: 0; }
+  .access-shell .report-head .report-exports { margin: 0; }
+  @media (max-width: 760px) {
+    .access-shell .report-exports > * { flex: 1 1 auto; }
+    .access-shell :is(.report-scroll-hint, .card-scroll-hint) { display: none; }
+    .access-shell :is(.report-wrap, .card-wrap) { overflow: visible; border: 0; }
+    .access-shell :is(.report-table, .card-table), .access-shell :is(.report-table, .card-table) tbody { display: block; min-width: 0; width: 100%; }
+    .access-shell :is(.report-table, .card-table) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .access-shell :is(.report-table, .card-table) tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin-bottom: 10px; padding: 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--paper); }
+    .access-shell :is(.report-table, .card-table) td { display: grid; align-content: start; gap: 2px; padding: 0; border: 0; min-width: 0; }
+    .access-shell :is(.report-table, .card-table) td[data-label]::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--muted); }
+    .access-shell :is(.report-table, .card-table) :is(:is(.report-student, .card-title), .empty) { grid-column: 1 / -1; }
+    .access-shell :is(.report-table, .card-table) :is(.report-student, .card-title) { order: -1; font-weight: 650; }
+    .access-shell .card-table .card-wide { grid-column: 1 / -1; }
+    .access-shell .card-table td:empty { display: none; }
+  }
+}
+
+/* Filter toolbars: controls share one baseline; a date hint hangs below its field instead of pushing the action button down. */
+@media screen {
+  .access-shell .workspace-toolbar .form-grid > label { align-content: start; }
+  .access-shell .workspace-empty { margin: 16px 0 0; color: var(--muted); }
+  @media (min-width: 761px) {
+    .access-shell .workspace-toolbar:has(.date-hint) { padding-bottom: 40px; }
+    .access-shell .workspace-toolbar .form-grid > label:has(.date-hint) { position: relative; }
+    .access-shell .workspace-toolbar .date-hint { position: absolute; top: calc(100% + 6px); left: 0; }
+  }
+}
+
+/* Class report figures sit in even rows (4 + 4 on desktop, 2 per row on phones). Audit filters and the in-row correction button. */
+@media screen {
+  .access-shell #laporan-kelas .report-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .access-shell .audit-filters { margin: 16px 0; }
+  .access-shell #audit .audit-detail { display: flex; margin-top: 8px; }
+  @media (max-width: 760px) { .access-shell #laporan-kelas .report-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+}

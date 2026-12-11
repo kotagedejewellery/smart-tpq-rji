@@ -121,8 +121,8 @@ th,.summary span,.summary small,.metric-line span,.legend,.overview-note,.activi
 .workspace-page th{font-size:14px;color:#496253;padding:14px 16px}
 .workspace-page td{padding:14px 16px;color:#294c3b;min-width:110px}
 .workspace-page td .outline{white-space:nowrap}
-.workspace-page #santri-terakses td:nth-child(2){min-width:160px}
-.workspace-page #santri-terakses td:nth-child(3){min-width:240px}
+
+
 .workspace-page .table-scroll-hint{display:none}
 .workspace-page #student-history:focus{outline:none}
 .workspace-page .under{font-size:13px;color:#496253;margin-top:4px}

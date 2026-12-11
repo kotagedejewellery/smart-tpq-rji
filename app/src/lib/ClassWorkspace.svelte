@@ -10,8 +10,9 @@
   import { sendJson, type Ask, type RequestFn } from './record-workspace';
 
   type Class = { id: string; name: string; active: boolean };
-  let { classes, admin, request, confirm, confirmDiscard, onchange, onsaved }: {
+  let { classes, admin, request, confirm, confirmDiscard, onchange, onsaved, onopen }: {
     classes: Class[]; admin: boolean;
+    onopen?: (classId: string, view: 'pembelajaran' | 'laporan' | 'rapor', event: MouseEvent) => void;
     request: RequestFn;
     confirm: Ask; confirmDiscard: (message: string) => Promise<boolean>;
     onchange: (dirty: boolean, busy: boolean) => void; onsaved: () => Promise<void>;
@@ -96,11 +97,11 @@
   {#if classes.length}
     <div class="records-toolbar">
       <div class="records-search"><Search size={18} aria-hidden="true" /><input type="search" aria-label="Cari kelas" placeholder="Cari nama kelas" bind:value={query} /></div>
-      <div class="records-filter" role="group" aria-label="Filter status kelas">
+      {#if admin || counts.nonaktif}<div class="records-filter" role="group" aria-label="Filter status kelas">
         {#each [['aktif', `Aktif (${counts.aktif})`], ['nonaktif', `Nonaktif (${counts.nonaktif})`], ['semua', `Semua (${classes.length})`]] as [value, label]}
           <button type="button" aria-pressed={status === value} onclick={() => { status = value as typeof status; }}>{label}</button>
         {/each}
-      </div>
+      </div>{/if}
     </div>
   {/if}
 
@@ -116,12 +117,18 @@
         <li class="record-row" class:inactive={!cls.active}>
           <School size={20} aria-hidden="true" />
           <span class="record-main"><span class="record-name">{cls.name}</span></span>
-          <span class="record-state" class:off={!cls.active}>{cls.active ? 'Aktif' : 'Nonaktif'}</span>
+          {#if !cls.active && status !== 'nonaktif'}<span class="record-state off">Nonaktif</span>{:else}<span aria-hidden="true"></span>{/if}
           {#if admin}
             <span class="record-actions">
               <button type="button" class="outline" disabled={busy} onclick={event => openDrawer(cls, event)} aria-label={`Ubah kelas ${cls.name}`}><Pencil size={16} aria-hidden="true" /><span>Ubah</span></button>
               <button type="button" class="outline" disabled={busy} onclick={() => toggleActive(cls)} aria-label={`${cls.active ? 'Nonaktifkan' : 'Aktifkan'} kelas ${cls.name}`}><Power size={16} aria-hidden="true" /><span>{cls.active ? 'Nonaktifkan' : 'Aktifkan'}</span></button>
               <button type="button" class="outline danger-text" disabled={busy} onclick={() => remove(cls)} aria-label={`Hapus kelas ${cls.name}`}><Trash2 size={16} aria-hidden="true" /><span>Hapus</span></button>
+            </span>
+          {:else if onopen}
+            <span class="record-actions">
+              <a class="outline" href="#pembelajaran" onclick={event => onopen(cls.id, 'pembelajaran', event)} aria-label={`Pembelajaran ${cls.name}`}>Pembelajaran</a>
+              <a class="outline" href="#laporan-kelas" onclick={event => onopen(cls.id, 'laporan', event)} aria-label={`Laporan ${cls.name}`}>Laporan</a>
+              <a class="outline" href="#rapor-semester" onclick={event => onopen(cls.id, 'rapor', event)} aria-label={`Rapor ${cls.name}`}>Rapor</a>
             </span>
           {/if}
         </li>

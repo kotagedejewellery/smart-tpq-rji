@@ -103,10 +103,9 @@ export async function checkWorkspaceDetails({evaluate,until,viewport,screenshot,
   await navigate('#laporan-kelas');
   await populatedLayout('laporan','#laporan-kelas');
   await navigate('#rapor-semester');
-  await fill('#rapor-semester > label select','s1','change');
-  await until(()=>evaluate('!!document.querySelector("#rapor-semester option[value=card-1]")'),'card list');
+  await until(()=>evaluate("!!document.querySelector('.report-students button[aria-label^=\"Buka rapor\"]:not(:disabled)')"),'card list');
   release=hold('/api/report-cards/card-1');
-  await fill('#rapor-semester > label:last-of-type select','card-1','change');
+  await evaluate("document.querySelector('.report-students button[aria-label^=\"Buka rapor\"]').click()");
   await until(()=>workspaceFixture.calls===1,'card pending'); await live('#rapor-semester > p[role=status]'); release();
   await until(()=>evaluate('document.querySelectorAll(".score-list input").length===17'),'17 scores loaded');
   await populatedLayout('rapor','#rapor-semester');
@@ -119,7 +118,7 @@ export async function checkWorkspaceDetails({evaluate,until,viewport,screenshot,
   assert.equal(await evaluate('document.querySelector(".score-list input").value'),'91','Error retains edited score');
   workspaceFixture.fail=false;
   await click('#rapor-semester .annual-summary .form-actions button');
-  await until(()=>evaluate('document.querySelector("#rapor-semester .notice")?.textContent.includes("Draf rapor tersimpan")'),'card save retry');
+  await until(()=>evaluate('document.querySelector("#card-feedback")?.textContent.includes("Draf rapor tersimpan")'),'card save retry');
 
   await navigate('#presensi-guru');
   await fill('#presensi-guru form select','g1','change'); await fill('#presensi-guru form input','2026-12-01');
@@ -142,7 +141,8 @@ export async function checkWorkspaceDetails({evaluate,until,viewport,screenshot,
   for (const kind of ['student','teacher','csv']) {
     const id=kind==='student'?'student-history-import':kind==='teacher'?'teacher-history-import':'student-csv';
     const path=kind==='student'?'/api/history/students':kind==='teacher'?'/api/history/teachers':'/api/students/import';
-    await navigate(kind==='teacher'?'#presensi-guru':'#data-santri');
+    await navigate(kind==='teacher'?'#presensi-guru':'#santri-terakses');
+    if(kind!=='teacher') await evaluate("{const b=document.querySelector('[aria-controls=student-imports]');if(b&&b.getAttribute('aria-expanded')!=='true')b.click();}");
     await click(`#${id} summary`);
     await file(`#${id} input[type=file]`,kind==='csv'?'santri.csv':'riwayat.xlsx',kind==='csv'?`NIS,Nama,Kelas\nNEW-1,Santri Baru,${className}`:'synthetic workbook; parser is not under test');
     if (kind==='csv') {
@@ -175,11 +175,11 @@ export async function checkWorkspaceDetails({evaluate,until,viewport,screenshot,
     if(kind!=='csv') {
       await fill(`#${id} input:not([type=file])`,kind==='student'?'Angk. 2':'DES.26');
       await click('nav a[href="#ringkasan"]');
-      assert.equal(await evaluate('location.hash'),kind==='teacher'?'#presensi-guru':'#data-santri','Second import context is protected before preview');
+      assert.equal(await evaluate('location.hash'),kind==='teacher'?'#presensi-guru':'#santri-terakses','Second import context is protected before preview');
       await click(`#${id} button`);
       await until(()=>evaluate(`!!document.querySelector('#${id} table')`),'second import preview');
       await click('nav a[href="#ringkasan"]');
-      assert.equal(await evaluate('location.hash'),kind==='teacher'?'#presensi-guru':'#data-santri','Second preview remains protected');
+      assert.equal(await evaluate('location.hash'),kind==='teacher'?'#presensi-guru':'#santri-terakses','Second preview remains protected');
       if(kind==='teacher') await click(`#${id} input[type=checkbox]`);
       await evaluate(`document.querySelectorAll('#${id} button')[document.querySelectorAll('#${id} button').length-1].click()`);
       await until(()=>evaluate(`!document.querySelector('#${id} table')`),'second import saved');

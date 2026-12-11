@@ -6,7 +6,7 @@
   type Page = {classId:string;periodId:string;className:string;schoolYear:string;semester:number;offset:number;limit:number;summary:Record<string,number>;items:Row[]};
   let {classes,periods,request,confirmDiscard,onchange,onopen,revision=0}: {
     revision?:number;
-    classes:{id:string;name:string}[]; periods:{id:string;schoolYear:string;semester:number}[];
+    classes:{id:string;name:string}[]; periods:{id:string;schoolYear:string;semester:number;startsOn?:string;endsOn?:string}[];
     request:(url:string,init?:RequestInit)=>Promise<Response>; confirmDiscard:(message:string)=>Promise<boolean>;
     onchange:(dirty:boolean,busy:boolean)=>void; onopen:(studentId:string,id:string)=>Promise<void>;
   } = $props();
@@ -18,7 +18,19 @@
   const hasDirty=$derived(Object.values(dirty).some(Boolean));
   const filtersChanged=$derived(!!page && (page.classId!==classId || page.periodId!==periodId));
   $effect(()=>onchange(hasDirty,busy));
+  // One rapor flow: class and semester are preselected when the choice is obvious, and the list loads on every change.
+  const today=new Date().toLocaleDateString('en-CA');
+  $effect(()=>{if(!classId&&classes.length===1)classId=classes[0].id;});
+  $effect(()=>{
+    if(periodId||!periods.length)return;
+    const current=periods.find(item=>item.startsOn&&item.endsOn&&item.startsOn<=today&&today<=item.endsOn);
+    periodId=(current??[...periods].sort((a,b)=>(b.startsOn??'').localeCompare(a.startsOn??''))[0]).id;
+  });
+  let requested='';
+  $effect(()=>{if(classId&&periodId&&!busy&&`${classId}|${periodId}`!==requested)untrack(()=>void load(0,classId,periodId));});
   const editValues=(row:Row)=>Object.fromEntries(Object.entries(row.scores??{}).map(([key,cents])=>[key,cents/100]));
+  // Opening Rapor from a class row preselects that class; the load effect asks before discarding matrix edits.
+  export function selectClass(id:string){classId=id;}
   export function discardChanges() {
     edits=Object.fromEntries((page?.items??[]).map(row=>[row.studentId,editValues(row)]));
     dirty={};rowMessages=Object.fromEntries(Object.entries(rowMessages).filter(([id])=>stale[id]));invalid={};message='';failed=false;
@@ -28,15 +40,19 @@
   }
   async function load(offset=0,selectedClass=classId,selectedPeriod=periodId) {
     if(busy || !selectedClass || !selectedPeriod) return;
+    requested=`${selectedClass}|${selectedPeriod}`;
     busy=true;
     try {
-      if(hasDirty && !await confirmDiscard('Ada nilai pada tabel kelas yang belum disimpan. Muat ulang tabel dan abaikan isian tersebut?')) return;
+      if(hasDirty && !await confirmDiscard('Ada nilai pada tabel kelas yang belum disimpan. Muat ulang tabel dan abaikan isian tersebut?')) {
+        // Keep showing (and selecting) the class whose edits were kept.
+        if(page){classId=page.classId;periodId=page.periodId;requested=`${page.classId}|${page.periodId}`;}
+        return;
+      }
       message=''; failed=false; warning=false;
       const result=await readPage(selectedClass,selectedPeriod,offset);
       page=result; edits=Object.fromEntries(result.items.map(row=>[row.studentId,editValues(row)]));dirty={};rowMessages={};invalid={};stale={};
-      message=`${result.items.length} santri ditampilkan dari ${result.summary.total}.`;
     } catch(error) {failed=true;message=error instanceof Error?error.message:'Tabel belum dapat dimuat. Coba lagi.';}
-    finally {busy=false;await tick();document.getElementById('class-card-feedback')?.focus();}
+    finally {busy=false;await tick();if(message)document.getElementById('class-card-feedback')?.focus();}
   }
   async function refreshSummary() {
     if(!page) return;
@@ -86,41 +102,79 @@
     } catch(error){failed=true;message=error instanceof Error?error.message:'Nilai belum dapat disimpan.';rowMessages[row.studentId]=message;}
     finally{busy=false;await tick();document.getElementById('class-card-feedback')?.focus();}
   }
+  // Creating a draft from the status list opens it straight away for scoring.
+  async function createAndOpen(row:Row){await save(row);if(row.id&&!failed)await onopen(row.studentId,row.id);}
+  // Only the statuses that occur are named, e.g. "21 santri: 20 belum dibuat, 1 disahkan".
+  function summaryText(summary:Record<string,number>){
+    const parts=[[summary.missing,'belum dibuat'],[summary.elsewhere??0,'rapor di kelas lain'],[summary.draft+summary.returned,'draf/perbaikan'],[summary.submitted,'diajukan'],[summary.approved,'disahkan']].filter(([count])=>Number(count)>0).map(([count,label])=>`${count} ${label}`);
+    return `${summary.total} santri${parts.length?`: ${parts.join(', ')}`:''}.`;
+  }
   function changed(row:Row,id:string){dirty[row.studentId]=true;if(!stale[row.studentId])rowMessages[row.studentId]='Perubahan belum disimpan.';if(!failed&&!warning)message='';delete invalid[id];}
 </script>
 
-<details class="class-card-workspace">
-  <summary>Input nilai dan rekap per kelas</summary>
-  <p class="muted">Pilih kelas dan semester. Nilai disimpan per santri; pengajuan, pengesahan, hafalan, dan nasihat dilanjutkan melalui Buka rapor.</p>
+<div class="class-card-workspace">
   <form class="workspace-toolbar" onsubmit={(event)=>{event.preventDefault();void load();}}>
     <div class="form-grid"><label>Kelas<select bind:value={classId} required disabled={busy}><option value="">Pilih kelas</option>{#each classes as item}<option value={item.id}>{item.name}</option>{/each}</select></label><label>Periode semester<select bind:value={periodId} required disabled={busy}><option value="">Pilih semester</option>{#each periods as item}<option value={item.id}>{item.schoolYear} / Semester {item.semester}</option>{/each}</select></label></div>
-    <div class="form-actions"><button class="outline" disabled={busy}>{busy?'Memproses...':'Tampilkan rekap kelas'}</button></div>
+    <div class="form-actions"><button class="outline" disabled={busy||!classId||!periodId}>{busy?'Memproses...':page?'Muat ulang':'Tampilkan'}</button></div>
   </form>
+  {#if !page && !busy && !classId && periods.length}<p class="workspace-empty">Pilih kelas untuk melihat status rapor tiap santri.</p>{/if}
+  {#if !periods.length}<p class="workspace-hint">Admin perlu membuat periode semester terlebih dahulu.</p>{/if}
   {#if hasDirty}<p class="workspace-hint">Ada nilai pada tabel kelas yang belum disimpan.</p>{/if}
   <div id="class-card-feedback" tabindex="-1" class:notice={!!message||busy} class:warning role={failed?'alert':'status'}>{busy?'Memproses rapor kelas...':message}{#if warning}<button class="outline" disabled={busy} onclick={retrySummary}>Muat ulang rekap</button>{/if}</div>
   {#if page}
-    <h3>{page.className} / {page.schoolYear} / Semester {page.semester}</h3>
-    {#if filtersChanged}<p class="workspace-hint">Pilihan berubah. Tabel masih memakai kelas dan semester pada judul di atas sampai rekap baru dimuat.</p>{/if}
-    <p>{page.summary.total} santri; {page.summary.missing} belum memiliki rapor; {page.summary.elsewhere??0} memiliki rapor pada kelas lain; {page.summary.draft + page.summary.returned} draf/perbaikan; {page.summary.submitted} diajukan; {page.summary.approved} disahkan.</p>
-    <table class="grade-recap"><caption>Predikat versi terbaru yang disahkan ({page.summary.approved} rapor). Revisi yang masih draf tidak dihitung dalam distribusi ini.</caption><thead><tr><th>Predikat</th><th>Jumlah</th><th>Persentase</th></tr></thead><tbody>{#each ['A','B','C','D'] as grade}<tr><th scope="row">{grade}</th><td>{page.summary[grade]}</td><td>{page.summary.approved?`${formatScore(100*page.summary[grade]/page.summary.approved,1)}%`:'-'}</td></tr>{/each}</tbody></table>
+    <h3 id="report-class-title" tabindex="-1">{page.className} / {page.schoolYear} / Semester {page.semester}</h3>
+    {#if filtersChanged}<p class="workspace-hint">Pilihan berubah. Daftar masih memakai kelas dan semester pada judul di atas sampai daftar baru dimuat.</p>{/if}
+    <p>{summaryText(page.summary)}</p>
     {#if page.items.length}
-      <p class="table-scroll-hint">Geser tabel untuk mengisi seluruh komponen nilai. Gunakan Tab untuk berpindah kolom.</p>
-      <!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table requires keyboard focus.) -->
-      <div class="table-wrap matrix-scroll" role="region" aria-label="Input nilai rapor per kelas" tabindex="0">
+      <ul class="report-students" aria-label="Status rapor per santri">
+        {#each page.items as row (row.studentId)}
+          <li>
+            <span class="report-student-main"><span class="report-student-name">{row.studentName}</span><span class="record-meta">NIS {row.studentNis}{#if row.averageTenths!==null&&row.averageTenths!==undefined} · rata-rata {formatScore(row.averageTenths/10,1)}, predikat {row.grade}{/if}</span></span>
+            <span class="workspace-status" data-state={row.id?row.state:'draft'}>{row.id?reportState(row.state):row.otherReportExists?'Di kelas lain':'Belum dibuat'}</span>
+            <span class="report-student-action">
+              {#if row.id}<button type="button" class={['draft','returned'].includes(row.state)?'primary':'outline'} disabled={busy||!!dirty[row.studentId]} onclick={()=>onopen(row.studentId,row.id!)} aria-label={`Buka rapor ${row.studentName}`}>Buka rapor</button>
+              {:else if row.otherReportId}<button type="button" class="outline" disabled={busy} onclick={()=>onopen(row.studentId,row.otherReportId!)} aria-label={`Buka rapor kelas sebelumnya ${row.studentName}`}>Buka rapor kelas sebelumnya</button>
+              {:else if row.otherReportExists}<span class="muted">Hubungi pengelola</span>
+              {:else}<button type="button" class="outline" disabled={busy} onclick={()=>createAndOpen(row)} aria-label={`Buat draf rapor ${row.studentName}`}>Buat draf</button>{/if}
+            </span>
+          </li>
+        {/each}
+      </ul>
+      {#if page.offset > 0 || page.offset + page.limit < page.summary.total}<div class="form-actions"><button class="outline" disabled={busy||page.offset===0} onclick={()=>page&&load(Math.max(0,page.offset-page.limit),page.classId,page.periodId)}>Sebelumnya</button><span>{page.items.length?page.offset+1:0}–{page.offset+page.items.length} dari {page.summary.total}</span><button class="outline" disabled={busy||page.offset+page.limit>=page.summary.total} onclick={()=>page&&load(page.offset+page.limit,page.classId,page.periodId)}>Berikutnya</button></div>{/if}
+      <details class="report-matrix-details">
+        <summary>Isi nilai cepat untuk seluruh kelas</summary>
+        <p class="muted">Nilai disimpan per santri; pengajuan, pengesahan, hafalan, dan nasihat dilanjutkan melalui Buka rapor.</p>
+        <p class="table-scroll-hint">Geser tabel untuk mengisi seluruh komponen nilai. Gunakan Tab untuk berpindah kolom.</p>
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table requires keyboard focus.) -->
+        <div class="table-wrap matrix-scroll" role="region" aria-label="Input nilai rapor per kelas" tabindex="0">
         <table class="report-matrix"><thead><tr><th scope="col" rowspan="2">Santri</th><th scope="colgroup" colspan="4">Materi Pokok</th><th scope="colgroup" colspan="8">Materi Penunjang</th><th scope="colgroup" colspan="5">Akhlak</th><th scope="col" rowspan="2">Status dan tindakan</th></tr><tr>{#each reportComponents as component}<th scope="col">{component.label}</th>{/each}</tr></thead>
           <tbody>{#each page.items as row (row.studentId)}<tr><th scope="row">{row.studentName}<small class="under">{row.studentNis}</small></th>
             {#each reportComponents as component}{@const id=`matrix-${row.studentId}-${component.id}`}<td><input {id} type="number" min="0" max="100" step="0.01" bind:value={edits[row.studentId][component.id]} disabled={busy||!row.id||!['draft','returned'].includes(row.state)} aria-label={`${component.label} ${row.studentName}`} aria-invalid={!!invalid[id]} aria-describedby={invalid[id]?`${id}-error`:undefined} oninput={()=>changed(row,id)}/>{#if invalid[id]}<small id={`${id}-error`} class="field-error">{invalid[id]}</small>{/if}</td>{/each}
             <td><strong class="workspace-status" data-state={row.id?row.state:'draft'}>{row.id?reportState(row.state):row.otherReportExists?'Rapor tersedia pada kelas lain':'Belum dibuat'}</strong>{#if row.averageTenths!==null&&row.averageTenths!==undefined}<p>{formatScore(row.averageTenths/10,1)} / {row.grade}</p>{/if}<div class="row-actions">{#if !row.otherReportExists&&(!row.id||['draft','returned'].includes(row.state))}<button class="outline" disabled={busy||!!stale[row.studentId]||(!!row.id&&!dirty[row.studentId])} onclick={()=>save(row)}>{row.id?'Simpan draf':'Buat draf'}</button>{/if}{#if row.otherReportId}<button class="outline" disabled={busy} onclick={()=>onopen(row.studentId,row.otherReportId!)}>Buka rapor kelas sebelumnya</button>{:else if row.otherReportExists}<p>Hubungi pengelola untuk akses rapor tersebut.</p>{/if}{#if row.id}<button class="outline" disabled={busy||!!dirty[row.studentId]} onclick={()=>onopen(row.studentId,row.id!)}>Buka rapor</button>{/if}</div><p class="row-feedback">{rowMessages[row.studentId]??''}</p></td>
           </tr>{/each}</tbody></table>
-      </div>
+        </div>
+      </details>
     {:else}<p class="workspace-empty">Tidak ada santri atau rapor pada kelas dan periode ini.</p>{/if}
-    <div class="form-actions"><button class="outline" disabled={busy||page.offset===0} onclick={()=>page&&load(Math.max(0,page.offset-page.limit),page.classId,page.periodId)}>Sebelumnya</button><span>{page.items.length?page.offset+1:0}–{page.offset+page.items.length} dari {page.summary.total}</span><button class="outline" disabled={busy||page.offset+page.limit>=page.summary.total} onclick={()=>page&&load(page.offset+page.limit,page.classId,page.periodId)}>Berikutnya</button></div>
+    <details class="report-matrix-details"><summary>Rekap predikat kelas</summary>
+    <table class="grade-recap"><caption>Predikat versi terbaru yang disahkan ({page.summary.approved} rapor). Revisi yang masih draf tidak dihitung dalam distribusi ini.</caption><thead><tr><th>Predikat</th><th>Jumlah</th><th>Persentase</th></tr></thead><tbody>{#each ['A','B','C','D'] as grade}<tr><th scope="row">{grade}</th><td>{page.summary[grade]}</td><td>{page.summary.approved?`${formatScore(100*page.summary[grade]/page.summary.approved,1)}%`:'-'}</td></tr>{/each}</tbody></table>
+    </details>
   {/if}
-</details>
+</div>
 
 <style>
-  .class-card-workspace { margin-bottom:24px;border-bottom:1px solid var(--border);padding-bottom:24px; }
-  summary { cursor:pointer;font-size:17px;font-weight:650;padding:12px 0; }
+  .class-card-workspace:has(#report-class-title) { margin-bottom:24px;border-bottom:1px solid var(--border);padding-bottom:24px; }
+  summary { cursor:pointer;font-size:16px;font-weight:650;min-height:44px;display:flex;align-items:center;gap:12px;color:var(--green); }
+  summary::-webkit-details-marker { display:none; }
+  summary::before { content:'';flex:none;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s ease; }
+  details[open] > summary::before { transform:rotate(45deg); }
+  @media (prefers-reduced-motion:reduce) { summary::before { transition:none; } }
+  .report-matrix-details { margin-top:16px; }
+  .report-students { display:grid;margin:12px 0 0;padding:0;list-style:none;border-top:1px solid var(--border); }
+  .report-students li { display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--border); }
+  .report-student-main { display:grid;gap:2px;min-width:0; }
+  .report-student-name { font-weight:650;color:var(--ink);overflow-wrap:anywhere; }
+  .report-student-action button { min-height:44px;min-width:120px; }
+  @media (max-width:640px) { .report-students li { grid-template-columns:minmax(0,1fr) auto; } .report-student-action { grid-column:1/-1; } .report-student-action button { width:100%; } }
   h3 {margin:24px 0 8px;} .grade-recap {width:100%;min-width:0;max-width:560px;margin:16px 0;} .grade-recap th,.grade-recap td {min-width:0;padding:10px 8px;} caption {text-align:left;font-size:13px;padding-bottom:8px;}
   .report-matrix {min-width:2640px;table-layout:fixed;}
   .report-matrix th,.report-matrix td {white-space:normal;vertical-align:top;}

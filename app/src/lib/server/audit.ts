@@ -1,8 +1,14 @@
 import type { Pool } from 'pg';
 import { adminTransaction, MasterError } from './master';
 
-export async function listAudit(db: Pool, actorId: string, offset: number) {
+export const auditCategories = ['akses', 'akun', 'santri', 'kelas', 'periode', 'pembelajaran', 'presensi guru', 'rapor'] as const;
+
+// Optional filters narrow the log to one module and/or one actor; without them every event is listed.
+export async function listAudit(db: Pool, actorId: string, offset: number, filters: { category?: string; actor?: string } = {}) {
   if (!Number.isInteger(offset) || offset < 0 || offset > 1000000) throw new MasterError(400, 'Halaman audit tidak valid.');
+  const category = filters.category || null, actor = filters.actor || null;
+  if (category && !(auditCategories as readonly string[]).includes(category)) throw new MasterError(400, 'Modul audit tidak valid.');
+  if (actor && actor.length > 200) throw new MasterError(400, 'Pelaku audit tidak valid.');
   return adminTransaction(db, actorId, async client => {
     const result = await client.query(`
       select event.*, u.name as "actorName", lesson.correction_reason as "correctionReason" from (
@@ -21,7 +27,8 @@ export async function listAudit(db: Pool, actorId: string, offset: number) {
         union all select a.id,a.actor_id,a.created_at,a.category,a.action,a.target from record_deletion_audit a
         union all select a.id,a.actor_id,a.created_at,'rapor',a.action,r.student_name || ' - ' || r.school_year || ' - Semester ' || r.semester from report_card_audit a join report_card r on r.id=a.report_id
       ) event join "user" u on u.id=event.actor_id left join lesson_audit lesson on event.category='pembelajaran' and lesson.id=event.id
-      order by event.created_at desc, event.id desc limit 26 offset $1`, [offset]);
+      where ($2::text is null or event.category=$2) and ($3::text is null or event.actor_id=$3)
+      order by event.created_at desc, event.id desc limit 26 offset $1`, [offset, category, actor]);
     return { offset, limit: 25, hasMore: result.rows.length > 25, items: result.rows.slice(0, 25) };
   });
 }

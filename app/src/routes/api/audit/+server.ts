@@ -8,6 +8,6 @@ export const GET: RequestHandler = async ({ locals, url }) => {
   if (!locals.user) error(401, 'Authentication required');
   const raw = url.searchParams.get('offset') ?? '0';
   if (!/^\d{1,7}$/.test(raw)) error(400, 'Halaman audit tidak valid.');
-  try { return json(await listAudit(db, locals.user.id, Number(raw)), { headers: { 'cache-control': 'private, no-store' } }); }
+  try { return json(await listAudit(db, locals.user.id, Number(raw), { category: url.searchParams.get('category') ?? undefined, actor: url.searchParams.get('actor') ?? undefined }), { headers: { 'cache-control': 'private, no-store' } }); }
   catch (err) { if (err instanceof MasterError) error(err.status, err.message); throw err; }
 };

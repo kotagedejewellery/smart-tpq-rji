@@ -3,7 +3,8 @@
   import { PAGE_SIZE, pageCount, pageNumbers, pageRange } from './pagination';
 
   // Place directly after the paged list. Hidden while everything fits on one page.
-  let { total, page = $bindable(0), noun, label }: { total: number; page?: number; noun: string; label: string } = $props();
+  // showTotal=false when a count above the list already states the total.
+  let { total, page = $bindable(0), noun, label, showTotal = true }: { total: number; page?: number; noun: string; label: string; showTotal?: boolean } = $props();
   let nav = $state<HTMLElement>();
   const pages = $derived(pageCount(total));
   const current = $derived(Math.min(page, pages - 1));
@@ -21,7 +22,7 @@
 
 {#if total > PAGE_SIZE}
   <nav class="pager" bind:this={nav} aria-label={label}>
-    <p class="pager-range" aria-live="polite">Menampilkan {range.from}–{range.to} dari {total} {noun}</p>
+    <p class="pager-range" aria-live="polite">Menampilkan {range.from}–{range.to}{showTotal ? ` dari ${total} ${noun}` : ''}</p>
     <div class="pager-buttons">
       <button type="button" class="outline" disabled={current === 0} onclick={() => go(current - 1)}>Sebelumnya</button>
       {#each pageNumbers(current, pages) as number, index (number ?? `gap-${index}`)}

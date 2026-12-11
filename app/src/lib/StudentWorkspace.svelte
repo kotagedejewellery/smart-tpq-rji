@@ -7,22 +7,32 @@
   import ArrowRightLeft from '@lucide/svelte/icons/arrow-right-left';
   import Power from '@lucide/svelte/icons/power';
   import Trash2 from '@lucide/svelte/icons/trash-2';
+  import Ellipsis from '@lucide/svelte/icons/ellipsis';
+  import Upload from '@lucide/svelte/icons/upload';
   import RecordDrawer from './RecordDrawer.svelte';
   import { sendJson, type Ask, type RequestFn } from './record-workspace';
   import Pagination from './Pagination.svelte';
   import { pageItems } from './pagination';
+  import { formatDate } from './date-format';
+  import DateHint from './DateHint.svelte';
 
-  type Student = { id: string; nis: string; nisTemporary: boolean; name: string; active: boolean; classId?: string | null; className: string | null };
+  type Student = { id: string; nis: string; nisTemporary: boolean; name: string; active: boolean; classId: string | null; className: string | null };
   type Class = { id: string; name: string; active: boolean };
   type Mode = 'create' | 'edit' | 'transfer';
-  let { students, classes, request, confirm, confirmDiscard, onchange, onsaved }: {
-    students: Student[]; classes: Class[];
+  // One student list for every role. Admin also gets add/import in the header and a per-row "⋯" menu.
+  let { students, classes, role, request, confirm, confirmDiscard, onchange, onsaved, ondetail, importsOpen = $bindable(false) }: {
+    students: Student[]; classes: Class[]; role: string;
+    ondetail: (student: Student, tab: 'biodata' | 'riwayat', trigger: EventTarget | null) => void; importsOpen?: boolean;
     request: RequestFn;
     confirm: Ask; confirmDiscard: (message: string) => Promise<boolean>;
     onchange: (dirty: boolean, busy: boolean) => void; onsaved: () => Promise<void>;
   } = $props();
 
-  let query = $state(''), classFilter = $state(''), status = $state<'semua' | 'aktif' | 'nonaktif'>('aktif'), page = $state(0);
+  const admin = $derived(role === 'admin');
+  // Admin starts on active students; guru and wali see their whole scope, as before.
+  const defaultStatus = (): 'semua' | 'aktif' => role === 'admin' ? 'aktif' : 'semua';
+  let query = $state(''), classFilter = $state(''), status = $state<'semua' | 'aktif' | 'nonaktif'>(defaultStatus()), page = $state(0);
+  let menuFor = $state<string | null>(null);
   let busy = $state(false), message = $state(''), failed = $state(false), feedback = $state<HTMLElement>();
   let drawer = $state<RecordDrawer>(), mode = $state<Mode>('create'), target = $state<Student | null>(null), open = $state(false), formError = $state('');
   let form = $state({ name: '', nis: '', classId: '', startsOn: '' }), initial = $state('');
@@ -35,7 +45,7 @@
     const text = query.trim().toLocaleLowerCase('id');
     return students.filter(s => (status === 'semua' || (status === 'aktif') === s.active)
       && (!classFilter || s.classId === classFilter)
-      && (!text || s.name.toLocaleLowerCase('id').includes(text) || (!s.nisTemporary && s.nis.toLocaleLowerCase('id').includes(text))));
+      && (!text || s.name.toLocaleLowerCase('id').includes(text) || s.nis.toLocaleLowerCase('id').includes(text)));
   });
   const visible = $derived(pageItems(filtered, page));
   $effect(() => { void query; void classFilter; void status; page = 0; });
@@ -44,11 +54,11 @@
 
   export function discardChanges() { closeDrawer(); }
 
-  async function openDrawer(next: Mode, student: Student | null, event: Event) {
+  async function openDrawer(next: Mode, student: Student | null, trigger: EventTarget | null) {
     mode = next; target = student; formError = '';
     form = { name: student?.name ?? '', nis: '', classId: '', startsOn: '' };
     initial = JSON.stringify(form); open = true;
-    await drawer?.open(event.currentTarget);
+    await drawer?.open(trigger);
   }
   function closeDrawer() { open = false; target = null; formError = ''; drawer?.close(); }
   async function requestClose() {
@@ -63,7 +73,23 @@
   }
   async function focusFeedback() { await tick(); feedback?.focus(); }
   const className = (id: string) => classes.find(cls => cls.id === id)?.name ?? '';
-  const nisLabel = (s: Student) => s.nisTemporary ? 'ID sementara' : `NIS ${s.nis}`;
+  function resetFilters() { query = ''; classFilter = ''; status = 'semua'; }
+  const menuTrigger = (id: string) => document.getElementById(`student-menu-${id}-toggle`);
+  async function toggleMenu(id: string) {
+    menuFor = menuFor === id ? null : id;
+    if (menuFor) { await tick(); document.querySelector<HTMLButtonElement>(`#student-menu-${id} button:not(:disabled)`)?.focus(); }
+  }
+  function closeMenu(refocus = false) { const id = menuFor; menuFor = null; if (refocus && id) menuTrigger(id)?.focus(); }
+  // Close the row menu as soon as focus or a pointer goes elsewhere.
+  function menuFocusOut(event: FocusEvent) { const wrap = event.currentTarget as HTMLElement; if (!wrap.contains(event.relatedTarget as Node | null)) menuFor = null; }
+  $effect(() => {
+    if (!menuFor) return;
+    const outside = (event: PointerEvent) => { if (!(event.target as Element).closest?.('.record-menu')) menuFor = null; };
+    document.addEventListener('pointerdown', outside);
+    return () => document.removeEventListener('pointerdown', outside);
+  });
+  function menuAction(student: Student, action: (student: Student, trigger: EventTarget | null) => void) { const trigger = menuTrigger(student.id); menuFor = null; action(student, trigger); }
+  const nisLabel = (s: Student) => s.nisTemporary ? `ID sementara ${s.nis}` : `NIS ${s.nis}`;
 
   function invalid(): string {
     if (mode !== 'transfer' && !form.name.trim()) return 'Isi nama santri.';
@@ -76,7 +102,7 @@
     formError = invalid();
     if (formError) { drawer?.focusFirstInvalid(); return; }
     const student = target;
-    if (mode === 'transfer' && student && !await confirm({ title: 'Pindahkan santri?', message: `Pindahkan ${student.name} ke ${className(form.classId)} mulai ${form.startsOn}? Penempatan sebelumnya akan diakhiri sehari sebelum tanggal tersebut; riwayat tetap tersimpan.`, confirm: 'Pindahkan santri' })) return;
+    if (mode === 'transfer' && student && !await confirm({ title: 'Pindahkan santri?', message: `Pindahkan ${student.name} ke ${className(form.classId)} mulai ${formatDate(form.startsOn)}? Penempatan sebelumnya akan diakhiri sehari sebelum tanggal tersebut; riwayat tetap tersimpan.`, confirm: 'Pindahkan santri' })) return;
     busy = true;
     try {
       let text: string;
@@ -122,10 +148,13 @@
 
 <section class="panel" aria-labelledby="student-list-title">
   <div class="records-head">
-    <div><h2 id="student-list-title">Data santri</h2><p class="muted">Santri nonaktif tetap menyimpan riwayat. Kosongkan NIS saat menambah santri jika belum tersedia; sistem membuat ID sementara yang dapat diganti.</p></div>
-    <button class="primary records-add" type="button" disabled={busy || !activeClasses.length} onclick={event => openDrawer('create', null, event)}><Plus size={18} aria-hidden="true" />Tambah santri</button>
+    <div><h2 id="student-list-title">{admin ? 'Data santri' : 'Santri yang dapat diakses'}</h2><p class="muted">{admin ? 'Ubah, pindahkan, atau nonaktifkan santri melalui tombol Kelola di tiap baris. Santri nonaktif tetap menyimpan riwayat.' : 'Daftar ini mengikuti hubungan akses akun Anda.'}</p></div>
+    {#if admin}<div class="records-head-actions">
+      <button class="outline records-add-secondary" type="button" aria-expanded={importsOpen} aria-controls="student-imports" onclick={() => { importsOpen = !importsOpen; }}><Upload size={18} aria-hidden="true" />{importsOpen ? 'Tutup impor' : 'Impor data'}</button>
+      <button class="primary records-add" type="button" disabled={busy || !activeClasses.length} onclick={event => openDrawer('create', null, event.currentTarget)}><Plus size={18} aria-hidden="true" />Tambah santri</button>
+    </div>{/if}
   </div>
-  {#if !activeClasses.length}<p class="workspace-hint">Tambahkan atau aktifkan kelas terlebih dahulu sebelum mendaftarkan santri. <a href="#kelas">Buka kelas</a></p>{/if}
+  {#if admin && !activeClasses.length}<p class="workspace-hint">Tambahkan atau aktifkan kelas terlebih dahulu sebelum mendaftarkan santri. <a href="#kelas">Buka kelas</a></p>{/if}
 
   {#if students.length}
     <div class="records-toolbar">
@@ -137,31 +166,44 @@
         {/each}
       </div>
     </div>
+    <p class="result-count" role="status">{filtered.length} dari {students.length} santri{admin ? '' : ' dalam cakupan akses Anda'}</p>
   {/if}
 
   <p class="records-feedback" class:failed bind:this={feedback} tabindex="-1" role={failed ? 'alert' : 'status'} aria-live="polite">{message}</p>
 
   {#if !students.length}
-    <div class="workspace-empty"><UserRound size={28} aria-hidden="true" /><h3>Belum ada santri</h3><p>Gunakan tombol Tambah santri atau impor CSV di bawah.</p></div>
+    {#if admin}<div class="workspace-empty"><UserRound size={28} aria-hidden="true" /><h3>Belum ada santri</h3><p>Gunakan tombol Tambah santri, atau Impor data untuk memasukkan banyak santri sekaligus.</p></div>
+    {:else}<div class="workspace-empty"><UserRound size={28} aria-hidden="true" /><h3>Belum ada santri dalam cakupan akses Anda</h3><p>{role === 'guru' ? 'Hubungi pengelola untuk memeriksa penugasan kelas dan penempatan santri.' : 'Hubungi pengelola untuk memeriksa hubungan akun Anda dengan santri.'}</p></div>{/if}
   {:else if !filtered.length}
-    <p class="records-none">Tidak ada santri yang cocok dengan pencarian atau filter.</p>
+    <div class="workspace-empty"><Search size={28} aria-hidden="true" /><h3>Tidak ada santri yang cocok</h3><p>Periksa nama atau NIS, atau tampilkan semua santri.</p><button type="button" class="outline" onclick={resetFilters}>Tampilkan semua santri</button></div>
   {:else}
     <ul class="records-rows" aria-label="Daftar santri">
       {#each visible as student (student.id)}
         <li class="record-row" class:inactive={!student.active}>
           <UserRound size={20} aria-hidden="true" />
           <span class="record-main"><span class="record-name">{student.name}</span><span class="record-meta">{nisLabel(student)} · {student.className ?? 'Tanpa kelas saat ini'}</span></span>
-          <span class="record-state" class:off={!student.active}>{student.active ? 'Aktif' : 'Nonaktif'}</span>
+          <!-- Only the exception is labelled: inactive rows, unless the filter already shows only inactive students. -->
+          {#if !student.active && status !== 'nonaktif'}<span class="record-state off">Nonaktif</span>{:else}<span aria-hidden="true"></span>{/if}
           <span class="record-actions">
-            <button type="button" class="outline" disabled={busy} onclick={event => openDrawer('edit', student, event)} aria-label={`Ubah santri ${student.name}`}><Pencil size={16} aria-hidden="true" /><span>Ubah</span></button>
-            <button type="button" class="outline" disabled={busy || !student.classId} onclick={event => openDrawer('transfer', student, event)} aria-label={`Pindahkan santri ${student.name}`}><ArrowRightLeft size={16} aria-hidden="true" /><span>Pindahkan</span></button>
-            <button type="button" class="outline" disabled={busy} onclick={() => toggleActive(student)} aria-label={`${student.active ? 'Nonaktifkan' : 'Aktifkan'} santri ${student.name}`}><Power size={16} aria-hidden="true" /><span>{student.active ? 'Nonaktifkan' : 'Aktifkan'}</span></button>
-            <button type="button" class="outline danger-text" disabled={busy} onclick={() => remove(student)} aria-label={`Hapus santri ${student.name}`}><Trash2 size={16} aria-hidden="true" /><span>Hapus</span></button>
+            <button type="button" class="outline" onclick={event => ondetail(student, 'biodata', event.currentTarget)} aria-label={`Biodata ${student.name}`}><span>Biodata</span></button>
+            <button type="button" class="outline" onclick={event => ondetail(student, 'riwayat', event.currentTarget)} aria-label={`Lihat riwayat ${student.name}`}><span>Riwayat</span></button>
+            {#if admin}
+              <!-- svelte-ignore a11y_no_static_element_interactions (Escape closes the disclosure; the buttons inside stay native) -->
+              <span class="record-menu" onfocusout={menuFocusOut} onkeydown={event => { if (event.key === 'Escape' && menuFor === student.id) { event.stopPropagation(); closeMenu(true); } }}>
+                <button type="button" class="outline record-menu-toggle" id={`student-menu-${student.id}-toggle`} disabled={busy} aria-expanded={menuFor === student.id} aria-controls={`student-menu-${student.id}`} aria-label={`Kelola ${student.name}`} onclick={() => toggleMenu(student.id)}><Ellipsis size={18} aria-hidden="true" /><span class="record-menu-text">Kelola</span></button>
+                <span class="record-menu-items" id={`student-menu-${student.id}`} hidden={menuFor !== student.id}>
+                  <button type="button" disabled={busy} onclick={() => menuAction(student, (s, t) => openDrawer('edit', s, t))} aria-label={`Ubah santri ${student.name}`}><Pencil size={16} aria-hidden="true" /><span>Ubah</span></button>
+                  <button type="button" disabled={busy || !student.classId} onclick={() => menuAction(student, (s, t) => openDrawer('transfer', s, t))} aria-label={`Pindahkan santri ${student.name}`}><ArrowRightLeft size={16} aria-hidden="true" /><span>Pindahkan</span></button>
+                  <button type="button" disabled={busy} onclick={() => menuAction(student, s => toggleActive(s))} aria-label={`${student.active ? 'Nonaktifkan' : 'Aktifkan'} santri ${student.name}`}><Power size={16} aria-hidden="true" /><span>{student.active ? 'Nonaktifkan' : 'Aktifkan'}</span></button>
+                  <button type="button" class="danger-text" disabled={busy} onclick={() => menuAction(student, s => remove(s))} aria-label={`Hapus santri ${student.name}`}><Trash2 size={16} aria-hidden="true" /><span>Hapus</span></button>
+                </span>
+              </span>
+            {/if}
           </span>
         </li>
       {/each}
     </ul>
-    <Pagination total={filtered.length} bind:page noun="santri" label="Halaman daftar santri" />
+    <Pagination total={filtered.length} bind:page noun="santri" label="Halaman daftar santri" showTotal={false} />
   {/if}
 </section>
 
@@ -181,7 +223,7 @@
     {/if}
     {#if mode !== 'edit'}
       <label>{mode === 'create' ? 'Kelas' : 'Kelas tujuan'}<select bind:value={form.classId} required disabled={busy} aria-invalid={!!formError && !form.classId}><option value="">Pilih kelas</option>{#each mode === 'create' ? activeClasses : transferTargets as cls (cls.id)}<option value={cls.id}>{cls.name}</option>{/each}</select></label>
-      <label>{mode === 'create' ? 'Mulai di kelas' : 'Tanggal perpindahan'}<input type="date" bind:value={form.startsOn} required disabled={busy} aria-invalid={!!formError && !form.startsOn} /></label>
+      <label>{mode === 'create' ? 'Mulai di kelas' : 'Tanggal perpindahan'}<input type="date" bind:value={form.startsOn} required disabled={busy} aria-invalid={!!formError && !form.startsOn} /><DateHint value={form.startsOn} /></label>
     {/if}
   </div>
   {#if mode === 'edit' && target && !target.nisTemporary}<p class="drawer-note">NIS resmi {target.nis} tidak dapat diubah melalui formulir ini. Riwayat yang tersimpan tetap memakai identitas saat dicatat.</p>{/if}
