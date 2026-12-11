@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/akses/+page.svelte": {
-    "mtime": 1796976057.3274047,
-    "seen": 1796976514.30741,
-    "ast_hash": "eb2a3f0e1e450c4f748b608d593d4a95",
+    "mtime": 1796980959.3741665,
+    "seen": 1796982274.0330784,
+    "ast_hash": "88a0bb0b1361eb345d692a83aca07a83",
     "semantic_hash": ""
   },
   "app/migrations/003_access_audit.sql": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "app/scripts/check-dashboard-ui.mjs": {
-    "mtime": 1796976057.3299277,
-    "seen": 1796976514.307182,
-    "ast_hash": "ba6a8edecc9b0257d7a1d4ccfd65c7ee",
+    "mtime": 1796981149.8870347,
+    "seen": 1796982274.03266,
+    "ast_hash": "2a726dd4717d415c0d8e995262dd5462",
     "semantic_hash": ""
   },
   "docs/ANALISIS-DASHBOARD-UX.md": {
@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "app/scripts/workspace-ui-scenarios.mjs": {
-    "mtime": 1796971923.5177588,
-    "seen": 1796971958.7039309,
-    "ast_hash": "2f1e1f336702c09851c0a06834e8fb34",
+    "mtime": 1796981024.5393374,
+    "seen": 1796982274.032704,
+    "ast_hash": "8d6ec00d019046cc5adc5e9dd9669d5e",
     "semantic_hash": ""
   },
   ".impeccable/workspace/filled-impor-student-390.png": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "app/scripts/role-ui-scenarios.mjs": {
-    "mtime": 1796974898.6837893,
-    "seen": 1796975970.905836,
-    "ast_hash": "c533e81255c968f144852651eda816a3",
+    "mtime": 1796981030.1344416,
+    "seen": 1796982274.0327,
+    "ast_hash": "68f8fee766674b2ac2336517f42782d9",
     "semantic_hash": ""
   },
   ".impeccable/workspace/admin-cetak-kelas-390.png": {
@@ -6582,9 +6582,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/StudentWorkspace.svelte": {
-    "mtime": 1796970832.2042902,
-    "seen": 1796971502.7580504,
-    "ast_hash": "00701634792bb7b77c4bf1d1ebe65167",
+    "mtime": 1796980972.7417765,
+    "seen": 1796982274.0327904,
+    "ast_hash": "8c09c69bb6a6a4136625ebb0de592a98",
     "semantic_hash": ""
   },
   "app/src/lib/server/records.integration.test.ts": {
@@ -6795,6 +6795,12 @@
     "mtime": 1796974680.3083987,
     "seen": 1796975970.9063547,
     "ast_hash": "c3047f8228b94aed8787a88beec74ccd",
+    "semantic_hash": ""
+  },
+  ".impeccable/critique/2026-12-11T18-00-00Z__app-src-routes-akses-page-svelte.md": {
+    "mtime": 1796978693.0988255,
+    "seen": 1796980703.1965208,
+    "ast_hash": "b55b3a495251ddce1252e9078927e61a",
     "semantic_hash": ""
   }
 }

@@ -170,9 +170,9 @@ try {
   populated = true; await login(); await waitResults();
   assert.equal(await evaluate('document.querySelector(".access-overview").textContent.includes("Pertemuan")'),false);
   assert.match(await evaluate('document.querySelector(".dashboard-metrics").textContent'),/80%/);
-  for (const selector of ['.dashboard-panel h2','.dashboard-panel .muted','.dashboard-filters label','.dashboard-filters input','.dashboard-filters select','.dashboard-filters button','.dashboard-metrics dt','.dashboard-metrics dd','.attendance-breakdown','.dashboard-status','.dashboard-panel th','.dashboard-panel td','.navigation-group .side-caption','.sidebar nav a.active']) await checkContrast(selector);
-  await checkContrast('.dashboard-filters input','borderTopColor',3);
-  await evaluate('document.querySelector(".dashboard-filters input").focus()');
+  for (const selector of ['.dashboard-panel h2','.dashboard-panel .muted','.dashboard-filters label','.dashboard-filters select','.dashboard-filters select','.dashboard-filters button','.dashboard-metrics dt','.dashboard-metrics dd','.attendance-breakdown','.dashboard-status','.dashboard-panel th','.dashboard-panel td','.navigation-group .side-caption','.sidebar nav a.active']) await checkContrast(selector);
+  await checkContrast('.dashboard-filters select','borderTopColor',3);
+  await evaluate('document.querySelector(".dashboard-filters select").focus()');
   await key('Tab');
   assert.equal(await evaluate('(()=>{const s=getComputedStyle(document.activeElement);return s.outlineStyle!=="none"&&parseFloat(s.outlineWidth)>=3})()'),true,'Keyboard focus outline visible');
   await checkContrast(':focus','outlineColor',3);
@@ -182,11 +182,11 @@ try {
     assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`No page overflow ${width}`);
     const gap = await evaluate('(()=>{const m=document.querySelector(".dashboard-page").getBoundingClientRect(),a=document.querySelector(".main-area").getBoundingClientRect();return Math.abs(m.left-a.left)+Math.abs(m.right-a.right)})()');
     assert.ok(gap<2,`Dashboard fills workspace ${width}`);
-    assert.equal(await evaluate('[...document.querySelectorAll(".dashboard-filters input,.dashboard-filters select,.dashboard-filters button")].every(e=>e.getBoundingClientRect().height>=44)'),true);
+    assert.equal(await evaluate('[...document.querySelectorAll(".dashboard-filters select,.dashboard-filters select,.dashboard-filters button")].every(e=>e.getBoundingClientRect().height>=44)'),true);
     await screenshot(`populated-${width}.png`);
   }
   await viewport(390,400);
-  for (const selector of ['.dashboard-filters input','.dashboard-filters select','.dashboard-filters button','.dashboard-explainer summary','.dashboard-classes a']) {
+  for (const selector of ['.dashboard-filters select','.dashboard-filters select','.dashboard-filters button','.dashboard-explainer summary','.dashboard-classes a']) {
     assert.equal(await evaluate(`(()=>{const el=document.querySelector(${JSON.stringify(selector)});el.scrollIntoView({block:'center'});el.focus();const r=el.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&document.activeElement===el})()`),true,`Reachable in short viewport: ${selector}`);
   }
   await viewport(390,844);
@@ -214,7 +214,7 @@ try {
   let release;
   holdResponse = new Promise(resolve=>{release=resolve;});
   const before = dashboardRequests;
-  await evaluate('document.querySelector(".dashboard-filters input").value="2025-02";document.querySelector(".dashboard-filters input").dispatchEvent(new Event("input",{bubbles:true}))');
+  await evaluate('{for(const [c,v] of [["month","02"],["year","2025"]]){const s=document.querySelector(".dashboard-filters ."+c+"-field select");s.value=v;s.dispatchEvent(new Event("change",{bubbles:true}));}}');
   await until(()=>dashboardRequests===before+1,'month change loads automatically');
   await submit(); await submit();
   assert.equal(dashboardRequests,before+1,'One pending request');
@@ -244,7 +244,7 @@ try {
   dashboardFailure=false;
   await evaluate('document.querySelector(".dashboard-error button").click()'); await waitResults();
   assert.deepEqual(Object.fromEntries(lastQuery),failedQuery,'Retry repeats the failed page');
-  await evaluate('document.querySelector(".dashboard-filters select").value="class-1";document.querySelector(".dashboard-filters select").dispatchEvent(new Event("change",{bubbles:true}))');
+  await evaluate('document.querySelector(".dashboard-filters label:not(.month-field):not(.year-field) select").value="class-1";document.querySelector(".dashboard-filters label:not(.month-field):not(.year-field) select").dispatchEvent(new Event("change",{bubbles:true}))');
   await until(()=>lastQuery.get('classId')==='class-1','class change loads automatically'); await waitResults();
   assert.match(await evaluate('document.querySelector(".dashboard-result>h3").textContent'),new RegExp(className));
   noScores = true; await submit(); await waitResults();
@@ -418,7 +418,7 @@ try {
     role=nextRole; populated=false; await viewport(390,844); await login(); await waitResults();
     assert.equal(await evaluate(`!!document.querySelector('nav a[href="#akun-akses"]')`),false,'Admin actions hidden');
     assert.match(await evaluate('document.querySelector(".dashboard-empty").textContent'),role==='guru'?/ditugaskan/:/terhubung/);
-    assert.equal(await evaluate('!!document.querySelector(".dashboard-filters select")'),role!=='wali');
+    assert.equal(await evaluate('!!document.querySelector(".dashboard-filters label:not(.month-field):not(.year-field) select")'),role!=='wali');
     await screenshot(`${role}-empty.png`);
     await evaluate(`document.querySelector('nav a[href="#santri-terakses"]').click()`);
     await until(()=>evaluate('!!document.querySelector("#santri-terakses .workspace-empty")'),'role student empty state');

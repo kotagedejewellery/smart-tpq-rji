@@ -171,7 +171,7 @@
   </div>
   {#if admin && !activeClasses.length}<p class="workspace-hint">Tambahkan atau aktifkan kelas terlebih dahulu sebelum mendaftarkan santri. <a href="#kelas">Buka kelas</a></p>{/if}
 
-  {#if students.length}
+  {#if admin ? students.length : students.length > 1}
     <div class="records-toolbar">
       <div class="records-search"><Search size={18} aria-hidden="true" /><input type="search" aria-label="Cari santri" placeholder="Cari nama atau NIS" bind:value={query} /></div>
       <select aria-label="Filter kelas" bind:value={classFilter}><option value="">Semua kelas</option>{#each classes as cls (cls.id)}<option value={cls.id}>{cls.name}{cls.active ? '' : ' (nonaktif)'}</option>{/each}</select>

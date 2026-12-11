@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { reportComponents } from '../src/lib/report-scoring.ts';
 
-export const workspaceFixture = { fail: false, path: '', gate: null, calls: 0, requests: [] };
+export const workspaceFixture = { fail: false, path: '', gate: null, calls: 0, requests: [], teacherEmpty: false };
 export function setCardState(state) { card = { ...card, state, attendance: { hadir: 1, izin: 0, sakit: 0, alpa: 0, percent: 100 }, approvedAt: '2026-12-01T00:00:00Z', approvedByName: 'Admin Uji' }; }
 export function reportFixture() { return approvedSnapshot ?? card; }
 export function resetRoleCard(state) { approvedSnapshot=null; card={...card,id:'card-1',revision:1}; setCardState(state); }
@@ -45,7 +45,7 @@ export async function workspaceResponse(request) {
   } else if (path === '/api/teacher-attendance') {
     if (request.method === 'PUT' && workspaceFixture.enforceTeacherVersion && input.version !== teacher.version) return {status:409,body:{message:'Data telah berubah.'}};
     if (request.method === 'PUT') { teacher = { ...teacher, ...input, version: teacher.version + 1 }; body = teacher; }
-    else body = { teacherId: new URL(request.url).searchParams.get('teacherId'), date: teacher.date, current: teacher, monthCount: 1, summary: { h: 1, session1: 1, session2: 0, session3: 0, ev: 0, tb: 0, activities: 1 }, weeklyMinutes: 90, estimatedFourWeeksMinutes: 360, schedules: [{ id:'schedule-1', sourceLabel:'Jadwal sintetis', createdAt:'2026-12-01T00:00:00Z', entries:[{weekday:'Senin',arrival:'15:00',departure:'16:30'}] }] };
+    else body = { teacherId: new URL(request.url).searchParams.get('teacherId'), date: teacher.date, current: workspaceFixture.teacherEmpty ? null : teacher, monthCount: 1, summary: { h: 1, session1: 1, session2: 0, session3: 0, ev: 0, tb: 0, activities: 1 }, weeklyMinutes: workspaceFixture.teacherEmpty ? null : 90, estimatedFourWeeksMinutes: workspaceFixture.teacherEmpty ? null : 360, schedules: [{ id:'schedule-1', sourceLabel:'Jadwal sintetis', createdAt:'2026-12-01T00:00:00Z', entries:[{weekday:'Senin',arrival:'15:00',departure:'16:30'}] }] };
   } else if (path === '/api/history/students') body = input.confirmed ? { imported:1,sessions:1 } : { className:'Kelas Uji',sheet:'Angk. 1',entries:[{date:'2026-12-01',name:'Santri Uji',nis:'TEST-1',attendance:'Hadir'}],issues:[] };
   else if (path === '/api/history/teachers') body = input.confirmed ? { imported:1 } : { kind:input.kind,sourceName:'Guru Sumber',teacherName:'Guru Uji',entries:[{date:'2026-12-01',weekday:'Senin',h:true,session1:true,session2:null,session3:false,ev:false,tb:false,arrival:'15:00',departure:'16:30',note:'Uji pratinjau'}],issues:[] };
   else if (path === '/api/students/import') body = { imported:1 };

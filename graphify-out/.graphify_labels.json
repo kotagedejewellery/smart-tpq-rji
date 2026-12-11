@@ -50,7 +50,7 @@
   "48": "Validasi navigasi dan favicon — 3 Desember 2026",
   "49": "\"user\"",
   "50": "Proposal interaksi dan feedback RJI Smart TPQ",
-  "51": "history-import.ts",
+  "51": "Konsistensi halaman akses",
   "52": "Logo transparan RJI - 3 Desember 2026",
   "53": "RJI Smart TPQ - Design system",
   "54": "access.test.ts",
@@ -78,7 +78,8 @@
   "76": "lib/FilePicker.svelte",
   "77": "lib/report-presentation.ts",
   "78": "resetTeacherHistoryPreview",
-  "79": "formatDate",
+  "79": "progress/export/+server.ts",
   "80": "Re-critique: RJI Smart TPQ, admin/guru/wali, 1366 dan 390px, 2026-12-11",
+  "81": "Re-critique ke-4: admin/guru/wali, 1366 dan 390px, 2026-12-11",
   "82": "Critique: RJI Smart TPQ, seluruh modul (admin/guru/wali, 320–1920px), 2026-12-10"
 }

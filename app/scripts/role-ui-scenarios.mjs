@@ -260,14 +260,28 @@ export async function checkRoleFlows(api) {
     }
     await fill('#presensi-guru form input','2026-12-01');
     await evaluate('document.querySelector("#presensi-guru form").requestSubmit()');
-    await until(()=>evaluate('!!document.querySelector(".teacher-checks")'),'teacher attendance loaded');
+    const attendanceView=role==='guru'?'.teacher-record':'.teacher-checks';
+    await until(()=>evaluate(`!!document.querySelector('${attendanceView}')`),'teacher attendance loaded');
     await layout('presensi');
     if(role==='guru') {
-      assert.equal(await evaluate('document.querySelector(".teacher-checks").disabled'),true,'Guru attendance read only');
+      // Guru reads the saved record as text, never as disabled form controls.
+      assert.equal(await evaluate('!!document.querySelector("#presensi-guru .teacher-checks, #presensi-guru .teacher-record select")'),false,'Guru attendance is read-only text');
+      const shown=await evaluate('[...document.querySelectorAll(".teacher-record dd")].map(e=>e.textContent)');
+      assert.deepEqual(shown.slice(0,8),['Ya','Ya','Tidak','Belum dicatat','Tidak','Tidak','15:00','16:30'],'Guru sees the saved values');
+      assert.ok(shown[8]?.length,'Guru sees the saved note');
       assert.equal(await evaluate('!!document.querySelector("#teacher-history-import")'),false,'No teacher import');
       assert.match(workspaceFixture.requests.filter(r=>r.path==='/api/teacher-attendance').at(-1).query,/teacherId=ui-test/);
       assert.equal(await evaluate('document.querySelector("#presensi-guru").textContent.includes("Pilihan berubah")'),false,'Loaded attendance belongs to the current teacher');
-      assert.equal(await evaluate('document.querySelector(".teacher-checks legend").textContent'),'Kegiatan tercatat');
+      assert.equal(await evaluate('document.querySelector(".teacher-record h3").textContent'),'Kegiatan tercatat');
+      // A date without a record shows the message only: no "Tidak" defaults that read like recorded absence.
+      workspaceFixture.teacherEmpty=true;
+      await fill('#presensi-guru form input','2026-12-02');
+      await evaluate('document.querySelector("#presensi-guru form").requestSubmit()');
+      await until(()=>evaluate('document.querySelector("#presensi-guru").textContent.includes("Belum ada catatan pada tanggal ini")'),'empty date loaded');
+      assert.equal(await evaluate('!!document.querySelector("#presensi-guru .teacher-record, #presensi-guru .teacher-checks")'),false,'No values shown for a date without a record');
+      const hoursText=await evaluate('document.querySelector("#presensi-guru").textContent');
+      assert.ok(hoursText.includes('Belum ada jam datang dan pulang yang tercatat pada pekan pilihan')&&!hoursText.includes('Estimasi empat minggu: -'),'Empty week reads as a sentence, not dashes');
+      workspaceFixture.teacherEmpty=false;
     }
   }
 
@@ -378,6 +392,9 @@ export async function checkRoleFlows(api) {
   assert.equal(await evaluate('!!document.querySelector(".report-history svg")'),false,'A single semester shows no trend chart');
   await print('#rapor-semester a[href^="/rapor/"]','#rapor-semester','cetak-rapor');
   await navigate('#santri-terakses');
+  await until(()=>evaluate('!!document.querySelector(\'#santri-terakses button[aria-label^="Lihat riwayat"]\')'),'student list loaded');
+  const listed=await evaluate('document.querySelectorAll(\'#santri-terakses button[aria-label^="Lihat riwayat"]\').length');
+  assert.equal(await evaluate('!!document.querySelector("#santri-terakses .records-toolbar")'),role==='admin'||listed>1,`${role} filters only when there is a list to narrow`);
   await click('#santri-terakses button[aria-label^="Lihat riwayat"]');
   await until(()=>evaluate('!!document.querySelector("#student-history table")'),'student history loaded');
   await until(()=>evaluate(`!!document.querySelector('#student-history a[href*="format=csv"]')`),'history export actions ready');

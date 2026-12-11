@@ -193,6 +193,14 @@
   .access-shell .import-dialog-body [data-step-focus]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   .access-shell .import-preview-title { font-weight: 650; }
   .access-shell .import-hint { margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--control-radius); background: var(--surface-soft); color: #294c3b; font-size: 14px; line-height: 1.5; }
+  .access-shell .teacher-record { margin-top: 18px; }
+  .access-shell .teacher-record h3 { margin: 0 0 10px; font-size: 16px; }
+  .access-shell .teacher-record dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+  @media (min-width: 720px) { .access-shell .teacher-record dl { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .access-shell .teacher-record dl > div { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--control-radius); background: var(--paper); }
+  .access-shell .teacher-record .wide { grid-column: 1 / -1; }
+  .access-shell .teacher-record dt { font-size: 13px; color: var(--muted); }
+  .access-shell .teacher-record dd { margin: 2px 0 0; font-weight: 650; color: var(--ink); overflow-wrap: anywhere; }
   .access-shell .trend-empty { margin: 0; align-self: center; color: var(--muted); font-size: 14px; }
   .access-shell .audit-pager { align-items: center; }
   @media (max-width: 760px) {
