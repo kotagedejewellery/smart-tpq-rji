@@ -161,6 +161,34 @@ export async function dashboardSummary(db: Pool, actorId: string, date: string, 
   });
 }
 
+// What needs doing now, for the dashboard: today's lesson state per class the actor can record,
+// and (admin only) report cards awaiting approval. "today" is the TPQ's local date sent by the client.
+export async function dashboardTasks(db: Pool, actorId: string, todayValue: unknown) {
+  const today = validDate(todayValue);
+  return transaction(db, async client => {
+    await client.query('set transaction isolation level repeatable read');
+    const role = (await client.query('select role from user_role where user_id = $1 and enabled', [actorId])).rows[0]?.role;
+    if (role !== 'admin' && role !== 'guru') throw new MasterError(403, 'Akses ditolak.');
+    const classes = await client.query(`select c.id, c.name, d.id as "draftId", coalesce(d.recorded, 0) as recorded, coalesce(d.total, 0) as total,
+        (select count(*)::int from lesson_session s where s.class_id = c.id and s.session_date = $2::date and s.state = 'submitted') as submitted
+      from school_class c
+      left join lateral (select l.id, count(e.attendance)::int as recorded, count(e.student_id)::int as total
+        from lesson_session l left join lesson_entry e on e.session_id = l.id
+        where l.class_id = c.id and l.session_date = $2::date and l.state = 'draft'
+        group by l.id, l.number order by l.number desc limit 1) d on true
+      where c.active and ($3 = 'admin' or exists (select 1 from teacher_class t where t.user_id = $1 and t.class_id = c.id))
+      order by c.name, c.id limit 101`, [actorId, today, role]);
+    const pending = role !== 'admin' ? [] : (await client.query(`select r.class_id as "classId", c.name as "className", p.id as "periodId",
+        r.school_year as "schoolYear", r.semester, count(*)::int as count
+      from report_card r join school_class c on c.id = r.class_id
+      left join academic_period p on p.school_year = r.school_year and p.semester = r.semester
+      where r.state = 'submitted'
+      group by r.class_id, c.name, p.id, r.school_year, r.semester
+      order by r.school_year desc, r.semester desc, c.name, r.class_id`)).rows;
+    return { date: today, hasMoreClasses: classes.rows.length > 100, today: classes.rows.slice(0, 100), pending };
+  });
+}
+
 export async function classReport(db: Pool, actorId: string, classId: string, date: string, period: string, offset: number) {
   const bounds = reportBounds(date, period);
   if (!Number.isInteger(offset) || offset < 0 || offset > 1000000) throw new MasterError(400, 'Halaman laporan tidak valid.');

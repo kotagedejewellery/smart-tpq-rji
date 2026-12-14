@@ -3,7 +3,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { Pool } from 'pg';
 import { reportComponents } from '../report-scoring';
 import { createClass, createStudent, transferStudent, updateStudent } from './master';
-import { createLesson, saveLesson } from './lessons';
+import { createLesson, dashboardTasks, saveLesson } from './lessons';
 import { classReportCards, approveReportCard, createReportCard, getReportCard, listReportCards, returnReportCard, reviseReportCard, saveReportCard, submitReportCard } from './report-cards';
 import { createPeriod, updatePeriod } from './periods';
 
@@ -32,6 +32,45 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an is
     await db.query('insert into teacher_class(user_id,class_id) values ($1,$2)',[teacher,first.id]);
     expect((await classReportCards(db,teacher,second.id,period.id)).items[0].otherReportId).toBe(report.id);
   },30000);
+  it('lists today\'s lesson state per accessible class and, for admin only, rapor awaiting approval', async () => {
+    const id = randomUUID(), admin = `${id}-admin`, teacher = `${id}-teacher`, guardian = `${id}-wali`;
+    for (const [user, role] of [[admin, 'admin'], [teacher, 'guru'], [guardian, 'wali']]) {
+      await db.query('insert into "user" (id,name,email,"emailVerified") values ($1,$1,$2,false)', [user, `${user}@example.test`]);
+      await db.query('insert into user_role (user_id,role) values ($1,$2)', [user, role]);
+    }
+    const year = 2100 + parseInt(id.slice(0, 4), 16) % 5000, today = `${year}-03-02`;
+    const mine = await createClass(db, admin, { name: `${id} Mine` }), other = await createClass(db, admin, { name: `${id} Other` });
+    const done = await createClass(db, admin, { name: `${id} Done` });
+    await db.query('insert into teacher_class(user_id,class_id) values ($1,$2),($1,$3)', [teacher, mine.id, done.id]);
+    const period = await createPeriod(db, admin, { schoolYear: `${year}/${year + 1}`, semester: 1, startsOn: `${year}-01-01`, endsOn: `${year}-06-30` });
+    const first = await createStudent(db, admin, { name: `${id} A`, nis: '', classId: mine.id, startsOn: `${year}-01-01` });
+    const second = await createStudent(db, admin, { name: `${id} B`, nis: '', classId: mine.id, startsOn: `${year}-01-01` });
+    const third = await createStudent(db, admin, { name: `${id} C`, nis: '', classId: done.id, startsOn: `${year}-01-01` });
+    const draft = await createLesson(db, teacher, { classId: mine.id, date: today, number: 1 });
+    await saveLesson(db, teacher, draft.id, { version: 1, state: 'draft', entries: [{ studentId: first.id, attendance: 'Izin' }, { studentId: second.id, attendance: null }] });
+    const sent = await createLesson(db, teacher, { classId: done.id, date: today, number: 1 });
+    await saveLesson(db, teacher, sent.id, { version: 1, state: 'submitted', entries: [{ studentId: third.id, attendance: 'Izin' }] });
+
+    const teacherTasks = await dashboardTasks(db, teacher, today);
+    expect(teacherTasks.pending).toEqual([]);
+    expect(teacherTasks.today).toEqual([
+      { id: done.id, name: `${id} Done`, draftId: null, recorded: 0, total: 0, submitted: 1 },
+      { id: mine.id, name: `${id} Mine`, draftId: draft.id, recorded: 1, total: 2, submitted: 0 }
+    ]);
+    expect((await dashboardTasks(db, admin, today)).today.map(item => item.id)).toEqual(expect.arrayContaining([mine.id, other.id, done.id]));
+    await expect(dashboardTasks(db, guardian, today)).rejects.toMatchObject({ status: 403 });
+    await expect(dashboardTasks(db, teacher, '2026-02-30')).rejects.toMatchObject({ status: 400 });
+
+    const card = await createReportCard(db, teacher, { studentId: first.id, periodId: period.id });
+    const scores = Object.fromEntries(reportComponents.map(component => [component.id, '80']));
+    const saved = await saveReportCard(db, teacher, card.id, { version: 1, scores, jilid: '3', memorization: 'Al-Ikhlas', advice: 'Semangat' });
+    expect((await dashboardTasks(db, admin, today)).pending.filter(item => item.classId === mine.id)).toEqual([]);
+    await submitReportCard(db, teacher, card.id, saved.version);
+    expect((await dashboardTasks(db, admin, today)).pending.filter(item => item.classId === mine.id)).toEqual([
+      { classId: mine.id, className: `${id} Mine`, periodId: period.id, schoolYear: `${year}/${year + 1}`, semester: 1, count: 1 }
+    ]);
+    expect((await dashboardTasks(db, teacher, today)).pending).toEqual([]);
+  }, 30000);
   it('uses official NIS in a new revision while preserving the approved snapshot', async () => {
     const id = randomUUID(), admin = `${id}-admin`, guardian = `${id}-guardian`;
     const year = 2100 + parseInt(id.slice(0, 4), 16) % 5000;

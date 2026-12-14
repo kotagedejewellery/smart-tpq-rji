@@ -367,6 +367,20 @@
   .access-shell .lesson-list-date { font-weight: 650; color: var(--ink); }
   .access-shell .lesson-list .record-meta { margin: 0; }
   .access-shell .lesson-list button { min-height: 44px; min-width: 112px; }
+  /* Dashboard "Hari ini": the day's task list reuses the lesson-list rows; link-buttons match buttons. */
+  .access-shell .task-panel { margin-bottom: 20px; }
+  .access-shell .task-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+  .access-shell .task-head .muted { margin: 0; }
+  .access-shell .task-group { margin-top: 16px; }
+  .access-shell .task-group + .task-group { margin-top: 28px; }
+  .access-shell .task-group h3 { margin: 0 0 8px; font-size: 16px; color: var(--ink); }
+  .access-shell .task-group > .muted { margin: 0 0 12px; }
+  .access-shell .task-list a { min-height: 44px; min-width: 132px; text-decoration: none; }
+  .access-shell .task-list a.primary { color: #fff; }
+  .access-shell .task-panel h2 { font-size: 20px; }
+  @media (max-width: 420px) { .access-shell ul.task-list li { grid-template-columns: minmax(0, 1fr); } .access-shell .task-list .workspace-status { justify-self: start; } }
+  .access-shell .task-more { margin: 12px 0 0; }
+  .access-shell .workspace-status[data-state=none] { color: #72500c; background: #fbf0cd; }
   .access-shell .lesson-editor-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
   .access-shell .lesson-editor-title:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
   .access-shell .lesson-tally { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 14px; }
@@ -374,6 +388,7 @@
   .access-shell .lesson-tally b { color: var(--ink); font-variant-numeric: tabular-nums; }
   .access-shell .lesson-tally button { min-height: 44px; }
   .access-shell .lesson-table .lesson-student { min-width: 160px; }
+  @media (min-width: 761px) { .access-shell .lesson-table .lesson-toggle { display: none; } }
   @media (min-width: 761px) { .access-shell .lesson-table td[data-label="Jilid"] input { min-width: 0; width: 9ch; } }
   .access-shell .lesson-table .lesson-note input { min-width: 140px; max-width: none; width: 100%; }
   /* Attendance: one tap per student, the chosen state readable at a glance. */
@@ -392,6 +407,7 @@
   @media (max-width: 760px) {
     .access-shell .lesson-list li { grid-template-columns: minmax(0, 1fr) auto; }
     .access-shell .lesson-list button { grid-column: 1 / -1; width: 100%; }
+    .access-shell .task-list a { grid-column: 1 / -1; width: 100%; }
     .access-shell .lesson-start > button { flex: 1 1 auto; }
     /* Each student becomes a card; inputs fill the width. */
     .access-shell .lesson-scroll-hint { display: none; }
@@ -404,6 +420,13 @@
     .access-shell .lesson-table :is(.lesson-student, .lesson-attendance, .lesson-fluency, .lesson-note) { grid-column: 1 / -1; }
     .access-shell .lesson-table .lesson-student { min-width: 0; font-weight: 650; }
     .access-shell .attendance-choice { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; justify-content: stretch; font-size: 16px; }
+    /* Compact student row: name and attendance; progress fields stay closed until opened. */
+    .access-shell .lesson-table tr.compact :is(td[data-label="Jilid"], td[data-label="Halaman"], .lesson-fluency, .lesson-note) { display: none; }
+    .access-shell .lesson-table .lesson-toggle { grid-column: 1 / -1; }
+    .access-shell .entry-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border: 1px dashed var(--control-border); border-radius: var(--control-radius); background: var(--paper); color: var(--green); font-weight: 600; text-align: left; }
+    .access-shell .entry-toggle span { color: var(--ink); font-weight: 500; overflow-wrap: anywhere; }
+    .access-shell .entry-toggle small { flex: none; font-size: 14px; color: var(--green); font-weight: 650; }
+    .access-shell .entry-toggle[aria-expanded="true"] { border-style: solid; justify-content: center; }
     .access-shell .lesson-table :is(input, select), .access-shell .lesson-table input[type=number] { width: 100%; min-width: 0; max-width: none; min-height: 44px; font-size: 16px; }
     .access-shell .lesson-actions .form-actions, .access-shell .lesson-actions .form-actions button { flex: 1 1 auto; }
   }
@@ -492,4 +515,63 @@
   .access-shell .audit-filters { margin: 16px 0; }
   .access-shell #audit .audit-detail { display: flex; margin-top: 8px; }
   @media (max-width: 760px) { .access-shell #laporan-kelas .report-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+}
+
+/* Audit #8: identity in the rapor action bar, attendance colour per value, one-row lesson bar on phones. */
+@media screen {
+  .access-shell .report-actions { align-items: center; }
+  .access-shell .report-actions-id { display: grid; gap: 2px; min-width: 0; margin: 0 auto 0 0; }
+  .access-shell .report-actions-id strong { color: var(--ink); font-size: 15px; overflow-wrap: anywhere; }
+  .access-shell .report-actions-id span { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .access-shell .report-back a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* Hadir stays green; permitted absences read amber and Alpa red, so an absence stands out when scanning. */
+  .access-shell .attendance-choice label:has(input[value="Izin"]:checked), .access-shell .attendance-choice label:has(input[value="Sakit"]:checked) { border-color: #7a5a0e; background: #7a5a0e; color: #fff; }
+  .access-shell .attendance-choice label:has(input[value="Alpa"]:checked) { border-color: #a12622; background: #a12622; color: #fff; }
+  .access-shell .lesson-progress { display: grid; gap: 2px; margin: 0 auto 0 0; color: var(--muted); font-size: 14px; }
+  .access-shell .lesson-progress b { color: var(--ink); font-size: 16px; font-variant-numeric: tabular-nums; }
+  .access-shell .lesson-progress .drawer-dirty { margin: 0; }
+  .access-shell .lesson-danger { margin-top: 12px; justify-content: flex-start; }
+  .access-shell .lesson-danger .danger-text { margin-inline-start: 0; }
+  @media (max-width: 760px) {
+    .access-shell .report-actions-id { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
+    .access-shell .report-actions-id strong { font-size: 14px; }
+    .access-shell #rapor-semester :is(input,textarea,button,[tabindex],.score-read dd) { scroll-margin-top: calc(var(--access-header-height) + 220px); }
+    .access-shell .lesson-table .lesson-student { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+    .access-shell .lesson-table .lesson-student .under { margin: 0; font-size: 13px; }
+    .access-shell .lesson-table td.lesson-attendance::before { content: none; }
+    .access-shell .lesson-actions { flex-wrap: nowrap; gap: 10px; padding: 10px 0; }
+    .access-shell .lesson-actions:has(.field-label) { flex-wrap: wrap; }
+    .access-shell .lesson-actions .form-actions { flex: 1 1 auto; flex-wrap: nowrap; min-width: 0; }
+    .access-shell .lesson-actions .form-actions button { flex: 1 1 0; min-width: 0; padding-inline: 10px; }
+    .access-shell .lesson-progress { flex: none; font-size: 13px; white-space: nowrap; }
+  }
+  @media (max-width: 360px) {
+    .access-shell .lesson-actions { flex-wrap: wrap; row-gap: 6px; }
+    .access-shell .lesson-progress { flex: 1 1 100%; display: flex; gap: 8px; align-items: baseline; }
+  }
+  @media (max-width: 420px) {
+    .access-shell .lesson-actions .wide-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+}
+
+/* Audit #9: absent rows hide progress (values kept), a one-row rapor bar on narrow phones, admin's today summary. */
+@media screen {
+  .access-shell .lesson-table tr.absent :is(td[data-label="Jilid"], td[data-label="Halaman"], .lesson-fluency) > * { visibility: hidden; }
+  .access-shell .task-summary { margin: 0 0 4px; }
+  .access-shell .task-details > summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); font-weight: 650; cursor: pointer; }
+  @media (max-width: 760px) {
+    .access-shell .lesson-table tr.absent :is(td[data-label="Jilid"], td[data-label="Halaman"], .lesson-fluency) { display: none; }
+  }
+  @media (max-width: 360px) {
+    .access-shell .report-actions { flex-wrap: wrap; }
+    .access-shell .report-actions > :is(button, a) { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
+    .access-shell .report-actions .wide-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  }
+}
+@media screen {
+  .access-shell .task-details > summary { gap: 10px; list-style: none; }
+  .access-shell .task-details > summary::-webkit-details-marker { display: none; }
+  .access-shell .task-details > summary::before { content: ''; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s ease; }
+  .access-shell .task-details[open] > summary::before { transform: rotate(45deg); }
+  @media (prefers-reduced-motion: reduce) { .access-shell .task-details > summary::before { transition: none; } }
 }

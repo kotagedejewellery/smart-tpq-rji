@@ -341,9 +341,18 @@ export async function checkRoleFlows(api) {
     workspaceFixture.fail=false;
     await button('#rapor-semester .annual-summary','Simpan draf');
     await until(()=>evaluate('document.querySelector("#card-feedback")?.textContent.includes("Draf rapor tersimpan")'),'role card retry');
+    // "Ajukan rapor" saves unsaved edits first, like "Kirim pertemuan".
+    await fill('#rapor-semester .score-list input','87');
+    assert.equal(await evaluate('[...document.querySelectorAll("#rapor-semester .annual-summary button")].find(e=>e.textContent.trim()==="Ajukan rapor").disabled'),false,'Submit stays available with unsaved edits');
+    const putsBefore=workspaceFixture.requests.filter(r=>r.method==='PUT'&&r.path.startsWith('/api/report-cards/')).length;
     setAccept(true); await button('#rapor-semester .annual-summary','Ajukan rapor'); setAccept(false);
     await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Diajukan"'),'card submitted');
+    assert.equal(workspaceFixture.requests.filter(r=>r.method==='PUT'&&r.path.startsWith('/api/report-cards/')).length,putsBefore+1,'Submit saved the pending edit first');
+    assert.equal(await evaluate('document.querySelector("#rapor-semester .score-read dd")?.textContent'),'87','Submitted card shows the saved score');
     if(role==='admin') {
+      assert.equal(await evaluate('!!document.querySelector("#card-return-reason")'),false,'Return reason is hidden until Kembalikan is chosen');
+      await button('#rapor-semester .annual-summary','Kembalikan');
+      await until(()=>evaluate('document.activeElement?.id==="card-return-reason"'),'return reason focused');
       await fill('#rapor-semester .annual-summary > label input','Periksa kembali nilai');
       await evaluate("document.querySelector('#rapor-semester .report-back a')?.click()");
       await until(()=>evaluate('!!document.querySelector(".confirmation-dialog[open]")===false'),'close cancelled');
@@ -355,12 +364,20 @@ export async function checkRoleFlows(api) {
       await navigate('#rapor-semester');
       await until(()=>evaluate("!!document.querySelector('.report-students button[aria-label^=\"Buka rapor\"]:not(:disabled)')"),'submitted card listed');
   await evaluate("document.activeElement?.blur()"); await evaluate("document.querySelector('.report-students button[aria-label^=\"Buka rapor\"]').click()"); await until(()=>evaluate("!!document.activeElement?.matches('#rapor-semester .annual-summary h3, #card-feedback')"),'card opened');
-      await until(()=>evaluate('!!document.querySelector("#rapor-semester .annual-summary > label input")'),'submitted report reopened');
-      assert.equal(await evaluate('document.querySelector("#rapor-semester .annual-summary > label input").value'),'','Confirmed switch clears reason');
+      await until(()=>evaluate('!!document.querySelector("#card-return-open")'),'submitted report reopened');
+      assert.equal(await evaluate('!!document.querySelector("#card-return-reason")'),false,'Confirmed switch clears and closes the reason');
+      await button('#rapor-semester .annual-summary','Kembalikan');
+      await until(()=>evaluate('!!document.querySelector("#card-return-reason")'),'reason reopened');
+      assert.equal(await evaluate('[...document.querySelectorAll("#rapor-semester .annual-summary button")].some(e=>e.textContent.trim()==="Sahkan rapor")'),false,'Approve is not offered beside an open return');
+      await button('#rapor-semester .annual-summary','Batal');
+      await until(()=>evaluate('document.activeElement?.id==="card-return-open"'),'cancel returns focus');
+      await button('#rapor-semester .annual-summary','Kembalikan');
+      await until(()=>evaluate('!!document.querySelector("#card-return-reason")'),'reason open again');
+      assert.equal(await evaluate('document.querySelector("#card-return-reason").value'),'','Reopened reason starts empty');
       await fill('#rapor-semester .annual-summary > label input','Periksa kembali nilai');
       workspaceFixture.path='/api/report-cards/card-1/action'; workspaceFixture.calls=0;
       let releaseReturn; workspaceFixture.gate=new Promise(resolve=>releaseReturn=resolve);
-      setAccept(true); await button('#rapor-semester .annual-summary','Kembalikan'); setAccept(false);
+      setAccept(true); await button('#rapor-semester .annual-summary','Kembalikan rapor'); setAccept(false);
       await until(()=>workspaceFixture.calls===1,'return request pending');
       assert.equal(await evaluate('document.querySelector("#rapor-semester .annual-summary > label input").matches(":disabled")'),true,'Return reason locked pending');
       releaseReturn(); workspaceFixture.gate=null;

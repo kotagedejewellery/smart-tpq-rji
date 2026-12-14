@@ -1,6 +1,6 @@
 <script lang="ts">
   import { approvedHistory, formatScore } from './report-presentation';
-  let {cards,onopen,disabled=false}: {cards:{id:string;schoolYear:string;semester:number;revision:number;state:string;averageTenths:number|null;grade:string|null}[];onopen:(id:string)=>Promise<void>;disabled?:boolean}=$props();
+  let {cards,onopen,disabled=false,currentId}: {cards:{id:string;schoolYear:string;semester:number;revision:number;state:string;averageTenths:number|null;grade:string|null}[];onopen:(id:string)=>Promise<void>;disabled?:boolean;currentId?:string}=$props();
   const history=$derived(approvedHistory(cards));
   const x=(index:number)=>history.length===1?300:40+index*520/(history.length-1);
   const y=(score:number)=>140-score/10*1.2;
@@ -17,7 +17,7 @@
       {#if history.length>1}<polyline {points} fill="none" stroke="#07563d" stroke-width="3"/>{/if}
       {#each history as item,index}<circle cx={x(index)} cy={y(item.averageTenths!)} r="5" fill="#07563d"><title>{item.schoolYear}, semester {item.semester}: {formatScore(item.averageTenths!/10,1)}</title></circle>{/each}
     </svg>{/if}
-    <div class="table-wrap"><table><thead><tr><th scope="col">Tahun / semester</th><th scope="col">Rata-rata</th><th scope="col">Predikat</th><th scope="col">Rapor</th></tr></thead><tbody>{#each history as item}<tr><th scope="row">{item.schoolYear} / {item.semester}</th><td data-label="Rata-rata">{formatScore(item.averageTenths!/10,1)}</td><td data-label="Predikat">{item.grade}</td><td class="history-action"><button class="outline" {disabled} aria-label={`Buka rapor ${item.schoolYear} semester ${item.semester}`} onclick={()=>onopen(item.id)}>Buka rapor</button></td></tr>{/each}</tbody></table></div>
+    <div class="table-wrap"><table><thead><tr><th scope="col">Tahun ajaran dan semester</th><th scope="col">Rata-rata</th><th scope="col">Predikat</th><th scope="col">Rapor</th></tr></thead><tbody>{#each history as item}<tr><th scope="row">{item.schoolYear} · Semester {item.semester}</th><td data-label="Rata-rata">{formatScore(item.averageTenths!/10,1)}</td><td data-label="Predikat">{item.grade}</td><td class="history-action"><button class="outline" disabled={disabled || item.id === currentId} aria-current={item.id === currentId ? 'true' : undefined} aria-label={`${item.id === currentId ? 'Sedang dibuka' : 'Buka'}: rapor ${item.schoolYear} semester ${item.semester}`} onclick={()=>onopen(item.id)}>{item.id === currentId ? 'Sedang dibuka' : 'Buka rapor'}</button></td></tr>{/each}</tbody></table></div>
   {:else}<p class="workspace-hint">Perkembangan nilai akan tampil setelah ada rapor yang disahkan.</p>{/if}
 </section>
 

@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 import { checkFeedback } from './feedback-ui-scenarios.mjs';
 import { checkHeader } from './header-ui-scenarios.mjs';
 import { checkRoleFlows, checkMatrixSync, checkAdminForms, printResponse, exportResponse } from './role-ui-scenarios.mjs';
-import { workspaceResponse, checkWorkspaceDetails, setCardState, workspaceFixture } from './workspace-ui-scenarios.mjs';
+import { workspaceResponse, checkWorkspaceDetails, setCardState, workspaceFixture, reportFixture } from './workspace-ui-scenarios.mjs';
 
 const origin = process.env.DASHBOARD_TEST_URL || 'http://127.0.0.1:5174';
 assert.ok(['127.0.0.1', 'localhost'].includes(new URL(origin).hostname), 'Use a local test server.');
@@ -36,6 +36,8 @@ try {
   const downloads = new Map();
   let role = 'admin', initialFailure = false, dashboardFailure = false, populated = false, holdResponse = null, noScores = false;
   let dashboardRequests = 0, lastQuery, dialogs = 0, acceptNavigation = false;
+  const taskDates = [], lessonCreates = [];
+  const localToday = (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date());
   let reportFailure = false;
   let autoConfirm=true, handlingConfirmation=Promise.resolve();
   const failures = [], browserErrors = [];
@@ -79,6 +81,16 @@ try {
           status = dashboardFailure ? 503 : 200;
           body = summary(Number(url.searchParams.get('offset')));
         } else if (url.pathname === '/api/classes') { body = classes(); status = initialFailure ? 503 : 200; }
+        else if (url.pathname === '/api/dashboard/tasks') {
+          taskDates.push(url.searchParams.get('date'));
+          body = { date: url.searchParams.get('date'), hasMoreClasses: false,
+            today: populated ? [{ id: 'class-1', name: className, draftId: null, recorded: 0, total: 0, submitted: 0 }] : [],
+            pending: role === 'admin' && populated ? [{ classId: 'class-1', className, periodId: 'period-1', schoolYear: '2026/2027', semester: 1, count: 2 }] : [] };
+        }
+        else if (url.pathname === '/api/lessons' && request.method === 'POST') {
+          const input = JSON.parse(request.postData); lessonCreates.push(input);
+          body = { id:'lesson-1', classId:input.classId, date:input.date, number:input.number, state:'draft', version:1, entries:[{studentId:'s1',name:'Santri Uji',nis:'TEST',attendance:null,jilid:null,page:null,fluency:null,note:null}] };
+        }
         else if (url.pathname === '/api/lessons') body = [{ id:'lesson-1', date:'2026-12-02', number:1, state:'draft' }];
         else if (url.pathname === '/api/lessons/lesson-1') body = { id:'lesson-1', classId:'class-1', date:'2026-12-02', number:1, state: request.method==='PUT' ? JSON.parse(request.postData).state : 'draft', version:1, entries: request.method==='PUT' ? JSON.parse(request.postData).entries.map(e=>({...e,name:'Santri Uji',nis:'TEST'})) : [{studentId:'s1',name:'Santri Uji',nis:'TEST',attendance:null,jilid:null,page:null,fluency:null,note:null}] };
         else if (url.pathname === '/api/students') body = (list => workspaceFixture.singleStudent ? list.slice(0,1) : list)(populated ? [{ id: 's1', nis: 'TEST-1', nisTemporary: true, name: 'Santri Uji', active: true, classId: 'class-0', className }, { id: 's2', nis: 'TEMP-2', nisTemporary: !workspaceFixture.regularSecond, name: 'Santri Nonaktif', active: false, classId: null, className: null }] : []);
@@ -439,6 +451,91 @@ try {
     }
     await checkRoleFlows({role,evaluate,until,viewport,screenshot,key,send,download,setAccept:value=>acceptNavigation=value});
     await checkHeader({role,evaluate,until,viewport,screenshot,key,login,setAuto:value=>autoConfirm=value});
+  }
+  // Dashboard "Hari ini": one tap starts today's lesson, phone rows stay compact until progress is needed,
+  // and admin opens the rapor matrix of a class with reports awaiting approval.
+  {
+    role='guru'; await viewport(1366,900); await login();
+    await until(()=>evaluate('!!document.querySelector(".task-panel .task-list a")'),'today tasks');
+    assert.equal(taskDates.at(-1),localToday,'Tasks use the device date');
+    assert.match(await evaluate('document.querySelector(".task-list li").textContent'),/Belum dicatat/);
+    assert.ok(await evaluate('document.querySelector(".task-panel").compareDocumentPosition(document.querySelector("#ringkasan")) & Node.DOCUMENT_POSITION_FOLLOWING'),'Tasks come before the monthly report');
+    const creates=lessonCreates.length;
+    await evaluate('document.querySelector(".task-list a").click()');
+    await until(()=>lessonCreates.length===creates+1,'today lesson created');
+    assert.deepEqual({classId:lessonCreates.at(-1).classId,date:lessonCreates.at(-1).date},{classId:'class-1',date:localToday});
+    await until(()=>evaluate('location.hash==="#pembelajaran" && !!document.querySelector("#pembelajaran .lesson-table tbody tr")'),'lesson editor from dashboard');
+    await viewport(390,844); await pause(200);
+    const row='#pembelajaran .lesson-table tbody tr', shown=label=>`getComputedStyle(document.querySelector('${row} td[data-label="${label}"]')).display!=="none"`;
+    assert.equal(await evaluate(shown('Jilid')),false,'Unrecorded student is a compact row on phones');
+    await evaluate(`document.querySelector('${row} input[value=Hadir]').click()`); await pause(100);
+    assert.equal(await evaluate(shown('Jilid')),true,'Choosing Hadir opens progress fields');
+    assert.equal(await evaluate(`document.querySelector('${row} .entry-toggle').getAttribute('aria-expanded')`),'true');
+    await evaluate(`document.querySelector('${row} .entry-toggle').click()`); await pause(100);
+    assert.equal(await evaluate(shown('Jilid')),false,'Progress fields can be closed');
+    assert.equal(await evaluate(`document.querySelector('${row} .entry-toggle').textContent.trim()`),'Isi capaian');
+    // The sticky bar is one row with progress; the delete action sits outside it.
+    assert.match(await evaluate('document.querySelector("#pembelajaran .lesson-progress").textContent'),/^Kehadiran 1\/\d+/);
+    for (const width of [390,320]) {
+      await viewport(width,700); await pause(150);
+      assert.ok(await evaluate('document.querySelector("#pembelajaran .lesson-actions").getBoundingClientRect().height')<=(width===390?72:96),`Lesson action bar stays compact at ${width}`);
+      assert.equal(await evaluate('Array.from(document.querySelectorAll("#pembelajaran .lesson-actions button")).every(e=>e.getBoundingClientRect().height<=46)'),true,`Lesson bar labels do not wrap at ${width}`);
+      assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`Lesson bar fits ${width}`);
+    }
+    assert.equal(await evaluate('Array.from(document.querySelectorAll("#pembelajaran .lesson-actions button")).map(e=>e.textContent).join("|")'),'Simpan draf|Kirim pertemuan','Short labels keep their full names');
+    assert.equal(await evaluate('!!document.querySelector("#pembelajaran .lesson-actions .danger-text")'),false,'Delete is not in the sticky bar');
+    await evaluate(`document.querySelector('${row} input[value=Alpa]').click()`);
+    await until(()=>evaluate(`getComputedStyle(document.querySelector('${row} input[value=Alpa]').closest('label')).backgroundColor==='rgb(161, 38, 34)'`),'Alpa reads red');
+    assert.equal(await evaluate(shown('Jilid')),false,'Switching from Hadir to Alpa closes the progress fields');
+    assert.equal(await evaluate(`document.querySelector('${row} input[aria-label^=Jilid]').value`),'','Hidden progress keeps its (empty) value');
+    await viewport(390,844); await pause(150);
+    await viewport(1366,900); await pause(200);
+    assert.equal(await evaluate(shown('Jilid')),true,'Desktop keeps every column');
+    assert.equal(await evaluate(`getComputedStyle(document.querySelector('${row} .lesson-toggle')).display`),'none','Desktop has no row toggle');
+    acceptNavigation=true; role='admin'; await login(); acceptNavigation=false;
+    await until(()=>evaluate('!!document.querySelector("#pending-title")'),'pending approval');
+    assert.match(await evaluate('document.querySelector(".task-group").textContent'),/2 rapor/);
+    // Admin's real job leads: one primary action; today's lessons are a summary with the list on request.
+    assert.equal(await evaluate('document.querySelectorAll(".task-panel a.primary").length'),1,'Only the first Periksa is primary');
+    assert.match(await evaluate('document.querySelector(".task-summary").textContent'),/1 belum dicatat · 0 draf · 0 terkirim/);
+    assert.equal(await evaluate('document.querySelector(".task-details").open'),false,'Per-class lessons stay collapsed for admin');
+    await evaluate('document.querySelector(".task-group .task-list a").click()');
+    await until(()=>evaluate('location.hash==="#rapor-semester" && document.querySelector(".class-card-workspace select")?.value==="class-1"'),'matrix class from dashboard');
+    assert.equal(await evaluate('document.querySelector(".class-card-workspace label:last-child select").value'),'period-1','Matrix semester from dashboard');
+    // Approval queue: submitted rapor first, identity and grade in the action bar, then straight on to the next one.
+    const priorState=reportFixture().state;
+    setCardState('submitted'); workspaceFixture.matrixQueue=true;
+    await until(()=>evaluate('!document.querySelector(".class-card-workspace form button").disabled'),'matrix idle');
+    await evaluate('document.querySelector(".class-card-workspace form button").click()');
+    await until(()=>evaluate('document.querySelectorAll(".report-students li").length===3'),'queue listed');
+    assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".report-students .report-student-name")).map(e=>e.textContent)'),['Santri Uji','Santri Kedua','Santri Antre'],'Submitted rapor come first for admin');
+    await evaluate('document.querySelector(".report-students button[aria-label=\'Buka rapor Santri Uji\']").click()');
+    await until(()=>evaluate('!!document.querySelector("#card-return-open")'),'submitted rapor open');
+    assert.match(await evaluate('document.querySelector(".report-actions-id").textContent'),/Santri Uji.*Rata-rata .* predikat B/);
+    acceptNavigation=true;
+    await evaluate('Array.from(document.querySelectorAll("#rapor-semester .report-actions button")).find(e=>e.textContent==="Sahkan rapor").click()');
+    await until(()=>evaluate('document.querySelector("#card-feedback")?.textContent.includes("1 rapor lagi menunggu pengesahan")'),'queue count after approval');
+    acceptNavigation=false;
+    await evaluate('Array.from(document.querySelectorAll("#card-feedback button")).find(e=>e.textContent==="Buka rapor berikutnya").click()');
+    await until(()=>evaluate('document.querySelector("#rapor-semester .annual-summary h3")?.textContent.startsWith("Santri Kedua")'),'next rapor opened');
+    // The last rapor of a class: no second "Kembali", but the next class still waiting.
+    workspaceFixture.matrixQueue=false; setCardState('submitted');
+    await evaluate('document.querySelector("#rapor-semester .report-back a").click()');
+    await until(()=>evaluate('!document.querySelector(".class-card-workspace form button").disabled'),'matrix idle again');
+    await evaluate('document.querySelector(".class-card-workspace form button").click()');
+    await until(()=>evaluate('document.querySelectorAll(".report-students li").length===1'),'single rapor listed');
+    await evaluate('document.querySelector(".report-students button[aria-label=\'Buka rapor Santri Uji\']").click()');
+    await until(()=>evaluate('!!document.querySelector("#card-return-open")'),'last submitted rapor open');
+    acceptNavigation=true;
+    await evaluate('Array.from(document.querySelectorAll("#rapor-semester .report-actions button")).find(e=>e.textContent==="Sahkan rapor").click()');
+    await until(()=>evaluate('document.querySelector("#card-feedback")?.textContent.includes("Tidak ada lagi rapor yang menunggu")'),'queue empty after approval');
+    acceptNavigation=false;
+    await until(()=>evaluate('!!document.querySelector("#card-feedback button.primary")'),'next class offered');
+    assert.match(await evaluate('document.querySelector("#card-feedback button.primary").textContent'),/^Periksa .+\(2 rapor\)$/);
+    assert.equal(await evaluate('Array.from(document.querySelectorAll("#rapor-semester a, #rapor-semester button")).filter(e=>e.textContent==="Kembali ke daftar rapor kelas").length'),1,'One way back to the class list');
+    await evaluate('document.querySelector("#card-feedback button.primary").click()');
+    await until(()=>evaluate('document.activeElement?.id==="report-class-title" && !document.querySelector("#rapor-semester .annual-summary")'),'next class list opened');
+    setCardState(priorState);
   }
   // One linked child without history or rapor: the home card fills the panel, the rapor names the child instead of
   // offering empty choosers, and the empty history offers no figures or download.

@@ -14,6 +14,7 @@ let card = {
   scores: Object.fromEntries(reportComponents.map(c => [c.id, 8000])), jilid: '3', memorization: 'Surat pendek',
   advice: 'Terus berlatih membaca.', returnReason: null, averageTenths: 800, grade: 'B', attendance: null
 };
+const queuedCard = () => ({...card,id:'next-card',studentId:'s2',studentName:'Santri Kedua',state:'submitted'});
 let teacher = { date: '2026-12-01', version: 1, h: true, session1: true, session2: false, session3: null, ev: false, tb: false, arrival: '15:00', departure: '16:30', note: 'Catatan uji' };
 export function advanceTeacherVersion() { teacher = {...teacher, version:teacher.version+10, note:'Perubahan admin lain'}; }
 export async function workspaceResponse(request) {
@@ -31,9 +32,12 @@ export async function workspaceResponse(request) {
     summary[card.state]=1;if(card.state==='approved')summary[card.grade]=1;
     let items=[card];
     if(workspaceFixture.matrixExtra){items.push({...card,id:'other-card',studentId:'s2',studentName:'Santri Kedua',state:'draft',scores:Object.fromEntries(reportComponents.map(c=>[c.id,8000]))});summary.total++;summary.draft++;}
+    // Approval queue: a draft listed before the submitted rapor, and a second submitted rapor to open next.
+    if(workspaceFixture.matrixQueue){items.unshift({...card,id:'queue-card',studentId:'s0',studentName:'Santri Antre',state:'draft'});items.push(queuedCard());summary.total+=2;summary.draft++;summary.submitted++;}
     if(workspaceFixture.matrixElsewhere){items=[{...card,id:null,scores:null,state:null,otherReportExists:true,otherReportId:card.id}];Object.assign(summary,{total:1,missing:0,draft:0,approved:0,submitted:0,elsewhere:1});}
     return {status:200,body:{classId:'class-1',periodId:'period-1',className:'Kelas Uji',schoolYear:'2026/2027',semester:1,offset:0,limit:25,summary,items}};
   }
+  if (path === '/api/report-cards/next-card') return {status:200,body:queuedCard()};
   if (!['/api/report-cards','/api/report-cards/card-1','/api/report-cards/card-1/action','/api/teacher-attendance','/api/history/students','/api/history/teachers','/api/students/import','/api/accounts/g1/reset-password','/api/periods'].includes(path)) return null;
   const input = request.postData ? JSON.parse(request.postData) : {};
   let body;

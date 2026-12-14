@@ -4,8 +4,8 @@
   import { formatScore, reportState } from './report-presentation';
   type Row = {otherReportExists?:boolean;otherReportId?:string|null;studentId:string;studentName:string;studentNis:string;id:string|null;version:number;revision:number;state:string;scores:Record<string,number>|null;jilid:string;memorization:string;advice:string;averageTenths:number|null;grade:string|null};
   type Page = {classId:string;periodId:string;className:string;schoolYear:string;semester:number;offset:number;limit:number;summary:Record<string,number>;items:Row[]};
-  let {classes,periods,request,confirmDiscard,onchange,onopen,revision=0}: {
-    revision?:number;
+  let {classes,periods,request,confirmDiscard,onchange,onopen,revision=0,prioritize=''}: {
+    revision?:number; prioritize?:string;
     classes:{id:string;name:string}[]; periods:{id:string;schoolYear:string;semester:number;startsOn?:string;endsOn?:string}[];
     request:(url:string,init?:RequestInit)=>Promise<Response>; confirmDiscard:(message:string)=>Promise<boolean>;
     onchange:(dirty:boolean,busy:boolean)=>void; onopen:(studentId:string,id:string)=>Promise<void>;
@@ -16,6 +16,8 @@
   let stale=$state<Record<string,boolean>>({}), appliedRevision=$state(0);
   $effect(()=>{if(revision!==appliedRevision && !busy){appliedRevision=revision;untrack(()=>{if(page)void retrySummary();});}});
   const hasDirty=$derived(Object.values(dirty).some(Boolean));
+  // Admin sees rapor awaiting approval first; the rest keep their order.
+  const listRows=$derived(page?(prioritize?[...page.items].sort((a,b)=>Number(!!b.id&&b.state===prioritize)-Number(!!a.id&&a.state===prioritize)):page.items):[]);
   const filtersChanged=$derived(!!page && (page.classId!==classId || page.periodId!==periodId));
   $effect(()=>onchange(hasDirty,busy));
   // One rapor flow: class and semester are preselected when the choice is obvious, and the list loads on every change.
@@ -31,6 +33,14 @@
   const editValues=(row:Row)=>Object.fromEntries(Object.entries(row.scores??{}).map(([key,cents])=>[key,cents/100]));
   // Opening Rapor from a class row preselects that class; the load effect asks before discarding matrix edits.
   export function selectClass(id:string){classId=id;}
+  export function selectPeriod(id:string){periodId=id;}
+  // After an approval: how many rapor in the same class and semester still wait, and the next one on this page.
+  export async function submittedQueue(card:{studentId:string;className:string;schoolYear:string;semester:number}) {
+    if(!page || page.className!==card.className || page.schoolYear!==card.schoolYear || page.semester!==card.semester) return null;
+    const latest=await readPage(page.classId,page.periodId,page.offset);
+    const next=latest.items.find(row=>row.id && row.state==='submitted' && row.studentId!==card.studentId);
+    return {count:latest.summary.submitted??0,next:next?{studentId:next.studentId,id:next.id!}:null};
+  }
   export function discardChanges() {
     edits=Object.fromEntries((page?.items??[]).map(row=>[row.studentId,editValues(row)]));
     dirty={};rowMessages=Object.fromEntries(Object.entries(rowMessages).filter(([id])=>stale[id]));invalid={};message='';failed=false;
@@ -114,7 +124,7 @@
 
 <div class="class-card-workspace">
   <form class="workspace-toolbar" onsubmit={(event)=>{event.preventDefault();void load();}}>
-    <div class="form-grid"><label>Kelas<select bind:value={classId} required disabled={busy}><option value="">Pilih kelas</option>{#each classes as item}<option value={item.id}>{item.name}</option>{/each}</select></label><label>Periode semester<select bind:value={periodId} required disabled={busy}><option value="">Pilih semester</option>{#each periods as item}<option value={item.id}>{item.schoolYear} / Semester {item.semester}</option>{/each}</select></label></div>
+    <div class="form-grid"><label>Kelas<select bind:value={classId} required disabled={busy}><option value="">Pilih kelas</option>{#each classes as item}<option value={item.id}>{item.name}</option>{/each}</select></label><label>Periode semester<select bind:value={periodId} required disabled={busy}><option value="">Pilih semester</option>{#each periods as item}<option value={item.id}>{item.schoolYear} · Semester {item.semester}</option>{/each}</select></label></div>
     <div class="form-actions"><button class="outline" disabled={busy||!classId||!periodId}>{busy?'Memproses...':page?'Muat ulang':'Tampilkan'}</button></div>
   </form>
   {#if !page && !busy && !classId && periods.length}<p class="workspace-empty">Pilih kelas untuk melihat status rapor tiap santri.</p>{/if}
@@ -122,14 +132,14 @@
   {#if hasDirty}<p class="workspace-hint">Ada nilai pada tabel kelas yang belum disimpan.</p>{/if}
   <div id="class-card-feedback" tabindex="-1" class:notice={!!message||busy} class:warning role={failed?'alert':'status'}>{busy?'Memproses rapor kelas...':message}{#if warning}<button class="outline" disabled={busy} onclick={retrySummary}>Muat ulang rekap</button>{/if}</div>
   {#if page}
-    <h3 id="report-class-title" tabindex="-1">{page.className} / {page.schoolYear} / Semester {page.semester}</h3>
+    <h3 id="report-class-title" tabindex="-1">{page.className} · {page.schoolYear} · Semester {page.semester}</h3>
     {#if filtersChanged}<p class="workspace-hint">Pilihan berubah. Daftar masih memakai kelas dan semester pada judul di atas sampai daftar baru dimuat.</p>{/if}
     <p>{summaryText(page.summary)}</p>
     {#if page.items.length}
       <ul class="report-students" aria-label="Status rapor per santri">
-        {#each page.items as row (row.studentId)}
+        {#each listRows as row (row.studentId)}
           <li>
-            <span class="report-student-main"><span class="report-student-name">{row.studentName}</span><span class="record-meta">NIS {row.studentNis}{#if row.averageTenths!==null&&row.averageTenths!==undefined} · rata-rata {formatScore(row.averageTenths/10,1)}, predikat {row.grade}{/if}</span></span>
+            <span class="report-student-main"><span class="report-student-name">{row.studentName}</span><span class="record-meta">NIS {row.studentNis}{#if row.averageTenths!==null&&row.averageTenths!==undefined}{` · rata-rata ${formatScore(row.averageTenths/10,1)}, predikat ${row.grade}`}{/if}</span></span>
             <span class="workspace-status" data-state={row.id?row.state:'draft'}>{row.id?reportState(row.state):row.otherReportExists?'Di kelas lain':'Belum dibuat'}</span>
             <span class="report-student-action">
               {#if row.id}<button type="button" class={['draft','returned'].includes(row.state)?'primary':'outline'} disabled={busy||!!dirty[row.studentId]} onclick={()=>onopen(row.studentId,row.id!)} aria-label={`Buka rapor ${row.studentName}`}>Buka rapor</button>
