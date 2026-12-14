@@ -233,8 +233,9 @@ export async function checkRoleFlows(api) {
     await evaluate(`{const e=document.querySelector('#pembelajaran .lesson-list button:not(:disabled)');e.click();}`);
     await until(()=>evaluate('!!document.querySelector("#pembelajaran .lesson-fields")'),'lesson loaded');
     await layout('pembelajaran');
-    await fill('#pembelajaran select[aria-label^=Kehadiran]','Hadir','change');
-    await fill('#pembelajaran .lesson-fields input','3');
+    await click('#pembelajaran [role=radiogroup][aria-label^=Kehadiran] input[value=Hadir]');
+    assert.equal(await evaluate('document.querySelector("#pembelajaran [role=radiogroup][aria-label^=Kehadiran] input:checked")?.value'),'Hadir','Attendance takes one tap');
+    await fill('#pembelajaran .lesson-fields input[aria-label^=Jilid]','3');
     await fill('#pembelajaran input[type=number][aria-label]','12');
     await fill('#pembelajaran select[aria-label^=Kelancaran]','Lancar','change');
     await click('nav a[href="#ringkasan"]');
@@ -242,7 +243,7 @@ export async function checkRoleFlows(api) {
     workspaceFixture.path='/api/lessons/lesson-1'; workspaceFixture.fail=true;
     await button('#pembelajaran','Simpan draf');
     await until(()=>evaluate('!!document.querySelector("#pembelajaran [role=alert]")'),'lesson save failure');
-    assert.equal(await evaluate('document.querySelector("#pembelajaran .lesson-fields input").value'),'3','Lesson error retains input');
+    assert.equal(await evaluate('document.querySelector("#pembelajaran .lesson-fields input[aria-label^=Jilid]").value'),'3','Lesson error retains input');
     workspaceFixture.fail=false;
     await button('#pembelajaran','Simpan draf');
     await until(()=>evaluate('document.querySelector("#pembelajaran .notice")?.textContent.includes("Draf tersimpan")'),'lesson saved');

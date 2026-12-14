@@ -211,10 +211,13 @@
   .access-shell .teacher-checks > div:first-of-type select { width: 100%; }
   /* Account settings fill the workspace like every other view: intro on the left, a readable-width form on the right. */
   @media (min-width: 900px) {
-    .access-shell .account-panel:not([hidden]) { display: grid; grid-template-columns: minmax(220px, 320px) minmax(0, 560px); gap: 16px 48px; align-items: start; }
+    .access-shell .account-panel:not([hidden]) { display: grid; grid-template-columns: minmax(220px, 320px) minmax(0, 1fr); gap: 16px 48px; align-items: start; }
     .access-shell .account-panel:not([hidden]) > form .form-grid { margin-top: 0; }
   }
   .access-shell .account-intro .muted { max-width: 46ch; }
+  /* The form fills the panel too: fields span the column and the action sits at the right edge. */
+  .access-shell .account-panel .form-grid { max-width: none; }
+  .access-shell .account-panel .form-actions { justify-content: flex-end; }
   .access-shell .teacher-record { margin-top: 18px; }
   .access-shell .teacher-record h3 { margin: 0 0 10px; font-size: 16px; }
   .access-shell .teacher-record dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
@@ -331,7 +334,7 @@
   .access-shell .detail-list dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
   .access-shell .detail-list dd.detail-empty { font-weight: 400; color: var(--muted); }
   /* Wali home: one card per child, plain sentences. */
-  .access-shell .guardian-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; margin-top: 16px; }
+  .access-shell .guardian-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; margin-top: 16px; }
   .access-shell .guardian-card { display: grid; align-content: start; gap: 14px; padding: 20px; border: 1px solid var(--border); border-radius: var(--panel-radius); background: var(--paper); }
   .access-shell .guardian-card header { display: flex; align-items: center; gap: 12px; min-width: 0; }
   .access-shell .guardian-avatar { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--surface-soft); color: var(--green); }
@@ -373,6 +376,16 @@
   .access-shell .lesson-table .lesson-student { min-width: 160px; }
   @media (min-width: 761px) { .access-shell .lesson-table td[data-label="Jilid"] input { min-width: 0; width: 9ch; } }
   .access-shell .lesson-table .lesson-note input { min-width: 140px; max-width: none; width: 100%; }
+  /* Attendance: one tap per student, the chosen state readable at a glance. */
+  .access-shell .attendance-choice { display: grid; grid-template-columns: repeat(4, max-content); gap: 4px; justify-content: start; border-radius: var(--control-radius); }
+  .access-shell .attendance-choice:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .access-shell .attendance-choice label { position: relative; display: grid; place-items: center; min-height: 44px; padding: 0 10px; white-space: nowrap; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--paper); color: var(--ink); font-weight: 600; cursor: pointer; transition: background-color var(--motion-fast), color var(--motion-fast); }
+  .access-shell .attendance-choice input { position: absolute; inset: 0; width: 100%; min-width: 0; max-width: none; height: 100%; min-height: 0; margin: 0; padding: 0; opacity: 0; cursor: inherit; }
+  .access-shell .attendance-choice label:hover { background: var(--surface-soft); }
+  .access-shell .attendance-choice label:has(input:checked) { border-color: var(--green); background: var(--green); color: #fff; }
+  .access-shell .attendance-choice label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .access-shell .attendance-choice label:has(input:disabled) { opacity: .55; cursor: not-allowed; }
+  .access-shell .attendance-choice[aria-invalid="true"] label { border-color: #a12622; background: #fff7f3; }
   .access-shell .lesson-actions { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 16px; padding: 12px 0; border-top: 1px solid var(--border); background: var(--paper); }
   .access-shell .lesson-actions .form-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin: 0; }
   @media (max-height: 520px) { .access-shell .lesson-actions { position: static; } }
@@ -390,6 +403,7 @@
     .access-shell .lesson-table td[data-label]::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--muted); }
     .access-shell .lesson-table :is(.lesson-student, .lesson-attendance, .lesson-fluency, .lesson-note) { grid-column: 1 / -1; }
     .access-shell .lesson-table .lesson-student { min-width: 0; font-weight: 650; }
+    .access-shell .attendance-choice { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; justify-content: stretch; font-size: 16px; }
     .access-shell .lesson-table :is(input, select), .access-shell .lesson-table input[type=number] { width: 100%; min-width: 0; max-width: none; min-height: 44px; font-size: 16px; }
     .access-shell .lesson-actions .form-actions, .access-shell .lesson-actions .form-actions button { flex: 1 1 auto; }
   }

@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/akses/+page.svelte": {
-    "mtime": 1797212849.4038713,
-    "seen": 1797213098.7447314,
-    "ast_hash": "86a3a655d5f8b95c735abe00c8410afb",
+    "mtime": 1797218466.5278237,
+    "seen": 1797218756.2118006,
+    "ast_hash": "ecf9124551b930dfec3bc5ee638df625",
     "semantic_hash": ""
   },
   "app/migrations/003_access_audit.sql": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "app/scripts/check-dashboard-ui.mjs": {
-    "mtime": 1797214181.2613537,
-    "seen": 1797214484.757614,
-    "ast_hash": "23821003ea103ae0364a685f3ccb5edb",
+    "mtime": 1797218521.783306,
+    "seen": 1797218756.2113798,
+    "ast_hash": "eb8c4289f73ec76abdbf1542cd0b92f0",
     "semantic_hash": ""
   },
   "docs/ANALISIS-DASHBOARD-UX.md": {
@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "app/scripts/workspace-ui-scenarios.mjs": {
-    "mtime": 1796981024.5393374,
-    "seen": 1796982274.032704,
-    "ast_hash": "8d6ec00d019046cc5adc5e9dd9669d5e",
+    "mtime": 1797215716.6406367,
+    "seen": 1797216202.1518638,
+    "ast_hash": "4d7b20151a7de9bd2a7b4f9b88a42d96",
     "semantic_hash": ""
   },
   ".impeccable/workspace/filled-impor-student-390.png": {
@@ -6756,9 +6756,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/GuardianOverview.svelte": {
-    "mtime": 1796953052.7126567,
-    "seen": 1796953737.3539314,
-    "ast_hash": "4ee176f83ffbf0931274e1bf13edc48f",
+    "mtime": 1797215475.8676767,
+    "seen": 1797216202.1519043,
+    "ast_hash": "6a74ad57604b470d876717f5c06b0683",
     "semantic_hash": ""
   },
   ".impeccable/critique/2026-12-11T00-00-00Z__app-src-routes-akses-page-svelte.md": {
@@ -6813,6 +6813,12 @@
     "mtime": 1797212358.3843455,
     "seen": 1797212776.6937165,
     "ast_hash": "6e200edd54ba404150cd9ee0bc956f7c",
+    "semantic_hash": ""
+  },
+  ".impeccable/critique/2026-12-14T03-03-03Z__app-src-routes-akses-page-svelte.md": {
+    "mtime": 1797217383.5628586,
+    "seen": 1797218756.2120273,
+    "ast_hash": "d500bc8b42002301d15dc7842cf28b97",
     "semantic_hash": ""
   }
 }

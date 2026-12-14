@@ -89,6 +89,7 @@ try {
           body = { classId: url.searchParams.get('classId'), date: url.searchParams.get('date'), period: url.searchParams.get('period'), offset: 0, limit: 50, summary: { sessions: 1, students: 1, records: 1, hadir: 1, izin: 0, sakit: 0, alpa: 0, attendancePercent: 100, fluencyPercent: 100 }, items: [{date:'2026-12-01',number:1,name:'Santri Uji',nis:'TEST-1',attendance:'Hadir',jilid:'3',page:12,fluency:'Lancar'}] };
         }
         else if (url.pathname === '/api/audit') body = { offset: 0, limit: 50, hasMore: false, items: [] };
+        else if (url.pathname === '/api/progress' && workspaceFixture.progressFailure) { status = 503; body = { message: 'Riwayat sedang tidak tersedia.' }; }
         else if (url.pathname === '/api/progress') body = !workspaceFixture.roleFlows ? [] : [{date:'2026-12-01',number:1,className,attendance:'Hadir',jilid:'3',page:12,fluency:'Lancar',note:'Catatan uji'}];
         else if (['/api/me/password','/api/students/s1','/api/students/s1/transfer','/api/periods/period-1'].includes(url.pathname)) body = {};
         else if (!['/api/periods','/api/access-links','/api/lessons'].includes(url.pathname)) failures.push(`Unexpected API: ${url.pathname}`);
@@ -359,8 +360,8 @@ try {
   await evaluate(`{const e=document.querySelector('#pembelajaran > label select');e.value='class-1';e.dispatchEvent(new Event('change',{bubbles:true}));}`);
   await until(()=>evaluate(`!!document.querySelector('#pembelajaran .lesson-list button:not(:disabled)')`),'lesson list');
   await evaluate(`{const e=document.querySelector('#pembelajaran .lesson-list button:not(:disabled)');e.click();}`);
-  await until(()=>evaluate('!!document.querySelector("#pembelajaran .lesson-fields input")'),'lesson inputs');
-  await evaluate(`{const e=document.querySelector('#pembelajaran .lesson-fields input');e.value='Jilid edit';e.dispatchEvent(new Event('input',{bubbles:true}));}`);
+  await until(()=>evaluate('!!document.querySelector("#pembelajaran .lesson-fields input[aria-label^=Jilid]")'),'lesson inputs');
+  await evaluate(`{const e=document.querySelector('#pembelajaran .lesson-fields input[aria-label^=Jilid]');e.value='Jilid edit';e.dispatchEvent(new Event('input',{bubbles:true}));}`);
   // Delay the router's rollback to expose premature hash-driven view changes.
   await evaluate(`window.__historyGo=history.go;history.go=function(delta){if(delta===1){window.__releaseRollback=()=>window.__historyGo.call(history,delta);}else window.__historyGo.call(history,delta);};history.back();`);
   await until(()=>evaluate('typeof window.__releaseRollback==="function"'),'cancelled Back rollback scheduled');
@@ -377,7 +378,7 @@ try {
     await until(()=>evaluate('location.hash==="#pembelajaran"'),'cancelled navigation restored');
     assert.equal(await evaluate('location.hash'),'#pembelajaran','Cancelled navigation preserves URL');
     assert.equal(await evaluate('document.querySelector(".access-heading h1").textContent'),'Pembelajaran');
-    assert.equal(await evaluate('document.querySelector("#pembelajaran .lesson-fields input").value'),'Jilid edit');
+    assert.equal(await evaluate('document.querySelector("#pembelajaran .lesson-fields input[aria-label^=Jilid]").value'),'Jilid edit');
   }
   await checkCancelledNavigation(`document.querySelector('nav a[href="#ringkasan"]').click()`);
   await viewport(390,844);
@@ -454,7 +455,12 @@ try {
     assert.match(await evaluate('document.querySelector("#rapor-semester .report-student").textContent'),/Santri Uji/);
     await evaluate(`document.querySelector('nav a[href="#santri-terakses"]').click()`);
     await until(()=>evaluate('!!document.querySelector(\'#santri-terakses [aria-label^="Lihat riwayat "]\')'),'history button');
+    workspaceFixture.progressFailure=true;
     await evaluate(`document.querySelector('#santri-terakses [aria-label^="Lihat riwayat "]').click()`);
+    await until(()=>evaluate('!!document.querySelector("#student-history [role=alert]")'),'history failure');
+    workspaceFixture.progressFailure=false;
+    assert.equal(await evaluate('[...document.querySelectorAll("#student-history button")].some(b=>b.textContent.trim()==="Coba lagi")'),true,'History failure offers a retry');
+    await evaluate('[...document.querySelectorAll("#student-history button")].find(b=>b.textContent.trim()==="Coba lagi").click()');
     await until(()=>evaluate('document.querySelector("#student-history .workspace-empty")?.textContent.includes("Belum ada pertemuan terkirim")'),'empty history');
     assert.equal(await evaluate('!!document.querySelector("#student-history .report-stats, #student-history a[href*=\'format=csv\']")'),false,'Empty history has no zero figures or download');
     workspaceFixture.singleStudent=false; workspaceFixture.noCards=false; workspaceFixture.roleFlows=roleFlows;

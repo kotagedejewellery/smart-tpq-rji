@@ -55,6 +55,10 @@ export async function checkFeedback({evaluate,until,viewport,screenshot,setAuto,
   assert.equal(await evaluate('document.querySelector("#lesson-s1-attendance").getAttribute("aria-invalid")'),'true');
   assert.match(await evaluate('document.querySelector("#lesson-s1-attendance-error").textContent'),/Santri Uji/);
   await viewport(390,844); await screenshot('feedback-validation-mobile.png');
+  // Choosing a state inside the radio group clears the group's error.
+  await evaluate('document.querySelector("#lesson-s1-attendance input[value=Izin]").click()');
+  await until(()=>evaluate('document.querySelector("#lesson-s1-attendance").getAttribute("aria-invalid")==="false"'),'attendance error cleared');
+  assert.equal(await evaluate('!!document.querySelector("#lesson-s1-attendance-error")'),false,'Attendance error message removed');
   await evaluate(`Array.from(document.querySelectorAll('#pembelajaran button')).find(e=>e.textContent==='Simpan draf').click()`);
   await until(()=>evaluate('document.querySelector("#lesson-feedback")?.textContent.includes("Draf tersimpan")'),'partial draft allowed');
   await navigate('#rapor-semester');

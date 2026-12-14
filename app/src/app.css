@@ -26,7 +26,7 @@ th,.summary span,.summary small,.metric-line span,.legend,.overview-note,.activi
 
 .annual-summary{margin:0 0 22px}.annual-summary h3{font-size:13px;color:#254a35;margin:0 0 10px}
 .teacher-checks{border:0;padding:0;margin:18px 0 0}.teacher-checks legend{font-weight:650;color:#1a3a2e}.teacher-checks p{margin:6px 0 10px}.teacher-checks>div{display:flex;flex-wrap:wrap;gap:10px 20px}.teacher-checks label{display:inline-flex;align-items:center;gap:7px}.teacher-checks input{width:18px;height:18px;accent-color:#087147}
-.access-page{max-width:1120px;margin:0 auto;padding:16px 24px 40px}.access-page>.panel{margin-top:18px}.access-page .form-grid{margin-top:14px}.access-page .table-wrap{margin-top:18px}.access-page>p{margin:14px 0}.access-page ul{padding-left:20px;line-height:1.8}@media(max-width:600px){.access-page{padding:12px 14px 32px}.access-page .page-heading{align-items:center}.access-page .page-heading h1{font-size:22px}}
+.access-page{max-width:1120px;margin:0 auto;padding:16px 24px 40px}.access-page>.panel{margin-top:18px}.access-page .form-grid{margin-top:14px}.access-page .table-wrap{margin-top:18px}.access-page>p{margin:14px 0}.access-page ul{padding-left:20px;line-height:1.8}@media(max-width:600px){.access-page{padding:12px 14px 32px}.access-page .page-heading{align-items:flex-start}.access-page .page-heading h1{font-size:22px}}
 .import-confirmation{display:flex;align-items:flex-start;gap:9px;margin-top:16px;line-height:1.5}.import-confirmation input{width:18px;height:18px;flex:none;margin:2px 0 0;accent-color:#087147}
 .audit-value{white-space:pre-wrap;overflow-wrap:anywhere}
 .official-group.progress-print th:last-child,.official-group.progress-print td:last-child{width:auto;text-align:left}@media print{.progress-print .table-wrap{overflow:visible}.progress-print table{font-size:9px}.official-group.progress-print{break-inside:auto}}
@@ -106,7 +106,7 @@ th,.summary span,.summary small,.metric-line span,.legend,.overview-note,.activi
 @media(min-width:1500px){.dashboard-detail-grid.has-trend{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:760px){.access-shell .access-page.dashboard-page{padding:20px 16px 32px}.dashboard-panel{padding:20px}.access-shell .access-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.access-shell .access-overview span{font-size:13px}.access-shell .sidebar{width:280px}.access-shell .brand strong{font-size:15px}.dashboard-filters label,.dashboard-filters label:first-child{flex:1 1 100%}.dashboard-filters label.month-field{flex:1 1 0;max-width:none}.dashboard-filters label.year-field{flex:0 0 112px}.dashboard-filters button{width:100%}.dashboard-metrics{gap:16px}.dashboard-metrics dd{font-size:26px}.dashboard-panel .trend-row{grid-template-columns:1fr auto}.dashboard-panel .trend-row>small{grid-column:2;grid-row:1}.dashboard-panel .trend-bars{grid-column:1/-1;grid-row:2}.dashboard-panel .trend-line{grid-template-columns:80px minmax(30px,1fr) 42px}}
 @media(max-width:400px){.dashboard-metrics{grid-template-columns:1fr}.dashboard-metrics>div{display:flex;align-items:center;justify-content:space-between;gap:12px}.dashboard-metrics dd{margin:0}}
-@media(max-width:360px){.access-shell .access-overview{grid-template-columns:1fr}}
+@media(max-width:360px){.access-shell .access-overview{grid-template-columns:1fr}.dashboard-filters label.month-field,.dashboard-filters label.year-field{flex:1 1 100%}}
 
 /* Operational views share the dashboard's scale without changing print routes. */
 .access-shell .workspace-page .access-heading{margin:8px 0 28px}
