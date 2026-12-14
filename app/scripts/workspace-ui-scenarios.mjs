@@ -37,7 +37,7 @@ export async function workspaceResponse(request) {
   if (!['/api/report-cards','/api/report-cards/card-1','/api/report-cards/card-1/action','/api/teacher-attendance','/api/history/students','/api/history/teachers','/api/students/import','/api/accounts/g1/reset-password','/api/periods'].includes(path)) return null;
   const input = request.postData ? JSON.parse(request.postData) : {};
   let body;
-  if (path === '/api/report-cards') body = request.method === 'POST' ? card : workspaceFixture.newerCardList ? [{...card,state:'approved',version:card.version+1,averageTenths:950,grade:'A'}] : [card,...(approvedSnapshot?[approvedSnapshot]:[])];
+  if (path === '/api/report-cards') body = request.method === 'POST' ? card : workspaceFixture.noCards ? [] : workspaceFixture.newerCardList ? [{...card,state:'approved',version:card.version+1,averageTenths:950,grade:'A'}] : [card,...(approvedSnapshot?[approvedSnapshot]:[])];
   else if (path === '/api/report-cards/card-1/action') { if(input.action==='revise') { approvedSnapshot=structuredClone(card); card={...card,id:'card-2',revision:card.revision+1,state:'draft',attendance:null}; return {status:200,body:card}; } card = {...card, state: {submit:'submitted',return:'returned',approve:'approved',revise:'draft'}[input.action], version:card.version+1, returnReason:input.reason}; setCardState(card.state); body=card; }
   else if (path === '/api/report-cards/card-1') {
     if (request.method === 'PUT') card = { ...card, ...input, version: card.version + 1, scores: Object.fromEntries(Object.entries(input.scores).map(([id,value])=>[id,Math.round(Number(value)*100)])) };

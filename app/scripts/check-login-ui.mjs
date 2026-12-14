@@ -1,7 +1,7 @@
 // Browser regression check using installed Chrome and Node's built-in CDP transport.
 // Run with LOGIN_TEST_URL=http://127.0.0.1:5174 and CHROME_PATH if needed.
 import assert from 'node:assert/strict';
-import { startChrome } from './chrome-startup.mjs';
+import { startChrome, stopChrome } from './chrome-startup.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
@@ -306,5 +306,5 @@ try {
   await send('Browser.close');
 } finally {
   socket?.close();
-  chrome?.kill();
+  await stopChrome(chrome);
 }

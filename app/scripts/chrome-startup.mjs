@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { mkdtemp, readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -48,7 +48,24 @@ export async function startChrome() {
     const port = await waitForChrome(chrome, profile);
     return { chrome, port };
   } catch (error) {
-    chrome.kill();
+    await stopChrome(chrome);
     throw error;
   }
+}
+
+// Every run stops Chrome through this so its temporary profile never outlives the run.
+// Windows keeps profile files locked until Chrome has exited, so wait for exit and retry the removal.
+export async function stopChrome(chrome) {
+  if (!chrome) return;
+  const profile = chrome.spawnargs.find(arg => arg.startsWith('--user-data-dir='))?.slice('--user-data-dir='.length);
+  if (chrome.pid !== undefined && chrome.exitCode === null && chrome.signalCode === null) {
+    let timer;
+    const exited = new Promise(resolve => { chrome.once('exit', resolve); timer = setTimeout(resolve, 5000); });
+    chrome.kill();
+    await exited;
+    clearTimeout(timer);
+  }
+  // A failed cleanup must not hide the test result, so it only warns.
+  if (profile) await rm(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 200 })
+    .catch(error => console.warn(`Chrome profile not removed: ${profile} (${error.message})`));
 }

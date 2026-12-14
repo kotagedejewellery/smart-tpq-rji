@@ -42,7 +42,7 @@
   const lastNote = (entries: Entry[]) => entries.find(entry => entry.note?.trim());
 </script>
 
-<div class="guardian-cards">
+<div class="guardian-cards" class:single={students.length === 1}>
   {#each students as student (student.id)}
     {@const info = data[student.id]}
     <article class="guardian-card" aria-labelledby={`guardian-${student.id}`}>

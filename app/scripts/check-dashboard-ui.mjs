@@ -2,7 +2,7 @@
 // Run with DASHBOARD_TEST_URL=http://127.0.0.1:5174 and CHROME_PATH if needed.
 import assert from 'node:assert/strict';
 import { checkDiscard } from './discard-ui-scenarios.mjs';
-import { startChrome } from './chrome-startup.mjs';
+import { startChrome, stopChrome } from './chrome-startup.mjs';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { checkFeedback } from './feedback-ui-scenarios.mjs';
@@ -81,7 +81,7 @@ try {
         } else if (url.pathname === '/api/classes') { body = classes(); status = initialFailure ? 503 : 200; }
         else if (url.pathname === '/api/lessons') body = [{ id:'lesson-1', date:'2026-12-02', number:1, state:'draft' }];
         else if (url.pathname === '/api/lessons/lesson-1') body = { id:'lesson-1', classId:'class-1', date:'2026-12-02', number:1, state: request.method==='PUT' ? JSON.parse(request.postData).state : 'draft', version:1, entries: request.method==='PUT' ? JSON.parse(request.postData).entries.map(e=>({...e,name:'Santri Uji',nis:'TEST'})) : [{studentId:'s1',name:'Santri Uji',nis:'TEST',attendance:null,jilid:null,page:null,fluency:null,note:null}] };
-        else if (url.pathname === '/api/students') body = populated ? [{ id: 's1', nis: 'TEST-1', nisTemporary: true, name: 'Santri Uji', active: true, classId: 'class-0', className }, { id: 's2', nis: 'TEMP-2', nisTemporary: !workspaceFixture.regularSecond, name: 'Santri Nonaktif', active: false, classId: null, className: null }] : [];
+        else if (url.pathname === '/api/students') body = (list => workspaceFixture.singleStudent ? list.slice(0,1) : list)(populated ? [{ id: 's1', nis: 'TEST-1', nisTemporary: true, name: 'Santri Uji', active: true, classId: 'class-0', className }, { id: 's2', nis: 'TEMP-2', nisTemporary: !workspaceFixture.regularSecond, name: 'Santri Nonaktif', active: false, classId: null, className: null }] : []);
         else if (/^\/api\/students\/[^/]+\/profile$/.test(url.pathname)) body = { studentId: url.pathname.split('/')[3], version: 0, canEdit: role !== 'wali', photo: null, values: role === 'wali' ? { nickname: 'Uji', gender: 'P', birthPlace: null, birthDate: '2017-07-10', acceptedOn: null } : { nickname: 'Uji', gender: 'P', birthPlace: null, birthDate: '2017-07-10', childOrder: null, siblingCount: null, aspiration: null, address: null, acceptedOn: null, initialJilid: null, schoolName: null, schoolLevel: null, schoolGrade: null, fatherName: null, fatherJob: null, motherName: null, motherJob: null, parentPhone: null } };
         else if (url.pathname === '/api/accounts') body = [{ id: 'g1', name: 'Guru Uji', email: 'guru.uji@example.test', role: 'guru', enabled: true }];
         else if (url.pathname === '/api/reports') {
@@ -439,6 +439,26 @@ try {
     await checkRoleFlows({role,evaluate,until,viewport,screenshot,key,send,download,setAccept:value=>acceptNavigation=value});
     await checkHeader({role,evaluate,until,viewport,screenshot,key,login,setAuto:value=>autoConfirm=value});
   }
+  // One linked child without history or rapor: the home card fills the panel, the rapor names the child instead of
+  // offering empty choosers, and the empty history offers no figures or download.
+  {
+    const roleFlows=workspaceFixture.roleFlows;
+    role='wali'; workspaceFixture.singleStudent=true; workspaceFixture.noCards=true; workspaceFixture.roleFlows=false;
+    await viewport(1366,900); await login();
+    await until(()=>evaluate('!!document.querySelector(".guardian-cards.single .guardian-facts")'),'single child card');
+    assert.ok(await evaluate('document.querySelector(".guardian-card").getBoundingClientRect().width>=document.querySelector(".guardian-cards").getBoundingClientRect().width-1'),'Single child card fills the panel');
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".dashboard-status")).position'),'absolute','Summary sentence repeating the result heading is not shown');
+    await evaluate(`document.querySelector('nav a[href="#rapor-semester"]').click()`);
+    await until(()=>evaluate('document.querySelector("#rapor-semester .workspace-empty")?.textContent.includes("Belum ada rapor yang disahkan untuk Santri Uji")'),'no rapor message');
+    assert.equal(await evaluate('document.querySelectorAll("#rapor-semester select").length'),0,'Single child needs no santri or rapor chooser');
+    assert.match(await evaluate('document.querySelector("#rapor-semester .report-student").textContent'),/Santri Uji/);
+    await evaluate(`document.querySelector('nav a[href="#santri-terakses"]').click()`);
+    await until(()=>evaluate('!!document.querySelector(\'#santri-terakses [aria-label^="Lihat riwayat "]\')'),'history button');
+    await evaluate(`document.querySelector('#santri-terakses [aria-label^="Lihat riwayat "]').click()`);
+    await until(()=>evaluate('document.querySelector("#student-history .workspace-empty")?.textContent.includes("Belum ada pertemuan terkirim")'),'empty history');
+    assert.equal(await evaluate('!!document.querySelector("#student-history .report-stats, #student-history a[href*=\'format=csv\']")'),false,'Empty history has no zero figures or download');
+    workspaceFixture.singleStudent=false; workspaceFixture.noCards=false; workspaceFixture.roleFlows=roleFlows;
+  }
   dashboardFailure=true; await login();
   assert.equal(await evaluate('!!document.querySelector(".dashboard-result")'),false,'Initial summary failure has no fake results');
   assert.equal(await evaluate('!!document.querySelector(".dashboard-error button")'),true);
@@ -472,4 +492,4 @@ try {
   await writeFile(join(output,'contrast.json'),JSON.stringify(contrastResults,null,2));
   console.log('PASS: dashboard and workspace layouts, role access, student search/filter/reset/history, contextual empty states, report stale-result feedback, audit, password validation, drawer, unsaved draft Back/Forward, retry, pagination, zoom, per-role academic flows, mutation form guards, official PDF and CSV/Excel downloads. All APIs intercepted; no database used.');
   await send('Browser.close');
-} finally { socket?.close(); chrome?.kill(); }
+} finally { socket?.close(); await stopChrome(chrome); }

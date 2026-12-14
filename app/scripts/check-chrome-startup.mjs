@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { access, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { waitForChrome } from './chrome-startup.mjs';
+import { startChrome, stopChrome, waitForChrome } from './chrome-startup.mjs';
 
 async function withProcess(command, args, check) {
   const profile = await mkdtemp(join(tmpdir(), 'tpq-chrome-test-'));
@@ -43,4 +43,24 @@ test('waits when Windows temporarily locks the DevTools port file', {skip:proces
     try { assert.equal(await waitForChrome(child, profile, 3000),'9222'); }
     finally { await new Promise(resolve=>setTimeout(resolve,700)); }
   });
+});
+
+test('stopChrome ends the process and removes its temporary profile', async () => {
+  const profile = await mkdtemp(join(tmpdir(), 'tpq-ui-chrome-'));
+  await writeFile(join(profile, 'DevToolsActivePort'), '9222');
+  const child = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)', '--', `--user-data-dir=${profile}`], { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] });
+  try {
+    await stopChrome(child);
+    assert.ok(child.exitCode !== null || child.signalCode !== null, 'Process has exited');
+    await assert.rejects(access(profile), { code: 'ENOENT' }, 'Profile folder removed');
+  } finally { child.kill(); await rm(profile, { recursive:true, force:true }); }
+});
+
+test('a Chrome that cannot start leaves no temporary profile behind', async () => {
+  const profiles = async () => new Set((await readdir(tmpdir())).filter(name => name.startsWith('tpq-ui-chrome-')));
+  const before = await profiles(), previous = process.env.CHROME_PATH;
+  process.env.CHROME_PATH = join(tmpdir(), 'tpq-missing-chrome-executable');
+  try { await assert.rejects(startChrome(), /Chrome could not start:.*ENOENT/); }
+  finally { if (previous === undefined) delete process.env.CHROME_PATH; else process.env.CHROME_PATH = previous; }
+  assert.deepEqual([...await profiles()].filter(name => !before.has(name)), [], 'Failed start removed its profile');
 });

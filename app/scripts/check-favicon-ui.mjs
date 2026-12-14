@@ -4,7 +4,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { once } from 'node:events';
-import { startChrome } from './chrome-startup.mjs';
+import { startChrome, stopChrome } from './chrome-startup.mjs';
 
 const origin=process.env.LOGIN_TEST_URL || 'http://127.0.0.1:5174';
 assert.ok(['localhost','127.0.0.1'].includes(new URL(origin).hostname));
@@ -49,4 +49,4 @@ try {
   for(const row of rows){assert.ok(row.image_data.length>0);await writeFile(join(output,`selected-${row.width}.png`),row.image_data);}
   await writeFile(join(output,'selection.json'),JSON.stringify(rows.map(({image_data,...row})=>row),null,2));
   console.log('PASS: browser replaced the previous icon with RJI and persisted its tab favicon bitmap after reload.',rows.map(row=>`${row.width}x${row.height}`).join(', '));
-} finally {socket?.close();chrome.kill();}
+} finally {socket?.close();await stopChrome(chrome);}
