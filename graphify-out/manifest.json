@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/akses/+page.svelte": {
-    "mtime": 1797239030.1435657,
-    "seen": 1797240166.9526231,
-    "ast_hash": "3da55eba032f1b8d034092f59f81242f",
+    "mtime": 1797241233.857462,
+    "seen": 1797241828.6629257,
+    "ast_hash": "9666f6316cc90414ede54beeec7c2c4d",
     "semantic_hash": ""
   },
   "app/migrations/003_access_audit.sql": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "app/scripts/check-dashboard-ui.mjs": {
-    "mtime": 1797239418.6626778,
-    "seen": 1797240166.952074,
-    "ast_hash": "014178d78260d7b048683a5ff6bcb241",
+    "mtime": 1797241485.2174425,
+    "seen": 1797241828.662539,
+    "ast_hash": "d12f16327ad95434ff5a659af87864a9",
     "semantic_hash": ""
   },
   "docs/ANALISIS-DASHBOARD-UX.md": {
@@ -2370,9 +2370,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/ReportClassWorkspace.svelte": {
-    "mtime": 1797229172.2191432,
-    "seen": 1797230661.8245313,
-    "ast_hash": "e9be99ab39eb5f053476ddc1fee56131",
+    "mtime": 1797241233.9927812,
+    "seen": 1797241828.6626368,
+    "ast_hash": "c5227c7e7b6b65bd6a7e820e41102d72",
     "semantic_hash": ""
   },
   "app/src/lib/ReportHistory.svelte": {
@@ -6861,6 +6861,12 @@
     "mtime": 1797238313.5097523,
     "seen": 1797240166.9528468,
     "ast_hash": "6ded45cfe5fbccb9f158f7ab00deaaee",
+    "semantic_hash": ""
+  },
+  ".impeccable/critique/2026-12-14T09-36-33Z__app-src-routes-akses-page-svelte.md": {
+    "mtime": 1797240993.1429696,
+    "seen": 1797241828.6631403,
+    "ast_hash": "8e40352e2388bd64dc1998d39df01e2f",
     "semantic_hash": ""
   }
 }

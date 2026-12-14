@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/akses/+page.svelte": {
-    "mtime": 1797234719.7744577,
-    "seen": 1797235551.364325,
-    "ast_hash": "62b93577ef4bb4eae17b74b956b2f21d",
+    "mtime": 1797239030.1435657,
+    "seen": 1797240166.9526231,
+    "ast_hash": "3da55eba032f1b8d034092f59f81242f",
     "semantic_hash": ""
   },
   "app/migrations/003_access_audit.sql": {
@@ -384,15 +384,15 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/lessons.integration.test.ts": {
-    "mtime": 1796180145.5473468,
-    "seen": 1796186320.4990072,
-    "ast_hash": "2ccaee3aee855ea692b47feb9058010b",
+    "mtime": 1797239636.2520123,
+    "seen": 1797240166.9523983,
+    "ast_hash": "40649fa39b061333208816f64a4c8b36",
     "semantic_hash": ""
   },
   "app/src/lib/server/lessons.ts": {
-    "mtime": 1797222293.9240546,
-    "seen": 1797224131.6071076,
-    "ast_hash": "8deeaffaa8a0dcb559cfba8724db8528",
+    "mtime": 1797238954.166782,
+    "seen": 1797240166.9524024,
+    "ast_hash": "e3e27cdf88348056377b9a480c8eef31",
     "semantic_hash": ""
   },
   "app/src/lib/server/migrate.integration.test.ts": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "app/scripts/check-dashboard-ui.mjs": {
-    "mtime": 1797234757.7634385,
-    "seen": 1797235551.3638916,
-    "ast_hash": "c34970fbbf2a7fca10d9168c18494ef9",
+    "mtime": 1797239418.6626778,
+    "seen": 1797240166.952074,
+    "ast_hash": "014178d78260d7b048683a5ff6bcb241",
     "semantic_hash": ""
   },
   "docs/ANALISIS-DASHBOARD-UX.md": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "app/scripts/role-ui-scenarios.mjs": {
-    "mtime": 1797235153.3500836,
-    "seen": 1797235551.363927,
-    "ast_hash": "76f4120bf61e847f59a401902042bebe",
+    "mtime": 1797239154.8065581,
+    "seen": 1797240166.952111,
+    "ast_hash": "c6541e15bdb2de6b480aa572383b1fc9",
     "semantic_hash": ""
   },
   ".impeccable/workspace/admin-cetak-kelas-390.png": {
@@ -6855,6 +6855,12 @@
     "mtime": 1797234421.4514384,
     "seen": 1797235551.3645587,
     "ast_hash": "49505fcc0d607b18960561ca4192a628",
+    "semantic_hash": ""
+  },
+  ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md": {
+    "mtime": 1797238313.5097523,
+    "seen": 1797240166.9528468,
+    "ast_hash": "6ded45cfe5fbccb9f158f7ab00deaaee",
     "semantic_hash": ""
   }
 }

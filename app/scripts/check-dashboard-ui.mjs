@@ -291,6 +291,8 @@ try {
   await viewport(1366,900);
   await evaluate(`document.querySelector('nav a[href="#santri-terakses"]').click()`);
   await until(()=>evaluate('!!document.querySelector("#santri-terakses .records-toolbar")'),'student filters');
+  await until(()=>evaluate('!!document.querySelector("#santri-terakses .record-menu-toggle")'),'student row menu');
+  assert.ok(await evaluate('document.querySelector("#santri-terakses .record-menu-text").getBoundingClientRect().width>20'),'The row menu shows the Kelola label the copy refers to');
   assert.equal(await evaluate('!!document.querySelector(`nav a[href="#data-santri"]`)'),false,'One student menu item only');
   await checkContrast('#santri-terakses .record-name'); await checkContrast('#santri-terakses .record-meta');
   await checkContrast('#santri-terakses .result-count');
@@ -465,11 +467,18 @@ try {
     await until(()=>lessonCreates.length===creates+1,'today lesson created');
     assert.deepEqual({classId:lessonCreates.at(-1).classId,date:lessonCreates.at(-1).date},{classId:'class-1',date:localToday});
     await until(()=>evaluate('location.hash==="#pembelajaran" && !!document.querySelector("#pembelajaran .lesson-table tbody tr")'),'lesson editor from dashboard');
+    await until(()=>evaluate('document.activeElement?.id==="lesson-editor-title"'),'new draft opens at its editor');
+    // Scrolled up to the title, unless the page ends first (a short one-student draft at 1366).
+    assert.ok(await evaluate('document.querySelector("#lesson-editor-title").getBoundingClientRect().top<160 || Math.ceil(scrollY+innerHeight)>=document.documentElement.scrollHeight-2'),'Editor title is scrolled to the top, below the header');
+    assert.ok(await evaluate('scrollY>0'),'Opening a draft scrolls past the picker');
+    assert.equal(await evaluate('document.querySelector("#pembelajaran .lesson-start button").className'),'outline','Kirim is the only primary while a lesson is open');
     await viewport(390,844); await pause(200);
+    assert.equal(await evaluate('getComputedStyle(document.querySelector("#pembelajaran .lesson-start")).display'),'none','Start buttons fold with the list on phones while editing');
     const row='#pembelajaran .lesson-table tbody tr', shown=label=>`getComputedStyle(document.querySelector('${row} td[data-label="${label}"]')).display!=="none"`;
     assert.equal(await evaluate(shown('Jilid')),false,'Unrecorded student is a compact row on phones');
     await evaluate(`document.querySelector('${row} input[value=Hadir]').click()`); await pause(100);
     assert.equal(await evaluate(shown('Jilid')),true,'Choosing Hadir opens progress fields');
+    assert.equal(await evaluate('getComputedStyle(document.querySelector("#pembelajaran .dirty-hint")).backgroundColor'),'rgb(255, 248, 231)','Unsaved changes read as a warning, not a success');
     assert.equal(await evaluate(`document.querySelector('${row} .entry-toggle').getAttribute('aria-expanded')`),'true');
     await evaluate(`document.querySelector('${row} .entry-toggle').click()`); await pause(100);
     assert.equal(await evaluate(shown('Jilid')),false,'Progress fields can be closed');
@@ -551,6 +560,7 @@ try {
     role='wali'; workspaceFixture.singleStudent=true; workspaceFixture.noCards=true; workspaceFixture.roleFlows=false;
     await viewport(1366,900); await login();
     await until(()=>evaluate('!!document.querySelector(".guardian-cards.single .guardian-facts")'),'single child card');
+    assert.ok(await evaluate('!!(document.querySelector(".guardian-cards").compareDocumentPosition(document.querySelector("#ringkasan .dashboard-filters")) & Node.DOCUMENT_POSITION_FOLLOWING)'),'Wali sees the child before the month filter');
     assert.ok(await evaluate('document.querySelector(".guardian-card").getBoundingClientRect().width>=document.querySelector(".guardian-cards").getBoundingClientRect().width-1'),'Single child card fills the panel');
     assert.equal(await evaluate('getComputedStyle(document.querySelector(".dashboard-status")).position'),'absolute','Summary sentence repeating the result heading is not shown');
     await evaluate(`document.querySelector('nav a[href="#rapor-semester"]').click()`);

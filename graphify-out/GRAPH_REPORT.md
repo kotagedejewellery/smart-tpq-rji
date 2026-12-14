@@ -1,17 +1,17 @@
 # Graph Report - tpq-rji  (2026-12-14)
 
 ## Corpus Check
-- 246 files · ~2,126,252 words
+- 247 files · ~2,126,814 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 352 file(s) not represented in the graph (top: (none) 320, .log 18, .crdownload 9)
 
 ## Summary
-- 1055 nodes · 2428 edges · 86 communities (60 shown, 26 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 29 edges (avg confidence: 0.9)
+- 1061 nodes · 2431 edges · 86 communities (62 shown, 24 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 27 edges (avg confidence: 0.91)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ae3c883b`
+- Built from commit: `8668bb49`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -27,11 +27,11 @@
 - +layout.svelte
 - Pemetaan status RJI Smart TPQ — 1 Desember 2026
 - akses/+page.svelte
-- report-cards.ts
+- MasterError
 - lib/operations.ts
 - PRODUCT.md
 - lib/ClassWorkspace.svelte
-- MasterError
+- master.ts
 - student-profile.ts
 - Analisis spreadsheet presensi
 - Brief sistem — RJI Smart TPQ
@@ -81,15 +81,15 @@
 - resetTeacherHistoryPreview
 - Re-critique ke-2: admin/guru/wali, 1366 dan 390px, 2026-12-11
 - Re-critique ke-3: admin/guru/wali, 1366 dan 390px, 2026-12-11
-- requiredText
+- pg
 - Re-audit #11: RJI Smart TPQ /akses
+- history-import.ts
 - Re-critique: RJI Smart TPQ, admin/guru/wali, 1366 dan 390px, 2026-12-11
 - Re-critique ke-4: admin/guru/wali, 1366 dan 390px, 2026-12-11
 - Critique: RJI Smart TPQ, seluruh modul (admin/guru/wali, 320–1920px), 2026-12-10
-- bootstrap-admin.mjs
+- Re-audit #12: RJI Smart TPQ /akses
 - Audit UI/UX ke-10 — RJI Smart TPQ (/akses)
 - Audit UI/UX ke-8 — RJI Smart TPQ (/akses)
-- rapor/[id]/+page.svelte
 
 ## God Nodes (most connected - your core abstractions)
 1. `MasterError` - 115 edges
@@ -118,7 +118,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (86 total, 26 thin omitted)
+## Communities (86 total, 24 thin omitted)
 
 ### Community 0 - "Instruksi Agen — Default Lintas Proyek"
 Cohesion: 0.15
@@ -160,13 +160,13 @@ Nodes (3): app_src_app, ./$types, app_src_ui_system
 Cohesion: 0.40
 Nodes (5): Belum selesai atau belum dibuktikan, Bukti pengujian yang tercatat, Pemetaan status RJI Smart TPQ — 1 Desember 2026, Tersedia dalam implementasi, Usulan urutan
 
-### Community 13 - "report-cards.ts"
-Cohesion: 0.14
-Nodes (35): calculateReport(), componentGrade(), gradeForTenths(), parseReportScores(), reportComponents, Kind, kinds, recordDeletion() (+27 more)
+### Community 13 - "MasterError"
+Cohesion: 0.07
+Nodes (80): calculateReport(), componentGrade(), gradeForTenths(), parseReportScores(), reportComponents, Kind, kinds, recordDeletion() (+72 more)
 
 ### Community 14 - "lib/operations.ts"
-Cohesion: 0.13
-Nodes (17): exportResponse(), students, monthlyProgress(), months, matchesReportPeriod(), parseStudentCsv(), summarizeAttendance(), toCsv() (+9 more)
+Cohesion: 0.19
+Nodes (10): students, monthlyProgress(), months, matchesReportPeriod(), parseCsvRows(), parseStudentCsv(), summarizeAttendance(), toCsv() (+2 more)
 
 ### Community 17 - "PRODUCT.md"
 Cohesion: 0.07
@@ -176,13 +176,13 @@ Nodes (23): RequestError, uiRequest(), busy(), Arah layout yang diusulkan, Batas
 Cohesion: 0.06
 Nodes (25): closeDrawer(), discardChanges(), done(), focusFeedback(), remove(), requestClose(), save(), toggleActive() (+17 more)
 
-### Community 19 - "MasterError"
+### Community 19 - "master.ts"
 Cohesion: 0.09
-Nodes (44): db, deleteClass(), deleteStudent(), MasterError, masterInput(), masterResponse(), url, updateClass() (+36 more)
+Nodes (37): db, deleteClass(), masterInput(), masterResponse(), url, listPeriods(), DELETE(), POST() (+29 more)
 
 ### Community 20 - "student-profile.ts"
 Cohesion: 0.11
-Nodes (36): parseCsvRows(), deletePhoto(), getProfile(), genders, MAX_PROFILE_CSV, norm(), parseRows(), Row (+28 more)
+Nodes (33): deletePhoto(), getProfile(), genders, importProfiles(), MAX_PROFILE_CSV, norm(), parseRows(), Row (+25 more)
 
 ### Community 22 - "Analisis spreadsheet presensi"
 Cohesion: 0.22
@@ -197,7 +197,7 @@ Cohesion: 0.23
 Nodes (12): focusActionFeedback(), readJson(), request(), retryList(), runHistory(), runProfileImport(), runTeacherHistory(), selectImport() (+4 more)
 
 ### Community 28 - "lib/report-presentation.ts"
-Cohesion: 0.28
+Cohesion: 0.32
 Nodes (3): approvedHistory(), formatScore(), HistoryItem
 
 ### Community 29 - "Rencana implementasi — frontend lebih dahulu"
@@ -316,6 +316,10 @@ Nodes (5): report_card, report_card_audit, report_card_audit_report_idx, report_
 Cohesion: 0.60
 Nodes (4): account_profile_audit, account_profile_audit_target_idx, student_deletion_audit, student_deletion_audit_student_idx
 
+### Community 71 - "login/+page.svelte"
+Cohesion: 0.12
+Nodes (3): group(), signIn(), validateEmail()
+
 ### Community 72 - "resetTeacherHistoryPreview"
 Cohesion: 0.50
 Nodes (4): changeTeacherHistoryContext(), resetTeacherHistoryImport(), resetTeacherHistoryPreview(), selectTeacherHistory()
@@ -328,13 +332,17 @@ Nodes (5): Deteksi, Heuristik Nielsen: 31/40 (baik), sebelumnya 28, Prioritas ba
 Cohesion: 0.33
 Nodes (5): Deteksi, Heuristik Nielsen: 35/40 (baik sekali), sebelumnya 31, Prioritas baru (tanpa P0/P1), Re-critique ke-3: admin/guru/wali, 1366 dan 390px, 2026-12-11, Temuan re-audit ke-2: semua selesai. Impor/ekspor (Tahap 1-3) terverifikasi: dialog bertahap, konfirmasi buang, fokus kembali, menu Unduh desktop/ponsel/laci.
 
-### Community 77 - "requiredText"
+### Community 77 - "pg"
 Cohesion: 0.06
-Nodes (84): createAccount(), linkAccess(), listAccessLinks(), listAccounts(), parseEmail(), requireUnusedEmail(), resetAccountPassword(), setAccountEnabled() (+76 more)
+Nodes (55): email, entered, lines, muted, name, [nameArg, emailArg], pool, App (+47 more)
 
 ### Community 78 - "Re-audit #11: RJI Smart TPQ /akses"
 Cohesion: 0.22
 Nodes (8): Catatan kecil, Kekhasan desain, Masalah prioritas, Persona, Pertanyaan, Re-audit #11: RJI Smart TPQ /akses, Skor kesehatan desain, Yang sudah bagus
+
+### Community 79 - "history-import.ts"
+Cohesion: 0.14
+Nodes (15): exportResponse(), checkArchive(), inflate, months, statuses, studentProgressExport(), ExportRow, reportWorkbook() (+7 more)
 
 ### Community 80 - "Re-critique: RJI Smart TPQ, admin/guru/wali, 1366 dan 390px, 2026-12-11"
 Cohesion: 0.33
@@ -348,9 +356,9 @@ Nodes (6): Catatan, Deteksi, Heuristik Nielsen: 36/40, sebelumnya 35, Prioritas 
 Cohesion: 0.40
 Nodes (4): Critique: RJI Smart TPQ, seluruh modul (admin/guru/wali, 320–1920px), 2026-12-10, Deteksi, Heuristik Nielsen: 21/40 (cukup), Prioritas
 
-### Community 87 - "bootstrap-admin.mjs"
-Cohesion: 0.12
-Nodes (14): email, entered, lines, muted, name, [nameArg, emailArg], pool, App (+6 more)
+### Community 83 - "Re-audit #12: RJI Smart TPQ /akses"
+Cohesion: 0.50
+Nodes (3): Catatan kecil, Masalah prioritas, Re-audit #12: RJI Smart TPQ /akses
 
 ### Community 88 - "Audit UI/UX ke-10 — RJI Smart TPQ (/akses)"
 Cohesion: 0.25
@@ -361,9 +369,9 @@ Cohesion: 0.25
 Nodes (7): Audit UI/UX ke-8 — RJI Smart TPQ (/akses), Design Health Score, Design Specificity Verdict, Minor Observations, Persona Red Flags, Priority Issues, Questions to Consider
 
 ## Knowledge Gaps
-- **329 isolated node(s):** `name`, `version`, `private`, `type`, `#lib` (+324 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 464 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **26 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **331 isolated node(s):** `name`, `version`, `private`, `type`, `#lib` (+326 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 469 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **24 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
@@ -371,14 +379,14 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `busy()` connect `PRODUCT.md` to `lib/ClassWorkspace.svelte`, `request`, `login/+page.svelte`?**
   _High betweenness centrality (0.156) - this node is a cross-community bridge._
 - **What connects `name`, `version`, `private` to the rest of the system?**
-  _329 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _331 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `PRD — RJI Smart TPQ` be split into smaller, more focused modules?**
   _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.044444444444444446 - nodes in this community are weakly interconnected._
 - **Should `akses/+page.svelte` be split into smaller, more focused modules?**
-  _Cohesion score 0.044444444444444446 - nodes in this community are weakly interconnected._
-- **Should `report-cards.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.13636363636363635 - nodes in this community are weakly interconnected._
-- **Should `lib/operations.ts` be split into smaller, more focused modules?**
-  _Cohesion score 0.12923076923076923 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0425531914893617 - nodes in this community are weakly interconnected._
+- **Should `MasterError` be split into smaller, more focused modules?**
+  _Cohesion score 0.07049504950495049 - nodes in this community are weakly interconnected._
+- **Should `PRODUCT.md` be split into smaller, more focused modules?**
+  _Cohesion score 0.06854838709677419 - nodes in this community are weakly interconnected._

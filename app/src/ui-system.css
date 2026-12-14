@@ -245,7 +245,7 @@
   .access-shell .file-picker.disabled .file-button { border-color: #c7d3c9; color: #627368; background: transparent; }
   .access-shell .file-picker.disabled input { cursor: not-allowed; }
   .access-shell .import-dialog-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding: 14px 24px; border-top: 1px solid var(--border); }
-  .access-shell .record-menu-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .access-shell .record-menu-text { white-space: nowrap; }
   .access-shell .records-toolbar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 18px; padding: 12px; background: var(--surface-soft); border-radius: var(--control-radius); }
   .access-shell .records-search { position: relative; flex: 1 1 240px; max-width: 360px; display: block; }
   .access-shell .records-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
@@ -607,5 +607,15 @@
     .access-shell .fluency-choice { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .access-shell .lesson-list-toggle { display: inline-flex; }
     .access-shell .lesson-list-block.collapsed #lesson-list-body { display: none; }
+  }
+}
+
+/* Audit #12: unsaved-change hints read as warnings, one primary while a lesson is open (start buttons fold
+   with the list on phones), wali month filter below the child card. */
+@media screen {
+  .access-shell .workspace-hint.dirty-hint { background: #fff8e7; border-color: #d3b97e; color: #614611; }
+  .access-shell .wali-month-title { margin: 20px 0 0; font-size: 15px; color: var(--ink); }
+  @media (max-width: 760px) {
+    .access-shell .fold-when-editing { display: none; }
   }
 }

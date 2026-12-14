@@ -129,7 +129,7 @@
   </form>
   {#if !page && !busy && !classId && periods.length}<p class="workspace-empty">Pilih kelas untuk melihat status rapor tiap santri.</p>{/if}
   {#if !periods.length}<p class="workspace-hint">Admin perlu membuat periode semester terlebih dahulu.</p>{/if}
-  {#if hasDirty}<p class="workspace-hint">Ada nilai pada tabel kelas yang belum disimpan.</p>{/if}
+  {#if hasDirty}<p class="workspace-hint dirty-hint">Ada nilai pada tabel kelas yang belum disimpan.</p>{/if}
   <div id="class-card-feedback" tabindex="-1" class:notice={!!message||busy} class:warning role={failed?'alert':'status'}>{busy?'Memproses rapor kelas...':message}{#if warning}<button class="outline" disabled={busy} onclick={retrySummary}>Muat ulang rekap</button>{/if}</div>
   {#if page}
     <h3 id="report-class-title" tabindex="-1">{page.className} · {page.schoolYear} · Semester {page.semester}</h3>
