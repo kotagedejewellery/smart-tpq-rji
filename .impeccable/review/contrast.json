@@ -22,13 +22,6 @@
   },
   {
     "state": "normal",
-    "selector": ".login-identity span",
-    "property": "color",
-    "ratio": 8.06,
-    "minimum": 4.5
-  },
-  {
-    "state": "normal",
     "selector": ".login-intro-footer span",
     "property": "color",
     "ratio": 8.11,
@@ -59,7 +52,7 @@
     "state": "normal",
     "selector": ".login-field label",
     "property": "color",
-    "ratio": 13.96,
+    "ratio": 12.67,
     "minimum": 4.5
   },
   {
@@ -108,21 +101,21 @@
     "state": "normal",
     "selector": "#email",
     "property": "color",
-    "ratio": 13.96,
+    "ratio": 12.67,
     "minimum": 4.5
   },
   {
     "state": "normal",
     "selector": "#password",
     "property": "color",
-    "ratio": 13.96,
+    "ratio": 12.67,
     "minimum": 4.5
   },
   {
     "state": "normal",
     "selector": "#email",
     "property": "borderTopColor",
-    "ratio": 3.14,
+    "ratio": 3.27,
     "minimum": 3
   },
   {
@@ -136,7 +129,7 @@
     "state": "normal",
     "selector": "#password",
     "property": "borderTopColor",
-    "ratio": 3.14,
+    "ratio": 3.27,
     "minimum": 3
   },
   {
@@ -164,14 +157,14 @@
     "state": "hover",
     "selector": "#email",
     "property": "borderTopColor",
-    "ratio": 8.16,
+    "ratio": 3.27,
     "minimum": 3
   },
   {
     "state": "hover",
     "selector": "#password",
     "property": "borderTopColor",
-    "ratio": 8.16,
+    "ratio": 3.27,
     "minimum": 3
   },
   {
@@ -213,7 +206,7 @@
     "state": "keyboard-focus",
     "selector": "#email",
     "property": "outlineColor",
-    "ratio": 8.16,
+    "ratio": 4.82,
     "minimum": 3
   },
   {
@@ -227,28 +220,28 @@
     "state": "keyboard-focus",
     "selector": "#password",
     "property": "outlineColor",
-    "ratio": 8.16,
+    "ratio": 4.82,
     "minimum": 3
   },
   {
     "state": "keyboard-focus",
     "selector": ".login-reveal",
     "property": "outlineColor",
-    "ratio": 3.57,
+    "ratio": 4.82,
     "minimum": 3
   },
   {
     "state": "keyboard-focus",
     "selector": ".login-submit",
     "property": "outlineColor",
-    "ratio": 3.57,
+    "ratio": 4.82,
     "minimum": 3
   },
   {
     "state": "keyboard-focus",
     "selector": ".login-support a",
     "property": "outlineColor",
-    "ratio": 3.57,
+    "ratio": 4.82,
     "minimum": 3
   },
   {
@@ -262,21 +255,21 @@
     "state": "loading-readonly",
     "selector": "#email",
     "property": "color",
-    "ratio": 12.82,
+    "ratio": 12.1,
     "minimum": 4.5
   },
   {
     "state": "loading-readonly",
     "selector": "#password",
     "property": "color",
-    "ratio": 12.82,
+    "ratio": 12.1,
     "minimum": 4.5
   },
   {
     "state": "loading",
     "selector": ".login-reveal",
     "property": "color",
-    "ratio": 5.66,
+    "ratio": 5.89,
     "minimum": 4.5
   },
   {
@@ -304,21 +297,21 @@
     "state": "loading-readonly",
     "selector": "#email",
     "property": "color",
-    "ratio": 12.82,
+    "ratio": 12.67,
     "minimum": 4.5
   },
   {
     "state": "loading-readonly",
     "selector": "#password",
     "property": "color",
-    "ratio": 12.82,
+    "ratio": 12.45,
     "minimum": 4.5
   },
   {
     "state": "loading",
     "selector": ".login-reveal",
     "property": "color",
-    "ratio": 5.66,
+    "ratio": 6.05,
     "minimum": 4.5
   },
   {
@@ -346,21 +339,21 @@
     "state": "loading-readonly",
     "selector": "#email",
     "property": "color",
-    "ratio": 12.82,
+    "ratio": 12.67,
     "minimum": 4.5
   },
   {
     "state": "loading-readonly",
     "selector": "#password",
     "property": "color",
-    "ratio": 12.82,
+    "ratio": 12.45,
     "minimum": 4.5
   },
   {
     "state": "loading",
     "selector": ".login-reveal",
     "property": "color",
-    "ratio": 5.66,
+    "ratio": 6.05,
     "minimum": 4.5
   },
   {
@@ -388,21 +381,21 @@
     "state": "loading-readonly",
     "selector": "#email",
     "property": "color",
-    "ratio": 12.82,
+    "ratio": 12.45,
     "minimum": 4.5
   },
   {
     "state": "loading-readonly",
     "selector": "#password",
     "property": "color",
-    "ratio": 12.82,
+    "ratio": 12.45,
     "minimum": 4.5
   },
   {
     "state": "loading",
     "selector": ".login-reveal",
     "property": "color",
-    "ratio": 5.66,
+    "ratio": 6.05,
     "minimum": 4.5
   },
   {

@@ -36,6 +36,9 @@
   .access-shell .navigation-group .side-caption { color: #bed4c7; }
   .access-shell .topbar { background: var(--paper); }
   .access-shell .top-right { flex-shrink: 0; }
+  .access-shell .top-left { color: var(--muted); }
+  .access-shell .skip-link { position: fixed; top: 8px; left: 8px; z-index: 60; display: inline-flex; align-items: center; min-height: 44px; padding: 10px 16px; border-radius: var(--control-radius); background: var(--paper); color: var(--green); font-weight: 650; transform: translateY(-200%); }
+  .access-shell .skip-link:focus { transform: none; outline: 3px solid var(--focus); outline-offset: 2px; }
   .access-shell .top-left strong { color: var(--ink); font-size: 14px; }
   .access-shell .profile-text span { color: var(--muted); font-size: 12px; }
   .access-shell .avatar { background: var(--surface-soft); color: var(--green); font-size: 13px; }
@@ -116,11 +119,17 @@
   .access-shell .report-score-group .score-list label .field-error { grid-column: 1/-1; }
   .access-shell .report-score-group .score-list input { width: 100%; padding-inline: 7px; font-variant-numeric: tabular-nums; }
   .access-shell .report-matrix input { min-width: 100px; padding-inline: 7px; }
+  .access-shell .score-read > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid #e4ebe2; }
+  .access-shell .score-read dt { color: var(--ink); }
+  .access-shell .score-read dd { margin: 0; font-weight: 650; color: var(--ink); font-variant-numeric: tabular-nums; text-align: right; }
+  .access-shell .report-notes { display: grid; gap: 16px; margin: 0 0 12px; }
+  .access-shell .report-notes dt { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .access-shell .report-notes dd { margin: 4px 0 0; max-width: 70ch; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
   .access-shell .report-result-summary { display: flex; flex-wrap: wrap; gap: 24px 48px; margin: 24px 0 12px; padding: 20px 0; border-block: 1px solid var(--border); }
   .report-result-summary dt { font-size: 14px; color: var(--muted); }
   .report-result-summary dd { margin: 6px 0 0; font-size: 30px; line-height: 1.2; font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
   .access-shell .report-actions { position: sticky; top: calc(var(--access-header-height) + 12px); z-index: 4; padding: 14px; border-radius: 12px; background: var(--paper); box-shadow: var(--elevation-floating); }
-  .access-shell #rapor-semester :is(input,textarea,button,[tabindex]) { scroll-margin-top: calc(var(--access-header-height) + 160px); }
+  .access-shell #rapor-semester :is(input,textarea,button,[tabindex],.score-read dd) { scroll-margin-top: calc(var(--access-header-height) + 160px); }
   .access-shell #rapor-semester .annual-summary { margin-top: 28px; }
   @media (min-width:1500px) { .access-shell .dashboard-detail-grid.has-trend .dashboard-classes { padding-left: 28px; border-left: 1px solid var(--border); } }
   @media (max-width:760px) {
@@ -193,6 +202,15 @@
   .access-shell .import-dialog-body [data-step-focus]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
   .access-shell .import-preview-title { font-weight: 650; }
   .access-shell .import-hint { margin: 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--control-radius); background: var(--surface-soft); color: #294c3b; font-size: 14px; line-height: 1.5; }
+  .access-shell .teacher-checks > div:first-of-type { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px 16px; margin-top: 10px; }
+  .access-shell .teacher-checks > div:first-of-type label { display: grid; gap: 6px; font-weight: 600; }
+  .access-shell .teacher-checks > div:first-of-type select { width: 100%; }
+  /* Account settings fill the workspace like every other view: intro on the left, a readable-width form on the right. */
+  @media (min-width: 900px) {
+    .access-shell .account-panel:not([hidden]) { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2fr); gap: 16px 48px; align-items: start; }
+    .access-shell .account-panel:not([hidden]) > form .form-grid { margin-top: 0; }
+  }
+  .access-shell .account-intro .muted { max-width: 46ch; }
   .access-shell .teacher-record { margin-top: 18px; }
   .access-shell .teacher-record h3 { margin: 0 0 10px; font-size: 16px; }
   .access-shell .teacher-record dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
@@ -273,7 +291,7 @@
   .access-shell .drawer-fields { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .access-shell .drawer-fields > .wide { grid-column: 1 / -1; }
   .access-shell .drawer-note { margin: 0; font-size: 13px; color: var(--muted); }
-  .access-shell .drawer-close { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--control-radius); background: transparent; color: var(--muted); }
+  .access-shell .drawer-close { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: var(--control-radius); background: transparent; color: var(--muted); }
   .access-shell .drawer-close:hover:not(:disabled) { background: var(--surface-soft); color: var(--green); }
   .access-shell .drawer-error { margin: 0; padding: 10px 12px; border-radius: var(--control-radius); background: #fbeeee; color: #8a2b24; border: 1px solid #e2b7b2; }
   .access-shell .drawer-actions { margin-top: auto; display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; padding-top: 16px; border-top: 1px solid var(--border); }
@@ -340,8 +358,9 @@
   .access-shell .lesson-tally p { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; font-size: 14px; color: var(--muted); }
   .access-shell .lesson-tally b { color: var(--ink); font-variant-numeric: tabular-nums; }
   .access-shell .lesson-tally button { min-height: 44px; }
-  .access-shell .lesson-table .lesson-student { min-width: 200px; }
-  .access-shell .lesson-table .lesson-note input { min-width: 200px; max-width: none; width: 100%; }
+  .access-shell .lesson-table .lesson-student { min-width: 160px; }
+  @media (min-width: 761px) { .access-shell .lesson-table td[data-label="Jilid"] input { min-width: 0; width: 9ch; } }
+  .access-shell .lesson-table .lesson-note input { min-width: 140px; max-width: none; width: 100%; }
   .access-shell .lesson-actions { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 16px; padding: 12px 0; border-top: 1px solid var(--border); background: var(--paper); }
   .access-shell .lesson-actions .form-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin: 0; }
   @media (max-height: 520px) { .access-shell .lesson-actions { position: static; } }

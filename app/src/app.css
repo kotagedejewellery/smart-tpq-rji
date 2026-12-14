@@ -145,7 +145,6 @@ th,.summary span,.summary small,.metric-line span,.legend,.overview-note,.activi
 .workspace-page .panel a.primary{color:#fff;text-decoration:none}
 .workspace-page .panel a.outline{text-decoration:none}
 .workspace-page .form-actions{justify-content:flex-start;gap:12px;margin-top:20px}
-.workspace-page .compact-panel{max-width:760px}
 .workspace-page .compact-panel .form-grid{grid-template-columns:1fr;max-width:560px}
 .workspace-page .report-stats{grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
 .workspace-page .report-stats span{font-size:13px;color:#496253}
