@@ -10,7 +10,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "kind",
       "source_file": "app/src/lib/server/deletion.ts",
@@ -23,24 +23,11 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "withaudittrail",
       "source_file": "app/src/lib/server/deletion.ts",
       "source_location": "L14"
-    },
-    {
-      "id": "app_src_lib_server_lessons_entry",
-      "label": "Entry",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "entry",
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L6"
     },
     {
       "id": "app_src_lib_server_report_excel_exportrow",
@@ -119,6 +106,19 @@
       "norm_label": "field",
       "source_file": "app/src/lib/validation-messages.ts",
       "source_location": "L3"
+    },
+    {
+      "id": "app_src_lib_server_master_mastererror",
+      "label": "MasterError",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "mastererror",
+      "source_file": "app/src/lib/server/master.ts",
+      "source_location": "L5"
     },
     {
       "id": "app_src_lib_server_student_profile_import_row",
@@ -225,30 +225,17 @@
       "source_location": "L1"
     },
     {
-      "id": "app_src_app_d_locals",
-      "label": "Locals",
+      "id": "app_src_lib_server_lessons_entry",
+      "label": "Entry",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
-      "norm_label": "locals",
-      "source_file": "app/src/app.d.ts",
-      "source_location": "L5"
-    },
-    {
-      "id": "app_src_lib_server_master_mastererror",
-      "label": "MasterError",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "mastererror",
-      "source_file": "app/src/lib/server/master.ts",
-      "source_location": "L5"
+      "norm_label": "entry",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L6"
     },
     {
       "id": "app_src_lib_teacher_attendance_teacherattendance",
@@ -257,23 +244,24 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "teacherattendance",
       "source_file": "app/src/lib/teacher-attendance.ts",
       "source_location": "L1"
     },
     {
-      "id": "app_src_routes_akses_page_cardresult",
-      "label": "cardResult()",
+      "id": "app_src_app_d_locals",
+      "label": "Locals",
       "_callable": true,
+      "_callable_class": true,
       "_origin": "ast",
-      "community": 12,
-      "community_name": "akses/+page.svelte",
+      "community": 87,
+      "community_name": "bootstrap-admin.mjs",
       "file_type": "code",
-      "norm_label": "cardresult()",
-      "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L1049"
+      "norm_label": "locals",
+      "source_file": "app/src/app.d.ts",
+      "source_location": "L5"
     },
     {
       "id": "app_src_routes_akses_page_changehistorycontext",
@@ -285,7 +273,7 @@
       "file_type": "code",
       "norm_label": "changehistorycontext()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L102"
+      "source_location": "L103"
     },
     {
       "id": "app_src_routes_akses_page_closeimport",
@@ -297,7 +285,7 @@
       "file_type": "code",
       "norm_label": "closeimport()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L294"
+      "source_location": "L301"
     },
     {
       "id": "app_src_routes_akses_page_destroy",
@@ -309,7 +297,7 @@
       "file_type": "code",
       "norm_label": "destroy()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L545"
+      "source_location": "L552"
     },
     {
       "id": "app_src_routes_akses_page_flaglabel",
@@ -321,19 +309,19 @@
       "file_type": "code",
       "norm_label": "flaglabel()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L182"
+      "source_location": "L183"
     },
     {
-      "id": "app_src_routes_akses_page_focusactionfeedback",
-      "label": "focusActionFeedback()",
+      "id": "app_src_routes_akses_page_if",
+      "label": "if()",
       "_callable": true,
       "_origin": "ast",
       "community": 12,
       "community_name": "akses/+page.svelte",
       "file_type": "code",
-      "norm_label": "focusactionfeedback()",
+      "norm_label": "if()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L83"
+      "source_location": "L695"
     },
     {
       "id": "app_src_routes_akses_page_nameinitial",
@@ -345,7 +333,7 @@
       "file_type": "code",
       "norm_label": "nameinitial()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L206"
+      "source_location": "L207"
     },
     {
       "id": "app_src_routes_akses_page_openimport",
@@ -357,7 +345,7 @@
       "file_type": "code",
       "norm_label": "openimport()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L288"
+      "source_location": "L295"
     },
     {
       "id": "app_src_routes_akses_page_resethistoryimport",
@@ -369,7 +357,7 @@
       "file_type": "code",
       "norm_label": "resethistoryimport()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L276"
+      "source_location": "L283"
     },
     {
       "id": "app_src_routes_akses_page_resetprofileimport",
@@ -381,7 +369,7 @@
       "file_type": "code",
       "norm_label": "resetprofileimport()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L275"
+      "source_location": "L282"
     },
     {
       "id": "app_src_routes_akses_page_resetstudentcsv",
@@ -393,7 +381,7 @@
       "file_type": "code",
       "norm_label": "resetstudentcsv()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L274"
+      "source_location": "L281"
     },
     {
       "id": "app_src_routes_akses_page_selecthistory",
@@ -405,7 +393,7 @@
       "file_type": "code",
       "norm_label": "selecthistory()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L95"
+      "source_location": "L96"
     },
     {
       "id": "app_src_routes_akses_page_selectprofileimport",
@@ -417,7 +405,7 @@
       "file_type": "code",
       "norm_label": "selectprofileimport()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L118"
+      "source_location": "L119"
     },
     {
       "id": "app_src_routes_akses_page_snippet",
@@ -429,7 +417,7 @@
       "file_type": "code",
       "norm_label": "#snippet()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L1167"
+      "source_location": "L1191"
     },
     {
       "id": "app_src_lib_report_scoring_calculatereport",
@@ -437,7 +425,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "calculatereport()",
       "source_file": "app/src/lib/report-scoring.ts",
@@ -449,7 +437,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "componentgrade()",
       "source_file": "app/src/lib/report-scoring.ts",
@@ -461,7 +449,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "gradefortenths()",
       "source_file": "app/src/lib/report-scoring.ts",
@@ -473,7 +461,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "parsereportscores()",
       "source_file": "app/src/lib/report-scoring.ts",
@@ -485,7 +473,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "scores()",
       "source_file": "app/src/lib/report-scoring.test.ts",
@@ -497,7 +485,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "recorddeletion()",
       "source_file": "app/src/lib/server/deletion.ts",
@@ -509,7 +497,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "requirecurrentversion()",
       "source_file": "app/src/lib/server/deletion.ts",
@@ -521,7 +509,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "requiredraftowner()",
       "source_file": "app/src/lib/server/deletion.ts",
@@ -533,7 +521,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "takeaudittrail()",
       "source_file": "app/src/lib/server/deletion.ts",
@@ -545,71 +533,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "authorizeclass()",
       "source_file": "app/src/lib/server/lessons.ts",
       "source_location": "L9"
-    },
-    {
-      "id": "app_src_lib_server_lessons_classreport",
-      "label": "classReport()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "classreport()",
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L192"
-    },
-    {
-      "id": "app_src_lib_server_lessons_classreportexport",
-      "label": "classReportExport()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "classreportexport()",
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L219"
-    },
-    {
-      "id": "app_src_lib_server_lessons_createlesson",
-      "label": "createLesson()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "createlesson()",
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L243"
-    },
-    {
-      "id": "app_src_lib_server_lessons_dashboardsummary",
-      "label": "dashboardSummary()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "dashboardsummary()",
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L96"
-    },
-    {
-      "id": "app_src_lib_server_lessons_dashboardtasks",
-      "label": "dashboardTasks()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "dashboardtasks()",
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L166"
     },
     {
       "id": "app_src_lib_server_lessons_deletelessondraft",
@@ -617,107 +545,59 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "deletelessondraft()",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L269"
+      "source_location": "L284"
     },
     {
-      "id": "app_src_lib_server_lessons_entriesfor",
-      "label": "entriesFor()",
+      "id": "app_src_lib_server_periods_createperiod",
+      "label": "createPeriod()",
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
-      "norm_label": "entriesfor()",
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L29"
+      "norm_label": "createperiod()",
+      "source_file": "app/src/lib/server/periods.ts",
+      "source_location": "L23"
     },
     {
-      "id": "app_src_lib_server_lessons_getlesson",
-      "label": "getLesson()",
+      "id": "app_src_lib_server_periods_deleteperiod",
+      "label": "deletePeriod()",
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
-      "norm_label": "getlesson()",
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L234"
+      "norm_label": "deleteperiod()",
+      "source_file": "app/src/lib/server/periods.ts",
+      "source_location": "L46"
     },
     {
-      "id": "app_src_lib_server_lessons_listlessons",
-      "label": "listLessons()",
+      "id": "app_src_lib_server_periods_parseperiod",
+      "label": "parsePeriod()",
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
-      "norm_label": "listlessons()",
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L35"
+      "norm_label": "parseperiod()",
+      "source_file": "app/src/lib/server/periods.ts",
+      "source_location": "L6"
     },
     {
-      "id": "app_src_lib_server_lessons_listprogress",
-      "label": "listProgress()",
+      "id": "app_src_lib_server_periods_updateperiod",
+      "label": "updatePeriod()",
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
-      "norm_label": "listprogress()",
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L44"
-    },
-    {
-      "id": "app_src_lib_server_lessons_reportbounds",
-      "label": "reportBounds()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "reportbounds()",
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L56"
-    },
-    {
-      "id": "app_src_lib_server_lessons_savelesson",
-      "label": "saveLesson()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "savelesson()",
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L307"
-    },
-    {
-      "id": "app_src_lib_server_lessons_studentprogressexport",
-      "label": "studentProgressExport()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "studentprogressexport()",
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L72"
-    },
-    {
-      "id": "app_src_lib_server_lessons_transaction",
-      "label": "transaction()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "transaction()",
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L19"
+      "norm_label": "updateperiod()",
+      "source_file": "app/src/lib/server/periods.ts",
+      "source_location": "L32"
     },
     {
       "id": "app_src_lib_server_report_cards_approvereportcard",
@@ -725,7 +605,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "approvereportcard()",
       "source_file": "app/src/lib/server/report-cards.ts",
@@ -737,7 +617,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "audit()",
       "source_file": "app/src/lib/server/report-cards.ts",
@@ -749,7 +629,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "authorizeread()",
       "source_file": "app/src/lib/server/report-cards.ts",
@@ -761,7 +641,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "classreportcards()",
       "source_file": "app/src/lib/server/report-cards.ts",
@@ -773,7 +653,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "createreportcard()",
       "source_file": "app/src/lib/server/report-cards.ts",
@@ -785,7 +665,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "deletereportdraft()",
       "source_file": "app/src/lib/server/report-cards.ts",
@@ -797,7 +677,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "getreportcard()",
       "source_file": "app/src/lib/server/report-cards.ts",
@@ -809,7 +689,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "listreportcards()",
       "source_file": "app/src/lib/server/report-cards.ts",
@@ -821,7 +701,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "readreport()",
       "source_file": "app/src/lib/server/report-cards.ts",
@@ -833,7 +713,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "returnreportcard()",
       "source_file": "app/src/lib/server/report-cards.ts",
@@ -845,7 +725,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "revisereportcard()",
       "source_file": "app/src/lib/server/report-cards.ts",
@@ -857,7 +737,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "savereportcard()",
       "source_file": "app/src/lib/server/report-cards.ts",
@@ -869,7 +749,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "submitreportcard()",
       "source_file": "app/src/lib/server/report-cards.ts",
@@ -881,83 +761,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "transaction()",
       "source_file": "app/src/lib/server/report-cards.ts",
       "source_location": "L15"
-    },
-    {
-      "id": "app_src_routes_api_dashboard_server_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/dashboard/+server.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "app_src_routes_api_dashboard_tasks_server_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/dashboard/tasks/+server.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "app_src_routes_api_lessons_id_server_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/lessons/[id]/+server.ts",
-      "source_location": "L8"
-    },
-    {
-      "id": "app_src_routes_api_lessons_server_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/lessons/+server.ts",
-      "source_location": "L8"
-    },
-    {
-      "id": "app_src_routes_api_progress_server_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/progress/+server.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "app_src_routes_api_report_cards_class_server_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/report-cards/class/+server.ts",
-      "source_location": "L7"
     },
     {
       "id": "app_src_routes_api_report_cards_id_action_server_post",
@@ -965,7 +773,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "app/src/routes/api/report-cards/[id]/action/+server.ts",
@@ -977,59 +785,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "get()",
       "source_file": "app/src/routes/api/report-cards/[id]/+server.ts",
       "source_location": "L8"
-    },
-    {
-      "id": "app_src_routes_api_report_cards_server_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/report-cards/+server.ts",
-      "source_location": "L8"
-    },
-    {
-      "id": "app_src_routes_api_reports_server_get",
-      "label": "GET()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/reports/+server.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "app_src_routes_laporan_kelas_page_server_load",
-      "label": "load()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "load()",
-      "source_file": "app/src/routes/laporan-kelas/+page.server.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "app_src_routes_perkembangan_id_page_server_load",
-      "label": "load()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "load()",
-      "source_file": "app/src/routes/perkembangan/[id]/+page.server.ts",
-      "source_location": "L7"
     },
     {
       "id": "app_src_routes_rapor_id_page_server_load",
@@ -1037,7 +797,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "load()",
       "source_file": "app/src/routes/rapor/[id]/+page.server.ts",
@@ -1080,18 +840,6 @@
       "source_location": "L60"
     },
     {
-      "id": "app_src_lib_operations_parsecsvrows",
-      "label": "parseCsvRows()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 14,
-      "community_name": "lib/operations.ts",
-      "file_type": "code",
-      "norm_label": "parsecsvrows()",
-      "source_file": "app/src/lib/operations.ts",
-      "source_location": "L30"
-    },
-    {
       "id": "app_src_lib_operations_parsestudentcsv",
       "label": "parseStudentCsv()",
       "_callable": true,
@@ -1126,6 +874,18 @@
       "norm_label": "tocsv()",
       "source_file": "app/src/lib/operations.ts",
       "source_location": "L53"
+    },
+    {
+      "id": "app_src_lib_server_lessons_studentprogressexport",
+      "label": "studentProgressExport()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 14,
+      "community_name": "lib/operations.ts",
+      "file_type": "code",
+      "norm_label": "studentprogressexport()",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L87"
     },
     {
       "id": "app_src_lib_server_report_excel_reportworkbook",
@@ -1176,16 +936,16 @@
       "source_location": "L8"
     },
     {
-      "id": "app_src_routes_api_reports_export_server_get",
-      "label": "GET()",
+      "id": "app_src_routes_perkembangan_id_page_server_load",
+      "label": "load()",
       "_callable": true,
       "_origin": "ast",
       "community": 14,
       "community_name": "lib/operations.ts",
       "file_type": "code",
-      "norm_label": "get()",
-      "source_file": "app/src/routes/api/reports/export/+server.ts",
-      "source_location": "L8"
+      "norm_label": "load()",
+      "source_file": "app/src/routes/perkembangan/[id]/+page.server.ts",
+      "source_location": "L7"
     },
     {
       "id": "app_src_lib_ui_request_requesterror_constructor",
@@ -1481,7 +1241,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "deleteclass()",
       "source_file": "app/src/lib/server/master.ts",
@@ -1493,11 +1253,23 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "deletestudent()",
       "source_file": "app/src/lib/server/master.ts",
       "source_location": "L190"
+    },
+    {
+      "id": "app_src_lib_server_master_mastererror_constructor",
+      "label": ".constructor()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": ".constructor()",
+      "source_file": "app/src/lib/server/master.ts",
+      "source_location": "L6"
     },
     {
       "id": "app_src_lib_server_master_request_masterinput",
@@ -1505,7 +1277,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "masterinput()",
       "source_file": "app/src/lib/server/master-request.ts",
@@ -1517,7 +1289,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "masterresponse()",
       "source_file": "app/src/lib/server/master-request.ts",
@@ -1529,11 +1301,59 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "request()",
       "source_file": "app/src/lib/server/master-request.test.ts",
       "source_location": "L5"
+    },
+    {
+      "id": "app_src_lib_server_master_updateclass",
+      "label": "updateClass()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "updateclass()",
+      "source_file": "app/src/lib/server/master.ts",
+      "source_location": "L62"
+    },
+    {
+      "id": "app_src_lib_server_password_changeownpassword",
+      "label": "changeOwnPassword()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "changeownpassword()",
+      "source_file": "app/src/lib/server/password.ts",
+      "source_location": "L6"
+    },
+    {
+      "id": "app_src_lib_server_periods_listperiods",
+      "label": "listPeriods()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "listperiods()",
+      "source_file": "app/src/lib/server/periods.ts",
+      "source_location": "L16"
+    },
+    {
+      "id": "app_src_lib_server_student_profile_import_importprofiles",
+      "label": "importProfiles()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "importprofiles()",
+      "source_file": "app/src/lib/server/student-profile-import.ts",
+      "source_location": "L52"
     },
     {
       "id": "app_src_routes_akses_page_server_load",
@@ -1541,7 +1361,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "load()",
       "source_file": "app/src/routes/akses/+page.server.ts",
@@ -1553,7 +1373,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "delete()",
       "source_file": "app/src/routes/api/access-links/+server.ts",
@@ -1565,7 +1385,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "app/src/routes/api/access-links/+server.ts",
@@ -1577,7 +1397,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "app/src/routes/api/accounts/[id]/reset-password/+server.ts",
@@ -1589,7 +1409,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "patch()",
       "source_file": "app/src/routes/api/accounts/[id]/+server.ts",
@@ -1601,7 +1421,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "patch()",
       "source_file": "app/src/routes/api/accounts/[id]/status/+server.ts",
@@ -1613,7 +1433,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "app/src/routes/api/accounts/+server.ts",
@@ -1625,7 +1445,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "delete()",
       "source_file": "app/src/routes/api/classes/[id]/+server.ts",
@@ -1637,7 +1457,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "patch()",
       "source_file": "app/src/routes/api/classes/[id]/+server.ts",
@@ -1649,7 +1469,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "app/src/routes/api/classes/+server.ts",
@@ -1661,7 +1481,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "app/src/routes/api/history/students/+server.ts",
@@ -1673,7 +1493,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "app/src/routes/api/history/teachers/+server.ts",
@@ -1685,7 +1505,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "delete()",
       "source_file": "app/src/routes/api/lessons/[id]/+server.ts",
@@ -1697,7 +1517,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "put()",
       "source_file": "app/src/routes/api/lessons/[id]/+server.ts",
@@ -1709,7 +1529,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "app/src/routes/api/lessons/+server.ts",
@@ -1721,7 +1541,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "app/src/routes/api/me/password/+server.ts",
@@ -1733,7 +1553,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "get()",
       "source_file": "app/src/routes/api/me/+server.ts",
@@ -1745,7 +1565,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "delete()",
       "source_file": "app/src/routes/api/periods/[id]/+server.ts",
@@ -1757,11 +1577,23 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "patch()",
       "source_file": "app/src/routes/api/periods/[id]/+server.ts",
       "source_location": "L8"
+    },
+    {
+      "id": "app_src_routes_api_periods_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/periods/+server.ts",
+      "source_location": "L7"
     },
     {
       "id": "app_src_routes_api_periods_server_post",
@@ -1769,7 +1601,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "app/src/routes/api/periods/+server.ts",
@@ -1781,7 +1613,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "delete()",
       "source_file": "app/src/routes/api/report-cards/[id]/+server.ts",
@@ -1793,7 +1625,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "put()",
       "source_file": "app/src/routes/api/report-cards/[id]/+server.ts",
@@ -1805,7 +1637,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "app/src/routes/api/report-cards/+server.ts",
@@ -1817,7 +1649,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "get()",
       "source_file": "app/src/routes/api/students/[id]/profile/+server.ts",
@@ -1829,7 +1661,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "put()",
       "source_file": "app/src/routes/api/students/[id]/profile/+server.ts",
@@ -1841,7 +1673,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "respond()",
       "source_file": "app/src/routes/api/students/[id]/profile/+server.ts",
@@ -1853,7 +1685,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "delete()",
       "source_file": "app/src/routes/api/students/[id]/+server.ts",
@@ -1865,7 +1697,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "patch()",
       "source_file": "app/src/routes/api/students/[id]/+server.ts",
@@ -1877,7 +1709,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "app/src/routes/api/students/[id]/transfer/+server.ts",
@@ -1889,7 +1721,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "app/src/routes/api/students/import/+server.ts",
@@ -1901,7 +1733,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "app/src/routes/api/students/profile-import/+server.ts",
@@ -1913,35 +1745,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "post()",
       "source_file": "app/src/routes/api/students/+server.ts",
       "source_location": "L14"
-    },
-    {
-      "id": "app_src_routes_api_teacher_attendance_server_delete",
-      "label": "DELETE()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 19,
-      "community_name": "master.ts",
-      "file_type": "code",
-      "norm_label": "delete()",
-      "source_file": "app/src/routes/api/teacher-attendance/+server.ts",
-      "source_location": "L20"
-    },
-    {
-      "id": "app_src_routes_api_teacher_attendance_server_put",
-      "label": "PUT()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 19,
-      "community_name": "master.ts",
-      "file_type": "code",
-      "norm_label": "put()",
-      "source_file": "app/src/routes/api/teacher-attendance/+server.ts",
-      "source_location": "L13"
     },
     {
       "id": "app_src_routes_page_server_load",
@@ -1949,11 +1757,23 @@
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "load()",
       "source_file": "app/src/routes/+page.server.ts",
       "source_location": "L3"
+    },
+    {
+      "id": "app_src_lib_operations_parsecsvrows",
+      "label": "parseCsvRows()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "student-profile.ts",
+      "file_type": "code",
+      "norm_label": "parsecsvrows()",
+      "source_file": "app/src/lib/operations.ts",
+      "source_location": "L30"
     },
     {
       "id": "app_src_lib_server_student_profile_deletephoto",
@@ -1978,18 +1798,6 @@
       "norm_label": "getprofile()",
       "source_file": "app/src/lib/server/student-profile.ts",
       "source_location": "L41"
-    },
-    {
-      "id": "app_src_lib_server_student_profile_import_importprofiles",
-      "label": "importProfiles()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 20,
-      "community_name": "student-profile.ts",
-      "file_type": "code",
-      "norm_label": "importprofiles()",
-      "source_file": "app/src/lib/server/student-profile-import.ts",
-      "source_location": "L52"
     },
     {
       "id": "app_src_lib_server_student_profile_import_norm",
@@ -2208,6 +2016,18 @@
       "source_location": "L21"
     },
     {
+      "id": "app_src_routes_akses_page_focusactionfeedback",
+      "label": "focusActionFeedback()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 26,
+      "community_name": "request",
+      "file_type": "code",
+      "norm_label": "focusactionfeedback()",
+      "source_file": "app/src/routes/akses/+page.svelte",
+      "source_location": "L84"
+    },
+    {
       "id": "app_src_routes_akses_page_readjson",
       "label": "readJson()",
       "_callable": true,
@@ -2217,7 +2037,7 @@
       "file_type": "code",
       "norm_label": "readjson()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L259"
+      "source_location": "L266"
     },
     {
       "id": "app_src_routes_akses_page_request",
@@ -2229,7 +2049,7 @@
       "file_type": "code",
       "norm_label": "request()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L227"
+      "source_location": "L234"
     },
     {
       "id": "app_src_routes_akses_page_retrylist",
@@ -2241,7 +2061,7 @@
       "file_type": "code",
       "norm_label": "retrylist()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L232"
+      "source_location": "L239"
     },
     {
       "id": "app_src_routes_akses_page_runhistory",
@@ -2253,7 +2073,7 @@
       "file_type": "code",
       "norm_label": "runhistory()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L103"
+      "source_location": "L104"
     },
     {
       "id": "app_src_routes_akses_page_runprofileimport",
@@ -2265,7 +2085,7 @@
       "file_type": "code",
       "norm_label": "runprofileimport()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L125"
+      "source_location": "L126"
     },
     {
       "id": "app_src_routes_akses_page_runteacherhistory",
@@ -2277,7 +2097,7 @@
       "file_type": "code",
       "norm_label": "runteacherhistory()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L170"
+      "source_location": "L171"
     },
     {
       "id": "app_src_routes_akses_page_selectimport",
@@ -2289,7 +2109,7 @@
       "file_type": "code",
       "norm_label": "selectimport()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L264"
+      "source_location": "L271"
     },
     {
       "id": "app_src_routes_akses_page_submitimport",
@@ -2301,7 +2121,7 @@
       "file_type": "code",
       "norm_label": "submitimport()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L303"
+      "source_location": "L310"
     },
     {
       "id": "app_src_lib_report_presentation_approvedhistory",
@@ -2793,7 +2613,7 @@
       "file_type": "code",
       "norm_label": "changeteacherhistorycontext()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L162"
+      "source_location": "L163"
     },
     {
       "id": "app_src_routes_akses_page_resetteacherhistoryimport",
@@ -2805,7 +2625,7 @@
       "file_type": "code",
       "norm_label": "resetteacherhistoryimport()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L277"
+      "source_location": "L284"
     },
     {
       "id": "app_src_routes_akses_page_resetteacherhistorypreview",
@@ -2817,7 +2637,7 @@
       "file_type": "code",
       "norm_label": "resetteacherhistorypreview()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L161"
+      "source_location": "L162"
     },
     {
       "id": "app_src_routes_akses_page_selectteacherhistory",
@@ -2829,19 +2649,7 @@
       "file_type": "code",
       "norm_label": "selectteacherhistory()",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L163"
-    },
-    {
-      "id": "app_src_hooks_server_handle",
-      "label": "handle()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "handle()",
-      "source_file": "app/src/hooks.server.ts",
-      "source_location": "L7"
+      "source_location": "L164"
     },
     {
       "id": "app_src_lib_server_accounts_createaccount",
@@ -2849,7 +2657,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "createaccount()",
       "source_file": "app/src/lib/server/accounts.ts",
@@ -2861,7 +2669,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "linkaccess()",
       "source_file": "app/src/lib/server/accounts.ts",
@@ -2873,7 +2681,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "listaccesslinks()",
       "source_file": "app/src/lib/server/accounts.ts",
@@ -2885,7 +2693,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "listaccounts()",
       "source_file": "app/src/lib/server/accounts.ts",
@@ -2897,7 +2705,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "parseemail()",
       "source_file": "app/src/lib/server/accounts.ts",
@@ -2909,7 +2717,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "requireunusedemail()",
       "source_file": "app/src/lib/server/accounts.ts",
@@ -2921,7 +2729,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "resetaccountpassword()",
       "source_file": "app/src/lib/server/accounts.ts",
@@ -2933,7 +2741,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "setaccountenabled()",
       "source_file": "app/src/lib/server/accounts.ts",
@@ -2945,7 +2753,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "unlinkaccess()",
       "source_file": "app/src/lib/server/accounts.ts",
@@ -2957,7 +2765,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "updateaccount()",
       "source_file": "app/src/lib/server/accounts.ts",
@@ -2969,7 +2777,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "lessoncorrectiondetail()",
       "source_file": "app/src/lib/server/audit.ts",
@@ -2981,23 +2789,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "listaudit()",
       "source_file": "app/src/lib/server/audit.ts",
       "source_location": "L7"
-    },
-    {
-      "id": "app_src_lib_server_bootstrap_integration_test_bootstrap",
-      "label": "bootstrap()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "bootstrap()",
-      "source_file": "app/src/lib/server/bootstrap.integration.test.ts",
-      "source_location": "L6"
     },
     {
       "id": "app_src_lib_server_classes_integration_test_actors",
@@ -3005,7 +2801,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "actors()",
       "source_file": "app/src/lib/server/classes.integration.test.ts",
@@ -3017,7 +2813,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "setup()",
       "source_file": "app/src/lib/server/drafts.integration.test.ts",
@@ -3029,7 +2825,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "forgedarchive()",
       "source_file": "app/src/lib/server/history-archive.test.ts",
@@ -3041,7 +2837,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "checkarchive()",
       "source_file": "app/src/lib/server/history-import.ts",
@@ -3053,7 +2849,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "readhistoryworkbook()",
       "source_file": "app/src/lib/server/history-import.ts",
@@ -3065,11 +2861,119 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "studenthistoryimport()",
       "source_file": "app/src/lib/server/history-import.ts",
       "source_location": "L65"
+    },
+    {
+      "id": "app_src_lib_server_lessons_classreport",
+      "label": "classReport()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "classreport()",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L207"
+    },
+    {
+      "id": "app_src_lib_server_lessons_classreportexport",
+      "label": "classReportExport()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "classreportexport()",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L234"
+    },
+    {
+      "id": "app_src_lib_server_lessons_createlesson",
+      "label": "createLesson()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "createlesson()",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L258"
+    },
+    {
+      "id": "app_src_lib_server_lessons_dashboardsummary",
+      "label": "dashboardSummary()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "dashboardsummary()",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L111"
+    },
+    {
+      "id": "app_src_lib_server_lessons_dashboardtasks",
+      "label": "dashboardTasks()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "dashboardtasks()",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L181"
+    },
+    {
+      "id": "app_src_lib_server_lessons_entriesfor",
+      "label": "entriesFor()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "entriesfor()",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L29"
+    },
+    {
+      "id": "app_src_lib_server_lessons_getlesson",
+      "label": "getLesson()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "getlesson()",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L249"
+    },
+    {
+      "id": "app_src_lib_server_lessons_listlessons",
+      "label": "listLessons()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "listlessons()",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L50"
+    },
+    {
+      "id": "app_src_lib_server_lessons_listprogress",
+      "label": "listProgress()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "listprogress()",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L59"
     },
     {
       "id": "app_src_lib_server_lessons_parseentries",
@@ -3077,11 +2981,59 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "parseentries()",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L288"
+      "source_location": "L303"
+    },
+    {
+      "id": "app_src_lib_server_lessons_reportbounds",
+      "label": "reportBounds()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "reportbounds()",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L71"
+    },
+    {
+      "id": "app_src_lib_server_lessons_savelesson",
+      "label": "saveLesson()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "savelesson()",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L322"
+    },
+    {
+      "id": "app_src_lib_server_lessons_transaction",
+      "label": "transaction()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "transaction()",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L19"
+    },
+    {
+      "id": "app_src_lib_server_lessons_withprevious",
+      "label": "withPrevious()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "withprevious()",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L37"
     },
     {
       "id": "app_src_lib_server_master_admintransaction",
@@ -3089,7 +3041,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "admintransaction()",
       "source_file": "app/src/lib/server/master.ts",
@@ -3101,7 +3053,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "createclass()",
       "source_file": "app/src/lib/server/master.ts",
@@ -3113,7 +3065,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "createstudent()",
       "source_file": "app/src/lib/server/master.ts",
@@ -3125,7 +3077,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "importstudents()",
       "source_file": "app/src/lib/server/master.ts",
@@ -3137,23 +3089,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "listclasses()",
       "source_file": "app/src/lib/server/master.ts",
       "source_location": "L44"
-    },
-    {
-      "id": "app_src_lib_server_master_mastererror_constructor",
-      "label": ".constructor()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": ".constructor()",
-      "source_file": "app/src/lib/server/master.ts",
-      "source_location": "L6"
     },
     {
       "id": "app_src_lib_server_master_requireactiveclass",
@@ -3161,7 +3101,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "requireactiveclass()",
       "source_file": "app/src/lib/server/master.ts",
@@ -3173,7 +3113,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "requiredtext()",
       "source_file": "app/src/lib/server/master.ts",
@@ -3185,23 +3125,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "transferstudent()",
       "source_file": "app/src/lib/server/master.ts",
       "source_location": "L206"
-    },
-    {
-      "id": "app_src_lib_server_master_updateclass",
-      "label": "updateClass()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "updateclass()",
-      "source_file": "app/src/lib/server/master.ts",
-      "source_location": "L62"
     },
     {
       "id": "app_src_lib_server_master_updatestudent",
@@ -3209,7 +3137,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "updatestudent()",
       "source_file": "app/src/lib/server/master.ts",
@@ -3221,7 +3149,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "validdate()",
       "source_file": "app/src/lib/server/master.ts",
@@ -3233,22 +3161,10 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "migrate()",
       "source_file": "app/src/lib/server/migrate.integration.test.ts",
-      "source_location": "L6"
-    },
-    {
-      "id": "app_src_lib_server_password_changeownpassword",
-      "label": "changeOwnPassword()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "changeownpassword()",
-      "source_file": "app/src/lib/server/password.ts",
       "source_location": "L6"
     },
     {
@@ -3257,71 +3173,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "login()",
       "source_file": "app/src/lib/server/password.integration.test.ts",
       "source_location": "L16"
-    },
-    {
-      "id": "app_src_lib_server_periods_createperiod",
-      "label": "createPeriod()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "createperiod()",
-      "source_file": "app/src/lib/server/periods.ts",
-      "source_location": "L23"
-    },
-    {
-      "id": "app_src_lib_server_periods_deleteperiod",
-      "label": "deletePeriod()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "deleteperiod()",
-      "source_file": "app/src/lib/server/periods.ts",
-      "source_location": "L46"
-    },
-    {
-      "id": "app_src_lib_server_periods_listperiods",
-      "label": "listPeriods()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "listperiods()",
-      "source_file": "app/src/lib/server/periods.ts",
-      "source_location": "L16"
-    },
-    {
-      "id": "app_src_lib_server_periods_parseperiod",
-      "label": "parsePeriod()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "parseperiod()",
-      "source_file": "app/src/lib/server/periods.ts",
-      "source_location": "L6"
-    },
-    {
-      "id": "app_src_lib_server_periods_updateperiod",
-      "label": "updatePeriod()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "updateperiod()",
-      "source_file": "app/src/lib/server/periods.ts",
-      "source_location": "L32"
     },
     {
       "id": "app_src_lib_server_records_integration_test_actors",
@@ -3329,7 +3185,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "actors()",
       "source_file": "app/src/lib/server/records.integration.test.ts",
@@ -3341,7 +3197,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "setup()",
       "source_file": "app/src/lib/server/student-profile-import.integration.test.ts",
@@ -3353,7 +3209,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "setup()",
       "source_file": "app/src/lib/server/student-profile.integration.test.ts",
@@ -3365,7 +3221,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "liststudents()",
       "source_file": "app/src/lib/server/students.ts",
@@ -3377,7 +3233,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "teacherhistoryimport()",
       "source_file": "app/src/lib/server/teacher-history-import.ts",
@@ -3389,7 +3245,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "time()",
       "source_file": "app/src/lib/server/teacher-history-import.ts",
@@ -3401,7 +3257,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "deleteteacherattendance()",
       "source_file": "app/src/lib/server/teacher-records.ts",
@@ -3413,7 +3269,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "saveteacherattendance()",
       "source_file": "app/src/lib/server/teacher-records.ts",
@@ -3425,7 +3281,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "teacherattendance()",
       "source_file": "app/src/lib/server/teacher-records.ts",
@@ -3437,7 +3293,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "summarizeteacherattendance()",
       "source_file": "app/src/lib/teacher-attendance.ts",
@@ -3449,7 +3305,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "teacherworkminutes()",
       "source_file": "app/src/lib/teacher-attendance.ts",
@@ -3461,7 +3317,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "get()",
       "source_file": "app/src/routes/api/access-links/+server.ts",
@@ -3473,7 +3329,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "get()",
       "source_file": "app/src/routes/api/accounts/+server.ts",
@@ -3485,7 +3341,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "get()",
       "source_file": "app/src/routes/api/audit/[id]/+server.ts",
@@ -3497,7 +3353,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "get()",
       "source_file": "app/src/routes/api/audit/+server.ts",
@@ -3509,22 +3365,118 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "get()",
       "source_file": "app/src/routes/api/classes/+server.ts",
       "source_location": "L7"
     },
     {
-      "id": "app_src_routes_api_periods_server_get",
+      "id": "app_src_routes_api_dashboard_server_get",
       "label": "GET()",
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "get()",
-      "source_file": "app/src/routes/api/periods/+server.ts",
+      "source_file": "app/src/routes/api/dashboard/+server.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "app_src_routes_api_dashboard_tasks_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/dashboard/tasks/+server.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "app_src_routes_api_lessons_id_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/lessons/[id]/+server.ts",
+      "source_location": "L8"
+    },
+    {
+      "id": "app_src_routes_api_lessons_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/lessons/+server.ts",
+      "source_location": "L8"
+    },
+    {
+      "id": "app_src_routes_api_progress_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/progress/+server.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "app_src_routes_api_report_cards_class_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/report-cards/class/+server.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "app_src_routes_api_report_cards_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/report-cards/+server.ts",
+      "source_location": "L8"
+    },
+    {
+      "id": "app_src_routes_api_reports_export_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/reports/export/+server.ts",
+      "source_location": "L8"
+    },
+    {
+      "id": "app_src_routes_api_reports_server_get",
+      "label": "GET()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "get()",
+      "source_file": "app/src/routes/api/reports/+server.ts",
       "source_location": "L7"
     },
     {
@@ -3533,11 +3485,23 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "get()",
       "source_file": "app/src/routes/api/students/+server.ts",
       "source_location": "L8"
+    },
+    {
+      "id": "app_src_routes_api_teacher_attendance_server_delete",
+      "label": "DELETE()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "delete()",
+      "source_file": "app/src/routes/api/teacher-attendance/+server.ts",
+      "source_location": "L20"
     },
     {
       "id": "app_src_routes_api_teacher_attendance_server_get",
@@ -3545,11 +3509,59 @@
       "_callable": true,
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "get()",
       "source_file": "app/src/routes/api/teacher-attendance/+server.ts",
       "source_location": "L8"
+    },
+    {
+      "id": "app_src_routes_api_teacher_attendance_server_put",
+      "label": "PUT()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "put()",
+      "source_file": "app/src/routes/api/teacher-attendance/+server.ts",
+      "source_location": "L13"
+    },
+    {
+      "id": "app_src_routes_laporan_kelas_page_server_load",
+      "label": "load()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "load()",
+      "source_file": "app/src/routes/laporan-kelas/+page.server.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "app_src_hooks_server_handle",
+      "label": "handle()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 87,
+      "community_name": "bootstrap-admin.mjs",
+      "file_type": "code",
+      "norm_label": "handle()",
+      "source_file": "app/src/hooks.server.ts",
+      "source_location": "L7"
+    },
+    {
+      "id": "app_src_lib_server_bootstrap_integration_test_bootstrap",
+      "label": "bootstrap()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 87,
+      "community_name": "bootstrap-admin.mjs",
+      "file_type": "code",
+      "norm_label": "bootstrap()",
+      "source_file": "app/src/lib/server/bootstrap.integration.test.ts",
+      "source_location": "L6"
     },
     {
       "id": "app_src_lib_studentdetail_group",
@@ -3562,18 +3574,6 @@
       "norm_label": "group()",
       "source_file": "app/src/lib/StudentDetail.svelte",
       "source_location": "L163"
-    },
-    {
-      "id": "app_src_routes_akses_page_formatdate",
-      "label": "formatDate()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 94,
-      "community_name": "formatDate",
-      "file_type": "code",
-      "norm_label": "formatdate()",
-      "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L1194"
     },
     {
       "id": "agents",
@@ -4340,7 +4340,7 @@
       "label": "lib/report-scoring.ts",
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "lib/report-scoring.ts",
       "source_file": "app/src/lib/report-scoring.ts",
@@ -4351,7 +4351,7 @@
       "label": "reportComponents",
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "reportcomponents",
       "source_file": "app/src/lib/report-scoring.ts",
@@ -4362,7 +4362,7 @@
       "label": "report-scoring.test.ts",
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "report-scoring.test.ts",
       "source_file": "app/src/lib/report-scoring.test.ts",
@@ -4373,7 +4373,7 @@
       "label": "deletion.ts",
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "deletion.ts",
       "source_file": "app/src/lib/server/deletion.ts",
@@ -4384,7 +4384,7 @@
       "label": "kinds",
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "kinds",
       "source_file": "app/src/lib/server/deletion.ts",
@@ -4395,43 +4395,32 @@
       "label": "drafts.integration.test.ts",
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "drafts.integration.test.ts",
       "source_file": "app/src/lib/server/drafts.integration.test.ts",
       "source_location": "L1"
     },
     {
-      "id": "app_src_lib_server_history_import_integration_test",
-      "label": "history-import.integration.test.ts",
+      "id": "app_src_lib_server_periods",
+      "label": "periods.ts",
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
-      "norm_label": "history-import.integration.test.ts",
-      "source_file": "app/src/lib/server/history-import.integration.test.ts",
+      "norm_label": "periods.ts",
+      "source_file": "app/src/lib/server/periods.ts",
       "source_location": "L1"
     },
     {
-      "id": "app_src_lib_server_lessons",
-      "label": "lessons.ts",
+      "id": "app_src_lib_server_periods_integration_test",
+      "label": "periods.integration.test.ts",
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
-      "norm_label": "lessons.ts",
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_lessons_integration_test",
-      "label": "lessons.integration.test.ts",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "lessons.integration.test.ts",
-      "source_file": "app/src/lib/server/lessons.integration.test.ts",
+      "norm_label": "periods.integration.test.ts",
+      "source_file": "app/src/lib/server/periods.integration.test.ts",
       "source_location": "L1"
     },
     {
@@ -4439,7 +4428,7 @@
       "label": "report-cards.ts",
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "report-cards.ts",
       "source_file": "app/src/lib/server/report-cards.ts",
@@ -4450,7 +4439,7 @@
       "label": "report-cards.integration.test.ts",
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "report-cards.integration.test.ts",
       "source_file": "app/src/lib/server/report-cards.integration.test.ts",
@@ -4461,32 +4450,10 @@
       "label": "report-class.test.ts",
       "_origin": "ast",
       "community": 13,
-      "community_name": "lessons.ts",
+      "community_name": "report-cards.ts",
       "file_type": "code",
       "norm_label": "report-class.test.ts",
       "source_file": "app/src/lib/server/report-class.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_report_test",
-      "label": "report.test.ts",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "report.test.ts",
-      "source_file": "app/src/lib/server/report.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_routes_api_report_cards_id_action_server",
-      "label": "action/+server.ts",
-      "_origin": "ast",
-      "community": 13,
-      "community_name": "lessons.ts",
-      "file_type": "code",
-      "norm_label": "action/+server.ts",
-      "source_file": "app/src/routes/api/report-cards/[id]/action/+server.ts",
       "source_location": "L1"
     },
     {
@@ -4608,28 +4575,6 @@
       "file_type": "code",
       "norm_label": "progress/export/+server.ts",
       "source_file": "app/src/routes/api/progress/export/+server.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_routes_api_reports_excel_server",
-      "label": "excel/+server.ts",
-      "_origin": "ast",
-      "community": 14,
-      "community_name": "lib/operations.ts",
-      "file_type": "code",
-      "norm_label": "excel/+server.ts",
-      "source_file": "app/src/routes/api/reports/excel/+server.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_routes_api_reports_export_server",
-      "label": "reports/export/+server.ts",
-      "_origin": "ast",
-      "community": 14,
-      "community_name": "lib/operations.ts",
-      "file_type": "code",
-      "norm_label": "reports/export/+server.ts",
-      "source_file": "app/src/routes/api/reports/export/+server.ts",
       "source_location": "L1"
     },
     {
@@ -5426,17 +5371,6 @@
       "source_location": "L1"
     },
     {
-      "id": "app_src_lib_reportclassworkspace",
-      "label": "lib/ReportClassWorkspace.svelte",
-      "_origin": "ast",
-      "community": 18,
-      "community_name": "lib/ClassWorkspace.svelte",
-      "file_type": "code",
-      "norm_label": "lib/reportclassworkspace.svelte",
-      "source_file": "app/src/lib/ReportClassWorkspace.svelte",
-      "source_location": "L1"
-    },
-    {
       "id": "app_src_lib_studentdetail",
       "label": "lib/StudentDetail.svelte",
       "_origin": "ast",
@@ -5474,7 +5408,7 @@
       "label": "db.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "db.ts",
       "source_file": "app/src/lib/server/db.ts",
@@ -5485,7 +5419,7 @@
       "label": "db",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "db",
       "source_file": "app/src/lib/server/db.ts",
@@ -5496,7 +5430,7 @@
       "label": "master.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "master.ts",
       "source_file": "app/src/lib/server/master.ts",
@@ -5507,7 +5441,7 @@
       "label": "master-request.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "master-request.ts",
       "source_file": "app/src/lib/server/master-request.ts",
@@ -5518,7 +5452,7 @@
       "label": "master-request.test.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "master-request.test.ts",
       "source_file": "app/src/lib/server/master-request.test.ts",
@@ -5529,18 +5463,29 @@
       "label": "url",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "url",
       "source_file": "app/src/lib/server/master-request.test.ts",
       "source_location": "L4"
     },
     {
+      "id": "app_src_lib_server_password",
+      "label": "password.ts",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "password.ts",
+      "source_file": "app/src/lib/server/password.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "app_src_routes_akses_page_server",
       "label": "akses/+page.server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "akses/+page.server.ts",
       "source_file": "app/src/routes/akses/+page.server.ts",
@@ -5551,7 +5496,7 @@
       "label": "access-links/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "access-links/+server.ts",
       "source_file": "app/src/routes/api/access-links/+server.ts",
@@ -5562,7 +5507,7 @@
       "label": "reset-password/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "reset-password/+server.ts",
       "source_file": "app/src/routes/api/accounts/[id]/reset-password/+server.ts",
@@ -5573,7 +5518,7 @@
       "label": "accounts/[id]/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "accounts/[id]/+server.ts",
       "source_file": "app/src/routes/api/accounts/[id]/+server.ts",
@@ -5584,7 +5529,7 @@
       "label": "status/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "status/+server.ts",
       "source_file": "app/src/routes/api/accounts/[id]/status/+server.ts",
@@ -5595,7 +5540,7 @@
       "label": "accounts/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "accounts/+server.ts",
       "source_file": "app/src/routes/api/accounts/+server.ts",
@@ -5606,7 +5551,7 @@
       "label": "audit/[id]/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "audit/[id]/+server.ts",
       "source_file": "app/src/routes/api/audit/[id]/+server.ts",
@@ -5617,7 +5562,7 @@
       "label": "audit/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "audit/+server.ts",
       "source_file": "app/src/routes/api/audit/+server.ts",
@@ -5628,7 +5573,7 @@
       "label": "classes/[id]/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "classes/[id]/+server.ts",
       "source_file": "app/src/routes/api/classes/[id]/+server.ts",
@@ -5639,7 +5584,7 @@
       "label": "classes/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "classes/+server.ts",
       "source_file": "app/src/routes/api/classes/+server.ts",
@@ -5650,7 +5595,7 @@
       "label": "dashboard/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "dashboard/+server.ts",
       "source_file": "app/src/routes/api/dashboard/+server.ts",
@@ -5661,7 +5606,7 @@
       "label": "tasks/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "tasks/+server.ts",
       "source_file": "app/src/routes/api/dashboard/tasks/+server.ts",
@@ -5672,7 +5617,7 @@
       "label": "history/students/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "history/students/+server.ts",
       "source_file": "app/src/routes/api/history/students/+server.ts",
@@ -5683,7 +5628,7 @@
       "label": "teachers/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "teachers/+server.ts",
       "source_file": "app/src/routes/api/history/teachers/+server.ts",
@@ -5694,7 +5639,7 @@
       "label": "lessons/[id]/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "lessons/[id]/+server.ts",
       "source_file": "app/src/routes/api/lessons/[id]/+server.ts",
@@ -5705,7 +5650,7 @@
       "label": "lessons/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "lessons/+server.ts",
       "source_file": "app/src/routes/api/lessons/+server.ts",
@@ -5716,7 +5661,7 @@
       "label": "password/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "password/+server.ts",
       "source_file": "app/src/routes/api/me/password/+server.ts",
@@ -5727,7 +5672,7 @@
       "label": "me/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "me/+server.ts",
       "source_file": "app/src/routes/api/me/+server.ts",
@@ -5738,7 +5683,7 @@
       "label": "periods/[id]/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "periods/[id]/+server.ts",
       "source_file": "app/src/routes/api/periods/[id]/+server.ts",
@@ -5749,7 +5694,7 @@
       "label": "periods/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "periods/+server.ts",
       "source_file": "app/src/routes/api/periods/+server.ts",
@@ -5760,7 +5705,7 @@
       "label": "progress/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "progress/+server.ts",
       "source_file": "app/src/routes/api/progress/+server.ts",
@@ -5771,10 +5716,21 @@
       "label": "class/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "class/+server.ts",
       "source_file": "app/src/routes/api/report-cards/class/+server.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_routes_api_report_cards_id_action_server",
+      "label": "action/+server.ts",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "action/+server.ts",
+      "source_file": "app/src/routes/api/report-cards/[id]/action/+server.ts",
       "source_location": "L1"
     },
     {
@@ -5782,7 +5738,7 @@
       "label": "report-cards/[id]/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "report-cards/[id]/+server.ts",
       "source_file": "app/src/routes/api/report-cards/[id]/+server.ts",
@@ -5793,10 +5749,32 @@
       "label": "report-cards/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "report-cards/+server.ts",
       "source_file": "app/src/routes/api/report-cards/+server.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_routes_api_reports_excel_server",
+      "label": "excel/+server.ts",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "excel/+server.ts",
+      "source_file": "app/src/routes/api/reports/excel/+server.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_routes_api_reports_export_server",
+      "label": "reports/export/+server.ts",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "MasterError",
+      "file_type": "code",
+      "norm_label": "reports/export/+server.ts",
+      "source_file": "app/src/routes/api/reports/export/+server.ts",
       "source_location": "L1"
     },
     {
@@ -5804,7 +5782,7 @@
       "label": "reports/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "reports/+server.ts",
       "source_file": "app/src/routes/api/reports/+server.ts",
@@ -5815,7 +5793,7 @@
       "label": "profile/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "profile/+server.ts",
       "source_file": "app/src/routes/api/students/[id]/profile/+server.ts",
@@ -5826,7 +5804,7 @@
       "label": "students/[id]/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "students/[id]/+server.ts",
       "source_file": "app/src/routes/api/students/[id]/+server.ts",
@@ -5837,7 +5815,7 @@
       "label": "transfer/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "transfer/+server.ts",
       "source_file": "app/src/routes/api/students/[id]/transfer/+server.ts",
@@ -5848,7 +5826,7 @@
       "label": "import/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "import/+server.ts",
       "source_file": "app/src/routes/api/students/import/+server.ts",
@@ -5859,7 +5837,7 @@
       "label": "profile-import/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "profile-import/+server.ts",
       "source_file": "app/src/routes/api/students/profile-import/+server.ts",
@@ -5870,21 +5848,10 @@
       "label": "api/students/+server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "api/students/+server.ts",
       "source_file": "app/src/routes/api/students/+server.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_routes_api_teacher_attendance_server",
-      "label": "teacher-attendance/+server.ts",
-      "_origin": "ast",
-      "community": 19,
-      "community_name": "master.ts",
-      "file_type": "code",
-      "norm_label": "teacher-attendance/+server.ts",
-      "source_file": "app/src/routes/api/teacher-attendance/+server.ts",
       "source_location": "L1"
     },
     {
@@ -5892,7 +5859,7 @@
       "label": "laporan-kelas/+page.server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "laporan-kelas/+page.server.ts",
       "source_file": "app/src/routes/laporan-kelas/+page.server.ts",
@@ -5903,7 +5870,7 @@
       "label": "routes/+page.server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "routes/+page.server.ts",
       "source_file": "app/src/routes/+page.server.ts",
@@ -5914,7 +5881,7 @@
       "label": "perkembangan/[id]/+page.server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "perkembangan/[id]/+page.server.ts",
       "source_file": "app/src/routes/perkembangan/[id]/+page.server.ts",
@@ -5925,7 +5892,7 @@
       "label": "rapor/[id]/+page.server.ts",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "code",
       "norm_label": "rapor/[id]/+page.server.ts",
       "source_file": "app/src/routes/rapor/[id]/+page.server.ts",
@@ -5936,7 +5903,7 @@
       "label": "@sveltejs/kit",
       "_origin": "ast",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "file_type": "concept",
       "norm_label": "@sveltejs/kit",
       "source_file": "app/package.json",
@@ -6192,28 +6159,6 @@
       "source_location": "L10"
     },
     {
-      "id": "app_src_lib_server_student_profile_import_integration_test",
-      "label": "student-profile-import.integration.test.ts",
-      "_origin": "ast",
-      "community": 20,
-      "community_name": "student-profile.ts",
-      "file_type": "code",
-      "norm_label": "student-profile-import.integration.test.ts",
-      "source_file": "app/src/lib/server/student-profile-import.integration.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_student_profile_import_integration_test_blank",
-      "label": "blank",
-      "_origin": "ast",
-      "community": 20,
-      "community_name": "student-profile.ts",
-      "file_type": "code",
-      "norm_label": "blank",
-      "source_file": "app/src/lib/server/student-profile-import.integration.test.ts",
-      "source_location": "L10"
-    },
-    {
       "id": "app_src_lib_server_student_profile_import_max_profile_csv",
       "label": "MAX_PROFILE_CSV",
       "_origin": "ast",
@@ -6223,6 +6168,39 @@
       "norm_label": "max_profile_csv",
       "source_file": "app/src/lib/server/student-profile-import.ts",
       "source_location": "L7"
+    },
+    {
+      "id": "app_src_lib_server_student_profile_integration_test",
+      "label": "student-profile.integration.test.ts",
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "student-profile.ts",
+      "file_type": "code",
+      "norm_label": "student-profile.integration.test.ts",
+      "source_file": "app/src/lib/server/student-profile.integration.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_student_profile_integration_test_blank",
+      "label": "blank",
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "student-profile.ts",
+      "file_type": "code",
+      "norm_label": "blank",
+      "source_file": "app/src/lib/server/student-profile.integration.test.ts",
+      "source_location": "L10"
+    },
+    {
+      "id": "app_src_lib_server_student_profile_integration_test_jpeg",
+      "label": "jpeg",
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "student-profile.ts",
+      "file_type": "code",
+      "norm_label": "jpeg",
+      "source_file": "app/src/lib/server/student-profile.integration.test.ts",
+      "source_location": "L11"
     },
     {
       "id": "app_src_lib_server_student_profile_max_photo_bytes",
@@ -6584,6 +6562,18 @@
       "source_location": "L22"
     },
     {
+      "id": "docs_proposal_interaksi_feedback_ux_p2_lengkapi_konfirmasi_validasi_dan_hasil_aksi",
+      "label": "P2 \u2014 Lengkapi konfirmasi, validasi, dan hasil aksi",
+      "_origin": "ast",
+      "community": 26,
+      "community_name": "request",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "p2 \u2014 lengkapi konfirmasi, validasi, dan hasil aksi",
+      "source_file": "docs/PROPOSAL-INTERAKSI-FEEDBACK-UX.md",
+      "source_location": "L32"
+    },
+    {
       "id": "docs_proposal_interaksi_feedback_ux_temuan_dan_prioritas",
       "label": "Temuan dan prioritas",
       "_origin": "ast",
@@ -6645,6 +6635,17 @@
       "file_type": "code",
       "norm_label": "report-presentation.test.ts",
       "source_file": "app/src/lib/report-presentation.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_reportclassworkspace",
+      "label": "lib/ReportClassWorkspace.svelte",
+      "_origin": "ast",
+      "community": 28,
+      "community_name": "lib/report-presentation.ts",
+      "file_type": "code",
+      "norm_label": "lib/reportclassworkspace.svelte",
+      "source_file": "app/src/lib/ReportClassWorkspace.svelte",
       "source_location": "L1"
     },
     {
@@ -10891,44 +10892,11 @@
       "source_location": "L1"
     },
     {
-      "id": "app_src_app_d",
-      "label": "app.d.ts",
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "app.d.ts",
-      "source_file": "app/src/app.d.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_app_d_app",
-      "label": "App",
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "app",
-      "source_file": "app/src/app.d.ts",
-      "source_location": "L4"
-    },
-    {
-      "id": "app_src_hooks_server",
-      "label": "hooks.server.ts",
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "hooks.server.ts",
-      "source_file": "app/src/hooks.server.ts",
-      "source_location": "L1"
-    },
-    {
       "id": "app_src_lib_server_accounts",
       "label": "accounts.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "accounts.ts",
       "source_file": "app/src/lib/server/accounts.ts",
@@ -10939,7 +10907,7 @@
       "label": "accounts.integration.test.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "accounts.integration.test.ts",
       "source_file": "app/src/lib/server/accounts.integration.test.ts",
@@ -10950,7 +10918,7 @@
       "label": "audit.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "audit.ts",
       "source_file": "app/src/lib/server/audit.ts",
@@ -10961,7 +10929,7 @@
       "label": "auditCategories",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "auditcategories",
       "source_file": "app/src/lib/server/audit.ts",
@@ -10972,54 +10940,10 @@
       "label": "audit.integration.test.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "audit.integration.test.ts",
       "source_file": "app/src/lib/server/audit.integration.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_auth",
-      "label": "auth.ts",
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "auth.ts",
-      "source_file": "app/src/lib/server/auth.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_auth_auth",
-      "label": "auth",
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "auth",
-      "source_file": "app/src/lib/server/auth.ts",
-      "source_location": "L4"
-    },
-    {
-      "id": "app_src_lib_server_auth_integration_test",
-      "label": "auth.integration.test.ts",
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "auth.integration.test.ts",
-      "source_file": "app/src/lib/server/auth.integration.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_bootstrap_integration_test",
-      "label": "bootstrap.integration.test.ts",
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "bootstrap.integration.test.ts",
-      "source_file": "app/src/lib/server/bootstrap.integration.test.ts",
       "source_location": "L1"
     },
     {
@@ -11027,7 +10951,7 @@
       "label": "classes.integration.test.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "classes.integration.test.ts",
       "source_file": "app/src/lib/server/classes.integration.test.ts",
@@ -11038,7 +10962,7 @@
       "label": "history-archive.test.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "history-archive.test.ts",
       "source_file": "app/src/lib/server/history-archive.test.ts",
@@ -11049,7 +10973,7 @@
       "label": "history-import.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "history-import.ts",
       "source_file": "app/src/lib/server/history-import.ts",
@@ -11060,18 +10984,29 @@
       "label": "inflate",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "inflate",
       "source_file": "app/src/lib/server/history-import.ts",
       "source_location": "L11"
     },
     {
+      "id": "app_src_lib_server_history_import_integration_test",
+      "label": "history-import.integration.test.ts",
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "history-import.integration.test.ts",
+      "source_file": "app/src/lib/server/history-import.integration.test.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "app_src_lib_server_history_import_months",
       "label": "months",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "months",
       "source_file": "app/src/lib/server/history-import.ts",
@@ -11082,18 +11017,40 @@
       "label": "statuses",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "statuses",
       "source_file": "app/src/lib/server/history-import.ts",
       "source_location": "L9"
     },
     {
+      "id": "app_src_lib_server_lessons",
+      "label": "lessons.ts",
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "lessons.ts",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_lessons_integration_test",
+      "label": "lessons.integration.test.ts",
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "lessons.integration.test.ts",
+      "source_file": "app/src/lib/server/lessons.integration.test.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "app_src_lib_server_master_integration_test",
       "label": "master.integration.test.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "master.integration.test.ts",
       "source_file": "app/src/lib/server/master.integration.test.ts",
@@ -11104,21 +11061,10 @@
       "label": "migrate.integration.test.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "migrate.integration.test.ts",
       "source_file": "app/src/lib/server/migrate.integration.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_password",
-      "label": "password.ts",
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "password.ts",
-      "source_file": "app/src/lib/server/password.ts",
       "source_location": "L1"
     },
     {
@@ -11126,32 +11072,10 @@
       "label": "password.integration.test.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "password.integration.test.ts",
       "source_file": "app/src/lib/server/password.integration.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_periods",
-      "label": "periods.ts",
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "periods.ts",
-      "source_file": "app/src/lib/server/periods.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "app_src_lib_server_periods_integration_test",
-      "label": "periods.integration.test.ts",
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "periods.integration.test.ts",
-      "source_file": "app/src/lib/server/periods.integration.test.ts",
       "source_location": "L1"
     },
     {
@@ -11159,51 +11083,51 @@
       "label": "records.integration.test.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "records.integration.test.ts",
       "source_file": "app/src/lib/server/records.integration.test.ts",
       "source_location": "L1"
     },
     {
-      "id": "app_src_lib_server_student_profile_integration_test",
-      "label": "student-profile.integration.test.ts",
+      "id": "app_src_lib_server_report_test",
+      "label": "report.test.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
-      "norm_label": "student-profile.integration.test.ts",
-      "source_file": "app/src/lib/server/student-profile.integration.test.ts",
+      "norm_label": "report.test.ts",
+      "source_file": "app/src/lib/server/report.test.ts",
       "source_location": "L1"
     },
     {
-      "id": "app_src_lib_server_student_profile_integration_test_blank",
+      "id": "app_src_lib_server_student_profile_import_integration_test",
+      "label": "student-profile-import.integration.test.ts",
+      "_origin": "ast",
+      "community": 77,
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "student-profile-import.integration.test.ts",
+      "source_file": "app/src/lib/server/student-profile-import.integration.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_student_profile_import_integration_test_blank",
       "label": "blank",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "blank",
-      "source_file": "app/src/lib/server/student-profile.integration.test.ts",
+      "source_file": "app/src/lib/server/student-profile-import.integration.test.ts",
       "source_location": "L10"
-    },
-    {
-      "id": "app_src_lib_server_student_profile_integration_test_jpeg",
-      "label": "jpeg",
-      "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
-      "file_type": "code",
-      "norm_label": "jpeg",
-      "source_file": "app/src/lib/server/student-profile.integration.test.ts",
-      "source_location": "L11"
     },
     {
       "id": "app_src_lib_server_students",
       "label": "students.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "students.ts",
       "source_file": "app/src/lib/server/students.ts",
@@ -11214,7 +11138,7 @@
       "label": "students.integration.test.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "students.integration.test.ts",
       "source_file": "app/src/lib/server/students.integration.test.ts",
@@ -11225,7 +11149,7 @@
       "label": "teacher-history-import.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "teacher-history-import.ts",
       "source_file": "app/src/lib/server/teacher-history-import.ts",
@@ -11236,7 +11160,7 @@
       "label": "days",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "days",
       "source_file": "app/src/lib/server/teacher-history-import.ts",
@@ -11247,7 +11171,7 @@
       "label": "teacher-history-import.integration.test.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "teacher-history-import.integration.test.ts",
       "source_file": "app/src/lib/server/teacher-history-import.integration.test.ts",
@@ -11258,7 +11182,7 @@
       "label": "monthNumbers",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "monthnumbers",
       "source_file": "app/src/lib/server/teacher-history-import.ts",
@@ -11269,7 +11193,7 @@
       "label": "teacher-records.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "teacher-records.ts",
       "source_file": "app/src/lib/server/teacher-records.ts",
@@ -11280,7 +11204,7 @@
       "label": "fields",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "fields",
       "source_file": "app/src/lib/server/teacher-records.ts",
@@ -11291,7 +11215,7 @@
       "label": "teacher-records.integration.test.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "teacher-records.integration.test.ts",
       "source_file": "app/src/lib/server/teacher-records.integration.test.ts",
@@ -11302,7 +11226,7 @@
       "label": "teacher-attendance.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "teacher-attendance.ts",
       "source_file": "app/src/lib/teacher-attendance.ts",
@@ -11313,29 +11237,29 @@
       "label": "teacher-attendance.test.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "code",
       "norm_label": "teacher-attendance.test.ts",
       "source_file": "app/src/lib/teacher-attendance.test.ts",
       "source_location": "L1"
     },
     {
-      "id": "ref_better_auth",
-      "label": "better-auth",
+      "id": "app_src_routes_api_teacher_attendance_server",
+      "label": "teacher-attendance/+server.ts",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
-      "file_type": "concept",
-      "norm_label": "better-auth",
-      "source_file": "app/package.json",
-      "source_location": "L33"
+      "community_name": "requiredText",
+      "file_type": "code",
+      "norm_label": "teacher-attendance/+server.ts",
+      "source_file": "app/src/routes/api/teacher-attendance/+server.ts",
+      "source_location": "L1"
     },
     {
       "id": "ref_pg",
       "label": "pg",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "concept",
       "norm_label": "pg",
       "source_file": "app/package.json",
@@ -11346,23 +11270,131 @@
       "label": "vitest",
       "_origin": "ast",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "file_type": "concept",
       "norm_label": "vitest",
       "source_file": "app/package.json",
       "source_location": "L29"
     },
     {
-      "id": "docs_proposal_interaksi_feedback_ux_p2_lengkapi_konfirmasi_validasi_dan_hasil_aksi",
-      "label": "P2 \u2014 Lengkapi konfirmasi, validasi, dan hasil aksi",
+      "id": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte",
+      "label": "2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
       "_origin": "ast",
-      "community": 77,
-      "community_name": "MasterError",
+      "community": 78,
+      "community_name": "Re-audit #11: RJI Smart TPQ /akses",
+      "file_type": "document",
+      "frontmatter": {
+        "target": "re-audit #11 RJI Smart TPQ /akses",
+        "total_score": "26",
+        "max_score": "40",
+        "p0_count": "0",
+        "p1_count": "1",
+        "target_identity": "file:E:\\\\AI Engineer\\\\PT KotaGede Jewellery\\\\New System\\\\tpq-rji\\\\app\\\\src\\\\routes\\\\akses\\\\+page.svelte",
+        "target_fingerprint": "sha256:0d401529ee4b2f8deaeb5a40630c07cce6d6373459dfcf868d0ec59f7aac9505",
+        "target_path": "E:\\\\AI Engineer\\\\PT KotaGede Jewellery\\\\New System\\\\tpq-rji\\\\app\\\\src\\\\routes\\\\akses\\\\+page.svelte",
+        "timestamp": "2026-12-14T08-51-53Z",
+        "slug": "app-src-routes-akses-page-svelte"
+      },
+      "node_kind": "page",
+      "norm_label": "2026-12-14t08-51-53z__app-src-routes-akses-page-svelte.md",
+      "source_file": ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_catatan_kecil",
+      "label": "Catatan kecil",
+      "_origin": "ast",
+      "community": 78,
+      "community_name": "Re-audit #11: RJI Smart TPQ /akses",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "p2 \u2014 lengkapi konfirmasi, validasi, dan hasil aksi",
-      "source_file": "docs/PROPOSAL-INTERAKSI-FEEDBACK-UX.md",
+      "norm_label": "catatan kecil",
+      "source_file": ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L59"
+    },
+    {
+      "id": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_kekhasan_desain",
+      "label": "Kekhasan desain",
+      "_origin": "ast",
+      "community": 78,
+      "community_name": "Re-audit #11: RJI Smart TPQ /akses",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "kekhasan desain",
+      "source_file": ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
       "source_location": "L32"
+    },
+    {
+      "id": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_masalah_prioritas",
+      "label": "Masalah prioritas",
+      "_origin": "ast",
+      "community": 78,
+      "community_name": "Re-audit #11: RJI Smart TPQ /akses",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "masalah prioritas",
+      "source_file": ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L44"
+    },
+    {
+      "id": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_persona",
+      "label": "Persona",
+      "_origin": "ast",
+      "community": 78,
+      "community_name": "Re-audit #11: RJI Smart TPQ /akses",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "persona",
+      "source_file": ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L52"
+    },
+    {
+      "id": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_pertanyaan",
+      "label": "Pertanyaan",
+      "_origin": "ast",
+      "community": 78,
+      "community_name": "Re-audit #11: RJI Smart TPQ /akses",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "pertanyaan",
+      "source_file": ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L70"
+    },
+    {
+      "id": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_re_audit_11_rji_smart_tpq_akses",
+      "label": "Re-audit #11: RJI Smart TPQ /akses",
+      "_origin": "ast",
+      "community": 78,
+      "community_name": "Re-audit #11: RJI Smart TPQ /akses",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "re-audit #11: rji smart tpq /akses",
+      "source_file": ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L14"
+    },
+    {
+      "id": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_skor_kesehatan_desain",
+      "label": "Skor kesehatan desain",
+      "_origin": "ast",
+      "community": 78,
+      "community_name": "Re-audit #11: RJI Smart TPQ /akses",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "skor kesehatan desain",
+      "source_file": ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L16"
+    },
+    {
+      "id": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_yang_sudah_bagus",
+      "label": "Yang sudah bagus",
+      "_origin": "ast",
+      "community": 78,
+      "community_name": "Re-audit #11: RJI Smart TPQ /akses",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "yang sudah bagus",
+      "source_file": ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L38"
     },
     {
       "id": "app_readme",
@@ -11773,6 +11805,202 @@
       "source_location": "L29"
     },
     {
+      "id": "app_src_app_d",
+      "label": "app.d.ts",
+      "_origin": "ast",
+      "community": 87,
+      "community_name": "bootstrap-admin.mjs",
+      "file_type": "code",
+      "norm_label": "app.d.ts",
+      "source_file": "app/src/app.d.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_app_d_app",
+      "label": "App",
+      "_origin": "ast",
+      "community": 87,
+      "community_name": "bootstrap-admin.mjs",
+      "file_type": "code",
+      "norm_label": "app",
+      "source_file": "app/src/app.d.ts",
+      "source_location": "L4"
+    },
+    {
+      "id": "app_src_hooks_server",
+      "label": "hooks.server.ts",
+      "_origin": "ast",
+      "community": 87,
+      "community_name": "bootstrap-admin.mjs",
+      "file_type": "code",
+      "norm_label": "hooks.server.ts",
+      "source_file": "app/src/hooks.server.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_auth",
+      "label": "auth.ts",
+      "_origin": "ast",
+      "community": 87,
+      "community_name": "bootstrap-admin.mjs",
+      "file_type": "code",
+      "norm_label": "auth.ts",
+      "source_file": "app/src/lib/server/auth.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_auth_auth",
+      "label": "auth",
+      "_origin": "ast",
+      "community": 87,
+      "community_name": "bootstrap-admin.mjs",
+      "file_type": "code",
+      "norm_label": "auth",
+      "source_file": "app/src/lib/server/auth.ts",
+      "source_location": "L4"
+    },
+    {
+      "id": "app_src_lib_server_auth_integration_test",
+      "label": "auth.integration.test.ts",
+      "_origin": "ast",
+      "community": 87,
+      "community_name": "bootstrap-admin.mjs",
+      "file_type": "code",
+      "norm_label": "auth.integration.test.ts",
+      "source_file": "app/src/lib/server/auth.integration.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "app_src_lib_server_bootstrap_integration_test",
+      "label": "bootstrap.integration.test.ts",
+      "_origin": "ast",
+      "community": 87,
+      "community_name": "bootstrap-admin.mjs",
+      "file_type": "code",
+      "norm_label": "bootstrap.integration.test.ts",
+      "source_file": "app/src/lib/server/bootstrap.integration.test.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "ref_better_auth",
+      "label": "better-auth",
+      "_origin": "ast",
+      "community": 87,
+      "community_name": "bootstrap-admin.mjs",
+      "file_type": "concept",
+      "norm_label": "better-auth",
+      "source_file": "app/package.json",
+      "source_location": "L33"
+    },
+    {
+      "id": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte",
+      "label": "2026-12-14T07-47-01Z__app-src-routes-akses-page-svelte.md",
+      "_origin": "ast",
+      "community": 88,
+      "community_name": "Audit UI/UX ke-10 \u2014 RJI Smart TPQ (/akses)",
+      "file_type": "document",
+      "frontmatter": {
+        "target": "re-audit #10 RJI Smart TPQ /akses",
+        "total_score": "26",
+        "max_score": "40",
+        "p0_count": "0",
+        "p1_count": "0",
+        "target_identity": "file:E:\\\\AI Engineer\\\\PT KotaGede Jewellery\\\\New System\\\\tpq-rji\\\\app\\\\src\\\\routes\\\\akses\\\\+page.svelte",
+        "target_fingerprint": "sha256:53398984c979d0a3d71964f36b75ac212905db6a34810d13ddb640dc70c6621c",
+        "target_path": "E:\\\\AI Engineer\\\\PT KotaGede Jewellery\\\\New System\\\\tpq-rji\\\\app\\\\src\\\\routes\\\\akses\\\\+page.svelte",
+        "timestamp": "2026-12-14T07-47-01Z",
+        "slug": "app-src-routes-akses-page-svelte"
+      },
+      "node_kind": "page",
+      "norm_label": "2026-12-14t07-47-01z__app-src-routes-akses-page-svelte.md",
+      "source_file": ".impeccable/critique/2026-12-14T07-47-01Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_audit_ui_ux_ke_10_rji_smart_tpq_akses",
+      "label": "Audit UI/UX ke-10 \u2014 RJI Smart TPQ (/akses)",
+      "_origin": "ast",
+      "community": 88,
+      "community_name": "Audit UI/UX ke-10 \u2014 RJI Smart TPQ (/akses)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "audit ui/ux ke-10 \u2014 rji smart tpq (/akses)",
+      "source_file": ".impeccable/critique/2026-12-14T07-47-01Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L14"
+    },
+    {
+      "id": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_design_health_score",
+      "label": "Design Health Score",
+      "_origin": "ast",
+      "community": 88,
+      "community_name": "Audit UI/UX ke-10 \u2014 RJI Smart TPQ (/akses)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "design health score",
+      "source_file": ".impeccable/critique/2026-12-14T07-47-01Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L18"
+    },
+    {
+      "id": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_design_specificity_verdict",
+      "label": "Design Specificity Verdict",
+      "_origin": "ast",
+      "community": 88,
+      "community_name": "Audit UI/UX ke-10 \u2014 RJI Smart TPQ (/akses)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "design specificity verdict",
+      "source_file": ".impeccable/critique/2026-12-14T07-47-01Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L33"
+    },
+    {
+      "id": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_minor_observations",
+      "label": "Minor Observations",
+      "_origin": "ast",
+      "community": 88,
+      "community_name": "Audit UI/UX ke-10 \u2014 RJI Smart TPQ (/akses)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "minor observations",
+      "source_file": ".impeccable/critique/2026-12-14T07-47-01Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L50"
+    },
+    {
+      "id": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_persona_red_flags",
+      "label": "Persona Red Flags",
+      "_origin": "ast",
+      "community": 88,
+      "community_name": "Audit UI/UX ke-10 \u2014 RJI Smart TPQ (/akses)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "persona red flags",
+      "source_file": ".impeccable/critique/2026-12-14T07-47-01Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L45"
+    },
+    {
+      "id": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_priority_issues",
+      "label": "Priority Issues",
+      "_origin": "ast",
+      "community": 88,
+      "community_name": "Audit UI/UX ke-10 \u2014 RJI Smart TPQ (/akses)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "priority issues",
+      "source_file": ".impeccable/critique/2026-12-14T07-47-01Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L38"
+    },
+    {
+      "id": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_questions_to_consider",
+      "label": "Questions to Consider",
+      "_origin": "ast",
+      "community": 88,
+      "community_name": "Audit UI/UX ke-10 \u2014 RJI Smart TPQ (/akses)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "questions to consider",
+      "source_file": ".impeccable/critique/2026-12-14T07-47-01Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L57"
+    },
+    {
       "id": "app_src_routes_types",
       "label": "./$types",
       "_origin": "ast",
@@ -11985,7 +12213,7 @@
       "label": "ref_types",
       "_origin": "semantic",
       "community": 19,
-      "community_name": "master.ts",
+      "community_name": "MasterError",
       "external": true,
       "file_type": "concept",
       "norm_label": "ref_types",
@@ -12113,23 +12341,11 @@
       "type": "external"
     },
     {
-      "id": "ref_app",
-      "label": "ref_app",
-      "_origin": "semantic",
-      "community": 77,
-      "community_name": "MasterError",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "ref_app",
-      "source_file": "",
-      "type": "external"
-    },
-    {
       "id": "ref_node_crypto",
       "label": "ref_node_crypto",
       "_origin": "semantic",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "external": true,
       "file_type": "concept",
       "norm_label": "ref_node_crypto",
@@ -12141,7 +12357,7 @@
       "label": "ref_node_util",
       "_origin": "semantic",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "external": true,
       "file_type": "concept",
       "norm_label": "ref_node_util",
@@ -12153,10 +12369,22 @@
       "label": "ref_node_zlib",
       "_origin": "semantic",
       "community": 77,
-      "community_name": "MasterError",
+      "community_name": "requiredText",
       "external": true,
       "file_type": "concept",
       "norm_label": "ref_node_zlib",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "ref_app",
+      "label": "ref_app",
+      "_origin": "semantic",
+      "community": 87,
+      "community_name": "bootstrap-admin.mjs",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "ref_app",
       "source_file": "",
       "type": "external"
     },
@@ -12303,7 +12531,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/scripts/feedback-ui-scenarios.mjs",
-      "source_location": "L83",
+      "source_location": "L84",
       "weight": 1.0
     },
     {
@@ -12375,7 +12603,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/scripts/role-ui-scenarios.mjs",
-      "source_location": "L392",
+      "source_location": "L408",
       "weight": 1.0
     },
     {
@@ -12387,7 +12615,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/scripts/role-ui-scenarios.mjs",
-      "source_location": "L400",
+      "source_location": "L416",
       "weight": 1.0
     },
     {
@@ -13239,7 +13467,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L193",
+      "source_location": "L208",
       "weight": 1.0
     },
     {
@@ -13251,7 +13479,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L194",
+      "source_location": "L209",
       "weight": 1.0
     },
     {
@@ -13263,7 +13491,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L195",
+      "source_location": "L210",
       "weight": 1.0
     },
     {
@@ -13275,7 +13503,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L197",
+      "source_location": "L212",
       "weight": 1.0
     },
     {
@@ -13287,7 +13515,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L220",
+      "source_location": "L235",
       "weight": 1.0
     },
     {
@@ -13299,7 +13527,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L221",
+      "source_location": "L236",
       "weight": 1.0
     },
     {
@@ -13311,7 +13539,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L222",
+      "source_location": "L237",
       "weight": 1.0
     },
     {
@@ -13323,7 +13551,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L224",
+      "source_location": "L239",
       "weight": 1.0
     },
     {
@@ -13335,7 +13563,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L244",
+      "source_location": "L259",
       "weight": 1.0
     },
     {
@@ -13347,7 +13575,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L245",
+      "source_location": "L260",
       "weight": 1.0
     },
     {
@@ -13359,7 +13587,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L246",
+      "source_location": "L261",
       "weight": 1.0
     },
     {
@@ -13371,7 +13599,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L248",
+      "source_location": "L263",
       "weight": 1.0
     },
     {
@@ -13383,7 +13611,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L249",
+      "source_location": "L264",
       "weight": 1.0
     },
     {
@@ -13395,7 +13623,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L250",
+      "source_location": "L265",
       "weight": 1.0
     },
     {
@@ -13407,7 +13635,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L261",
+      "source_location": "L276",
+      "weight": 1.0
+    },
+    {
+      "source": "app_src_lib_server_lessons_createlesson",
+      "target": "app_src_lib_server_lessons_withprevious",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L278",
       "weight": 1.0
     },
     {
@@ -13419,7 +13659,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L97",
+      "source_location": "L112",
       "weight": 1.0
     },
     {
@@ -13431,7 +13671,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L98",
+      "source_location": "L113",
       "weight": 1.0
     },
     {
@@ -13443,7 +13683,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L99",
+      "source_location": "L114",
       "weight": 1.0
     },
     {
@@ -13455,7 +13695,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L167",
+      "source_location": "L182",
       "weight": 1.0
     },
     {
@@ -13467,7 +13707,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L168",
+      "source_location": "L183",
       "weight": 1.0
     },
     {
@@ -13479,7 +13719,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L171",
+      "source_location": "L186",
       "weight": 1.0
     },
     {
@@ -13491,7 +13731,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L270",
+      "source_location": "L285",
       "weight": 1.0
     },
     {
@@ -13503,7 +13743,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L273",
+      "source_location": "L288",
       "weight": 1.0
     },
     {
@@ -13515,7 +13755,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L275",
+      "source_location": "L290",
       "weight": 1.0
     },
     {
@@ -13527,7 +13767,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L275",
+      "source_location": "L290",
       "weight": 1.0
     },
     {
@@ -13539,7 +13779,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L277",
+      "source_location": "L292",
       "weight": 1.0
     },
     {
@@ -13551,7 +13791,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L278",
+      "source_location": "L293",
       "weight": 1.0
     },
     {
@@ -13563,7 +13803,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L279",
+      "source_location": "L294",
       "weight": 1.0
     },
     {
@@ -13575,7 +13815,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L283",
+      "source_location": "L298",
       "weight": 1.0
     },
     {
@@ -13587,7 +13827,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L235",
+      "source_location": "L250",
       "weight": 1.0
     },
     {
@@ -13599,7 +13839,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L237",
+      "source_location": "L252",
       "weight": 1.0
     },
     {
@@ -13611,7 +13851,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L238",
+      "source_location": "L253",
       "weight": 1.0
     },
     {
@@ -13623,7 +13863,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L239",
+      "source_location": "L254",
+      "weight": 1.0
+    },
+    {
+      "source": "app_src_lib_server_lessons_getlesson",
+      "target": "app_src_lib_server_lessons_withprevious",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L254",
       "weight": 1.0
     },
     {
@@ -13635,7 +13887,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L36",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -13647,7 +13899,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L37",
+      "source_location": "L52",
       "weight": 1.0
     },
     {
@@ -13659,7 +13911,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L289",
+      "source_location": "L304",
       "weight": 1.0
     },
     {
@@ -13671,7 +13923,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L293",
+      "source_location": "L308",
       "weight": 1.0
     },
     {
@@ -13683,7 +13935,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L57",
+      "source_location": "L72",
       "weight": 1.0
     },
     {
@@ -13695,7 +13947,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L67",
+      "source_location": "L82",
       "weight": 1.0
     },
     {
@@ -13707,7 +13959,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L308",
+      "source_location": "L323",
       "weight": 1.0
     },
     {
@@ -13719,7 +13971,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L310",
+      "source_location": "L325",
       "weight": 1.0
     },
     {
@@ -13731,7 +13983,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L312",
+      "source_location": "L327",
       "weight": 1.0
     },
     {
@@ -13743,7 +13995,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L317",
+      "source_location": "L332",
       "weight": 1.0
     },
     {
@@ -13755,7 +14007,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L319",
+      "source_location": "L334",
       "weight": 1.0
     },
     {
@@ -13767,19 +14019,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L320",
+      "source_location": "L335",
       "weight": 1.0
     },
     {
-      "source": "app_src_lib_server_lessons_studentprogressexport",
-      "target": "app_src_lib_server_lessons_reportbounds",
+      "source": "app_src_lib_server_lessons_savelesson",
+      "target": "app_src_lib_server_lessons_withprevious",
       "relation": "calls",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L73",
+      "source_location": "L344",
       "weight": 1.0
     },
     {
@@ -13791,7 +14043,19 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L90",
+      "source_location": "L105",
+      "weight": 1.0
+    },
+    {
+      "source": "app_src_lib_server_lessons_studentprogressexport",
+      "target": "app_src_lib_server_lessons_reportbounds",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L88",
       "weight": 1.0
     },
     {
@@ -15759,19 +16023,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L162",
-      "weight": 1.0
-    },
-    {
-      "source": "app_src_routes_akses_page_formatdate",
-      "target": "app_src_routes_akses_page_formatdate",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L1194",
+      "source_location": "L163",
       "weight": 1.0
     },
     {
@@ -15783,7 +16035,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L260",
+      "source_location": "L267",
       "weight": 1.0
     },
     {
@@ -15795,7 +16047,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L277",
+      "source_location": "L284",
       "weight": 1.0
     },
     {
@@ -15807,7 +16059,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L241",
+      "source_location": "L248",
       "weight": 1.0
     },
     {
@@ -15819,7 +16071,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L108",
+      "source_location": "L109",
       "weight": 1.0
     },
     {
@@ -15831,7 +16083,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L129",
+      "source_location": "L130",
       "weight": 1.0
     },
     {
@@ -15843,7 +16095,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L175",
+      "source_location": "L176",
       "weight": 1.0
     },
     {
@@ -15855,7 +16107,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L177",
+      "source_location": "L178",
       "weight": 1.0
     },
     {
@@ -15867,7 +16119,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L164",
+      "source_location": "L165",
       "weight": 1.0
     },
     {
@@ -15879,7 +16131,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L310",
+      "source_location": "L317",
       "weight": 1.0
     },
     {
@@ -31958,13 +32210,24 @@
     },
     {
       "source": "app_src_lib_server_lessons",
+      "target": "app_src_lib_server_lessons_dashboardsummary",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L111",
+      "weight": 1.0
+    },
+    {
+      "source": "app_src_lib_server_lessons",
       "target": "app_src_lib_server_lessons_dashboardtasks",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L166",
+      "source_location": "L181",
       "weight": 1.0
     },
     {
@@ -31986,7 +32249,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L192",
+      "source_location": "L207",
       "weight": 1.0
     },
     {
@@ -31997,7 +32260,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L219",
+      "source_location": "L234",
       "weight": 1.0
     },
     {
@@ -32008,7 +32271,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L234",
+      "source_location": "L249",
       "weight": 1.0
     },
     {
@@ -32019,7 +32282,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L243",
+      "source_location": "L258",
       "weight": 1.0
     },
     {
@@ -32030,18 +32293,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L269",
-      "weight": 1.0
-    },
-    {
-      "source": "app_src_lib_server_lessons",
-      "target": "app_src_lib_server_lessons_parseentries",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L288",
+      "source_location": "L284",
       "weight": 1.0
     },
     {
@@ -32057,13 +32309,35 @@
     },
     {
       "source": "app_src_lib_server_lessons",
+      "target": "app_src_lib_server_lessons_parseentries",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L303",
+      "weight": 1.0
+    },
+    {
+      "source": "app_src_lib_server_lessons",
       "target": "app_src_lib_server_lessons_savelesson",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L307",
+      "source_location": "L322",
+      "weight": 1.0
+    },
+    {
+      "source": "app_src_lib_server_lessons",
+      "target": "app_src_lib_server_lessons_withprevious",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L37",
       "weight": 1.0
     },
     {
@@ -32074,7 +32348,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L35",
+      "source_location": "L50",
       "weight": 1.0
     },
     {
@@ -32085,18 +32359,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L44",
-      "weight": 1.0
-    },
-    {
-      "source": "app_src_lib_server_lessons",
-      "target": "app_src_lib_server_lessons_reportbounds",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L56",
+      "source_location": "L59",
       "weight": 1.0
     },
     {
@@ -32112,13 +32375,24 @@
     },
     {
       "source": "app_src_lib_server_lessons",
+      "target": "app_src_lib_server_lessons_reportbounds",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/src/lib/server/lessons.ts",
+      "source_location": "L71",
+      "weight": 1.0
+    },
+    {
+      "source": "app_src_lib_server_lessons",
       "target": "app_src_lib_server_lessons_studentprogressexport",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L72",
+      "source_location": "L87",
       "weight": 1.0
     },
     {
@@ -32130,17 +32404,6 @@
       "confidence_score": 1.0,
       "source_file": "app/src/lib/server/lessons.ts",
       "source_location": "L9",
-      "weight": 1.0
-    },
-    {
-      "source": "app_src_lib_server_lessons",
-      "target": "app_src_lib_server_lessons_dashboardsummary",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "app/src/lib/server/lessons.ts",
-      "source_location": "L96",
       "weight": 1.0
     },
     {
@@ -33152,7 +33415,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L102",
+      "source_location": "L103",
       "weight": 1.0
     },
     {
@@ -33163,29 +33426,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L103",
-      "weight": 1.0
-    },
-    {
-      "source": "app_src_routes_akses_page",
-      "target": "app_src_routes_akses_page_cardresult",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L1049",
-      "weight": 1.0
-    },
-    {
-      "source": "app_src_routes_akses_page",
-      "target": "app_src_routes_akses_page_snippet",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L1177",
+      "source_location": "L104",
       "weight": 1.0
     },
     {
@@ -33196,18 +33437,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L118",
+      "source_location": "L119",
       "weight": 1.0
     },
     {
       "source": "app_src_routes_akses_page",
-      "target": "app_src_routes_akses_page_formatdate",
+      "target": "app_src_routes_akses_page_snippet",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L1194",
+      "source_location": "L1201",
       "weight": 1.0
     },
     {
@@ -33218,7 +33459,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L125",
+      "source_location": "L126",
       "weight": 1.0
     },
     {
@@ -33229,7 +33470,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L161",
+      "source_location": "L162",
       "weight": 1.0
     },
     {
@@ -33240,7 +33481,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L162",
+      "source_location": "L163",
       "weight": 1.0
     },
     {
@@ -33251,7 +33492,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L163",
+      "source_location": "L164",
       "weight": 1.0
     },
     {
@@ -33262,7 +33503,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L170",
+      "source_location": "L171",
       "weight": 1.0
     },
     {
@@ -33273,7 +33514,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L182",
+      "source_location": "L183",
       "weight": 1.0
     },
     {
@@ -33284,7 +33525,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L206",
+      "source_location": "L207",
       "weight": 1.0
     },
     {
@@ -33295,7 +33536,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L227",
+      "source_location": "L234",
       "weight": 1.0
     },
     {
@@ -33306,7 +33547,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L232",
+      "source_location": "L239",
       "weight": 1.0
     },
     {
@@ -33317,7 +33558,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L259",
+      "source_location": "L266",
       "weight": 1.0
     },
     {
@@ -33328,7 +33569,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L264",
+      "source_location": "L271",
       "weight": 1.0
     },
     {
@@ -33339,7 +33580,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L274",
+      "source_location": "L281",
       "weight": 1.0
     },
     {
@@ -33350,7 +33591,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L275",
+      "source_location": "L282",
       "weight": 1.0
     },
     {
@@ -33361,7 +33602,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L276",
+      "source_location": "L283",
       "weight": 1.0
     },
     {
@@ -33372,7 +33613,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L277",
+      "source_location": "L284",
       "weight": 1.0
     },
     {
@@ -33383,7 +33624,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L288",
+      "source_location": "L295",
       "weight": 1.0
     },
     {
@@ -33394,7 +33635,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L294",
+      "source_location": "L301",
       "weight": 1.0
     },
     {
@@ -33405,7 +33646,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L303",
+      "source_location": "L310",
       "weight": 1.0
     },
     {
@@ -33416,7 +33657,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L545",
+      "source_location": "L552",
+      "weight": 1.0
+    },
+    {
+      "source": "app_src_routes_akses_page",
+      "target": "app_src_routes_akses_page_if",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "app/src/routes/akses/+page.svelte",
+      "source_location": "L695",
       "weight": 1.0
     },
     {
@@ -33427,7 +33679,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L83",
+      "source_location": "L84",
       "weight": 1.0
     },
     {
@@ -33438,7 +33690,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L95",
+      "source_location": "L96",
       "weight": 1.0
     },
     {
@@ -36940,6 +37192,171 @@
       "weight": 1.0
     },
     {
+      "source": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte",
+      "target": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_audit_ui_ux_ke_10_rji_smart_tpq_akses",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".impeccable/critique/2026-12-14T07-47-01Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_audit_ui_ux_ke_10_rji_smart_tpq_akses",
+      "target": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_design_health_score",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".impeccable/critique/2026-12-14T07-47-01Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L18",
+      "weight": 1.0
+    },
+    {
+      "source": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_audit_ui_ux_ke_10_rji_smart_tpq_akses",
+      "target": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_design_specificity_verdict",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".impeccable/critique/2026-12-14T07-47-01Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L33",
+      "weight": 1.0
+    },
+    {
+      "source": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_audit_ui_ux_ke_10_rji_smart_tpq_akses",
+      "target": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_priority_issues",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".impeccable/critique/2026-12-14T07-47-01Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L38",
+      "weight": 1.0
+    },
+    {
+      "source": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_audit_ui_ux_ke_10_rji_smart_tpq_akses",
+      "target": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_persona_red_flags",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".impeccable/critique/2026-12-14T07-47-01Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L45",
+      "weight": 1.0
+    },
+    {
+      "source": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_audit_ui_ux_ke_10_rji_smart_tpq_akses",
+      "target": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_minor_observations",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".impeccable/critique/2026-12-14T07-47-01Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L50",
+      "weight": 1.0
+    },
+    {
+      "source": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_audit_ui_ux_ke_10_rji_smart_tpq_akses",
+      "target": "impeccable_critique_2026_12_14t07_47_01z_app_src_routes_akses_page_svelte_questions_to_consider",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".impeccable/critique/2026-12-14T07-47-01Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L57",
+      "weight": 1.0
+    },
+    {
+      "source": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte",
+      "target": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_re_audit_11_rji_smart_tpq_akses",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L14",
+      "weight": 1.0
+    },
+    {
+      "source": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_re_audit_11_rji_smart_tpq_akses",
+      "target": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_skor_kesehatan_desain",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L16",
+      "weight": 1.0
+    },
+    {
+      "source": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_re_audit_11_rji_smart_tpq_akses",
+      "target": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_kekhasan_desain",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L32",
+      "weight": 1.0
+    },
+    {
+      "source": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_re_audit_11_rji_smart_tpq_akses",
+      "target": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_yang_sudah_bagus",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L38",
+      "weight": 1.0
+    },
+    {
+      "source": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_re_audit_11_rji_smart_tpq_akses",
+      "target": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_masalah_prioritas",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L44",
+      "weight": 1.0
+    },
+    {
+      "source": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_re_audit_11_rji_smart_tpq_akses",
+      "target": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_persona",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L52",
+      "weight": 1.0
+    },
+    {
+      "source": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_re_audit_11_rji_smart_tpq_akses",
+      "target": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_catatan_kecil",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L59",
+      "weight": 1.0
+    },
+    {
+      "source": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_re_audit_11_rji_smart_tpq_akses",
+      "target": "impeccable_critique_2026_12_14t08_51_53z_app_src_routes_akses_page_svelte_pertanyaan",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md",
+      "source_location": "L70",
+      "weight": 1.0
+    },
+    {
       "source": "product",
       "target": "product_product_purpose",
       "relation": "contains",
@@ -39720,6 +40137,18 @@
     },
     {
       "source": "app_src_routes_akses_page",
+      "target": "app_src_lib_studentdetail_group",
+      "relation": "indirect_call",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "collection",
+      "source_file": "app/src/routes/akses/+page.svelte",
+      "source_location": "L1099",
+      "weight": 1.0
+    },
+    {
+      "source": "app_src_routes_akses_page",
       "target": "app_src_lib_server_teacher_records_saveteacherattendance",
       "relation": "indirect_call",
       "_origin": "ast",
@@ -39727,7 +40156,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L1208",
+      "source_location": "L1232",
       "weight": 1.0
     },
     {
@@ -39739,7 +40168,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L1227",
+      "source_location": "L1251",
       "weight": 1.0
     },
     {
@@ -39751,7 +40180,7 @@
       "confidence_score": 0.85,
       "context": "collection",
       "source_file": "app/src/routes/akses/+page.svelte",
-      "source_location": "L1233",
+      "source_location": "L1257",
       "weight": 1.0
     },
     {
@@ -39936,5 +40365,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "46a930fa474547866a9244d41f1ba8d898abceb8"
+  "built_at_commit": "ae3c883bd2dcb33a0e6d3f798f00ee980cf9022f"
 }

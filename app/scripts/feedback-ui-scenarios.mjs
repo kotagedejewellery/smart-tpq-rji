@@ -53,7 +53,9 @@ export async function checkFeedback({evaluate,until,viewport,screenshot,setAuto,
   await evaluate(`Array.from(document.querySelectorAll('#pembelajaran button')).find(e=>e.textContent==='Kirim pertemuan').click()`);
   await until(()=>evaluate('document.activeElement.id==="lesson-s1-attendance"'),'first invalid field focus');
   assert.equal(await evaluate('document.querySelector("#lesson-s1-attendance").getAttribute("aria-invalid")'),'true');
-  assert.match(await evaluate('document.querySelector("#lesson-s1-attendance-error").textContent'),/Santri Uji/);
+  // The row names the student; the inline error says only what is wrong, the summary keeps the full context.
+  assert.equal(await evaluate('document.querySelector("#lesson-s1-attendance-error").textContent'),'Wajib diisi.');
+  assert.match(await evaluate('document.querySelector("#pembelajaran .validation-summary").textContent'),/Santri Uji: Kehadiran: wajib diisi/);
   await viewport(390,844); await screenshot('feedback-validation-mobile.png');
   // Choosing a state inside the radio group clears the group's error.
   await evaluate('document.querySelector("#lesson-s1-attendance input[value=Izin]").click()');
@@ -72,8 +74,7 @@ export async function checkFeedback({evaluate,until,viewport,screenshot,setAuto,
   await evaluate(`Array.from(document.querySelectorAll('#rapor-semester .annual-summary button')).find(e=>e.textContent==='Simpan draf').click()`);
   await until(()=>evaluate('document.querySelector("#card-feedback")?.textContent.includes("Draf rapor tersimpan")'),'score recovery');
   await navigate('#presensi-guru');
-  await fill('#presensi-guru form select','g1'); await fill('#presensi-guru form input','2026-12-01');
-  await evaluate('document.querySelector("#presensi-guru form").requestSubmit()');
+  await fill('#presensi-guru form input','2026-12-01'); await fill('#presensi-guru form select','g1');
   await until(()=>evaluate('!!document.querySelector(".teacher-checks")'),'teacher for recap retry');
   workspaceFixture.path='/api/teacher-attendance'; workspaceFixture.fail=true; workspaceFixture.failMethod='GET';
   await fill('.teacher-checks textarea','Catatan tersimpan');

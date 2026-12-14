@@ -1,17 +1,17 @@
 # Graph Report - tpq-rji  (2026-12-14)
 
 ## Corpus Check
-- 243 files · ~2,122,987 words
+- 245 files · ~2,124,618 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 352 file(s) not represented in the graph (top: (none) 320, .log 18, .crdownload 9)
 
 ## Summary
-- 1028 nodes · 2401 edges · 95 communities (66 shown, 29 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 28 edges (avg confidence: 0.9)
+- 1044 nodes · 2415 edges · 92 communities (63 shown, 29 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 29 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `46a930fa`
+- Built from commit: `ae3c883b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -27,18 +27,17 @@
 - +layout.svelte
 - Pemetaan status RJI Smart TPQ — 1 Desember 2026
 - akses/+page.svelte
-- MasterError
+- report-cards.ts
 - lib/operations.ts
 - PRODUCT.md
-- lib/StudentWorkspace.svelte
-- master.ts
+- MasterError
 - student-profile.ts
 - Analisis spreadsheet presensi
 - Brief sistem — RJI Smart TPQ
 - restore-test.sh
 - request
 - backup.sh
-- report-cards.ts
+- lib/report-presentation.ts
 - Rencana implementasi — frontend lebih dahulu
 - Analisis status implementasi RJI Smart TPQ
 - Pemeriksaan pemetaan impor riwayat
@@ -62,7 +61,7 @@
 - RJI Smart TPQ - Design system
 - access.test.ts
 - Regresi overflow header 320px — 3 Desember 2026
-- pg
+- Audit UI/UX ke-9 — RJI Smart TPQ (/akses)
 - lesson_session
 - Validasi elevasi desain — 3 Desember 2026
 - Re-critique ke-5: admin/guru/wali, 1366/390/320px, 2026-12-14
@@ -81,24 +80,21 @@
 - resetTeacherHistoryPreview
 - Re-critique ke-2: admin/guru/wali, 1366 dan 390px, 2026-12-11
 - Re-critique ke-3: admin/guru/wali, 1366 dan 390px, 2026-12-11
-- adminTransaction
-- teacher-records.ts
-- periods.ts
+- master.ts
+- lib/AccountWorkspace.svelte
+- lib/date-format.ts
 - Re-critique: RJI Smart TPQ, admin/guru/wali, 1366 dan 390px, 2026-12-11
 - Re-critique ke-4: admin/guru/wali, 1366 dan 390px, 2026-12-11
 - Critique: RJI Smart TPQ, seluruh modul (admin/guru/wali, 320–1920px), 2026-12-10
-- history-import.ts
-- lib/StudentDetail.svelte
-- lib/date-format.ts
 - lib/pagination.ts
-- bootstrap-admin.mjs
-- progress/export/+server.ts
 - lib/ClassWorkspace.svelte
 - lib/ExportMenu.svelte
+- Panduan manual deployment VPS 1
+- bootstrap-admin.mjs
+- Audit UI/UX ke-10 — RJI Smart TPQ (/akses)
+- photo-resize.ts
 - Audit UI/UX ke-8 — RJI Smart TPQ (/akses)
-- audit.ts
 - rapor/[id]/+page.svelte
-- formatDate
 
 ## God Nodes (most connected - your core abstractions)
 1. `MasterError` - 115 edges
@@ -113,10 +109,10 @@
 10. `masterResponse()` - 23 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `P2 — Lengkapi konfirmasi, validasi, dan hasil aksi` --references--> `focusActionFeedback()`  [INFERRED]
-  docs/PROPOSAL-INTERAKSI-FEEDBACK-UX.md → app/src/routes/akses/+page.svelte
 - `Penuntasan gap sinkronisasi dan santri pindahan` --references--> `checkMatrixSync()`  [INFERRED]
   docs/VALIDASI-RAPOR-UI.md → app/scripts/role-ui-scenarios.mjs
+- `P2 — Lengkapi konfirmasi, validasi, dan hasil aksi` --references--> `saveLesson()`  [INFERRED]
+  docs/PROPOSAL-INTERAKSI-FEEDBACK-UX.md → app/src/lib/server/lessons.ts
 - `Penuntasan gap hasil audit` --references--> `time()`  [INFERRED]
   docs/VALIDASI-HALAMAN-AKSES-UX.md → app/src/lib/server/teacher-history-import.ts
 - `P1 — Lindungi input selama request dan sediakan pemulihan yang aman` --references--> `saveTeacherAttendance()`  [INFERRED]
@@ -127,7 +123,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (95 total, 29 thin omitted)
+## Communities (92 total, 29 thin omitted)
 
 ### Community 0 - "Instruksi Agen — Default Lintas Proyek"
 Cohesion: 0.15
@@ -169,9 +165,9 @@ Nodes (3): app_src_app, ./$types, app_src_ui_system
 Cohesion: 0.40
 Nodes (5): Belum selesai atau belum dibuktikan, Bukti pengujian yang tercatat, Pemetaan status RJI Smart TPQ — 1 Desember 2026, Tersedia dalam implementasi, Usulan urutan
 
-### Community 13 - "MasterError"
-Cohesion: 0.14
-Nodes (36): requireCurrentVersion(), requireDraftOwner(), authorizeClass(), classReport(), classReportExport(), createLesson(), dashboardSummary(), dashboardTasks() (+28 more)
+### Community 13 - "report-cards.ts"
+Cohesion: 0.22
+Nodes (22): calculateReport(), componentGrade(), gradeForTenths(), parseReportScores(), reportComponents, authorizeClass(), approveReportCard(), audit() (+14 more)
 
 ### Community 14 - "lib/operations.ts"
 Cohesion: 0.22
@@ -181,13 +177,13 @@ Nodes (8): students, monthlyProgress(), months, matchesReportPeriod(), parseCsvR
 Cohesion: 0.10
 Nodes (19): Arah layout yang diusulkan, Batas implementasi, Feedback dan interaksi, Kriteria penerimaan, Proposal peningkatan UI/UX login — RJI Smart TPQ, Status alat dan keputusan terbuka, Tujuan dan pengguna, Batas dan kendala (+11 more)
 
-### Community 19 - "master.ts"
-Cohesion: 0.09
-Nodes (38): db, masterInput(), masterResponse(), url, listPeriods(), POST(), PATCH(), PATCH() (+30 more)
+### Community 19 - "MasterError"
+Cohesion: 0.06
+Nodes (79): toCsv(), db, Kind, kinds, recordDeletion(), requireCurrentVersion(), requireDraftOwner(), takeAuditTrail() (+71 more)
 
 ### Community 20 - "student-profile.ts"
-Cohesion: 0.11
-Nodes (37): deletePhoto(), getProfile(), genders, importProfiles(), blank, MAX_PROFILE_CSV, norm(), parseRows() (+29 more)
+Cohesion: 0.10
+Nodes (36): deletePhoto(), getProfile(), genders, importProfiles(), MAX_PROFILE_CSV, norm(), parseRows(), Row (+28 more)
 
 ### Community 22 - "Analisis spreadsheet presensi"
 Cohesion: 0.22
@@ -198,12 +194,12 @@ Cohesion: 0.29
 Nodes (7): Alur kerja inti, Brief sistem — RJI Smart TPQ, Cakupan utama, Ringkasan, Teknologi dan status, Tujuan dan pengguna, Usulan ukuran keberhasilan
 
 ### Community 26 - "request"
-Cohesion: 0.22
-Nodes (10): readJson(), request(), retryList(), runHistory(), runProfileImport(), runTeacherHistory(), selectImport(), submitImport() (+2 more)
+Cohesion: 0.23
+Nodes (12): focusActionFeedback(), readJson(), request(), retryList(), runHistory(), runProfileImport(), runTeacherHistory(), selectImport() (+4 more)
 
-### Community 28 - "report-cards.ts"
-Cohesion: 0.13
-Nodes (26): approvedHistory(), formatScore(), HistoryItem, calculateReport(), componentGrade(), gradeForTenths(), parseReportScores(), reportComponents (+18 more)
+### Community 28 - "lib/report-presentation.ts"
+Cohesion: 0.28
+Nodes (3): approvedHistory(), formatScore(), HistoryItem
 
 ### Community 29 - "Rencana implementasi — frontend lebih dahulu"
 Cohesion: 0.33
@@ -238,12 +234,12 @@ Cohesion: 0.40
 Nodes (4): Ketersediaan identitas pada spreadsheet presensi, Sumber guru, Sumber santri, Tindak lanjut
 
 ### Community 40 - "Deploy migrasi 019–022 ke VPS 1"
-Cohesion: 0.10
-Nodes (18): 1. Commit dan push (komputer Windows), 2. Pantau workflow, 3. Periksa kondisi VPS, 4. Backup database (wajib), 5. Build image dan jalankan migrasi, 6. Jalankan ulang workflow, 7. Uji setelah deploy, Bukti yang perlu dicatat (+10 more)
+Cohesion: 0.18
+Nodes (11): 1. Commit dan push (komputer Windows), 2. Pantau workflow, 3. Periksa kondisi VPS, 4. Backup database (wajib), 5. Build image dan jalankan migrasi, 6. Jalankan ulang workflow, 7. Uji setelah deploy, Bukti yang perlu dicatat (+3 more)
 
 ### Community 41 - "check-dashboard-ui.mjs"
-Cohesion: 0.06
-Nodes (52): checkCancelledNavigation(), login(), output, pause(), until(), output, profile, output (+44 more)
+Cohesion: 0.05
+Nodes (57): checkCancelledNavigation(), login(), output, pause(), until(), output, profile, output (+49 more)
 
 ### Community 42 - "Proposal UI/UX dashboard /akses"
 Cohesion: 0.10
@@ -289,9 +285,9 @@ Nodes (5): Access, canAccessClass(), canAccessStudent(), canEditClass(), Role
 Cohesion: 0.50
 Nodes (3): Penyebab dan perbaikan, Regresi overflow header 320px — 3 Desember 2026, Validasi
 
-### Community 56 - "pg"
-Cohesion: 0.15
-Nodes (11): App, Locals, auth, changeOwnPassword(), listStudents(), GET(), ref_app, better-auth (+3 more)
+### Community 56 - "Audit UI/UX ke-9 — RJI Smart TPQ (/akses)"
+Cohesion: 0.25
+Nodes (7): Audit UI/UX ke-9 — RJI Smart TPQ (/akses), Design Health Score, Design Specificity Verdict, Minor Observations, Persona Red Flags, Priority Issues, Questions to Consider
 
 ### Community 57 - "lesson_session"
 Cohesion: 0.60
@@ -333,17 +329,13 @@ Nodes (5): Deteksi, Heuristik Nielsen: 31/40 (baik), sebelumnya 28, Prioritas ba
 Cohesion: 0.33
 Nodes (5): Deteksi, Heuristik Nielsen: 35/40 (baik sekali), sebelumnya 31, Prioritas baru (tanpa P0/P1), Re-critique ke-3: admin/guru/wali, 1366 dan 390px, 2026-12-11, Temuan re-audit ke-2: semua selesai. Impor/ekspor (Tahap 1-3) terverifikasi: dialog bertahap, konfirmasi buang, fokus kembali, menu Unduh desktop/ponsel/laci.
 
-### Community 77 - "adminTransaction"
-Cohesion: 0.15
-Nodes (27): createAccount(), linkAccess(), listAccessLinks(), listAccounts(), parseEmail(), requireUnusedEmail(), resetAccountPassword(), setAccountEnabled() (+19 more)
+### Community 77 - "master.ts"
+Cohesion: 0.06
+Nodes (70): App, Locals, createAccount(), linkAccess(), listAccessLinks(), listAccounts(), parseEmail(), requireUnusedEmail() (+62 more)
 
-### Community 78 - "teacher-records.ts"
+### Community 79 - "lib/date-format.ts"
 Cohesion: 0.26
-Nodes (10): days, monthNumbers, teacherHistoryImport(), time(), fields, saveTeacherAttendance(), teacherAttendance(), summarizeTeacherAttendance() (+2 more)
-
-### Community 79 - "periods.ts"
-Cohesion: 0.25
-Nodes (11): Kind, kinds, recordDeletion(), takeAuditTrail(), WithAuditTrail, validDate(), createPeriod(), deletePeriod() (+3 more)
+Nodes (7): todaySummary, DateStyle, formatDate(), reportRangeLabel(), Field, installIndonesianValidation(), validationText()
 
 ### Community 80 - "Re-critique: RJI Smart TPQ, admin/guru/wali, 1366 dan 390px, 2026-12-11"
 Cohesion: 0.33
@@ -357,61 +349,53 @@ Nodes (6): Catatan, Deteksi, Heuristik Nielsen: 36/40, sebelumnya 35, Prioritas 
 Cohesion: 0.40
 Nodes (4): Critique: RJI Smart TPQ, seluruh modul (admin/guru/wali, 320–1920px), 2026-12-10, Deteksi, Heuristik Nielsen: 21/40 (cukup), Prioritas
 
-### Community 83 - "history-import.ts"
-Cohesion: 0.26
-Nodes (8): checkArchive(), inflate, months, readHistoryWorkbook(), statuses, studentHistoryImport(), ref_node_util, ref_node_zlib
-
-### Community 85 - "lib/date-format.ts"
-Cohesion: 0.29
-Nodes (6): DateStyle, formatDate(), reportRangeLabel(), Field, installIndonesianValidation(), validationText()
-
-### Community 86 - "lib/pagination.ts"
+### Community 83 - "lib/pagination.ts"
 Cohesion: 0.35
 Nodes (7): clamp(), PAGE_SIZE, pageCount(), pageItems(), pageNumbers(), pageRange(), list
+
+### Community 84 - "lib/ClassWorkspace.svelte"
+Cohesion: 0.38
+Nodes (8): closeDrawer(), discardChanges(), done(), focusFeedback(), remove(), requestClose(), save(), toggleActive()
+
+### Community 85 - "lib/ExportMenu.svelte"
+Cohesion: 0.24
+Nodes (4): RequestError, uiRequest(), busy(), Temuan sebelum perubahan
+
+### Community 86 - "Panduan manual deployment VPS 1"
+Cohesion: 0.22
+Nodes (7): 1. Unggah source dari komputer Windows, 2. Periksa VPS secara manual, 3. Siapkan akses VPS ke repository, 4. Siapkan database dan migrasi, 5. Hubungkan GitHub Actions ke VPS, 6. Jalankan dan periksa deployment, Panduan manual deployment VPS 1
 
 ### Community 87 - "bootstrap-admin.mjs"
 Cohesion: 0.20
 Nodes (9): email, entered, lines, muted, name, [nameArg, emailArg], pool, ref_node_readline (+1 more)
 
-### Community 88 - "progress/export/+server.ts"
-Cohesion: 0.38
-Nodes (7): exportResponse(), toCsv(), ExportRow, reportWorkbook(), studentProgressWorkbook(), GET(), exceljs
-
-### Community 89 - "lib/ClassWorkspace.svelte"
-Cohesion: 0.38
-Nodes (8): closeDrawer(), discardChanges(), done(), focusFeedback(), remove(), requestClose(), save(), toggleActive()
-
-### Community 90 - "lib/ExportMenu.svelte"
-Cohesion: 0.24
-Nodes (4): RequestError, uiRequest(), busy(), Temuan sebelum perubahan
+### Community 88 - "Audit UI/UX ke-10 — RJI Smart TPQ (/akses)"
+Cohesion: 0.25
+Nodes (7): Audit UI/UX ke-10 — RJI Smart TPQ (/akses), Design Health Score, Design Specificity Verdict, Minor Observations, Persona Red Flags, Priority Issues, Questions to Consider
 
 ### Community 91 - "Audit UI/UX ke-8 — RJI Smart TPQ (/akses)"
 Cohesion: 0.25
 Nodes (7): Audit UI/UX ke-8 — RJI Smart TPQ (/akses), Design Health Score, Design Specificity Verdict, Minor Observations, Persona Red Flags, Priority Issues, Questions to Consider
 
-### Community 92 - "audit.ts"
-Cohesion: 0.33
-Nodes (5): auditCategories, lessonCorrectionDetail(), listAudit(), GET(), GET()
-
 ## Knowledge Gaps
-- **309 isolated node(s):** `name`, `version`, `private`, `type`, `#lib` (+304 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 440 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **322 isolated node(s):** `name`, `version`, `private`, `type`, `#lib` (+317 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 455 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `busy()` connect `lib/ExportMenu.svelte` to `lib/StudentWorkspace.svelte`, `request`, `login/+page.svelte`?**
-  _High betweenness centrality (0.167) - this node is a cross-community bridge._
+  _High betweenness centrality (0.159) - this node is a cross-community bridge._
 - **Why does `Proposal peningkatan UI/UX login — RJI Smart TPQ` connect `PRODUCT.md` to `lib/ExportMenu.svelte`?**
-  _High betweenness centrality (0.165) - this node is a cross-community bridge._
+  _High betweenness centrality (0.156) - this node is a cross-community bridge._
 - **Why does `Temuan sebelum perubahan` connect `lib/ExportMenu.svelte` to `PRODUCT.md`?**
-  _High betweenness centrality (0.163) - this node is a cross-community bridge._
+  _High betweenness centrality (0.156) - this node is a cross-community bridge._
 - **What connects `name`, `version`, `private` to the rest of the system?**
-  _309 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _322 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `PRD — RJI Smart TPQ` be split into smaller, more focused modules?**
   _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.044444444444444446 - nodes in this community are weakly interconnected._
 - **Should `akses/+page.svelte` be split into smaller, more focused modules?**
-  _Cohesion score 0.044444444444444446 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.045454545454545456 - nodes in this community are weakly interconnected._

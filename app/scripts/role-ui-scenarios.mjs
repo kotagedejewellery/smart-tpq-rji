@@ -227,17 +227,26 @@ export async function checkRoleFlows(api) {
   }
 
   if(role!=='wali') {
+    workspaceFixture.lessonPrevious={date:'2026-11-30',jilid:'2',page:20,fluency:'Lancar'};
     await navigate('#pembelajaran');
     await fill('#pembelajaran > label select','class-1','change');
     await until(()=>evaluate('!!document.querySelector("#pembelajaran .lesson-list button:not(:disabled)")'),'assigned lesson');
     await evaluate(`{const e=document.querySelector('#pembelajaran .lesson-list button:not(:disabled)');e.click();}`);
     await until(()=>evaluate('!!document.querySelector("#pembelajaran .lesson-fields")'),'lesson loaded');
     await layout('pembelajaran');
+    assert.equal(await evaluate('document.querySelector("#pembelajaran .lesson-previous")?.textContent'),'Terakhir: Jilid 2 hal. 20 · Lancar','Last reading shown under the name');
+    const jilidValue=()=>evaluate('document.querySelector("#pembelajaran .lesson-fields input[aria-label^=Jilid]").value');
     await click('#pembelajaran [role=radiogroup][aria-label^=Kehadiran] input[value=Hadir]');
     assert.equal(await evaluate('document.querySelector("#pembelajaran [role=radiogroup][aria-label^=Kehadiran] input:checked")?.value'),'Hadir','Attendance takes one tap');
+    assert.equal(await jilidValue(),'2','Hadir starts Jilid from the last reading');
+    await click('#pembelajaran [role=radiogroup][aria-label^=Kehadiran] input[value=Alpa]');
+    assert.equal(await jilidValue(),'','An absent student does not keep the filled-in Jilid');
+    await click('#pembelajaran [role=radiogroup][aria-label^=Kehadiran] input[value=Hadir]');
+    assert.equal(await jilidValue(),'2','Hadir again restores the last Jilid');
     await fill('#pembelajaran .lesson-fields input[aria-label^=Jilid]','3');
     await fill('#pembelajaran input[type=number][aria-label]','12');
-    await fill('#pembelajaran select[aria-label^=Kelancaran]','Lancar','change');
+    assert.equal(await evaluate('document.querySelector("#pembelajaran select[aria-label^=Kelancaran]")'),null,'Kelancaran is a choice, not a select');
+    await click('#pembelajaran [role=radiogroup][aria-label^=Kelancaran] input[value=Lancar]');
     await click('nav a[href="#ringkasan"]');
     assert.equal(await evaluate('location.hash'),'#pembelajaran','Lesson draft retained');
     workspaceFixture.path='/api/lessons/lesson-1'; workspaceFixture.fail=true;
@@ -252,6 +261,7 @@ export async function checkRoleFlows(api) {
     assert.equal(await evaluate('document.querySelector("#pembelajaran fieldset").disabled'),true,'Submitted lesson read only');
     const sent=workspaceFixture.requests.filter(r=>r.path==='/api/lessons/lesson-1' && r.method==='PUT').at(-1).input;
     assert.deepEqual([sent.state,sent.entries[0].attendance,sent.entries[0].jilid,sent.entries[0].page,sent.entries[0].fluency],['submitted','Hadir','3',12,'Lancar']);
+    workspaceFixture.lessonPrevious=null;
 
     await navigate('#presensi-guru');
     if(role==='admin') await fill('#presensi-guru form select','g1','change');
@@ -260,7 +270,8 @@ export async function checkRoleFlows(api) {
       assert.equal(await evaluate('!!document.querySelector("#presensi-guru form select")'),false,'Guru cannot choose another teacher');
     }
     await fill('#presensi-guru form input','2026-12-01');
-    await evaluate('document.querySelector("#presensi-guru form").requestSubmit()');
+    // The chosen teacher and date load by themselves, for admin as for guru.
+    await until(()=>workspaceFixture.requests.some(r=>r.path==='/api/teacher-attendance'&&/date=2026-12-01/.test(r.query)&&(role!=='admin'||/teacherId=g1/.test(r.query))),'attendance loads on change');
     const attendanceView=role==='guru'?'.teacher-record':'.teacher-checks';
     await until(()=>evaluate(`!!document.querySelector('${attendanceView}')`),'teacher attendance loaded');
     await layout('presensi');
@@ -275,9 +286,9 @@ export async function checkRoleFlows(api) {
       assert.equal(await evaluate('document.querySelector("#presensi-guru").textContent.includes("Pilihan berubah")'),false,'Loaded attendance belongs to the current teacher');
       assert.equal(await evaluate('document.querySelector(".teacher-record h3").textContent'),'Kegiatan tercatat');
       // A date without a record shows the message only: no "Tidak" defaults that read like recorded absence.
+      assert.equal(await evaluate('document.querySelector("#presensi-guru .presensi-help")?.open'),false,'Presensi notes fold behind Cara membaca kolom');
       workspaceFixture.teacherEmpty=true;
       await fill('#presensi-guru form input','2026-12-02');
-      await evaluate('document.querySelector("#presensi-guru form").requestSubmit()');
       await until(()=>evaluate('document.querySelector("#presensi-guru").textContent.includes("Belum ada catatan pada tanggal ini")'),'empty date loaded');
       assert.equal(await evaluate('!!document.querySelector("#presensi-guru .teacher-record, #presensi-guru .teacher-checks")'),false,'No values shown for a date without a record');
       const hoursText=await evaluate('document.querySelector("#presensi-guru").textContent');
@@ -314,7 +325,7 @@ export async function checkRoleFlows(api) {
   for(const width of [390,1366]) {
     await viewport(width,900);
     await evaluate('window.scrollTo(0,0)');
-    assert.equal(await evaluate(`(()=>{const m=document.querySelector('.annual-summary>p'),a=document.querySelector('.report-actions');return !a || m.getBoundingClientRect().bottom<=a.getBoundingClientRect().top})()`),true,'Report metadata is not covered by actions');
+    assert.equal(await evaluate(`(()=>{const m=document.querySelector('.annual-summary .report-meta'),a=document.querySelector('.report-actions');return !a || m.getBoundingClientRect().bottom<=a.getBoundingClientRect().top})()`),true,'Report metadata is not covered by actions');
     await evaluate('document.querySelector(".score-list :is(input, dd)").scrollIntoView({block:"start"})');
     assert.equal(await evaluate(`(()=>{const e=document.querySelector('.score-list :is(input, dd)'),a=document.querySelector('.report-actions');const r=e.getBoundingClientRect();return !a || r.top>=a.getBoundingClientRect().bottom})()`),true,'Scrolled score field remains below sticky actions');
     await screenshot(`${role}-rapor-toolbar-${width}.png`);
@@ -330,6 +341,8 @@ export async function checkRoleFlows(api) {
     // A finished rapor reads as a document: no form controls, average and grade before the scores.
     assert.equal(await evaluate('document.querySelectorAll("#rapor-semester .annual-summary :is(input, textarea, select, fieldset)").length'),0,'Wali report read only');
     assert.equal(await evaluate('!!document.querySelector(".report-result-summary + .report-score-groups")'),true,'Result summary precedes the scores');
+    assert.equal(await evaluate('document.querySelector("#rapor-semester .report-notes dt")?.textContent'),'Nasihat wali kelas','Wali reads the teacher advice first');
+    assert.equal(await evaluate('document.querySelectorAll("#rapor-semester .report-notes").length'),1,'Notes appear once');
     assert.match(await evaluate('document.querySelector(".score-read dd").textContent'),/^\d+(,\d+)?$/,'Read-only score has no trailing decimals');
     assert.equal(await evaluate('document.querySelectorAll("#rapor-semester .annual-summary button").length'),0,'Wali has no mutation actions');
   } else {
@@ -353,11 +366,14 @@ export async function checkRoleFlows(api) {
       assert.equal(await evaluate('!!document.querySelector("#card-return-reason")'),false,'Return reason is hidden until Kembalikan is chosen');
       await button('#rapor-semester .annual-summary','Kembalikan');
       await until(()=>evaluate('document.activeElement?.id==="card-return-reason"'),'return reason focused');
-      await fill('#rapor-semester .annual-summary > label input','Periksa kembali nilai');
+      assert.equal(await evaluate('document.querySelector("#card-return-hint").textContent'),'Isi alasan untuk mengaktifkan tombol Kembalikan.','Disabled return explains itself');
+      await fill('#rapor-semester .annual-summary > label textarea','Periksa kembali nilai');
+      assert.ok((await evaluate('document.querySelector("#card-return-hint").textContent')).includes('ditampilkan kepada guru'),'Hint changes once a reason is typed');
+      assert.equal(await evaluate('document.querySelector("#rapor-semester .report-actions-id span")'),null,'Submitted bar shows the name only; the summary shows the grade');
       await evaluate("document.querySelector('#rapor-semester .report-back a')?.click()");
       await until(()=>evaluate('!!document.querySelector(".confirmation-dialog[open]")===false'),'close cancelled');
       assert.equal(await evaluate('document.querySelector("#rapor-semester .report-class-list").hidden'),true,'Cancelled close keeps the card open');
-      assert.equal(await evaluate('document.querySelector("#rapor-semester .annual-summary > label input").value'),'Periksa kembali nilai','Cancel preserves return reason');
+      assert.equal(await evaluate('document.querySelector("#rapor-semester .annual-summary > label textarea").value'),'Periksa kembali nilai','Cancel preserves return reason');
       setAccept(true); await evaluate("document.querySelector('#rapor-semester .report-back a')?.click()"); await until(()=>evaluate('!document.querySelector("#rapor-semester .report-class-list").hidden'),'class list shown'); setAccept(false);
       assert.equal(await evaluate('document.activeElement?.id'),'report-class-title','Closing the card returns focus to the class list');
       await navigate('#ringkasan'); // No invisible reason may keep blocking navigation.
@@ -374,12 +390,12 @@ export async function checkRoleFlows(api) {
       await button('#rapor-semester .annual-summary','Kembalikan');
       await until(()=>evaluate('!!document.querySelector("#card-return-reason")'),'reason open again');
       assert.equal(await evaluate('document.querySelector("#card-return-reason").value'),'','Reopened reason starts empty');
-      await fill('#rapor-semester .annual-summary > label input','Periksa kembali nilai');
+      await fill('#rapor-semester .annual-summary > label textarea','Periksa kembali nilai');
       workspaceFixture.path='/api/report-cards/card-1/action'; workspaceFixture.calls=0;
       let releaseReturn; workspaceFixture.gate=new Promise(resolve=>releaseReturn=resolve);
       setAccept(true); await button('#rapor-semester .annual-summary','Kembalikan rapor'); setAccept(false);
       await until(()=>workspaceFixture.calls===1,'return request pending');
-      assert.equal(await evaluate('document.querySelector("#rapor-semester .annual-summary > label input").matches(":disabled")'),true,'Return reason locked pending');
+      assert.equal(await evaluate('document.querySelector("#rapor-semester .annual-summary > label textarea").matches(":disabled")'),true,'Return reason locked pending');
       releaseReturn(); workspaceFixture.gate=null;
 
       await until(()=>evaluate('document.querySelector(".annual-summary .workspace-status")?.textContent==="Dikembalikan"'),'card returned');

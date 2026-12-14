@@ -125,9 +125,9 @@ export async function checkWorkspaceDetails({evaluate,until,viewport,screenshot,
   await until(()=>evaluate('document.querySelector("#card-feedback")?.textContent.includes("Draf rapor tersimpan")'),'card save retry');
 
   await navigate('#presensi-guru');
-  await fill('#presensi-guru form select','g1','change'); await fill('#presensi-guru form input','2026-12-01');
+  await fill('#presensi-guru form input','2026-12-01');
   release=hold('/api/teacher-attendance');
-  await evaluate('document.querySelector("#presensi-guru form").requestSubmit()');
+  await fill('#presensi-guru form select','g1','change');
   await until(()=>workspaceFixture.calls===1,'attendance pending'); await live('#presensi-guru > p[role=status]'); release();
   await until(()=>evaluate('!!document.querySelector(".teacher-checks")'),'attendance loaded');
   await populatedLayout('presensi','#presensi-guru');

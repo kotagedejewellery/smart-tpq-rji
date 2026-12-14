@@ -92,7 +92,7 @@ try {
           body = { id:'lesson-1', classId:input.classId, date:input.date, number:input.number, state:'draft', version:1, entries:[{studentId:'s1',name:'Santri Uji',nis:'TEST',attendance:null,jilid:null,page:null,fluency:null,note:null}] };
         }
         else if (url.pathname === '/api/lessons') body = [{ id:'lesson-1', date:'2026-12-02', number:1, state:'draft' }];
-        else if (url.pathname === '/api/lessons/lesson-1') body = { id:'lesson-1', classId:'class-1', date:'2026-12-02', number:1, state: request.method==='PUT' ? JSON.parse(request.postData).state : 'draft', version:1, entries: request.method==='PUT' ? JSON.parse(request.postData).entries.map(e=>({...e,name:'Santri Uji',nis:'TEST'})) : [{studentId:'s1',name:'Santri Uji',nis:'TEST',attendance:null,jilid:null,page:null,fluency:null,note:null}] };
+        else if (url.pathname === '/api/lessons/lesson-1') body = { id:'lesson-1', classId:'class-1', date:'2026-12-02', number:1, state: request.method==='PUT' ? JSON.parse(request.postData).state : 'draft', version:1, entries: request.method==='PUT' ? JSON.parse(request.postData).entries.map(e=>({...e,name:'Santri Uji',nis:'TEST'})) : [{studentId:'s1',name:'Santri Uji',nis:'TEST',attendance:null,jilid:null,page:null,fluency:null,note:null,previous:workspaceFixture.lessonPrevious ?? null}] };
         else if (url.pathname === '/api/students') body = (list => workspaceFixture.singleStudent ? list.slice(0,1) : list)(populated ? [{ id: 's1', nis: 'TEST-1', nisTemporary: true, name: 'Santri Uji', active: true, classId: 'class-0', className }, { id: 's2', nis: 'TEMP-2', nisTemporary: !workspaceFixture.regularSecond, name: 'Santri Nonaktif', active: false, classId: null, className: null }] : []);
         else if (/^\/api\/students\/[^/]+\/profile$/.test(url.pathname)) body = { studentId: url.pathname.split('/')[3], version: 0, canEdit: role !== 'wali', photo: null, values: role === 'wali' ? { nickname: 'Uji', gender: 'P', birthPlace: null, birthDate: '2017-07-10', acceptedOn: null } : { nickname: 'Uji', gender: 'P', birthPlace: null, birthDate: '2017-07-10', childOrder: null, siblingCount: null, aspiration: null, address: null, acceptedOn: null, initialJilid: null, schoolName: null, schoolLevel: null, schoolGrade: null, fatherName: null, fatherJob: null, motherName: null, motherJob: null, parentPhone: null } };
         else if (url.pathname === '/api/accounts') body = [{ id: 'g1', name: 'Guru Uji', email: 'guru.uji@example.test', role: 'guru', enabled: true }];
@@ -484,6 +484,11 @@ try {
     }
     assert.equal(await evaluate('Array.from(document.querySelectorAll("#pembelajaran .lesson-actions button")).map(e=>e.textContent).join("|")'),'Simpan draf|Kirim pertemuan','Short labels keep their full names');
     assert.equal(await evaluate('!!document.querySelector("#pembelajaran .lesson-actions .danger-text")'),false,'Delete is not in the sticky bar');
+    const listShown=()=>evaluate('getComputedStyle(document.querySelector("#lesson-list-body")).display!=="none"');
+    assert.equal(await listShown(),false,'Lesson list folds on phones while a lesson is open');
+    await evaluate('document.querySelector("#pembelajaran .lesson-list-toggle").click()'); await pause(100);
+    assert.equal(await listShown(),true,'Ganti pertemuan opens the list');
+    await evaluate('document.querySelector("#pembelajaran .lesson-list-toggle").click()'); await pause(100);
     await evaluate(`document.querySelector('${row} input[value=Alpa]').click()`);
     await until(()=>evaluate(`getComputedStyle(document.querySelector('${row} input[value=Alpa]').closest('label')).backgroundColor==='rgb(161, 38, 34)'`),'Alpa reads red');
     assert.equal(await evaluate(shown('Jilid')),false,'Switching from Hadir to Alpa closes the progress fields');
@@ -499,6 +504,7 @@ try {
     assert.equal(await evaluate('document.querySelectorAll(".task-panel a.primary").length'),1,'Only the first Periksa is primary');
     assert.match(await evaluate('document.querySelector(".task-summary").textContent'),/1 belum dicatat · 0 draf · 0 terkirim/);
     assert.equal(await evaluate('document.querySelector(".task-details").open'),false,'Per-class lessons stay collapsed for admin');
+    assert.equal(await evaluate('getComputedStyle(document.querySelector(".task-panel a.primary")).fontSize'),await evaluate('getComputedStyle(document.querySelector(".dashboard-filters button")).fontSize'),'Task links and buttons share one size');
     await evaluate('document.querySelector(".task-group .task-list a").click()');
     await until(()=>evaluate('location.hash==="#rapor-semester" && document.querySelector(".class-card-workspace select")?.value==="class-1"'),'matrix class from dashboard');
     assert.equal(await evaluate('document.querySelector(".class-card-workspace label:last-child select").value'),'period-1','Matrix semester from dashboard');
@@ -511,7 +517,8 @@ try {
     assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".report-students .report-student-name")).map(e=>e.textContent)'),['Santri Uji','Santri Kedua','Santri Antre'],'Submitted rapor come first for admin');
     await evaluate('document.querySelector(".report-students button[aria-label=\'Buka rapor Santri Uji\']").click()');
     await until(()=>evaluate('!!document.querySelector("#card-return-open")'),'submitted rapor open');
-    assert.match(await evaluate('document.querySelector(".report-actions-id").textContent'),/Santri Uji.*Rata-rata .* predikat B/);
+    assert.equal(await evaluate('document.querySelector(".report-actions-id").textContent'),'Santri Uji','Submitted bar names the student only');
+    assert.match(await evaluate('document.querySelector("#rapor-semester .report-result-summary").textContent'),/Predikat\s*B/,'Grade is read from the summary below the bar');
     acceptNavigation=true;
     await evaluate('Array.from(document.querySelectorAll("#rapor-semester .report-actions button")).find(e=>e.textContent==="Sahkan rapor").click()');
     await until(()=>evaluate('document.querySelector("#card-feedback")?.textContent.includes("1 rapor lagi menunggu pengesahan")'),'queue count after approval');

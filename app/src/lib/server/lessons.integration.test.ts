@@ -192,4 +192,36 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('lessons on an isolate
     expect(second.items).toHaveLength(1);
     expect(second.summary).toEqual(first.summary);
   }, 30000);
+  it('shows each student the last submitted Hadir reading of the same class, outside stored and audited entries', async () => {
+    const id = randomUUID(), admin = `${id}-admin`, teacher = `${id}-teacher`;
+    for (const [user, role] of [[admin, 'admin'], [teacher, 'guru']]) {
+      await db.query('insert into "user" (id,name,email,"emailVerified") values ($1,$1,$2,false)', [user, `${user}@example.test`]);
+      await db.query('insert into user_role (user_id,role) values ($1,$2)', [user, role]);
+    }
+    const cls = await createClass(db, admin, { name: `${id}-class` }), other = await createClass(db, admin, { name: `${id}-other` });
+    const child = await createStudent(db, admin, { nis: id, name: 'Prev', classId: cls.id, startsOn: '2020-01-01' });
+    await db.query('insert into teacher_class values ($1,$2),($1,$3)', [teacher, cls.id, other.id]);
+    const submit = async (date: string, number: number, entry: Record<string, unknown>) => {
+      const lesson = await createLesson(db, teacher, { classId: cls.id, date, number });
+      await saveLesson(db, teacher, lesson.id, { version: 1, state: 'submitted', entries: [{ studentId: child.id, ...entry }] });
+    };
+    const first = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-01', number: 1 });
+    expect(first.entries[0].previous).toBeNull();
+    await saveLesson(db, teacher, first.id, { version: 1, state: 'submitted', entries: [{ studentId: child.id, attendance: 'Hadir', jilid: '2', page: 20, fluency: 'Lancar' }] });
+    await submit('2026-03-02', 1, { attendance: 'Izin' });
+    const draft = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-03', number: 1 });
+    await saveLesson(db, teacher, draft.id, { version: 1, state: 'draft', entries: [{ studentId: child.id, attendance: 'Hadir', jilid: '9', page: 99, fluency: 'Lancar' }] });
+    const next = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-04', number: 1 });
+    expect(next.entries[0]).toMatchObject({ jilid: null, previous: { date: '2026-03-01', jilid: '2', page: 20, fluency: 'Lancar' } });
+    expect((await getLesson(db, teacher, next.id)).entries[0].previous).toMatchObject({ jilid: '2' });
+    const earlier = await createLesson(db, teacher, { classId: cls.id, date: '2026-02-28', number: 1 });
+    expect(earlier.entries[0].previous).toBeNull();
+    const saved = await saveLesson(db, teacher, next.id, { version: 1, state: 'draft', entries: [{ studentId: child.id, attendance: 'Hadir', jilid: '2' }] });
+    expect(saved.entries[0].previous).toMatchObject({ jilid: '2', page: 20 });
+    const audit = await db.query('select after_data from lesson_audit where session_id = $1', [next.id]);
+    expect(JSON.stringify(audit.rows)).not.toContain('previous');
+    await transferStudent(db, admin, child.id, { classId: other.id, startsOn: '2026-03-05' });
+    const moved = await createLesson(db, teacher, { classId: other.id, date: '2026-03-06', number: 1 });
+    expect(moved.entries[0].previous).toBeNull();
+  }, 30000);
 });

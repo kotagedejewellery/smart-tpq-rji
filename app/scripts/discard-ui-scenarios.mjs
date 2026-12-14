@@ -60,8 +60,8 @@ export async function checkDiscard({evaluate,until,setAccept,dialogCount}) {
   }
 
   await navigate('#presensi-guru');
-  await fill('#presensi-guru form select','g1');await fill('#presensi-guru form input','2026-12-01');
-  await evaluate('document.querySelector("#presensi-guru form").requestSubmit()');
+  // Date first, then teacher: choosing the teacher loads that day once, without a button press.
+  await fill('#presensi-guru form input','2026-12-01');await fill('#presensi-guru form select','g1');
   await until(()=>evaluate('!!document.querySelector(".teacher-checks")'),'teacher loaded for discard');
   await fill('.teacher-checks textarea','Local attendance draft');
   await leave('#presensi-guru',async()=>assert.equal(await evaluate('!!document.querySelector(".teacher-checks")'),false,'Discarded attendance closes until reload'));

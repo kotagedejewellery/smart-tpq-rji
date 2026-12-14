@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/akses/+page.svelte": {
-    "mtime": 1797233170.5186844,
-    "seen": 1797233565.8942215,
-    "ast_hash": "b71b8b9a0fadf4ef44d754d691c96acb",
+    "mtime": 1797239030.1435657,
+    "seen": 1797240166.9526231,
+    "ast_hash": "3da55eba032f1b8d034092f59f81242f",
     "semantic_hash": ""
   },
   "app/migrations/003_access_audit.sql": {
@@ -384,15 +384,15 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/lessons.integration.test.ts": {
-    "mtime": 1796180145.5473468,
-    "seen": 1796186320.4990072,
-    "ast_hash": "2ccaee3aee855ea692b47feb9058010b",
+    "mtime": 1797239636.2520123,
+    "seen": 1797240166.9523983,
+    "ast_hash": "40649fa39b061333208816f64a4c8b36",
     "semantic_hash": ""
   },
   "app/src/lib/server/lessons.ts": {
-    "mtime": 1797222293.9240546,
-    "seen": 1797224131.6071076,
-    "ast_hash": "8deeaffaa8a0dcb559cfba8724db8528",
+    "mtime": 1797238954.166782,
+    "seen": 1797240166.9524024,
+    "ast_hash": "e3e27cdf88348056377b9a480c8eef31",
     "semantic_hash": ""
   },
   "app/src/lib/server/migrate.integration.test.ts": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "app/scripts/check-dashboard-ui.mjs": {
-    "mtime": 1797232809.1515877,
-    "seen": 1797233565.8938468,
-    "ast_hash": "db1a74a9b8f653cb5bf7874b4c0e1dca",
+    "mtime": 1797239418.6626778,
+    "seen": 1797240166.952074,
+    "ast_hash": "014178d78260d7b048683a5ff6bcb241",
     "semantic_hash": ""
   },
   "docs/ANALISIS-DASHBOARD-UX.md": {
@@ -1086,9 +1086,9 @@
     "semantic_hash": ""
   },
   "app/scripts/workspace-ui-scenarios.mjs": {
-    "mtime": 1797229355.167884,
-    "seen": 1797230661.8244607,
-    "ast_hash": "ac6e0e29be105681c491e0bc3566349c",
+    "mtime": 1797235153.3467748,
+    "seen": 1797235551.363931,
+    "ast_hash": "fc2972134663d73be569caa4ba084321",
     "semantic_hash": ""
   },
   ".impeccable/workspace/filled-impor-student-390.png": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "app/scripts/role-ui-scenarios.mjs": {
-    "mtime": 1797221687.2964585,
-    "seen": 1797222008.2774212,
-    "ast_hash": "8bc26eda71288fedbb866b7a8c724e07",
+    "mtime": 1797239154.8065581,
+    "seen": 1797240166.952111,
+    "ast_hash": "c6541e15bdb2de6b480aa572383b1fc9",
     "semantic_hash": ""
   },
   ".impeccable/workspace/admin-cetak-kelas-390.png": {
@@ -1698,9 +1698,9 @@
     "semantic_hash": ""
   },
   "app/scripts/feedback-ui-scenarios.mjs": {
-    "mtime": 1797219223.0942209,
-    "seen": 1797220037.5155876,
-    "ast_hash": "ce8cad348e1c586eb59e19d9788f5614",
+    "mtime": 1797235153.3447745,
+    "seen": 1797235551.363915,
+    "ast_hash": "6dc59c342f2c9f7d3e1eb1e061bb6f76",
     "semantic_hash": ""
   },
   "app/src/lib/ui-request.test.ts": {
@@ -5592,9 +5592,9 @@
     "semantic_hash": ""
   },
   "app/scripts/discard-ui-scenarios.mjs": {
-    "mtime": 1796971719.3185413,
-    "seen": 1796971958.7039196,
-    "ast_hash": "f036f420e9e625fc4be5bbf8457205c9",
+    "mtime": 1797235140.5615408,
+    "seen": 1797235551.3639104,
+    "ast_hash": "ed48d812649b6ca493f68660a3253a1c",
     "semantic_hash": ""
   },
   "docs/VALIDASI-HEADER-OVERFLOW.md": {
@@ -6849,6 +6849,18 @@
     "mtime": 1797231801.9604452,
     "seen": 1797233565.8944342,
     "ast_hash": "54ae9d83f8bada9f3f473e470765770b",
+    "semantic_hash": ""
+  },
+  ".impeccable/critique/2026-12-14T07-47-01Z__app-src-routes-akses-page-svelte.md": {
+    "mtime": 1797234421.4514384,
+    "seen": 1797235551.3645587,
+    "ast_hash": "49505fcc0d607b18960561ca4192a628",
+    "semantic_hash": ""
+  },
+  ".impeccable/critique/2026-12-14T08-51-53Z__app-src-routes-akses-page-svelte.md": {
+    "mtime": 1797238313.5097523,
+    "seen": 1797240166.9528468,
+    "ast_hash": "6ded45cfe5fbccb9f158f7ab00deaaee",
     "semantic_hash": ""
   }
 }

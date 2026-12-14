@@ -575,3 +575,37 @@
   .access-shell .task-details[open] > summary::before { transform: rotate(45deg); }
   @media (prefers-reduced-motion: reduce) { .access-shell .task-details > summary::before { transition: none; } }
 }
+
+/* Audit #10: one button size for links and buttons, readable task captions, compact rapor metadata, aligned error list. */
+@media screen {
+  .access-shell :is(.primary, .outline), .confirmation-dialog :is(.primary, .outline) { font-size: 14px; }
+  .access-shell .task-panel .muted { font-size: 14px; }
+  .access-shell .report-meta { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 8px 0 12px; }
+  .access-shell .report-meta dt { font-size: 13px; color: var(--muted); }
+  .access-shell .report-meta dd { margin: 2px 0 0; color: var(--ink); font-weight: 600; }
+  .access-shell .validation-summary li .error-link { display: inline; }
+}
+
+/* Audit #11: last reading under the student name, Kelancaran as two choices, folded presensi notes,
+   return-reason hint, lesson list folded on phones while a lesson is open, 14px row actions. */
+@media screen {
+  .access-shell .lesson-student .lesson-previous { color: var(--green); font-weight: 600; }
+  .access-shell .fluency-choice { grid-template-columns: repeat(2, max-content); }
+  .access-shell .presensi-help { margin: 0 0 8px; }
+  .access-shell .presensi-help > p { margin: 4px 0 0; }
+  .access-shell .return-hint { margin: 4px 0 8px; font-size: 14px; }
+  .access-shell #card-return-reason { width: 100%; resize: vertical; }
+  .access-shell .lesson-list-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+  .access-shell .lesson-list-toggle { display: none; }
+  .access-shell .record-actions button { font-size: 14px; }
+  /* Two Kelancaran choices replace a select: keep the desktop table within 1366 without scrolling. */
+  @media (min-width: 761px) {
+    .access-shell .fluency-choice label { padding: 0 8px; }
+    .access-shell .lesson-table td[data-label="Halaman"] input { min-width: 0; width: 9ch; }
+  }
+  @media (max-width: 760px) {
+    .access-shell .fluency-choice { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .access-shell .lesson-list-toggle { display: inline-flex; }
+    .access-shell .lesson-list-block.collapsed #lesson-list-body { display: none; }
+  }
+}

@@ -32,6 +32,21 @@ async function entriesFor(client: PoolClient, sessionId: string) {
   return result.rows;
 }
 
+// Read-only hint for the editor: each student's latest submitted Hadir reading in the same class before
+// this session. Kept out of the stored entries and audit data.
+async function withPrevious(client: PoolClient, sessionId: string, entries: { studentId: string }[]) {
+  const result = await client.query(`select e.student_id as "studentId", p.date, p.jilid, p.page, p.fluency
+    from lesson_entry e join lesson_session s on s.id = e.session_id
+    join lateral (select l.session_date::text as date, x.jilid, x.page, x.fluency
+      from lesson_entry x join lesson_session l on l.id = x.session_id
+      where x.student_id = e.student_id and l.class_id = s.class_id and l.state = 'submitted'
+        and x.attendance = 'Hadir' and x.jilid is not null and (l.session_date, l.number) < (s.session_date, s.number)
+      order by l.session_date desc, l.number desc limit 1) p on true
+    where e.session_id = $1`, [sessionId]);
+  const previous = new Map(result.rows.map(({ studentId, ...row }) => [studentId, row]));
+  return entries.map(entry => ({ ...entry, previous: previous.get(entry.studentId) ?? null }));
+}
+
 export async function listLessons(db: Pool, actorId: string, classId: string) {
   return transaction(db, async client => {
     await authorizeClass(client, actorId, classId);
@@ -236,7 +251,7 @@ export async function getLesson(db: Pool, actorId: string, id: string) {
     const found = await client.query('select id, class_id as "classId", session_date::text as date, number, state, version, source, created_by as "createdBy" from lesson_session where id = $1', [id]);
     if (!found.rowCount) throw new MasterError(404, 'Pertemuan tidak ditemukan.');
     await authorizeClass(client, actorId, found.rows[0].classId);
-    return { ...found.rows[0], entries: await entriesFor(client, id) };
+    return { ...found.rows[0], entries: await withPrevious(client, id, await entriesFor(client, id)) };
   });
 }
 
@@ -260,7 +275,7 @@ export async function createLesson(db: Pool, actorId: string, input: Record<stri
       select $1, x.id, x.name, x.nis from jsonb_to_recordset($2::jsonb) as x(id text, name text, nis text)`, [id, JSON.stringify(roster.rows)]);
     const entries = await entriesFor(client, id);
     await client.query('insert into lesson_audit (id, session_id, actor_id, action, after_data) values ($1,$2,$3,$4,$5)', [randomUUID(), id, actorId, 'created', JSON.stringify(entries)]);
-    return { id, classId, date, number, state: 'draft', version: 1, createdBy: actorId, entries };
+    return { id, classId, date, number, state: 'draft', version: 1, createdBy: actorId, entries: await withPrevious(client, id, entries) };
   });
 }
 
@@ -326,6 +341,6 @@ export async function saveLesson(db: Pool, actorId: string, id: string, input: R
     await client.query('update lesson_session set state = $1, version = version + 1, updated_at = now() where id = $2', [input.state, id]);
     const after = await entriesFor(client, id);
     await client.query('insert into lesson_audit (id, session_id, actor_id, action, before_data, after_data, correction_reason) values ($1,$2,$3,$4,$5,$6,$7)', [randomUUID(), id, actorId, correcting ? 'corrected' : input.state === 'submitted' ? 'submitted' : 'draft_saved', JSON.stringify(before), JSON.stringify(after), reason]);
-    return { ...session, state: input.state, version: session.version + 1, entries: after };
+    return { ...session, state: input.state, version: session.version + 1, entries: await withPrevious(client, id, after) };
   });
 }
