@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "app/src/app.d.ts": {
-    "mtime": 1796006016.5665567,
-    "seen": 1796006252.0030055,
-    "ast_hash": "3fd8f4786ec82cf75e21123240e7bb4a",
+    "mtime": 1797300024.2703083,
+    "seen": 1797301095.7398374,
+    "ast_hash": "9918db36f8e291c77b364a6a967226f8",
     "semantic_hash": ""
   },
   "app/src/lib/index.ts": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "app/src/hooks.server.ts": {
-    "mtime": 1796192325.0640256,
-    "seen": 1796192407.2666807,
-    "ast_hash": "e37012f066240a91b416c5b1115c746d",
+    "mtime": 1797300039.1679068,
+    "seen": 1797301095.7398677,
+    "ast_hash": "0df18b5eee3daf52bd68de929b6ad6f7",
     "semantic_hash": ""
   },
   "app/src/lib/server/auth.integration.test.ts": {
@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/auth.ts": {
-    "mtime": 1796024169.5766773,
-    "seen": 1796024482.4294918,
-    "ast_hash": "126b75792541f3f82aba03bf54f4f795",
+    "mtime": 1797300000.2953715,
+    "seen": 1797301095.7400863,
+    "ast_hash": "cd2ef714254233eb294a6026a79615ae",
     "semantic_hash": ""
   },
   "app/src/routes/api/me/+server.ts": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/login/+page.svelte": {
-    "mtime": 1796284084.2396202,
-    "seen": 1796284184.7415102,
-    "ast_hash": "d9d9c8beeb04618d951ec9b5078372b1",
+    "mtime": 1797300158.9708831,
+    "seen": 1797301095.7404988,
+    "ast_hash": "eac630fdfb1a0eb87d8de9f0ef1ac13d",
     "semantic_hash": ""
   },
   "PRODUCT.md": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/akses/+page.svelte": {
-    "mtime": 1797241233.857462,
-    "seen": 1797241828.6629257,
-    "ast_hash": "9666f6316cc90414ede54beeec7c2c4d",
+    "mtime": 1797297915.6603441,
+    "seen": 1797298283.051957,
+    "ast_hash": "4c0208568810d7970035467fb28333fc",
     "semantic_hash": ""
   },
   "app/migrations/003_access_audit.sql": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/accounts.ts": {
-    "mtime": 1796867133.5265644,
-    "seen": 1796867563.4872656,
-    "ast_hash": "318998a71257ccd83be04f0fe9071527",
+    "mtime": 1797300012.7567167,
+    "seen": 1797301095.7400699,
+    "ast_hash": "0f3e51d04ec286cbf2ccb03d63e3dce6",
     "semantic_hash": ""
   },
   "app/src/lib/server/audit.integration.test.ts": {
@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/password.ts": {
-    "mtime": 1796024125.1195495,
-    "seen": 1796024482.429526,
-    "ast_hash": "337486a85ebeee69daab0f751915282b",
+    "mtime": 1797300012.7588284,
+    "seen": 1797301095.7401593,
+    "ast_hash": "de65ed6e0ed5182a1862a61240400a79",
     "semantic_hash": ""
   },
   "app/src/lib/server/periods.integration.test.ts": {
@@ -612,9 +612,9 @@
     "semantic_hash": ""
   },
   "compose.vps.yaml": {
-    "mtime": 1796023936.2736213,
-    "seen": 1796024482.4296956,
-    "ast_hash": "6fa9b26b55f71752f93c438667d79152",
+    "mtime": 1797301026.1393373,
+    "seen": 1797301095.7406428,
+    "ast_hash": "25db21186742cf06cb04f9f3fc8cefca",
     "semantic_hash": ""
   },
   "app/migrations/012_student_import_audit.sql": {
@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   "compose.production.yml": {
-    "mtime": 1796106570.8103344,
-    "seen": 1796106683.3038228,
-    "ast_hash": "d20711eb197ddac89c734c112aa7a1ba",
+    "mtime": 1797301026.1382701,
+    "seen": 1797301095.7406394,
+    "ast_hash": "8a44298aaf42297567e0fe24d375bb17",
     "semantic_hash": ""
   },
   "docs/DEPLOYMENT-MANUAL-VPS1.md": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "app/scripts/check-login-ui.mjs": {
-    "mtime": 1797214181.2996228,
-    "seen": 1797214484.7576258,
-    "ast_hash": "7f078e25e9a14fd82872e99a00a3fd82",
+    "mtime": 1797300159.324726,
+    "seen": 1797301095.7397964,
+    "ast_hash": "5afb739ac86738064239a93a1bcd9b8c",
     "semantic_hash": ""
   },
   ".impeccable/review/desktop.png": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "app/scripts/check-dashboard-ui.mjs": {
-    "mtime": 1797241485.2174425,
-    "seen": 1797241828.662539,
-    "ast_hash": "d12f16327ad95434ff5a659af87864a9",
+    "mtime": 1797297513.9518416,
+    "seen": 1797298283.0515287,
+    "ast_hash": "1c08b954d77ca41b2716783711e0b619",
     "semantic_hash": ""
   },
   "docs/ANALISIS-DASHBOARD-UX.md": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "app/scripts/role-ui-scenarios.mjs": {
-    "mtime": 1797239154.8065581,
-    "seen": 1797240166.952111,
-    "ast_hash": "c6541e15bdb2de6b480aa572383b1fc9",
+    "mtime": 1797297697.2299788,
+    "seen": 1797298283.0515604,
+    "ast_hash": "12a54746d19588934fe7e0d987416943",
     "semantic_hash": ""
   },
   ".impeccable/workspace/admin-cetak-kelas-390.png": {
@@ -2370,9 +2370,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/ReportClassWorkspace.svelte": {
-    "mtime": 1797241233.9927812,
-    "seen": 1797241828.6626368,
-    "ast_hash": "c5227c7e7b6b65bd6a7e820e41102d72",
+    "mtime": 1797296992.1600688,
+    "seen": 1797298283.051633,
+    "ast_hash": "ad80662f96ed5a43360ceae9a4a7fc2e",
     "semantic_hash": ""
   },
   "app/src/lib/ReportHistory.svelte": {
@@ -6867,6 +6867,102 @@
     "mtime": 1797240993.1429696,
     "seen": 1797241828.6631403,
     "ast_hash": "8e40352e2388bd64dc1998d39df01e2f",
+    "semantic_hash": ""
+  },
+  ".impeccable/critique/2026-12-15T01-09-09Z__app-src-routes-akses-page-svelte.md": {
+    "mtime": 1797296949.697192,
+    "seen": 1797298283.0522041,
+    "ast_hash": "01ed7dbc24ee3ca18bfa449b8198856e",
+    "semantic_hash": ""
+  },
+  "app/migrations/024_password_reset.sql": {
+    "mtime": 1797299990.255985,
+    "seen": 1797301095.7397711,
+    "ast_hash": "05aea41a6f09fe8b0959022479729de1",
+    "semantic_hash": ""
+  },
+  "app/scripts/check-password-reset-ui.mjs": {
+    "mtime": 1797300629.1802855,
+    "seen": 1797301095.7398007,
+    "ast_hash": "099a1f33683b526e00e5f497d2950e94",
+    "semantic_hash": ""
+  },
+  "app/scripts/reset-admin-password.mjs": {
+    "mtime": 1797300319.1529758,
+    "seen": 1797301095.7398243,
+    "ast_hash": "0a119bfa3d100dec37529a7439b85cb1",
+    "semantic_hash": ""
+  },
+  "app/src/lib/AuthShell.svelte": {
+    "mtime": 1797300693.1276033,
+    "seen": 1797301095.7398841,
+    "ast_hash": "c85f03148ab47fa78ac5cf7f74473d1a",
+    "semantic_hash": ""
+  },
+  "app/src/lib/server/email.ts": {
+    "mtime": 1797300000.081327,
+    "seen": 1797301095.7401102,
+    "ast_hash": "598a3723b7c93bbdd7e28092cda68961",
+    "semantic_hash": ""
+  },
+  "app/src/lib/server/password-reset.integration.test.ts": {
+    "mtime": 1797300362.6188614,
+    "seen": 1797301095.7401516,
+    "ast_hash": "7de9e73e17e5b5618968ac9b55639cb1",
+    "semantic_hash": ""
+  },
+  "app/src/routes/atur-ulang-kata-sandi/+page.server.ts": {
+    "mtime": 1797300204.6154563,
+    "seen": 1797301095.7404723,
+    "ast_hash": "2410ec3288b050724e72b4239ccae3a4",
+    "semantic_hash": ""
+  },
+  "app/src/routes/atur-ulang-kata-sandi/+page.svelte": {
+    "mtime": 1797300213.5823758,
+    "seen": 1797301095.7404764,
+    "ast_hash": "224f452e7c243ee147f36a8b2aad6228",
+    "semantic_hash": ""
+  },
+  "app/src/routes/ganti-kata-sandi/+page.server.ts": {
+    "mtime": 1797300238.3515468,
+    "seen": 1797301095.7404795,
+    "ast_hash": "41497ce9ec9cda1e43527ae3560f07a5",
+    "semantic_hash": ""
+  },
+  "app/src/routes/ganti-kata-sandi/+page.svelte": {
+    "mtime": 1797300238.5097616,
+    "seen": 1797301095.7404828,
+    "ast_hash": "1b81a07dfa3ff5dc5006a99a3f293914",
+    "semantic_hash": ""
+  },
+  "app/src/routes/login/+page.server.ts": {
+    "mtime": 1797300159.0671322,
+    "seen": 1797301095.7404945,
+    "ast_hash": "e240cb92eaaaa4cfd7ca30de89d62c8c",
+    "semantic_hash": ""
+  },
+  "app/src/routes/lupa-kata-sandi/+page.server.ts": {
+    "mtime": 1797300177.2936418,
+    "seen": 1797301095.7405016,
+    "ast_hash": "e240cb92eaaaa4cfd7ca30de89d62c8c",
+    "semantic_hash": ""
+  },
+  "app/src/routes/lupa-kata-sandi/+page.svelte": {
+    "mtime": 1797300203.8864956,
+    "seen": 1797301095.740505,
+    "ast_hash": "73e5bf5a93f4cf27a08e6a6f7181c48a",
+    "semantic_hash": ""
+  },
+  "docs/DEPLOY-RESET-KATA-SANDI.md": {
+    "mtime": 1797301055.1310525,
+    "seen": 1797301095.7406828,
+    "ast_hash": "0f4b7a7b4be47cdbed59a6ef42c7dcc5",
+    "semantic_hash": ""
+  },
+  "docs/UJI-PENGGUNA-GURU-WALI.md": {
+    "mtime": 1797298689.996781,
+    "seen": 1797301095.7407396,
+    "ast_hash": "6d655c2976a7c7ccc262c700cb9d2733",
     "semantic_hash": ""
   }
 }

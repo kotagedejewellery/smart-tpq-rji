@@ -271,7 +271,7 @@ try {
   await evaluate('window.setTimeout=window.__timeoutOriginal');
   releaseTimeout(); pendingResponse=null; timeoutResponse=false;
   await screenshot('error.png');
-  assert.equal(await evaluate('document.querySelector(".login-support a").href'), 'https://riyadhuljannah.id/');
+  assert.equal(await evaluate('document.querySelector(".login-site-link").href'), 'https://riyadhuljannah.id/');
   assert.equal(await evaluate('document.querySelector("#email").autocomplete'), 'username');
   assert.equal(await evaluate('document.querySelector("#password").autocomplete'), 'current-password');
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });

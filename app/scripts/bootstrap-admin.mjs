@@ -18,11 +18,11 @@ if (!name || name.length > 150 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || e
 // Terminal input is muted; passwords are never passed as arguments or printed.
 const muted = new Writable({ write(_chunk, _encoding, done) { done(); } });
 const lines = createInterface({ input: process.stdin, output: muted, terminal: !!process.stdin.isTTY, crlfDelay: Infinity });
-if (process.stdin.isTTY) console.error('Masukkan kata sandi (min. 12 karakter), lalu ulangi pada baris berikutnya:');
+if (process.stdin.isTTY) console.error('Masukkan kata sandi (min. 8 karakter), lalu ulangi pada baris berikutnya:');
 const entered = [];
 for await (const line of lines) { entered.push(line); if (entered.length === 2) { lines.close(); break; } }
-if (entered.length !== 2 || entered[0] !== entered[1] || entered[0].length < 12 || entered[0].length > 128) {
-  console.error('Kata sandi tidak cocok atau panjangnya di luar 12 sampai 128 karakter.');
+if (entered.length !== 2 || entered[0] !== entered[1] || entered[0].length < 8 || entered[0].length > 128) {
+  console.error('Kata sandi tidak cocok atau panjangnya di luar 8 sampai 128 karakter.');
   process.exit(1);
 }
 const passwordHash = await hashPassword(entered[0]);

@@ -2,16 +2,18 @@ import { randomUUID } from 'node:crypto';
 import { hashPassword, verifyPassword } from 'better-auth/crypto';
 import type { Pool } from 'pg';
 import { MasterError } from './master';
+import { PASSWORD_MAX, PASSWORD_MIN, passwordLengthValid } from '../password-rules';
 
 export async function changeOwnPassword(db: Pool, userId: string, sessionId: string, input: Record<string, unknown>) {
   const current = input.currentPassword, next = input.newPassword;
-  if (typeof current !== 'string' || current.length > 128 || typeof next !== 'string' || next.length < 12 || next.length > 128) throw new MasterError(400, 'Kata sandi baru harus 12 sampai 128 karakter.');
+  if (typeof current !== 'string' || current.length > 128 || !passwordLengthValid(next)) throw new MasterError(400, `Kata sandi baru harus ${PASSWORD_MIN} sampai ${PASSWORD_MAX} karakter.`);
   const client = await db.connect();
   let invalid = false;
   try {
     await client.query('begin');
-    const user = await client.query('select r.user_id from user_role r where r.user_id=$1 and r.enabled for update', [userId]);
+    const user = await client.query('select r.must_change_password from user_role r where r.user_id=$1 and r.enabled for update', [userId]);
     if (!user.rowCount) throw new MasterError(403, 'Akses ditolak.');
+    if (user.rows[0].must_change_password && current === next) throw new MasterError(400, 'Kata sandi baru harus berbeda dari kata sandi sementara.');
     const session = await client.query('select id from "session" where id=$1 and "userId"=$2 and "expiresAt">now() for update', [sessionId, userId]);
     if (!session.rowCount) throw new MasterError(401, 'Sesi telah berakhir.');
     await client.query(`insert into password_change_attempt (user_id,window_started,attempts) values ($1,now(),0)
@@ -30,6 +32,7 @@ export async function changeOwnPassword(db: Pool, userId: string, sessionId: str
       await client.query('update "account" set password=$1, "updatedAt"=now() where id=$2', [hash, credentials.rows[0].id]);
       await client.query('update "session" set "expiresAt"=now() where "userId"=$1 and id<>$2 and "expiresAt">now()', [userId, sessionId]);
       await client.query('update password_change_attempt set attempts=0, window_started=now() where user_id=$1', [userId]);
+      await client.query('update user_role set must_change_password=false where user_id=$1', [userId]);
       await client.query('insert into password_change_audit (id,user_id) values ($1,$2)', [randomUUID(), userId]);
       await client.query('commit');
     }

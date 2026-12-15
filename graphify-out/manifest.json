@@ -42,9 +42,9 @@
     "semantic_hash": ""
   },
   "app/src/app.d.ts": {
-    "mtime": 1796006016.5665567,
-    "seen": 1796006252.0030055,
-    "ast_hash": "3fd8f4786ec82cf75e21123240e7bb4a",
+    "mtime": 1797300024.2703083,
+    "seen": 1797301095.7398374,
+    "ast_hash": "9918db36f8e291c77b364a6a967226f8",
     "semantic_hash": ""
   },
   "app/src/lib/index.ts": {
@@ -126,9 +126,9 @@
     "semantic_hash": ""
   },
   "app/src/hooks.server.ts": {
-    "mtime": 1796192325.0640256,
-    "seen": 1796192407.2666807,
-    "ast_hash": "e37012f066240a91b416c5b1115c746d",
+    "mtime": 1797300039.1679068,
+    "seen": 1797301095.7398677,
+    "ast_hash": "0df18b5eee3daf52bd68de929b6ad6f7",
     "semantic_hash": ""
   },
   "app/src/lib/server/auth.integration.test.ts": {
@@ -138,9 +138,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/auth.ts": {
-    "mtime": 1796024169.5766773,
-    "seen": 1796024482.4294918,
-    "ast_hash": "126b75792541f3f82aba03bf54f4f795",
+    "mtime": 1797302845.655552,
+    "seen": 1797303191.3858027,
+    "ast_hash": "aa93917979cae50d06b35beae6d9dd94",
     "semantic_hash": ""
   },
   "app/src/routes/api/me/+server.ts": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/login/+page.svelte": {
-    "mtime": 1796284084.2396202,
-    "seen": 1796284184.7415102,
-    "ast_hash": "d9d9c8beeb04618d951ec9b5078372b1",
+    "mtime": 1797300158.9708831,
+    "seen": 1797301095.7404988,
+    "ast_hash": "eac630fdfb1a0eb87d8de9f0ef1ac13d",
     "semantic_hash": ""
   },
   "PRODUCT.md": {
@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "app/scripts/bootstrap-admin.mjs": {
-    "mtime": 1796020565.6484807,
-    "seen": 1796020846.3050332,
-    "ast_hash": "1540249513701645bf0e039a30db2cbb",
+    "mtime": 1797302845.6646216,
+    "seen": 1797303191.3856232,
+    "ast_hash": "ad4806deecdccae060e2dac515c61c75",
     "semantic_hash": ""
   },
   "app/src/lib/server/bootstrap.integration.test.ts": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/akses/+page.svelte": {
-    "mtime": 1797297915.6603441,
-    "seen": 1797298283.051957,
-    "ast_hash": "4c0208568810d7970035467fb28333fc",
+    "mtime": 1797302845.6595626,
+    "seen": 1797303191.3859234,
+    "ast_hash": "79916cd19ac31ed27dfb1cb73fd23f9a",
     "semantic_hash": ""
   },
   "app/migrations/003_access_audit.sql": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/accounts.ts": {
-    "mtime": 1796867133.5265644,
-    "seen": 1796867563.4872656,
-    "ast_hash": "318998a71257ccd83be04f0fe9071527",
+    "mtime": 1797302845.6545,
+    "seen": 1797303191.385789,
+    "ast_hash": "35c8517d395e69dea4821335b9ae801e",
     "semantic_hash": ""
   },
   "app/src/lib/server/audit.integration.test.ts": {
@@ -408,9 +408,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/password.ts": {
-    "mtime": 1796024125.1195495,
-    "seen": 1796024482.429526,
-    "ast_hash": "337486a85ebeee69daab0f751915282b",
+    "mtime": 1797302845.6550326,
+    "seen": 1797303191.3858557,
+    "ast_hash": "c0ed2ea435c25ad1d455bb8e6d2d13a4",
     "semantic_hash": ""
   },
   "app/src/lib/server/periods.integration.test.ts": {
@@ -612,9 +612,9 @@
     "semantic_hash": ""
   },
   "compose.vps.yaml": {
-    "mtime": 1796023936.2736213,
-    "seen": 1796024482.4296956,
-    "ast_hash": "6fa9b26b55f71752f93c438667d79152",
+    "mtime": 1797301026.1393373,
+    "seen": 1797301095.7406428,
+    "ast_hash": "25db21186742cf06cb04f9f3fc8cefca",
     "semantic_hash": ""
   },
   "app/migrations/012_student_import_audit.sql": {
@@ -810,9 +810,9 @@
     "semantic_hash": ""
   },
   "compose.production.yml": {
-    "mtime": 1796106570.8103344,
-    "seen": 1796106683.3038228,
-    "ast_hash": "d20711eb197ddac89c734c112aa7a1ba",
+    "mtime": 1797301026.1382701,
+    "seen": 1797301095.7406394,
+    "ast_hash": "8a44298aaf42297567e0fe24d375bb17",
     "semantic_hash": ""
   },
   "docs/DEPLOYMENT-MANUAL-VPS1.md": {
@@ -852,9 +852,9 @@
     "semantic_hash": ""
   },
   "app/scripts/check-login-ui.mjs": {
-    "mtime": 1797214181.2996228,
-    "seen": 1797214484.7576258,
-    "ast_hash": "7f078e25e9a14fd82872e99a00a3fd82",
+    "mtime": 1797300159.324726,
+    "seen": 1797301095.7397964,
+    "ast_hash": "5afb739ac86738064239a93a1bcd9b8c",
     "semantic_hash": ""
   },
   ".impeccable/review/desktop.png": {
@@ -6564,9 +6564,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/AccountWorkspace.svelte": {
-    "mtime": 1796964000.9112558,
-    "seen": 1796964831.3474848,
-    "ast_hash": "1b2a41712dff87f7311f8d0b8bf0bb0c",
+    "mtime": 1797302845.6565614,
+    "seen": 1797303191.3856623,
+    "ast_hash": "b717ea646a7ec0967801560f354b4709",
     "semantic_hash": ""
   },
   "app/src/lib/PeriodWorkspace.svelte": {
@@ -6873,6 +6873,108 @@
     "mtime": 1797296949.697192,
     "seen": 1797298283.0522041,
     "ast_hash": "01ed7dbc24ee3ca18bfa449b8198856e",
+    "semantic_hash": ""
+  },
+  "app/migrations/024_password_reset.sql": {
+    "mtime": 1797299990.255985,
+    "seen": 1797301095.7397711,
+    "ast_hash": "05aea41a6f09fe8b0959022479729de1",
+    "semantic_hash": ""
+  },
+  "app/scripts/check-password-reset-ui.mjs": {
+    "mtime": 1797302845.6661406,
+    "seen": 1797303191.3856363,
+    "ast_hash": "8eac867b4568b982e6d18f2ddcccd1dc",
+    "semantic_hash": ""
+  },
+  "app/scripts/reset-admin-password.mjs": {
+    "mtime": 1797302845.6651285,
+    "seen": 1797303191.3856504,
+    "ast_hash": "b5333ef3ac88142258c42ea4cc99e625",
+    "semantic_hash": ""
+  },
+  "app/src/lib/AuthShell.svelte": {
+    "mtime": 1797300693.1276033,
+    "seen": 1797301095.7398841,
+    "ast_hash": "c85f03148ab47fa78ac5cf7f74473d1a",
+    "semantic_hash": ""
+  },
+  "app/src/lib/server/email.ts": {
+    "mtime": 1797300000.081327,
+    "seen": 1797301095.7401102,
+    "ast_hash": "598a3723b7c93bbdd7e28092cda68961",
+    "semantic_hash": ""
+  },
+  "app/src/lib/server/password-reset.integration.test.ts": {
+    "mtime": 1797302862.7961886,
+    "seen": 1797303191.385852,
+    "ast_hash": "801e8edb17f3a7af12d448c545f8286b",
+    "semantic_hash": ""
+  },
+  "app/src/routes/atur-ulang-kata-sandi/+page.server.ts": {
+    "mtime": 1797300204.6154563,
+    "seen": 1797301095.7404723,
+    "ast_hash": "2410ec3288b050724e72b4239ccae3a4",
+    "semantic_hash": ""
+  },
+  "app/src/routes/atur-ulang-kata-sandi/+page.svelte": {
+    "mtime": 1797302845.6615639,
+    "seen": 1797303191.3860028,
+    "ast_hash": "3e2aeb47ae5104cf2d23b345d1ed4bd4",
+    "semantic_hash": ""
+  },
+  "app/src/routes/ganti-kata-sandi/+page.server.ts": {
+    "mtime": 1797300238.3515468,
+    "seen": 1797301095.7404795,
+    "ast_hash": "41497ce9ec9cda1e43527ae3560f07a5",
+    "semantic_hash": ""
+  },
+  "app/src/routes/ganti-kata-sandi/+page.svelte": {
+    "mtime": 1797302845.6626043,
+    "seen": 1797303191.3860066,
+    "ast_hash": "6c05d5baef8726a47896dc90ba82d7c3",
+    "semantic_hash": ""
+  },
+  "app/src/routes/login/+page.server.ts": {
+    "mtime": 1797300159.0671322,
+    "seen": 1797301095.7404945,
+    "ast_hash": "e240cb92eaaaa4cfd7ca30de89d62c8c",
+    "semantic_hash": ""
+  },
+  "app/src/routes/lupa-kata-sandi/+page.server.ts": {
+    "mtime": 1797300177.2936418,
+    "seen": 1797301095.7405016,
+    "ast_hash": "e240cb92eaaaa4cfd7ca30de89d62c8c",
+    "semantic_hash": ""
+  },
+  "app/src/routes/lupa-kata-sandi/+page.svelte": {
+    "mtime": 1797300203.8864956,
+    "seen": 1797301095.740505,
+    "ast_hash": "73e5bf5a93f4cf27a08e6a6f7181c48a",
+    "semantic_hash": ""
+  },
+  "docs/DEPLOY-RESET-KATA-SANDI.md": {
+    "mtime": 1797302845.6681423,
+    "seen": 1797303191.3861454,
+    "ast_hash": "b26cc36f96e0b01f55051ea1904f18bc",
+    "semantic_hash": ""
+  },
+  "docs/UJI-PENGGUNA-GURU-WALI.md": {
+    "mtime": 1797298689.996781,
+    "seen": 1797301095.7407396,
+    "ast_hash": "6d655c2976a7c7ccc262c700cb9d2733",
+    "semantic_hash": ""
+  },
+  "app/src/lib/password-rules.test.ts": {
+    "mtime": 1797302862.667651,
+    "seen": 1797303191.385745,
+    "ast_hash": "57de65ec6489ccce57af963f8f655fc9",
+    "semantic_hash": ""
+  },
+  "app/src/lib/password-rules.ts": {
+    "mtime": 1797302845.4638183,
+    "seen": 1797303191.3857481,
+    "ast_hash": "a1225b22597b7b5ff4a2db2fe2f744b0",
     "semantic_hash": ""
   }
 }

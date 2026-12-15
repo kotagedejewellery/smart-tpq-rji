@@ -3,6 +3,7 @@ import { hashPassword } from 'better-auth/crypto';
 import type { Pool } from 'pg';
 import type { PoolClient } from 'pg';
 import { adminTransaction, MasterError, requireActiveClass, requiredText } from './master';
+import { PASSWORD_MAX, PASSWORD_MIN, passwordLengthValid } from '../password-rules';
 
 function parseEmail(value: unknown) {
   const email = requiredText(value, 'Email', 254).toLowerCase();
@@ -31,7 +32,7 @@ export async function createAccount(db: Pool, actorId: string, input: Record<str
     const role = input.role;
     if (role !== 'guru' && role !== 'wali') throw new MasterError(400, 'Peran harus guru atau wali.');
     const password = input.password;
-    if (typeof password !== 'string' || password.length < 12 || password.length > 128) throw new MasterError(400, 'Kata sandi harus 12 sampai 128 karakter.');
+    if (!passwordLengthValid(password)) throw new MasterError(400, `Kata sandi harus ${PASSWORD_MIN} sampai ${PASSWORD_MAX} karakter.`);
     await requireUnusedEmail(client, email);
     const id = randomUUID();
     const passwordHash = await hashPassword(password);
@@ -94,12 +95,15 @@ export async function resetAccountPassword(db: Pool, actorId: string, targetId: 
     const target = await client.query('select role from user_role where user_id = $1 for update', [targetId]);
     if (!target.rowCount || !['guru', 'wali'].includes(target.rows[0].role)) throw new MasterError(404, 'Akun guru atau wali tidak ditemukan.');
     const password = input.password;
-    if (typeof password !== 'string' || password.length < 12 || password.length > 128) throw new MasterError(400, 'Kata sandi harus 12 sampai 128 karakter.');
+    if (!passwordLengthValid(password)) throw new MasterError(400, `Kata sandi harus ${PASSWORD_MIN} sampai ${PASSWORD_MAX} karakter.`);
     const credentials = await client.query('select id from "account" where "userId" = $1 and "providerId" = $2 for update', [targetId, 'credential']);
     if (credentials.rowCount !== 1) throw new MasterError(409, 'Akun tidak memiliki satu kredensial yang valid.');
     const hash = await hashPassword(password);
     await client.query('update "account" set password = $1, "updatedAt" = now() where id = $2', [hash, credentials.rows[0].id]);
     await client.query('update "session" set "expiresAt" = now() where "userId" = $1 and "expiresAt" > now()', [targetId]);
+    // The admin-set password is temporary; any outstanding emailed link stops working.
+    await client.query('update user_role set must_change_password = true where user_id = $1', [targetId]);
+    await client.query("delete from verification where value = $1 and identifier like 'reset-password:%'", [targetId]);
     await client.query('insert into credential_audit (id, actor_id, target_user_id, action) values ($1,$2,$3,$4)', [randomUUID(), actorId, targetId, 'password_reset']);
     return { id: targetId, reset: true };
   });
@@ -130,7 +134,10 @@ export async function setAccountEnabled(db: Pool, actorId: string, targetId: str
     if (!target.rowCount || !['guru', 'wali'].includes(target.rows[0].role)) throw new MasterError(404, 'Akun guru atau wali tidak ditemukan.');
     if (target.rows[0].enabled !== input.enabled) {
       await client.query('update user_role set enabled=$1 where user_id=$2', [input.enabled, targetId]);
-      if (!input.enabled) await client.query('update "session" set "expiresAt"=now() where "userId"=$1 and "expiresAt">now()', [targetId]);
+      if (!input.enabled) {
+        await client.query('update "session" set "expiresAt"=now() where "userId"=$1 and "expiresAt">now()', [targetId]);
+        await client.query("delete from verification where value=$1 and identifier like 'reset-password:%'", [targetId]);
+      }
       await client.query('insert into account_status_audit (id,actor_id,target_user_id,enabled) values ($1,$2,$3,$4)', [randomUUID(), actorId, targetId, input.enabled]);
     }
     return { id: targetId, enabled: input.enabled };

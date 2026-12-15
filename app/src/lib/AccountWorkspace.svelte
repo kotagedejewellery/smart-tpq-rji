@@ -9,6 +9,7 @@
   import Power from '@lucide/svelte/icons/power';
   import Unlink from '@lucide/svelte/icons/unlink';
   import RecordDrawer from './RecordDrawer.svelte';
+  import { PASSWORD_MAX, PASSWORD_MIN, passwordLengthValid } from './password-rules';
   import { sendJson, type Ask, type RequestFn } from './record-workspace';
   import PasswordField from './PasswordField.svelte';
   import Pagination from './Pagination.svelte';
@@ -85,7 +86,7 @@
 
   function invalid(): string {
     if ((mode === 'create' || mode === 'edit') && (!form.name.trim() || !form.email.trim())) return 'Lengkapi nama dan email.';
-    if ((mode === 'create' || mode === 'password') && (form.password.length < 12 || form.password.length > 128)) return 'Kata sandi harus 12 sampai 128 karakter.';
+    if ((mode === 'create' || mode === 'password') && !passwordLengthValid(form.password)) return `Kata sandi harus ${PASSWORD_MIN} sampai ${PASSWORD_MAX} karakter.`;
     if (mode === 'link' && (!form.userId || !form.targetId)) return linkRole === 'guru' ? 'Pilih guru dan kelas.' : 'Pilih wali dan santri.';
     return '';
   }
@@ -219,13 +220,13 @@
       <label class="wide">Peran<select bind:value={form.role} disabled={busy} onchange={() => { form.userId = ''; form.targetId = ''; }}><option value="guru">Guru</option><option value="wali">Wali santri</option></select></label>
     {/if}
     {#if mode === 'create' || mode === 'password'}
-      {#key opening}<label class="wide">{mode === 'create' ? 'Kata sandi awal' : 'Kata sandi baru'}<PasswordField minlength={12} maxlength={128} autocomplete="new-password" required disabled={busy} oninput={event => { form.password = event.currentTarget.value; }} /></label>{/key}
+      {#key opening}<label class="wide">{mode === 'create' ? 'Kata sandi awal' : 'Kata sandi baru'}<PasswordField minlength={PASSWORD_MIN} maxlength={PASSWORD_MAX} autocomplete="new-password" required disabled={busy} oninput={event => { form.password = event.currentTarget.value; }} /></label>{/key}
     {/if}
     {#if mode === 'link'}
       <label class="wide">{linkRole === 'guru' ? 'Guru' : 'Wali'}<select bind:value={form.userId} required disabled={busy}><option value="">Pilih akun</option>{#each linkAccounts as account (account.id)}<option value={account.id}>{account.name}</option>{/each}</select></label>
       <label class="wide">{linkRole === 'guru' ? 'Kelas' : 'Santri'}<select bind:value={form.targetId} required disabled={busy}><option value="">{linkRole === 'guru' ? 'Pilih kelas' : 'Pilih santri'}</option>{#each linkTargets as item (item.id)}<option value={item.id}>{item.name}</option>{/each}</select></label>
     {/if}
   </div>
-  {#if mode === 'create'}<p class="drawer-note">Kata sandi awal minimal 12 karakter. Admin dapat mengatur ulang kata sandi guru dan wali.</p>{/if}
+  {#if mode === 'create'}<p class="drawer-note">Kata sandi awal minimal {PASSWORD_MIN} karakter. Admin dapat mengatur ulang kata sandi guru dan wali.</p>{/if}
   {#if mode === 'edit'}<p class="drawer-note">Email dipakai untuk masuk. Beri tahu pengguna jika email diubah.</p>{/if}
 </RecordDrawer>
