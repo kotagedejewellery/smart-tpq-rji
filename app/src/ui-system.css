@@ -619,3 +619,17 @@
     .access-shell .fold-when-editing { display: none; }
   }
 }
+
+/* Audit #13: Laporan kelas reuses the dashboard metrics; presensi checks as Ya / Tidak / Belum dicatat choices. */
+@media screen {
+  .access-shell .report-metrics { margin-bottom: 12px; }
+  .access-shell .teacher-checks .check-field { display: grid; gap: 6px; min-width: 0; }
+  .access-shell .teacher-checks .check-label { font-weight: 650; color: var(--ink); }
+  .access-shell .check-choice { grid-template-columns: repeat(3, max-content); }
+  .access-shell .check-choice label { min-height: 46px; min-width: 56px; } /* the radio fills the label inside its 1px border: 44px target */
+  .access-shell .teacher-checks > div:first-of-type { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  @media (max-width: 760px) {
+    .access-shell .check-choice { grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 14px; }
+    .access-shell .check-choice label { padding: 4px 6px; white-space: normal; text-align: center; line-height: 1.2; }
+  }
+}

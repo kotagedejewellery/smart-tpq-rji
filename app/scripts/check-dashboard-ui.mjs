@@ -478,7 +478,8 @@ try {
     assert.equal(await evaluate(shown('Jilid')),false,'Unrecorded student is a compact row on phones');
     await evaluate(`document.querySelector('${row} input[value=Hadir]').click()`); await pause(100);
     assert.equal(await evaluate(shown('Jilid')),true,'Choosing Hadir opens progress fields');
-    assert.equal(await evaluate('getComputedStyle(document.querySelector("#pembelajaran .dirty-hint")).backgroundColor'),'rgb(255, 248, 231)','Unsaved changes read as a warning, not a success');
+    assert.equal(await evaluate('!!document.querySelector("#pembelajaran .dirty-hint")'),false,'The lesson shows unsaved state once, in the sticky bar');
+    assert.ok((await evaluate('document.querySelector("#pembelajaran .lesson-progress").textContent')).includes('Belum disimpan'),'Sticky bar says Belum disimpan');
     assert.equal(await evaluate(`document.querySelector('${row} .entry-toggle').getAttribute('aria-expanded')`),'true');
     await evaluate(`document.querySelector('${row} .entry-toggle').click()`); await pause(100);
     assert.equal(await evaluate(shown('Jilid')),false,'Progress fields can be closed');
@@ -526,6 +527,7 @@ try {
     assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".report-students .report-student-name")).map(e=>e.textContent)'),['Santri Uji','Santri Kedua','Santri Antre'],'Submitted rapor come first for admin');
     await evaluate('document.querySelector(".report-students button[aria-label=\'Buka rapor Santri Uji\']").click()');
     await until(()=>evaluate('!!document.querySelector("#card-return-open")'),'submitted rapor open');
+    assert.equal(await evaluate('document.querySelector("#rapor-semester").textContent.includes("Pilih kelas dan semester, lalu buka")'),false,'List instructions hide while a rapor is open');
     assert.equal(await evaluate('document.querySelector(".report-actions-id").textContent'),'Santri Uji','Submitted bar names the student only');
     assert.match(await evaluate('document.querySelector("#rapor-semester .report-result-summary").textContent'),/Predikat\s*B/,'Grade is read from the summary below the bar');
     acceptNavigation=true;

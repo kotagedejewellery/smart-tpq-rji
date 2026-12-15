@@ -191,6 +191,8 @@
   .report-matrix thead tr:first-child th:first-child,.report-matrix tbody th {width:170px;position:sticky;left:0;background:var(--paper);z-index:1;}
   .report-matrix thead tr:first-child th:last-child {width:220px;}
   .report-matrix input {width:100%;min-width:68px;font-variant-numeric:tabular-nums;}
+  /* The status and Simpan draf column stays in view while scores scroll sideways (desktop only; a phone is too narrow for two sticky columns). */
+  @media (min-width:761px) { .report-matrix thead tr:first-child th:last-child,.report-matrix tbody td:last-child {position:sticky;right:0;background:var(--paper);z-index:1;box-shadow:-1px 0 0 var(--border);} }
   .row-actions {display:grid;gap:8px;margin-top:8px;}.row-feedback{font-size:13px;margin-top:8px;overflow-wrap:anywhere;}
   .matrix-scroll {max-width:100%;} .form-actions span {align-self:center;}
 </style>

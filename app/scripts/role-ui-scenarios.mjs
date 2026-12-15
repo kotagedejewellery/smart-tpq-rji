@@ -111,6 +111,7 @@ export async function checkMatrixSync(api) {
   await fill('.class-card-workspace label:last-child select','period-1','change');
   await button('.class-card-workspace','Muat ulang');
   await until(()=>evaluate('document.querySelectorAll(".report-matrix tbody tr").length===2'),'two-row matrix');
+  if(await evaluate('innerWidth>760')) assert.equal(await evaluate('getComputedStyle(document.querySelector(".report-matrix tbody tr td:last-child")).position'),'sticky','Row status and Simpan draf stay in view on desktop');
   const first='.report-matrix tbody tr:first-child',second='.report-matrix tbody tr:last-child';
   await fill(second+' input','88');
   await button(first,'Buka rapor');
@@ -247,6 +248,12 @@ export async function checkRoleFlows(api) {
     await fill('#pembelajaran input[type=number][aria-label]','12');
     assert.equal(await evaluate('document.querySelector("#pembelajaran select[aria-label^=Kelancaran]")'),null,'Kelancaran is a choice, not a select');
     await click('#pembelajaran [role=radiogroup][aria-label^=Kelancaran] input[value=Lancar]');
+    // Headless Chrome sends no focus events for scripted focus, so the focus move is dispatched explicitly.
+    const leaveRow=to=>evaluate(`document.querySelector("#pembelajaran [role=radiogroup][aria-label^=Kelancaran] input:checked").dispatchEvent(new FocusEvent("focusout",{bubbles:true,relatedTarget:document.querySelector(${JSON.stringify(to)})}))`);
+    await leaveRow('#pembelajaran .lesson-note input');
+    assert.equal(await evaluate('document.querySelector("#pembelajaran .lesson-table tbody tr").classList.contains("compact")'),false,'A row stays open while focus moves within it');
+    await leaveRow('#lesson-editor-title');
+    assert.equal(await evaluate('document.querySelector("#pembelajaran .lesson-table tbody tr").classList.contains("compact")'),true,'A complete Hadir row folds once focus leaves it');
     await click('nav a[href="#ringkasan"]');
     assert.equal(await evaluate('location.hash'),'#pembelajaran','Lesson draft retained');
     workspaceFixture.path='/api/lessons/lesson-1'; workspaceFixture.fail=true;
@@ -274,6 +281,10 @@ export async function checkRoleFlows(api) {
     await until(()=>workspaceFixture.requests.some(r=>r.path==='/api/teacher-attendance'&&/date=2026-12-01/.test(r.query)&&(role!=='admin'||/teacherId=g1/.test(r.query))),'attendance loads on change');
     const attendanceView=role==='guru'?'.teacher-record':'.teacher-checks';
     await until(()=>evaluate(`!!document.querySelector('${attendanceView}')`),'teacher attendance loaded');
+    if(role==='admin') {
+      assert.equal(await evaluate('document.querySelectorAll("#presensi-guru .teacher-checks select").length'),0,'Presensi checks are choices, not selects');
+      assert.equal(await evaluate('document.querySelectorAll("#presensi-guru .check-choice[role=radiogroup]").length'),6,'Six labelled Ya / Tidak / Belum dicatat groups');
+    }
     await layout('presensi');
     if(role==='guru') {
       // Guru reads the saved record as text, never as disabled form controls.
@@ -449,6 +460,8 @@ export async function checkRoleFlows(api) {
     await fill('#laporan-kelas select','class-1','change'); await fill('#laporan-kelas input','2026-12-01');
     await evaluate('document.querySelector("#laporan-kelas form").requestSubmit()');
     await until(()=>evaluate(`!!document.querySelector('#laporan-kelas a[href^="/laporan-kelas"]')?.getAttribute('href').includes('date=2026-12-01')`),'class report loaded for chosen date');
+    assert.deepEqual(await evaluate('[...document.querySelectorAll("#laporan-kelas .report-metrics dt")].map(e=>e.textContent)'),['Pertemuan terkirim','Kehadiran','Kelancaran'],'Laporan leads with the dashboard metrics');
+    assert.equal(await evaluate('!!document.querySelector("#laporan-kelas .report-stats")'),false,'No eight equal tiles');
     for(const path of ['/api/reports/export','/api/reports/excel']) { const selector=`#laporan-kelas a[href^="${path}"]`; const href=await evaluate(`document.querySelector(${JSON.stringify(selector)}).href`); const query=new URL(href).searchParams; assert.deepEqual([query.get('classId'),query.get('date'),query.get('period')],['class-1','2026-12-01','Bulanan']); await download(selector,path.endsWith('excel')?'excel':'csv'); }
     await print('#laporan-kelas a[href^="/laporan-kelas"]','#laporan-kelas','cetak-kelas');
   }
