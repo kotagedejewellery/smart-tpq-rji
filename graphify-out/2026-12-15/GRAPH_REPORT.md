@@ -1,12 +1,12 @@
 # Graph Report - tpq-rji  (2026-12-15)
 
 ## Corpus Check
-- 263 files · ~2,134,283 words
+- 265 files · ~2,134,415 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 352 file(s) not represented in the graph (top: (none) 320, .log 18, .crdownload 9)
 
 ## Summary
-- 1126 nodes · 2547 edges · 99 communities (70 shown, 29 thin omitted)
+- 1132 nodes · 2573 edges · 90 communities (65 shown, 25 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 22 edges (avg confidence: 0.9)
 - Token cost: 0 input · 0 output
 
@@ -27,16 +27,15 @@
 - +layout.svelte
 - Pemetaan status RJI Smart TPQ — 1 Desember 2026
 - akses/+page.svelte
-- report-cards.ts
+- reset-admin-password.mjs
 - lib/operations.ts
 - PRODUCT.md
-- photo-resize.ts
-- masterInput
+- master.ts
 - student-profile.ts
 - Analisis spreadsheet presensi
 - Brief sistem — RJI Smart TPQ
 - restore-test.sh
-- request
+- P2 — Lengkapi konfirmasi, validasi, dan hasil aksi
 - backup.sh
 - lib/report-presentation.ts
 - Rencana implementasi — frontend lebih dahulu
@@ -49,7 +48,7 @@
 - TECH-STACK-RESEARCH.md
 - Ketersediaan identitas pada spreadsheet presensi
 - Deploy migrasi 019–022 ke VPS 1
-- chrome-startup.mjs
+- check-dashboard-ui.mjs
 - Proposal UI/UX dashboard /akses
 - Startup Chrome untuk pemeriksaan UI CI
 - Validasi header dan konfirmasi — 3 Desember 2026
@@ -84,24 +83,15 @@
 - Panduan uji pengguna: satu guru dan satu wali
 - MasterError
 - Re-audit #11: RJI Smart TPQ /akses
-- progress/export/+server.ts
+- history-import.ts
 - Re-critique: RJI Smart TPQ, admin/guru/wali, 1366 dan 390px, 2026-12-11
 - Re-critique ke-4: admin/guru/wali, 1366 dan 390px, 2026-12-11
 - Critique: RJI Smart TPQ, seluruh modul (admin/guru/wali, 320–1920px), 2026-12-10
 - Re-audit #12: RJI Smart TPQ /akses
-- password-reset.integration.test.ts
-- check-dashboard-ui.mjs
-- lib/StudentWorkspace.svelte
-- lib/date-format.ts
-- Audit UI/UX ke-10 — RJI Smart TPQ (/akses)
-- lib/pagination.ts
-- role-ui-scenarios.mjs
-- Audit UI/UX ke-8 — RJI Smart TPQ (/akses)
+- pg
 - lib/ClassWorkspace.svelte
-- lib/ExportMenu.svelte
-- migrate.mjs
-- Validasi penyempurnaan rapor ? 3 Desember 2026
-- rapor/[id]/+page.svelte
+- Audit UI/UX ke-10 — RJI Smart TPQ (/akses)
+- Audit UI/UX ke-8 — RJI Smart TPQ (/akses)
 - Re-audit #13: RJI Smart TPQ /akses
 
 ## God Nodes (most connected - your core abstractions)
@@ -111,7 +101,7 @@
 4. `@sveltejs/kit` - 46 edges
 5. `db` - 42 edges
 6. `pg` - 40 edges
-7. `vitest` - 37 edges
+7. `vitest` - 38 edges
 8. `adminTransaction()` - 35 edges
 9. `"user"` - 27 edges
 10. `masterResponse()` - 23 edges
@@ -131,7 +121,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (99 total, 29 thin omitted)
+## Communities (90 total, 25 thin omitted)
 
 ### Community 0 - "Instruksi Agen — Default Lintas Proyek"
 Cohesion: 0.15
@@ -173,21 +163,21 @@ Nodes (3): app_src_app, ./$types, app_src_ui_system
 Cohesion: 0.40
 Nodes (5): Belum selesai atau belum dibuktikan, Bukti pengujian yang tercatat, Pemetaan status RJI Smart TPQ — 1 Desember 2026, Tersedia dalam implementasi, Usulan urutan
 
-### Community 13 - "report-cards.ts"
-Cohesion: 0.19
-Nodes (25): calculateReport(), componentGrade(), gradeForTenths(), parseReportScores(), reportComponents, authorizeClass(), approveReportCard(), audit() (+17 more)
+### Community 13 - "reset-admin-password.mjs"
+Cohesion: 0.11
+Nodes (18): email, entered, lines, muted, name, [nameArg, emailArg], pool, args (+10 more)
 
 ### Community 14 - "lib/operations.ts"
-Cohesion: 0.23
-Nodes (7): students, monthlyProgress(), months, matchesReportPeriod(), parseStudentCsv(), summarizeAttendance(), RFC-4180
+Cohesion: 0.27
+Nodes (6): students, monthlyProgress(), months, matchesReportPeriod(), summarizeAttendance(), RFC-4180
 
 ### Community 17 - "PRODUCT.md"
 Cohesion: 0.09
 Nodes (20): Arah layout yang diusulkan, Batas implementasi, Feedback dan interaksi, Kriteria penerimaan, Proposal peningkatan UI/UX login — RJI Smart TPQ, Status alat dan keputusan terbuka, Temuan sebelum perubahan, Tujuan dan pengguna (+12 more)
 
-### Community 19 - "masterInput"
-Cohesion: 0.07
-Nodes (47): db, masterInput(), masterResponse(), url, listPeriods(), DELETE(), GET(), POST() (+39 more)
+### Community 19 - "master.ts"
+Cohesion: 0.08
+Nodes (42): db, listProgress(), deleteClass(), deleteStudent(), masterInput(), masterResponse(), url, DELETE() (+34 more)
 
 ### Community 20 - "student-profile.ts"
 Cohesion: 0.10
@@ -201,9 +191,9 @@ Nodes (9): Analisis salinan presensi guru, Analisis spreadsheet presensi, Anomal
 Cohesion: 0.29
 Nodes (7): Alur kerja inti, Brief sistem — RJI Smart TPQ, Cakupan utama, Ringkasan, Teknologi dan status, Tujuan dan pengguna, Usulan ukuran keberhasilan
 
-### Community 26 - "request"
-Cohesion: 0.23
-Nodes (12): focusActionFeedback(), readJson(), request(), retryList(), runHistory(), runProfileImport(), runTeacherHistory(), selectImport() (+4 more)
+### Community 26 - "P2 — Lengkapi konfirmasi, validasi, dan hasil aksi"
+Cohesion: 0.22
+Nodes (10): focusActionFeedback(), readJson(), retryList(), runHistory(), runTeacherHistory(), selectImport(), submitImport(), P1 — Lindungi input selama request dan sediakan pemulihan yang aman (+2 more)
 
 ### Community 28 - "lib/report-presentation.ts"
 Cohesion: 0.28
@@ -245,9 +235,9 @@ Nodes (4): Ketersediaan identitas pada spreadsheet presensi, Sumber guru, Sumber
 Cohesion: 0.07
 Nodes (26): 1. Commit dan push (komputer Windows), 2. Pantau workflow, 3. Periksa kondisi VPS, 4. Backup database (wajib), 5. Build image dan jalankan migrasi, 6. Jalankan ulang workflow, 7. Uji setelah deploy, Bukti yang perlu dicatat (+18 more)
 
-### Community 41 - "chrome-startup.mjs"
-Cohesion: 0.14
-Nodes (18): output, profile, output, pause(), until(), output, pause(), until() (+10 more)
+### Community 41 - "check-dashboard-ui.mjs"
+Cohesion: 0.06
+Nodes (55): checkCancelledNavigation(), login(), output, pause(), until(), output, profile, output (+47 more)
 
 ### Community 42 - "Proposal UI/UX dashboard /akses"
 Cohesion: 0.10
@@ -325,6 +315,10 @@ Nodes (5): report_card, report_card_audit, report_card_audit_report_idx, report_
 Cohesion: 0.60
 Nodes (4): account_profile_audit, account_profile_audit_target_idx, student_deletion_audit, student_deletion_audit_student_idx
 
+### Community 71 - "login/+page.svelte"
+Cohesion: 0.14
+Nodes (3): group(), signIn(), validateEmail()
+
 ### Community 72 - "resetTeacherHistoryPreview"
 Cohesion: 0.50
 Nodes (4): changeTeacherHistoryContext(), resetTeacherHistoryImport(), resetTeacherHistoryPreview(), selectTeacherHistory()
@@ -342,16 +336,16 @@ Cohesion: 0.25
 Nodes (8): Cara memandu, Dari pengamatan ke keputusan, Di luar sesi ini, Lembar catatan, Panduan uji pengguna: satu guru dan satu wali, Sebelum sesi, Sesi guru (ponsel, ±30 menit), Sesi wali (ponsel, ±20 menit)
 
 ### Community 77 - "MasterError"
-Cohesion: 0.07
-Nodes (89): createAccount(), linkAccess(), listAccessLinks(), listAccounts(), parseEmail(), requireUnusedEmail(), resetAccountPassword(), setAccountEnabled() (+81 more)
+Cohesion: 0.08
+Nodes (72): calculateReport(), componentGrade(), gradeForTenths(), parseReportScores(), reportComponents, Kind, kinds, recordDeletion() (+64 more)
 
 ### Community 78 - "Re-audit #11: RJI Smart TPQ /akses"
 Cohesion: 0.22
 Nodes (8): Catatan kecil, Kekhasan desain, Masalah prioritas, Persona, Pertanyaan, Re-audit #11: RJI Smart TPQ /akses, Skor kesehatan desain, Yang sudah bagus
 
-### Community 79 - "progress/export/+server.ts"
-Cohesion: 0.23
-Nodes (9): exportResponse(), toCsv(), ExportRow, reportWorkbook(), studentProgressWorkbook(), GET(), GET(), exceljs (+1 more)
+### Community 79 - "history-import.ts"
+Cohesion: 0.16
+Nodes (15): exportResponse(), toCsv(), checkArchive(), inflate, months, readHistoryWorkbook(), statuses, studentHistoryImport() (+7 more)
 
 ### Community 80 - "Re-critique: RJI Smart TPQ, admin/guru/wali, 1366 dan 390px, 2026-12-11"
 Cohesion: 0.33
@@ -369,45 +363,21 @@ Nodes (4): Critique: RJI Smart TPQ, seluruh modul (admin/guru/wali, 320–1920px
 Cohesion: 0.50
 Nodes (3): Catatan kecil, Masalah prioritas, Re-audit #12: RJI Smart TPQ /akses
 
-### Community 84 - "password-reset.integration.test.ts"
+### Community 84 - "pg"
 Cohesion: 0.06
-Nodes (38): email, entered, lines, muted, name, [nameArg, emailArg], pool, args (+30 more)
+Nodes (65): App, Locals, PUBLIC_PAGES, parseStudentCsv(), PASSWORD_MAX, PASSWORD_MIN, passwordLengthValid(), createAccount() (+57 more)
 
-### Community 85 - "check-dashboard-ui.mjs"
-Cohesion: 0.18
-Nodes (16): checkCancelledNavigation(), login(), output, pause(), until(), checkDiscard(), checkFeedback(), checkHeader() (+8 more)
-
-### Community 87 - "lib/date-format.ts"
-Cohesion: 0.26
-Nodes (7): todaySummary, DateStyle, formatDate(), reportRangeLabel(), Field, installIndonesianValidation(), validationText()
+### Community 86 - "lib/ClassWorkspace.svelte"
+Cohesion: 0.05
+Nodes (28): closeDrawer(), discardChanges(), done(), focusFeedback(), remove(), requestClose(), save(), toggleActive() (+20 more)
 
 ### Community 88 - "Audit UI/UX ke-10 — RJI Smart TPQ (/akses)"
 Cohesion: 0.25
 Nodes (7): Audit UI/UX ke-10 — RJI Smart TPQ (/akses), Design Health Score, Design Specificity Verdict, Minor Observations, Persona Red Flags, Priority Issues, Questions to Consider
 
-### Community 89 - "lib/pagination.ts"
-Cohesion: 0.35
-Nodes (7): clamp(), PAGE_SIZE, pageCount(), pageItems(), pageNumbers(), pageRange(), list
-
-### Community 90 - "role-ui-scenarios.mjs"
-Cohesion: 0.40
-Nodes (9): checkAdminForms(), checkMatrixSync(), checkRoleFlows(), controls(), printResponse(), reportFixture(), resetRoleCard(), setCardState() (+1 more)
-
 ### Community 91 - "Audit UI/UX ke-8 — RJI Smart TPQ (/akses)"
 Cohesion: 0.25
 Nodes (7): Audit UI/UX ke-8 — RJI Smart TPQ (/akses), Design Health Score, Design Specificity Verdict, Minor Observations, Persona Red Flags, Priority Issues, Questions to Consider
-
-### Community 92 - "lib/ClassWorkspace.svelte"
-Cohesion: 0.38
-Nodes (8): closeDrawer(), discardChanges(), done(), focusFeedback(), remove(), requestClose(), save(), toggleActive()
-
-### Community 94 - "migrate.mjs"
-Cohesion: 0.29
-Nodes (6): database, directory, names, pool, targetIndex, ref_node_url
-
-### Community 95 - "Validasi penyempurnaan rapor ? 3 Desember 2026"
-Cohesion: 0.29
-Nodes (6): Pemeriksaan browser dan visual, Pemeriksaan otomatis, Penuntasan gap sinkronisasi dan santri pindahan, Review dan batas verifikasi, Ruang lingkup, Validasi penyempurnaan rapor ? 3 Desember 2026
 
 ### Community 97 - "Re-audit #13: RJI Smart TPQ /akses"
 Cohesion: 0.50
@@ -416,16 +386,16 @@ Nodes (3): Catatan kecil, Masalah prioritas, Re-audit #13: RJI Smart TPQ /akses
 ## Knowledge Gaps
 - **360 isolated node(s):** `name`, `version`, `private`, `type`, `#lib` (+355 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 497 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `vitest` connect `MasterError` to `package.json`, `report-cards.ts`, `lib/operations.ts`, `progress/export/+server.ts`, `masterInput`, `password-reset.integration.test.ts`, `student-profile.ts`, `access.test.ts`, `lib/date-format.ts`, `lib/pagination.ts`, `lib/report-presentation.ts`, `lib/ExportMenu.svelte`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
-- **Why does `MasterError` connect `MasterError` to `report-cards.ts`, `progress/export/+server.ts`, `masterInput`, `student-profile.ts`, `password-reset.integration.test.ts`?**
-  _High betweenness centrality (0.042) - this node is a cross-community bridge._
-- **Why does `pg` connect `MasterError` to `package.json`, `report-cards.ts`, `masterInput`, `password-reset.integration.test.ts`, `student-profile.ts`, `migrate.mjs`?**
+- **Why does `vitest` connect `pg` to `package.json`, `MasterError`, `lib/operations.ts`, `history-import.ts`, `master.ts`, `student-profile.ts`, `lib/ClassWorkspace.svelte`, `access.test.ts`, `lib/report-presentation.ts`?**
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+- **Why does `MasterError` connect `MasterError` to `master.ts`, `pg`, `student-profile.ts`, `history-import.ts`?**
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
+- **Why does `pg` connect `pg` to `package.json`, `check-dashboard-ui.mjs`, `MasterError`, `reset-admin-password.mjs`, `history-import.ts`, `master.ts`, `student-profile.ts`?**
   _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **What connects `name`, `version`, `private` to the rest of the system?**
   _360 weakly-connected nodes found - possible documentation gaps or missing edges._
@@ -434,4 +404,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.044444444444444446 - nodes in this community are weakly interconnected._
 - **Should `akses/+page.svelte` be split into smaller, more focused modules?**
-  _Cohesion score 0.044444444444444446 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.04 - nodes in this community are weakly interconnected._
