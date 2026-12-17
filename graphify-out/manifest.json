@@ -246,9 +246,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/master.ts": {
-    "mtime": 1797474103.5292816,
-    "seen": 1797475546.4561222,
-    "ast_hash": "f847383035d89dfcfcb6723f4fa34d66",
+    "mtime": 1797492331.4151888,
+    "seen": 1797493499.741222,
+    "ast_hash": "bd02c74cc34f173aadf2a01b7021b282",
     "semantic_hash": ""
   },
   "app/src/routes/api/classes/+server.ts": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/akses/+page.svelte": {
-    "mtime": 1797489284.119948,
-    "seen": 1797489887.8779035,
-    "ast_hash": "8b8fa5319c08bedf3b61ff8dcfeeecde",
+    "mtime": 1797497850.1762235,
+    "seen": 1797498316.4226756,
+    "ast_hash": "89ee18cde53c13bdcd378667d0c853c5",
     "semantic_hash": ""
   },
   "app/migrations/003_access_audit.sql": {
@@ -378,9 +378,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/audit.ts": {
-    "mtime": 1797488475.3492465,
-    "seen": 1797489887.877728,
-    "ast_hash": "9c046c3618ee5478b0999f40587337b6",
+    "mtime": 1797493726.2435603,
+    "seen": 1797494497.9862034,
+    "ast_hash": "68dbf1e529416201dcca0d26f4168bee",
     "semantic_hash": ""
   },
   "app/src/lib/server/lessons.integration.test.ts": {
@@ -420,9 +420,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/periods.ts": {
-    "mtime": 1797481048.6200275,
-    "seen": 1797482206.5292058,
-    "ast_hash": "3679b32e40bfd3e00383aecd36974bdd",
+    "mtime": 1797492272.1721222,
+    "seen": 1797493499.7412555,
+    "ast_hash": "a52c0a10676685848514cae49469d8ec",
     "semantic_hash": ""
   },
   "app/src/lib/server/report-cards.integration.test.ts": {
@@ -594,9 +594,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/rapor/[id]/+page.svelte": {
-    "mtime": 1797489011.8886175,
-    "seen": 1797489887.8782022,
-    "ast_hash": "a2e64e604da971e4d3e0f5dad403a8ae",
+    "mtime": 1797492450.9941876,
+    "seen": 1797493499.7419035,
+    "ast_hash": "f210e45faa2644d29aea694d20f8d967",
     "semantic_hash": ""
   },
   "deploy/backup.sh": {
@@ -678,9 +678,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/perkembangan/[id]/+page.svelte": {
-    "mtime": 1796270507.6255805,
-    "seen": 1796271128.3545184,
-    "ast_hash": "b628c6bb74d4cf62b8774f0d234cf7e2",
+    "mtime": 1797492444.3371263,
+    "seen": 1797493499.7418926,
+    "ast_hash": "fb1b3d06cd860aea61e4decd082bda8e",
     "semantic_hash": ""
   },
   "docs/ANALISIS-STATUS-2026-11-30.md": {
@@ -690,15 +690,15 @@
     "semantic_hash": ""
   },
   "app/src/routes/laporan-kelas/+page.server.ts": {
-    "mtime": 1797488487.9509335,
-    "seen": 1797489887.8781714,
-    "ast_hash": "565c8692aea64dab19244556f1ff5e2c",
+    "mtime": 1797493830.1318128,
+    "seen": 1797494497.9867072,
+    "ast_hash": "4ff53b6e1a23d8023046d0bf963426a5",
     "semantic_hash": ""
   },
   "app/src/routes/laporan-kelas/+page.svelte": {
-    "mtime": 1797488487.9509335,
-    "seen": 1797489887.8781743,
-    "ast_hash": "f0a81d8cc929a69b748ad69ac37b544f",
+    "mtime": 1797493830.1919875,
+    "seen": 1797494497.9867108,
+    "ast_hash": "7e987092337dba7d6762b565975295d1",
     "semantic_hash": ""
   },
   "app/migrations/014_teacher_attendance_note.sql": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "app/scripts/check-dashboard-ui.mjs": {
-    "mtime": 1797488612.634486,
-    "seen": 1797489887.8775716,
-    "ast_hash": "b25a221c70f1a70c8ce61a75268aa56f",
+    "mtime": 1797497551.6968236,
+    "seen": 1797498316.420743,
+    "ast_hash": "9015cc71eb361b8da2d9d871f6cc00eb",
     "semantic_hash": ""
   },
   "docs/ANALISIS-DASHBOARD-UX.md": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "app/scripts/role-ui-scenarios.mjs": {
-    "mtime": 1797489686.5936499,
-    "seen": 1797489887.8775992,
-    "ast_hash": "679df5e39af4a9b8227cef31d22b6426",
+    "mtime": 1797492280.5899653,
+    "seen": 1797493499.7408657,
+    "ast_hash": "69df0fe5094efd37e98c423814b95a8a",
     "semantic_hash": ""
   },
   ".impeccable/workspace/admin-cetak-kelas-390.png": {
@@ -2370,9 +2370,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/ReportClassWorkspace.svelte": {
-    "mtime": 1797296992.1600688,
-    "seen": 1797298283.051633,
-    "ast_hash": "ad80662f96ed5a43360ceae9a4a7fc2e",
+    "mtime": 1797492286.7611015,
+    "seen": 1797493499.7409804,
+    "ast_hash": "469e6cf65a71c719f6cd8e6f2e189e8d",
     "semantic_hash": ""
   },
   "app/src/lib/ReportHistory.svelte": {
@@ -6570,9 +6570,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/PeriodWorkspace.svelte": {
-    "mtime": 1797481380.6068928,
-    "seen": 1797482206.5289419,
-    "ast_hash": "5bcef30f96c00e5160bea5a7025abd5b",
+    "mtime": 1797492525.0713365,
+    "seen": 1797493499.7409656,
+    "ast_hash": "276aa31aab0fa8447505b54e51653086",
     "semantic_hash": ""
   },
   "app/src/lib/RecordDrawer.svelte": {
@@ -6750,9 +6750,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/LessonList.svelte": {
-    "mtime": 1796895874.430469,
-    "seen": 1796897726.6089437,
-    "ast_hash": "852f72ad209d71643bedcabb4d31f162",
+    "mtime": 1797497501.6330156,
+    "seen": 1797498316.4208565,
+    "ast_hash": "a85aa409332b4c34940d1fe7f9b27300",
     "semantic_hash": ""
   },
   "app/src/lib/GuardianOverview.svelte": {
@@ -7038,15 +7038,15 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/cohorts.integration.test.ts": {
-    "mtime": 1797474386.115309,
-    "seen": 1797475546.4560676,
-    "ast_hash": "b95325c51b6a7e4d51fa899ce86ab6bd",
+    "mtime": 1797492360.9805777,
+    "seen": 1797493499.741155,
+    "ast_hash": "20514608c64272d062de85ff988b83ab",
     "semantic_hash": ""
   },
   "app/src/lib/server/cohorts.ts": {
-    "mtime": 1797480989.9507465,
-    "seen": 1797482206.5291288,
-    "ast_hash": "19a123a0838d0fe68f5864e6e6d530e0",
+    "mtime": 1797492331.4136548,
+    "seen": 1797493499.7411597,
+    "ast_hash": "21b19f6a266e9bf256091c68d5c0eda6",
     "semantic_hash": ""
   },
   "app/src/routes/api/classes/[id]/move/+server.ts": {
@@ -7080,15 +7080,15 @@
     "semantic_hash": ""
   },
   "app/src/routes/daftar-kelas/+page.server.ts": {
-    "mtime": 1797488487.9422817,
-    "seen": 1797489887.8781514,
-    "ast_hash": "22a164b7c652933b663aa75ed4032c8d",
+    "mtime": 1797493829.757158,
+    "seen": 1797494497.986686,
+    "ast_hash": "30569ad8eafad5e090f4bd685acacf41",
     "semantic_hash": ""
   },
   "app/src/routes/daftar-kelas/+page.svelte": {
-    "mtime": 1797488487.9509335,
-    "seen": 1797489887.8781545,
-    "ast_hash": "c157457312db5b425d72ef9ab5aa1331",
+    "mtime": 1797493829.822741,
+    "seen": 1797494497.986689,
+    "ast_hash": "b0a4f00a082564d2dd95eea25792edbf",
     "semantic_hash": ""
   },
   "app/migrations/027_teacher_profile.sql": {
@@ -7098,15 +7098,15 @@
     "semantic_hash": ""
   },
   "app/src/lib/TeacherProfile.svelte": {
-    "mtime": 1797479951.9413483,
-    "seen": 1797480839.1969707,
-    "ast_hash": "2e9195eeb4b91364a08f325081c7d389",
+    "mtime": 1797492541.5251822,
+    "seen": 1797493499.741002,
+    "ast_hash": "a1cfdd90ceaca7ce09cc1b99d33705e6",
     "semantic_hash": ""
   },
   "app/src/lib/TeacherWorkspace.svelte": {
-    "mtime": 1797480357.9048252,
-    "seen": 1797480839.1969776,
-    "ast_hash": "cb939fc8130e2c22f9e552cb4ccc894d",
+    "mtime": 1797492390.7875235,
+    "seen": 1797493499.7410057,
+    "ast_hash": "83319ac198010992281107d820862807",
     "semantic_hash": ""
   },
   "app/src/lib/server/teachers.integration.test.ts": {
@@ -7158,9 +7158,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/ScheduleWorkspace.svelte": {
-    "mtime": 1797487227.6921954,
-    "seen": 1797487775.646297,
-    "ast_hash": "eea25c22d0854ffb107513cc983d22f4",
+    "mtime": 1797492903.6383643,
+    "seen": 1797493499.7409887,
+    "ast_hash": "916407ee59138c423f64431ebb2892ba",
     "semantic_hash": ""
   },
   "app/src/lib/schedule-colors.ts": {
@@ -7170,9 +7170,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/schedule.integration.test.ts": {
-    "mtime": 1797487167.2578645,
-    "seen": 1797487775.6469817,
-    "ast_hash": "df6e1ac7f39ddc9d32b256aa4ff2841b",
+    "mtime": 1797492216.3905742,
+    "seen": 1797493499.7412877,
+    "ast_hash": "49adf795c51301f9de44a2decb365745",
     "semantic_hash": ""
   },
   "app/src/lib/server/schedule.ts": {
@@ -7206,15 +7206,15 @@
     "semantic_hash": ""
   },
   "app/src/routes/jadwal-kbm/+page.server.ts": {
-    "mtime": 1797488487.9422817,
-    "seen": 1797489887.8781652,
-    "ast_hash": "aca5a1a083a7ac621f0d2f5170281786",
+    "mtime": 1797493829.938644,
+    "seen": 1797494497.9867003,
+    "ast_hash": "7bc82e073ddc88a993b202c427cf5da7",
     "semantic_hash": ""
   },
   "app/src/routes/jadwal-kbm/+page.svelte": {
-    "mtime": 1797488487.9509335,
-    "seen": 1797489887.8781686,
-    "ast_hash": "5cac2518506acb15a294b8b705c8a3fc",
+    "mtime": 1797493829.99894,
+    "seen": 1797494497.986704,
+    "ast_hash": "6f76f14ee53dad9ac35e7de8c488d60c",
     "semantic_hash": ""
   },
   "app/migrations/029_mudir.sql": {
@@ -7224,33 +7224,33 @@
     "semantic_hash": ""
   },
   "app/src/lib/MudirSignature.svelte": {
-    "mtime": 1797489693.524981,
-    "seen": 1797489887.8776383,
-    "ast_hash": "9246d67d60e0011d593a82237c4bc046",
+    "mtime": 1797493835.9082432,
+    "seen": 1797494497.9859798,
+    "ast_hash": "5a8406d7158e8a50b042b35639effa77",
     "semantic_hash": ""
   },
   "app/src/lib/MudirWorkspace.svelte": {
-    "mtime": 1797488544.3829856,
-    "seen": 1797489887.8776402,
-    "ast_hash": "98e390d44058edcac5a0fd11fa621014",
+    "mtime": 1797494315.5336578,
+    "seen": 1797494497.9859838,
+    "ast_hash": "86d796b02a22498828d67abe9cf334e9",
     "semantic_hash": ""
   },
   "app/src/lib/institution.ts": {
-    "mtime": 1797488475.541433,
-    "seen": 1797489887.8776836,
-    "ast_hash": "9bad2d049f87ec14c9027aa1efd81cc1",
+    "mtime": 1797493835.7965548,
+    "seen": 1797494497.986103,
+    "ast_hash": "6ad8bfb8ab2838189f992f69b6f7dd8b",
     "semantic_hash": ""
   },
   "app/src/lib/server/mudir.integration.test.ts": {
-    "mtime": 1797488360.3279712,
-    "seen": 1797489887.8777735,
-    "ast_hash": "a422768c9265fbda8779448903101646",
+    "mtime": 1797493707.9418964,
+    "seen": 1797494497.98629,
+    "ast_hash": "19369b85ef49f0a031c7c97c933f9980",
     "semantic_hash": ""
   },
   "app/src/lib/server/mudir.ts": {
-    "mtime": 1797488396.7149081,
-    "seen": 1797489887.8777757,
-    "ast_hash": "afd93279fe0f63e19816edb900c6eb91",
+    "mtime": 1797493726.2435603,
+    "seen": 1797494497.9862936,
+    "ast_hash": "95593179fd31598fe6ecc8dd093b59a6",
     "semantic_hash": ""
   },
   "app/src/routes/api/mudir/+server.ts": {
@@ -7263,6 +7263,42 @@
     "mtime": 1797488475.494242,
     "seen": 1797489887.8780458,
     "ast_hash": "6b33ae59302e13fc6a538d9102bcfb7d",
+    "semantic_hash": ""
+  },
+  "app/src/lib/GuardianToday.svelte": {
+    "mtime": 1797492184.4324658,
+    "seen": 1797493499.7409306,
+    "ast_hash": "d2d3afc4477f86abf202fdb0a9d1b34a",
+    "semantic_hash": ""
+  },
+  "app/src/lib/OfficialHeader.svelte": {
+    "mtime": 1797492434.610258,
+    "seen": 1797493499.7409525,
+    "ast_hash": "1f0e57c780c7ec5449d926bb8efe55ef",
+    "semantic_hash": ""
+  },
+  ".impeccable/critique/2026-12-17T07-09-37Z__app-src-routes-akses-page-svelte.md": {
+    "mtime": 1797491377.3511946,
+    "seen": 1797493499.7420378,
+    "ast_hash": "a83676083a5d0c2c1d4726788be15615",
+    "semantic_hash": ""
+  },
+  "app/migrations/030_institution_profile.sql": {
+    "mtime": 1797493714.010133,
+    "seen": 1797494497.985837,
+    "ast_hash": "dbc95f648ac40f88428722f505c59bd0",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/institution/+server.ts": {
+    "mtime": 1797493726.350064,
+    "seen": 1797494497.9865458,
+    "ast_hash": "4955772738bed2d6c9064cf8b6ba9fb8",
+    "semantic_hash": ""
+  },
+  ".impeccable/critique/2026-12-17T08-45-49Z__app-src-routes-akses-page-svelte.md": {
+    "mtime": 1797497149.3079753,
+    "seen": 1797498316.423047,
+    "ast_hash": "dd26b7038b1ed233f69d7ccc8227585d",
     "semantic_hash": ""
   }
 }

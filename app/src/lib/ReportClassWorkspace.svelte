@@ -124,7 +124,7 @@
 
 <div class="class-card-workspace">
   <form class="workspace-toolbar" onsubmit={(event)=>{event.preventDefault();void load();}}>
-    <div class="form-grid"><label>Kelas<select bind:value={classId} required disabled={busy}><option value="">Pilih kelas</option>{#each classes as item}<option value={item.id}>{item.name}</option>{/each}</select></label><label>Periode semester<select bind:value={periodId} required disabled={busy}><option value="">Pilih semester</option>{#each periods as item}<option value={item.id}>{item.schoolYear} · Semester {item.semester}</option>{/each}</select></label></div>
+    <div class="form-grid"><label>Kelas<select bind:value={classId} required disabled={busy}><option value="">Pilih kelas</option>{#each classes as item}<option value={item.id}>{item.name}</option>{/each}</select></label><label>Semester<select bind:value={periodId} required disabled={busy}><option value="">Pilih semester</option>{#each periods as item}<option value={item.id}>{item.schoolYear} · Semester {item.semester}</option>{/each}</select></label></div>
     <div class="form-actions"><button class="outline" disabled={busy||!classId||!periodId}>{busy?'Memproses...':page?'Muat ulang':'Tampilkan'}</button></div>
   </form>
   {#if !page && !busy && !classId && periods.length}<p class="workspace-empty">Pilih kelas untuk melihat status rapor tiap santri.</p>{/if}

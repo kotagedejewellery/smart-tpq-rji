@@ -3,7 +3,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { Pool } from 'pg';
 import { createClass, createStudent, updateClass } from './master';
 import { createCohort, listCohorts, updateCohort } from './cohorts';
-import { createPeriod, deletePeriod } from './periods';
+import { createPeriod, deletePeriod, listPeriods } from './periods';
 import { setTeacherClasses } from './teachers';
 import { dashboardTasks } from './lessons';
 import { copySchedule, createSlot, deleteSlot, getSchedule, setUniform, updateSlot } from './schedule';
@@ -98,6 +98,15 @@ describe.skipIf(process.env.MASTER_TEST_DATABASE !== '1')('jadwal KBM on an isol
     await expect(copySchedule(db, admin, { fromPeriodId: period.id, toPeriodId: next.id })).rejects.toMatchObject({ status: 409 });
     // A period with a schedule keeps it; the schedule must be emptied before the period can go.
     await expect(deletePeriod(db, admin, next.id)).rejects.toMatchObject({ status: 409 });
+    // Menu Semester says so up front: a semester holding a jadwal or only a uniform is marked, an empty one is not.
+    const listed = await listPeriods(db, admin);
+    expect(listed.find(p => p.id === next.id)).toMatchObject({ scheduled: true });
+    expect(listed.find(p => p.id === period.id)).toMatchObject({ scheduled: true });
+  });
+
+  it('does not mark a semester without jadwal or uniform as scheduled', async () => {
+    const { admin, next } = await setup();
+    expect((await listPeriods(db, admin)).find(p => p.id === next.id)).toMatchObject({ scheduled: false });
   });
 
   it("shows a wali only their child's class lessons, and the activities on those days", async () => {

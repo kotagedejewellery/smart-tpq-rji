@@ -58,6 +58,49 @@
   const classTeachers = $derived(teachers.filter(t => t.enabled && t.classes.some(c => c.id === form.classId)));
   const copySources = $derived(periods.filter(p => p.id !== schedule?.period?.id));
 
+  // Desktop shows the week as a grid; phones (and wali, who see only their child's days) keep the list per day.
+  let wide = $state(false);
+  $effect(() => {
+    const query = matchMedia('(min-width: 1100px)');
+    const sync = () => { wide = query.matches; };
+    sync(); query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  });
+  // Today is marked only when the shown semester is running (1 = Senin … 7 = Minggu).
+  const todayDay = $derived(schedule?.period && schedule.period.startsOn <= today && schedule.period.endsOn >= today ? (new Date().getDay() || 7) : 0);
+
+  // Filters narrow class lessons only; shared activities (Istirahat, Evaluasi) stay for context.
+  let onlyMine = $state(false), classFilter = $state(''), teacherFilter = $state('');
+  const filtered = $derived(onlyMine || !!classFilter || !!teacherFilter);
+  const visibleSlots = $derived(slots.filter(s => !s.classId || ((!onlyMine || s.mine) && (!classFilter || s.classId === classFilter) && (!teacherFilter || s.teacherId === teacherFilter))));
+  const classSlotCount = $derived(slots.filter(s => s.classId).length);
+  const visibleClassCount = $derived(visibleSlots.filter(s => s.classId).length);
+  const classOptions = $derived([...new Map(slots.filter(s => s.classId).map(s => [s.classId!, { id: s.classId!, name: s.className ?? 'Kelas' }])).values()].sort((a, b) => a.name.localeCompare(b.name, 'id')));
+  const teacherOptions = $derived([...new Map(slots.filter(s => s.teacherId).map(s => [s.teacherId!, { id: s.teacherId!, name: teacherLabel(s) }])).values()].sort((a, b) => a.name.localeCompare(b.name, 'id')));
+  const clashCount = $derived(slots.filter(s => s.teacherClash).length);
+  function resetFilters() { onlyMine = false; classFilter = ''; teacherFilter = ''; }
+
+  // Grid rows: each session, each shared activity, and lessons without a session, ordered by their earliest start.
+  const bandKey = (s: Slot) => s.session ? `sesi-${s.session}` : s.classId ? 'tanpa-sesi' : `kegiatan-${s.activity ?? ''}`;
+  const bands = $derived.by(() => {
+    const rows = new Map<string, { key: string; label: string; activity: boolean; start: string; session: number }>();
+    for (const s of visibleSlots) {
+      const key = bandKey(s), row = rows.get(key);
+      if (!row) rows.set(key, { key, label: s.session ? `Sesi ${s.session}` : s.classId ? 'Tanpa sesi' : s.activity ?? 'Kegiatan', activity: !s.classId, start: s.startsAt, session: s.session ?? 9 });
+      else if (s.startsAt < row.start) row.start = s.startsAt;
+    }
+    // On a tie a shared activity (a break) comes first: it usually separates two sessions.
+    return [...rows.values()].sort((a, b) => a.start.localeCompare(b.start) || Number(b.activity) - Number(a.activity) || a.session - b.session);
+  });
+
+  // On phones the list opens at today's day, once per visit, so a guru does not scroll through the week.
+  let scrolledToToday = false;
+  async function showToday() {
+    if (scrolledToToday || wide || !todayDay || todayDay === days[0]) return;
+    scrolledToToday = true; await tick();
+    document.getElementById(`schedule-day-${todayDay}`)?.closest('section')?.scrollIntoView({ block: 'start' });
+  }
+
   export function discardChanges() { closeDrawer(); }
   // Teachers are read again on every load: classes taught may have changed in menu Guru meanwhile.
   export async function load(next = periodId) {
@@ -69,6 +112,9 @@
         admin ? (await request('/api/teachers')).json() as Promise<Teacher[]> : Promise.resolve([])
       ]);
       schedule = data; teachers = list; periodId = data.period?.id ?? '';
+      if (!classOptions.some(o => o.id === classFilter)) classFilter = '';
+      if (!teacherOptions.some(o => o.id === teacherFilter)) teacherFilter = '';
+      void showToday();
     } catch (error) { loadError = error instanceof Error ? error.message : 'Jadwal belum dapat dimuat.'; }
     finally { loading = false; }
   }
@@ -134,6 +180,12 @@
     finally { busy = false; }
   }
 
+  // Hapus lives in the edit form on the week grid, where a card opens that form.
+  async function removeEditing() {
+    const slot = editing; if (!slot) return;
+    closeDrawer(); await remove(slot);
+  }
+
   async function reportSaved(text: string) {
     failed = false; message = '';
     await load(periodId);
@@ -142,16 +194,32 @@
   }
 </script>
 
+{#snippet cardBody(slot: Slot)}
+  <span class="schedule-card-title"><strong>{slot.classId ? slot.className : slot.activity}</strong>{#if slot.classId && !guardian && slot.cohortName}<span class="schedule-card-cohort">{slot.cohortName}</span>{/if}</span>
+  <span class="schedule-card-time">{slot.startsAt}–{slot.endsAt}</span>
+  {#if slot.classId}<span class="schedule-card-meta">{teacherLabel(slot) || 'Pengajar belum ditentukan'}</span>{/if}
+  {#if slot.place}<span class="schedule-card-meta">{slot.place}</span>{/if}
+  {#if slot.mine || (admin && slot.teacherClash)}<span class="schedule-card-states">{#if slot.mine}<span class="record-state schedule-mine">Jadwal saya</span>{/if}{#if admin && slot.teacherClash}<span class="record-state warn schedule-clash">Pengajar bentrok</span>{/if}</span>{/if}
+{/snippet}
+
 <section class="panel" aria-labelledby="schedule-title">
   <div class="records-head">
-    <div><h2 id="schedule-title">Jadwal Kegiatan Belajar Mengajar (KBM)</h2><p class="muted">{admin ? 'Jadwal berlaku per semester. Pengajar dipilih dari guru yang mengampu kelasnya.' : guardian ? 'Jadwal kelas anak Anda saat ini. Perubahan jadwal dilakukan oleh pengelola TPQ.' : 'Jadwal Anda ditandai “Jadwal saya”. Perubahan jadwal dilakukan oleh pengelola TPQ.'}</p></div>
+    <div><h2 id="schedule-title">Jadwal mingguan</h2><p class="muted">{admin ? (wide ? 'Berlaku per semester. Pilih kartu jadwal untuk mengubah atau menghapusnya.' : 'Berlaku per semester. Pengajar dipilih dari guru yang mengampu kelasnya.') : guardian ? 'Jadwal kelas anak Anda. Perubahan jadwal dilakukan oleh pengelola TPQ.' : 'Jadwal yang Anda ajar bertanda “Jadwal saya”.'}</p></div>
     {#if editable}<button class="primary records-add" type="button" disabled={busy || loading} onclick={event => openDrawer('slot', null, event)}><Plus size={18} aria-hidden="true" />Tambah jadwal</button>{/if}
   </div>
   {#if !periods.length}
     <div class="workspace-empty"><CalendarClock size={28} aria-hidden="true" /><h3>Belum ada semester</h3><p>{admin ? 'Tambahkan semester di menu Semester sebelum menyusun jadwal.' : 'Jadwal belum disusun oleh pengelola TPQ.'}</p></div>
   {:else}
     <div class="workspace-toolbar schedule-toolbar">
-      <label>Semester<select bind:value={periodId} onchange={changePeriod} disabled={busy || loading}>{#each periods as period (period.id)}<option value={period.id}>{periodLabel(period)}{period.endsOn < today ? ' (arsip)' : ''}</option>{/each}</select></label>
+      <div class="schedule-filters">
+        <label>Semester<select bind:value={periodId} onchange={changePeriod} disabled={busy || loading}>{#each periods as period (period.id)}<option value={period.id}>{periodLabel(period)}{period.endsOn < today ? ' (arsip)' : ''}</option>{/each}</select></label>
+        {#if admin && classOptions.length}
+          <label>Kelas<select bind:value={classFilter} disabled={loading}><option value="">Semua kelas</option>{#each classOptions as option (option.id)}<option value={option.id}>{option.name}</option>{/each}</select></label>
+          <label>Pengajar<select bind:value={teacherFilter} disabled={loading}><option value="">Semua pengajar</option>{#each teacherOptions as option (option.id)}<option value={option.id}>{option.name}</option>{/each}</select></label>
+        {:else if !admin && !guardian && slots.some(s => s.mine)}
+          <label class="schedule-only-mine"><input type="checkbox" bind:checked={onlyMine} />Hanya jadwal saya</label>
+        {/if}
+      </div>
       <div class="schedule-tools">
         {#if editable && !slots.length && !schedule?.uniforms.length && copySources.length}<button type="button" class="outline" disabled={busy || loading} onclick={event => openDrawer('copy', null, event)}><Copy size={16} aria-hidden="true" />Salin dari semester lain</button>{/if}
         {#if schedule?.period}<a class="outline" href={`/jadwal-kbm?periodId=${encodeURIComponent(schedule.period.id)}`}><Printer size={16} aria-hidden="true" />Cetak / PDF</a>{/if}
@@ -162,46 +230,89 @@
     {:else if loadError}<div class="workspace-empty"><h3>Jadwal belum dapat dimuat</h3><p>{loadError}</p><button type="button" class="outline" onclick={() => load(periodId)}>Coba lagi</button></div>
     {:else if schedule?.period}
       {#if admin && !schedule.editable}<p class="schedule-note">Semester ini sudah berakhir. Jadwalnya disimpan sebagai arsip dan hanya dapat dibaca.</p>{/if}
-      {#if legend.length}<ul class="schedule-legend" aria-label="Warna angkatan">{#each legend as item (item.name)}<li style={cohortStyle(item.color)}><span aria-hidden="true"></span>{item.name}</li>{/each}</ul>{/if}
+      {#if admin && clashCount}<p class="schedule-note schedule-clash-note">{clashCount} jadwal berlabel “Pengajar bentrok”: pengajarnya terjadwal di kelas lain pada jam yang bertumpuk. Periksa dan ganti pengajar bila perlu.</p>{/if}
+      {#if filtered}<p class="schedule-filter-note" role="status">Menampilkan {visibleClassCount} dari {classSlotCount} jadwal kelas. Kegiatan bersama tetap ditampilkan. <button type="button" class="outline" onclick={resetFilters}>Tampilkan semua</button></p>{/if}
+      {#if legend.length && !guardian}<ul class="schedule-legend" aria-label="Warna angkatan">{#each legend as item (item.name)}<li style={cohortStyle(item.color)}><span aria-hidden="true"></span>{item.name}</li>{/each}</ul>{/if}
       {#if guardian && !slots.length}<div class="workspace-empty"><CalendarClock size={28} aria-hidden="true" /><h3>Belum ada jadwal untuk kelas anak Anda</h3><p>Jadwal semester ini belum mencakup kelas anak Anda. Hubungi pengelola TPQ bila ada pertanyaan.</p></div>{/if}
-      {#each days as day (day)}
-        {@const daySlots = slots.filter(s => s.weekday === day)}
-        <section class="schedule-day" aria-labelledby={`schedule-day-${day}`}>
-          <div class="schedule-day-head">
-            <h3 id={`schedule-day-${day}`}>{weekdays[day]}</h3>
-            {#if !guardian}<p class="schedule-uniform"><Shirt size={16} aria-hidden="true" /><span>Seragam: {uniformOf(day) || 'belum ditetapkan'}</span></p>{/if}
-            {#if editable}<span class="record-actions">
-              <button type="button" class="outline" disabled={busy} onclick={event => openDrawer('uniform', null, event, day)} aria-label={`Ubah seragam ${weekdays[day]}`}><Shirt size={16} aria-hidden="true" /><span>Seragam</span></button>
-              <button type="button" class="outline" disabled={busy} onclick={event => openDrawer('slot', null, event, day)} aria-label={`Tambah jadwal ${weekdays[day]}`}><Plus size={16} aria-hidden="true" /><span>Jadwal</span></button>
-            </span>{/if}
-          </div>
-          {#if !daySlots.length}<p class="muted schedule-empty">Belum ada jadwal.</p>
-          {:else}
-            <!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) -->
-            <div class="table-wrap card-wrap" role="region" aria-label={`Jadwal ${weekdays[day]}`} tabindex="0">
-              <table class="card-table schedule-table">
-                <thead><tr><th scope="col">Waktu</th><th scope="col">Sesi</th><th scope="col">Angkatan</th><th scope="col">Kelas / kegiatan</th><th scope="col">Pengajar</th><th scope="col">Tempat</th>{#if editable}<th scope="col">Aksi</th>{/if}</tr></thead>
-                <tbody>
-                  {#each daySlots as slot (slot.id)}
-                    <tr class="schedule-row" class:schedule-activity={!slot.classId} class:mine={slot.mine} style={slot.classId ? cohortStyle(slot.cohortColor) : undefined}>
-                      <td class="card-title schedule-time">{slot.startsAt}–{slot.endsAt}{#if slot.mine}<span class="record-state schedule-mine">Jadwal saya</span>{/if}</td>
-                      <td data-label="Sesi">{slot.session ?? '—'}</td>
-                      <td data-label="Angkatan">{slot.classId ? slot.cohortName ?? '—' : '—'}</td>
-                      <td data-label={slot.classId ? 'Kelas' : 'Kegiatan'}>{#if slot.classId}{slot.className}{#if slot.studentNames?.length}<span class="record-meta schedule-students">{slot.studentNames.join(', ')}</span>{/if}{:else}<strong>{slot.activity}</strong>{/if}</td>
-                      <td data-label="Pengajar">{slot.classId ? teacherLabel(slot) || 'Belum ditentukan' : '—'}{#if admin && slot.teacherClash}<span class="record-state warn schedule-clash" title="Pengajar ini terjadwal di kelas lain pada jam yang bertumpuk.">Pengajar bentrok</span>{/if}</td>
-                      <td data-label="Tempat">{slot.place ?? '—'}</td>
-                      {#if editable}<td class="card-wide"><span class="record-actions">
-                        <button type="button" class="outline" disabled={busy} onclick={event => openDrawer('slot', slot, event)} aria-label={`Ubah jadwal ${slotLabel(slot)}`}><Pencil size={16} aria-hidden="true" /><span>Ubah</span></button>
-                        <button type="button" class="outline danger-text" disabled={busy} onclick={() => remove(slot)} aria-label={`Hapus jadwal ${slotLabel(slot)}`}><Trash2 size={16} aria-hidden="true" /><span>Hapus</span></button>
-                      </span></td>{/if}
-                    </tr>
+      {#if wide && !guardian}
+        <!-- Week grid: days across, sessions and shared activities down, so gaps and clashes show at a glance. -->
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) -->
+        <div class="table-wrap schedule-week-wrap" role="region" aria-label="Jadwal mingguan {periodLabel(schedule.period)}" tabindex="0">
+          <table class="schedule-week" style={`--days:${days.length}`}>
+            <thead><tr>
+              <th scope="col" class="schedule-band"><span class="visually-hidden">Sesi</span></th>
+              {#each days as day (day)}
+                <th scope="col" class:today={day === todayDay} aria-current={day === todayDay ? 'date' : undefined}>
+                  <span class="schedule-week-day"><span id={`schedule-day-${day}`}>{weekdays[day]}</span>{#if day === todayDay}<span class="record-state schedule-today">Hari ini</span>{/if}</span>
+                  <span class="schedule-uniform"><Shirt size={14} aria-hidden="true" /><span>{uniformOf(day) || (editable ? 'Seragam belum ditetapkan' : 'Seragam —')}</span></span>
+                  {#if editable}<span class="schedule-day-actions">
+                    <button type="button" class="icon-button outline" disabled={busy} onclick={event => openDrawer('uniform', null, event, day)} aria-label={`Ubah seragam ${weekdays[day]}`}><Shirt size={16} aria-hidden="true" /></button>
+                    <button type="button" class="icon-button outline" disabled={busy} onclick={event => openDrawer('slot', null, event, day)} aria-label={`Tambah jadwal ${weekdays[day]}`}><Plus size={16} aria-hidden="true" /></button>
+                  </span>{/if}
+                </th>
+              {/each}
+            </tr></thead>
+            <tbody>
+              {#each bands as band (band.key)}
+                <tr class:schedule-band-activity={band.activity}>
+                  <th scope="row" class="schedule-band">{band.label}</th>
+                  {#each days as day (day)}
+                    {@const cell = visibleSlots.filter(s => s.weekday === day && bandKey(s) === band.key)}
+                    <td class:today={day === todayDay}>
+                      {#each cell as slot (slot.id)}
+                        {#if editable}<button type="button" class="schedule-card schedule-row" class:schedule-activity={!slot.classId} class:mine={slot.mine} style={slot.classId ? cohortStyle(slot.cohortColor) : undefined} disabled={busy} onclick={event => openDrawer('slot', slot, event)} aria-label={`Ubah jadwal ${slotLabel(slot)}–${slot.endsAt}${slot.classId ? `, ${teacherLabel(slot) || 'pengajar belum ditentukan'}` : ''}${slot.place ? `, ${slot.place}` : ''}${slot.teacherClash ? ', pengajar bentrok' : ''}`}>{@render cardBody(slot)}</button>
+                        {:else}<div class="schedule-card schedule-row" class:schedule-activity={!slot.classId} class:mine={slot.mine} style={slot.classId ? cohortStyle(slot.cohortColor) : undefined}>{@render cardBody(slot)}</div>{/if}
+                      {/each}
+                    </td>
                   {/each}
-                </tbody>
-              </table>
+                </tr>
+              {:else}
+                <tr><td class="schedule-empty-week" colspan={days.length + 1}>{filtered ? 'Tidak ada jadwal yang cocok dengan pilihan ini.' : 'Belum ada jadwal pada semester ini.'}</td></tr>
+              {/each}
+            </tbody>
+          </table>
+        </div>
+      {:else}
+        {#each days as day (day)}
+          {@const daySlots = visibleSlots.filter(s => s.weekday === day)}
+          <section class="schedule-day" class:today={day === todayDay} aria-labelledby={`schedule-day-${day}`} aria-current={day === todayDay ? 'date' : undefined}>
+            <div class="schedule-day-head">
+              <h3 id={`schedule-day-${day}`}>{weekdays[day]}</h3>
+              {#if day === todayDay}<span class="record-state schedule-today">Hari ini</span>{/if}
+              {#if !guardian}<p class="schedule-uniform"><Shirt size={16} aria-hidden="true" /><span>Seragam: {uniformOf(day) || 'belum ditetapkan'}</span></p>{/if}
+              {#if editable}<span class="record-actions">
+                <button type="button" class="outline" disabled={busy} onclick={event => openDrawer('uniform', null, event, day)} aria-label={`Ubah seragam ${weekdays[day]}`}><Shirt size={16} aria-hidden="true" /><span>Seragam</span></button>
+                <button type="button" class="outline" disabled={busy} onclick={event => openDrawer('slot', null, event, day)} aria-label={`Tambah jadwal ${weekdays[day]}`}><Plus size={16} aria-hidden="true" /><span>Jadwal</span></button>
+              </span>{/if}
             </div>
-          {/if}
-        </section>
-      {/each}
+            {#if !daySlots.length}<p class="muted schedule-empty">{filtered && slots.some(s => s.weekday === day) ? 'Tidak ada jadwal yang cocok.' : 'Belum ada jadwal.'}</p>
+            {:else}
+              <!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) -->
+              <div class="table-wrap card-wrap" role="region" aria-label={`Jadwal ${weekdays[day]}`} tabindex="0">
+                <table class="card-table schedule-table">
+                  <colgroup><col class="schedule-col-time" /><col class="schedule-col-session" /><col /><col class="schedule-col-teacher" /><col class="schedule-col-place" />{#if editable}<col class="schedule-col-actions" />{/if}</colgroup>
+                  <thead><tr><th scope="col">Waktu</th><th scope="col">Sesi</th><th scope="col">Kelas / kegiatan</th><th scope="col">Pengajar</th><th scope="col">Tempat</th>{#if editable}<th scope="col">Aksi</th>{/if}</tr></thead>
+                  <tbody>
+                    {#each daySlots as slot (slot.id)}
+                      <tr class="schedule-row" class:schedule-activity={!slot.classId} class:mine={slot.mine} style={slot.classId ? cohortStyle(slot.cohortColor) : undefined}>
+                        <td class="card-title schedule-time">{slot.startsAt}–{slot.endsAt}{#if slot.mine}<span class="record-state schedule-mine">Jadwal saya</span>{/if}</td>
+                        <td data-label="Sesi">{slot.session ?? '—'}</td>
+                        <td data-label={slot.classId ? 'Kelas' : 'Kegiatan'}>{#if slot.classId}{slot.className}{#if !guardian && slot.cohortName}<span class="record-meta schedule-cohort"><span class="schedule-dot" aria-hidden="true"></span>{slot.cohortName}</span>{/if}{#if slot.studentNames?.length}<span class="record-meta schedule-students">{slot.studentNames.join(', ')}</span>{/if}{:else}<strong>{slot.activity}</strong>{/if}</td>
+                        {#if slot.classId}<td data-label="Pengajar">{teacherLabel(slot) || 'Belum ditentukan'}{#if admin && slot.teacherClash}<span class="record-state warn schedule-clash">Pengajar bentrok</span>{/if}</td>{:else}<td class="schedule-blank" aria-hidden="true"></td>{/if}
+                        {#if slot.place}<td data-label="Tempat">{slot.place}</td>{:else}<td class="schedule-blank" data-label="Tempat">—</td>{/if}
+                        {#if editable}<td class="card-wide"><span class="record-actions">
+                          <button type="button" class="outline" disabled={busy} onclick={event => openDrawer('slot', slot, event)} aria-label={`Ubah jadwal ${slotLabel(slot)}`}><Pencil size={16} aria-hidden="true" /><span>Ubah</span></button>
+                          <button type="button" class="outline danger-text" disabled={busy} onclick={() => remove(slot)} aria-label={`Hapus jadwal ${slotLabel(slot)}`}><Trash2 size={16} aria-hidden="true" /><span>Hapus</span></button>
+                        </span></td>{/if}
+                      </tr>
+                    {/each}
+                  </tbody>
+                </table>
+              </div>
+            {/if}
+          </section>
+        {/each}
+      {/if}
     {:else}<p role="status">Memuat jadwal...</p>{/if}
   {/if}
 </section>
@@ -236,5 +347,6 @@
       <label class="wide">Tempat<input bind:value={form.place} maxlength="100" list="schedule-places" autocomplete="off" placeholder="Misalnya Masjid Al-Makmur" disabled={busy} /></label>
       <datalist id="schedule-places">{#each places as place (place)}<option value={place}></option>{/each}</datalist>
     </div>
+    {#if editing && editable}<button type="button" class="outline danger-text schedule-delete" disabled={busy} onclick={removeEditing}><Trash2 size={16} aria-hidden="true" />Hapus jadwal ini</button>{/if}
   {/if}
 </RecordDrawer>

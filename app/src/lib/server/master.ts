@@ -47,7 +47,8 @@ export async function listClasses(db: Pool, userId: string) {
   const result = await db.query(`select c.id, c.name, c.active, c.cohort_id as "cohortId", h.name as "cohortName", c.jilid,
       (select count(*)::int from class_enrollment e where e.class_id = c.id and e.starts_on <= current_date
         and (e.ends_on is null or e.ends_on >= current_date)) as "studentCount",
-      coalesce((select array_agg(u.name order by u.name) from teacher_class t join "user" u on u.id = t.user_id
+      coalesce((select array_agg(concat_ws(' ', case tp.gender when 'L' then 'Ustadz' when 'P' then 'Ustadzah' end, u.name) order by u.name)
+        from teacher_class t join "user" u on u.id = t.user_id left join teacher_profile tp on tp.user_id = t.user_id
         join user_role tr on tr.user_id = t.user_id and tr.enabled where t.class_id = c.id), '{}') as teachers
     from school_class c left join cohort h on h.id = c.cohort_id
     join user_role r on r.user_id = $1 and r.enabled

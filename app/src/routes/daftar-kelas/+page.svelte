@@ -1,16 +1,16 @@
 <script lang="ts">
   import MudirSignature from '#lib/MudirSignature.svelte';
+  import OfficialHeader from '#lib/OfficialHeader.svelte';
   import { binBinti, classJilidLabel } from '#lib/class-jilid.ts';
   let { data } = $props();
   const cls = $derived(data.roster.class);
   const students = $derived(data.roster.students);
-  const printed = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 </script>
 <svelte:head><title>Daftar Kelas {cls.name} | RJI Smart TPQ</title></svelte:head>
 <main class="official-report">
   <div class="print-controls"><a class="outline" href={`/akses#kelas/kelas/${encodeURIComponent(cls.id)}`}>Kembali</a><button class="primary" onclick={() => window.print()}>Cetak / simpan PDF</button><p>Dialog cetak browser akan terbuka. Pilih printer atau Simpan sebagai PDF.</p></div>
   <article class="panel report-paper">
-    <header class="official-title"><p>TAMAN PENDIDIKAN AL-QUR'AN RIYADHUL JANNAH INDONESIA (RJI)</p><h1>Daftar Nama dan Kelas</h1><p>{cls.cohortName ?? 'Tanpa angkatan'}</p></header>
+    <OfficialHeader title="Daftar Nama dan Kelas" subtitle={cls.cohortName ?? 'Tanpa angkatan'} />
     <dl class="official-meta">
       <div><dt>Nama kelas</dt><dd>{cls.name}</dd></div>
       <div><dt>Jilid</dt><dd>{classJilidLabel(cls.jilid)}</dd></div>
@@ -29,7 +29,6 @@
         </tbody>
       </table>
     </section>
-    <MudirSignature name={data.mudirName} />
-    <p class="official-approval">Dicetak {printed}</p>
+    <MudirSignature name={data.mudirName} place={data.signaturePlace} />
   </article>
 </main>

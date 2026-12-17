@@ -19,7 +19,7 @@
           <span class="record-meta">Pertemuan {item.number}{item.source === 'history' ? ' · riwayat impor' : ''}</span>
         </span>
         <span class="workspace-status" data-state={item.state}>{item.state === 'draft' ? 'Draf' : 'Terkirim'}</span>
-        <button type="button" class={item.state === 'draft' ? 'primary' : 'outline'} disabled={busy || item.id === currentId} aria-current={item.id === currentId ? 'true' : undefined}
+        <button type="button" class="outline" disabled={busy || item.id === currentId} aria-current={item.id === currentId ? 'true' : undefined}
           aria-label={`${item.state === 'draft' ? 'Lanjutkan' : 'Buka'} pertemuan ${item.number}, ${formatDate(item.date, 'long')}`} onclick={() => onopen(item.id)}>
           {item.id === currentId ? 'Sedang dibuka' : item.state === 'draft' ? 'Lanjutkan' : 'Buka'}
         </button>

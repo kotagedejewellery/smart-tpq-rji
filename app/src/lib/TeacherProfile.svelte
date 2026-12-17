@@ -77,9 +77,8 @@
 {:else if loadError}<p class="drawer-error" role="alert">{loadError} <button type="button" class="outline" onclick={load}>Coba lagi</button></p>
 {:else if profile}
   <p class="records-feedback" class:failed bind:this={feedback} tabindex="-1" role={failed ? 'alert' : 'status'} aria-live="polite">{message}</p>
-  <div class="detail-actions"><button type="button" class="outline" disabled={busy} onclick={openEdit}><Pencil size={16} aria-hidden="true" />Ubah data diri</button></div>
   <section class="detail-section" aria-labelledby={`teacher-identity-${teacherId}`}>
-    <h3 id={`teacher-identity-${teacherId}`}>Data diri</h3>
+    <div class="detail-section-head"><h3 id={`teacher-identity-${teacherId}`}>Data diri</h3><span class="detail-actions"><button type="button" class="outline" disabled={busy} onclick={openEdit}><Pencil size={16} aria-hidden="true" />Ubah data diri</button></span></div>
     <dl class="detail-list">
       <div><dt>Nama</dt><dd>{[teacherGreeting(String(profile.values.gender ?? '')), profile.name].filter(Boolean).join(' ')}</dd></div>
       <div><dt>Email masuk</dt><dd>{profile.email}</dd></div>

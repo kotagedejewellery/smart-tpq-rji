@@ -1,5 +1,6 @@
 <script lang="ts">
   import MudirSignature from '#lib/MudirSignature.svelte';
+  import OfficialHeader from '#lib/OfficialHeader.svelte';
   import { cohortStyle, weekdays } from '#lib/schedule-colors.ts';
   import { teacherGreeting } from '#lib/teacher-profile-fields.ts';
   let { data } = $props();
@@ -10,13 +11,12 @@
   const uniformDays = $derived([1, 2, 3, 4, 5, 6, 7].filter(day => day < 7 || uniforms.some(u => u.weekday === day)));
   const legend = $derived([...new Map(slots.filter(s => s.cohortName).map(s => [s.cohortId, { name: s.cohortName, color: s.cohortColor }])).values()]);
   const teacher = (s: (typeof slots)[number]) => s.teacherName ? [teacherGreeting(s.teacherGender), s.teacherName].filter(Boolean).join(' ') : '—';
-  const printed = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 </script>
 <svelte:head><title>Jadwal KBM {period.schoolYear} Semester {period.semester} | RJI Smart TPQ</title></svelte:head>
 <main class="official-report">
   <div class="print-controls"><a class="outline" href="/akses#jadwal">Kembali</a><button class="primary" onclick={() => window.print()}>Cetak / simpan PDF</button><p>Dialog cetak browser akan terbuka. Pilih printer atau Simpan sebagai PDF.</p></div>
   <article class="panel report-paper">
-    <header class="official-title"><p>TAMAN PENDIDIKAN AL-QUR'AN RIYADHUL JANNAH INDONESIA (RJI)</p><h1>Jadwal Kegiatan Belajar Mengajar (KBM)</h1><p>Tahun ajaran {period.schoolYear} · Semester {period.semester}</p></header>
+    <OfficialHeader title="Jadwal Kegiatan Belajar Mengajar (KBM)" subtitle={`Tahun ajaran ${period.schoolYear} · Semester ${period.semester}`} />
     {#if legend.length}<ul class="schedule-legend" aria-label="Warna angkatan">{#each legend as item (item.name)}<li style={cohortStyle(item.color)}><span aria-hidden="true"></span>{item.name}</li>{/each}</ul>{/if}
     <section class="official-group schedule-print">
       <table>
@@ -49,7 +49,6 @@
         <tbody>{#each uniformDays as day (day)}<tr><th scope="row">{weekdays[day]}</th><td>{uniforms.find(u => u.weekday === day)?.uniform ?? '—'}</td></tr>{/each}</tbody>
       </table>
     </section>{/if}
-    <MudirSignature name={data.mudirName} />
-    <p class="official-approval">Dicetak {printed}</p>
+    <MudirSignature name={data.mudirName} place={data.signaturePlace} />
   </article>
 </main>

@@ -25,6 +25,7 @@ export async function listAudit(db: Pool, actorId: string, offset: number, filte
         union all select a.id,a.actor_id,a.created_at,'akun','teacher_profile_updated',target.name || ' (' || array_to_string(a.fields,', ') || ')' from teacher_profile_audit a join "user" target on target.id=a.teacher_id
         union all select a.id,a.actor_id,a.created_at,'jadwal',a.action,a.target from schedule_audit a
         union all select a.id,a.actor_id,a.created_at,'mudir',a.action,coalesce(a.after_data->>'name',a.before_data->>'name') from mudir_audit a
+        union all select a.id,a.actor_id,a.created_at,'mudir',a.action,'Tempat penandatanganan: ' || (a.after_data->>'place') from institution_profile_audit a
         union all select a.id,a.actor_id,a.created_at,'periode',a.action,p.school_year || ' - Semester ' || p.semester from academic_period_audit a join academic_period p on p.id=a.period_id
         union all select a.id,a.actor_id,a.created_at,'pembelajaran',a.action,c.name || ' - ' || l.session_date::text from lesson_audit a join lesson_session l on l.id=a.session_id join school_class c on c.id=l.class_id
         union all select a.id,a.actor_id,a.created_at,'presensi guru','saved',target.name || ' - ' || a.attendance_date::text from teacher_attendance_audit a join "user" target on target.id=a.teacher_id

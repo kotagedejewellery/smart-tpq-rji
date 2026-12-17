@@ -271,7 +271,7 @@
     .access-shell .pager-buttons > .outline:not(.pager-number) { flex: 1 1 0; padding: 0 8px; white-space: nowrap; }
     .access-shell .pager :is(.pager-number:not([aria-current='page']), .pager-gap) { display: none; }
   }
-  .access-shell .records-rows { list-style: none; margin: 14px 0 0; padding: 0; border: 1px solid var(--border); border-radius: var(--control-radius); }
+  .access-shell .records-rows { list-style: none; margin: 14px 0 0; padding: 0; border-block: 1px solid var(--border); }
   .access-shell .record-row { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; color: var(--green); }
   .access-shell .record-row + .record-row { border-top: 1px solid var(--border); }
   .access-shell .record-row:hover, .access-shell .record-row:focus-within { background: #f7faf6; }
@@ -703,9 +703,7 @@
   .access-shell .schedule-empty { margin: 0; padding: 12px 14px; border: 1px dashed var(--border); border-radius: var(--control-radius); }
   .access-shell .schedule-table td { vertical-align: middle; }
   .access-shell .schedule-table .schedule-row td { background: var(--slot-tint, transparent); }
-  .access-shell .schedule-table .schedule-row td:first-child { box-shadow: inset 4px 0 0 var(--slot-edge, transparent); }
   .access-shell .schedule-table .schedule-row.schedule-activity td { background: var(--surface-warm); }
-  .access-shell .schedule-table .schedule-row.mine td:first-child { box-shadow: inset 6px 0 0 var(--green); }
   .access-shell .schedule-table td.card-wide .record-actions { flex-wrap: nowrap; justify-content: flex-start; }
   .access-shell .schedule-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .access-shell :is(.schedule-mine, .schedule-clash) { display: inline-block; justify-self: start; width: fit-content; margin-left: 8px; }
@@ -716,9 +714,9 @@
   .access-shell .record-drawer .schedule-kind label { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; }
   .access-shell .record-drawer .schedule-kind input { width: 18px; height: 18px; min-height: 0; margin: 0; }
   @media (max-width: 760px) {
-    .access-shell .schedule-table .schedule-row { background: var(--slot-tint, var(--paper)); box-shadow: inset 4px 0 0 var(--slot-edge, var(--border)); }
+    .access-shell .schedule-table .schedule-row { background: var(--slot-tint, var(--paper)); box-shadow: inset 0 0 0 1px var(--slot-edge, var(--border)); }
     .access-shell .schedule-table .schedule-row.schedule-activity { background: var(--surface-warm); }
-    .access-shell .schedule-table .schedule-row.mine { box-shadow: inset 6px 0 0 var(--green); }
+    .access-shell .schedule-table .schedule-row.mine { box-shadow: inset 0 0 0 2px var(--green); }
     .access-shell .schedule-table .schedule-row td, .access-shell .schedule-table .schedule-row :is(td, td:first-child), .access-shell .schedule-table .schedule-row.mine td:first-child { background: transparent; box-shadow: none; }
     .access-shell .schedule-day-head .record-actions { margin-left: 0; }
     .access-shell :is(.schedule-mine, .schedule-clash) { margin: 4px 0 0; }
@@ -736,4 +734,120 @@
     .access-shell .brand .side-mudir { display: block; }
     .access-shell .dashboard-identity { display: block; }
   }
+}
+
+/* Jadwal KBM: week grid on desktop (days across, sessions down), list per day on phones, today marked in both. */
+@media screen {
+  .access-shell .schedule-filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+  .access-shell .schedule-filters label { min-width: min(100%, 200px); }
+  .access-shell .schedule-toolbar label.schedule-only-mine { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; min-width: 0; min-height: 44px; font-weight: 600; }
+  .access-shell .schedule-only-mine input { width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--green); }
+  .access-shell .schedule-filter-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; color: var(--muted); }
+  .access-shell .schedule-filter-note button { min-height: 36px; padding: 6px 12px; }
+  .access-shell .schedule-clash-note { color: #6b4e0f; }
+  .access-shell .schedule-today { background: var(--green); color: #fff; }
+  .access-shell .schedule-day { scroll-margin-top: 88px; }
+  .access-shell .schedule-day.today .schedule-day-head h3 { color: var(--green); }
+  .access-shell .schedule-cohort { display: flex; align-items: center; gap: 6px; }
+  .access-shell .schedule-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--slot-edge, var(--control-border)); }
+  .access-shell .schedule-blank { color: var(--muted); }
+  .access-shell .schedule-delete { display: inline-flex; align-items: center; justify-self: start; gap: 6px; width: fit-content; min-height: 44px; margin-top: 16px; color: #9b3028; }
+  .access-shell .schedule-delete:hover:not(:disabled) { border-color: #9b3028; background: #fbeeee; }
+  .access-shell .schedule-filters label + label { min-width: min(100%, 190px); }
+  .access-shell .dashboard-identity .identity-mudir { display: inline-block; }
+  @media (min-width: 761px) {
+    .access-shell .schedule-table { table-layout: fixed; }
+    .access-shell .schedule-table .schedule-col-time { width: 11rem; }
+    .access-shell .schedule-table .schedule-col-session { width: 4.5rem; }
+    .access-shell .schedule-table .schedule-col-teacher { width: 22%; }
+    .access-shell .schedule-table .schedule-col-place { width: 20%; }
+    .access-shell .schedule-table .schedule-col-actions { width: 13.5rem; }
+    .access-shell .schedule-table td { overflow-wrap: anywhere; }
+  }
+  @media (max-width: 760px) { .access-shell .schedule-blank[aria-hidden="true"] { display: none; } }
+
+  .access-shell .schedule-week-wrap { margin-top: 14px; }
+  .access-shell .schedule-week { width: 100%; min-width: 860px; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+  .access-shell .schedule-week th, .access-shell .schedule-week td { border-top: 1px solid var(--border); border-left: 1px solid var(--border); }
+  .access-shell .schedule-week tr > :first-child { border-left: 0; }
+  .access-shell .schedule-week thead th { padding: 10px; background: var(--surface-soft); color: var(--ink); font-size: 14px; text-align: left; vertical-align: top; white-space: normal; border-top: 0; }
+  .access-shell .schedule-week thead th.today { background: #dcece0; box-shadow: inset 0 3px 0 var(--green); }
+  .access-shell .schedule-week th.schedule-band { width: 96px; }
+  .access-shell .schedule-week tbody th.schedule-band { padding: 10px; background: var(--paper); color: var(--muted); font-size: 13px; font-weight: 700; text-align: left; vertical-align: top; white-space: normal; }
+  .access-shell .schedule-week td { padding: 6px; vertical-align: top; background: var(--paper); }
+  .access-shell .schedule-week td.today { background: #f6faf6; }
+  .access-shell .schedule-week tr.schedule-band-activity td, .access-shell .schedule-week tr.schedule-band-activity th { padding-block: 4px; }
+  .access-shell .schedule-week-day { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 15px; font-weight: 700; }
+  .access-shell .schedule-week .schedule-uniform { display: flex; align-items: flex-start; gap: 4px; margin-top: 4px; font-size: 12px; font-weight: 600; line-height: 1.35; }
+  .access-shell .schedule-week .schedule-uniform svg { flex: none; margin-top: 1px; }
+  .access-shell .schedule-day-actions { display: flex; gap: 6px; margin-top: 8px; }
+  .access-shell .schedule-day-actions .icon-button { width: 36px; min-width: 36px; height: 36px; padding: 0; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--paper); color: var(--green); }
+  .access-shell .schedule-day-actions .icon-button:hover:not(:disabled) { background: var(--surface-soft); }
+  .access-shell .schedule-card { display: grid; gap: 2px; width: 100%; margin: 0; padding: 8px 10px; border: 1px solid var(--slot-edge, var(--border)); border-radius: var(--control-radius); background: var(--slot-tint, var(--paper)); color: var(--ink); font-size: 13px; line-height: 1.35; text-align: left; }
+  .access-shell .schedule-card + .schedule-card { margin-top: 6px; }
+  .access-shell .schedule-card.schedule-activity { border-color: #dcc88f; background: var(--surface-warm); text-align: center; }
+  .access-shell .schedule-card.mine { border-width: 2px; border-color: var(--green); padding: 7px 9px; }
+  .access-shell button.schedule-card { cursor: pointer; transition: border-color var(--motion-fast), background-color var(--motion-fast); }
+  .access-shell button.schedule-card:hover:not(:disabled) { border-color: var(--ink); }
+  .access-shell button.schedule-card:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .access-shell .schedule-card-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+  .access-shell .schedule-card.schedule-activity .schedule-card-title { justify-content: center; }
+  .access-shell .schedule-card-title strong { font-size: 14px; }
+  .access-shell .schedule-card-cohort, .access-shell .schedule-card-meta { color: var(--muted); font-size: 12px; }
+  .access-shell .schedule-card-time { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .access-shell .schedule-card-states { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .access-shell .schedule-card-states .record-state { margin: 0; }
+  .access-shell .schedule-empty-week { padding: 18px; color: var(--muted); text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) { .access-shell button.schedule-card { transition: none; } }
+
+/* Lists whose rows may lack an action keep the remaining ones in one column; states can stack; headings wrap evenly. */
+@media screen {
+  .access-shell .record-states { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  @media (min-width: 761px) { .access-shell .records-rows.even-actions .record-actions { justify-content: flex-start; min-width: 196px; } }
+  /* The place row has no status chip; keep its Ubah in the same column as the mudir rows above. */
+  @media (min-width: 761px) { .access-shell .mudir-place-rows .record-actions { grid-column: 4; } }
+  .access-shell :is(.records-head p, .page-heading p, .dashboard-identity) { text-wrap: pretty; }
+}
+
+/* Profil Saya: the section's action sits on its heading row, after it in reading order; sections breathe apart. */
+@media screen {
+  .access-shell .detail-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 12px; }
+  .access-shell .detail-section-head h3 { margin: 0; }
+  .access-shell .detail-section + .detail-section { margin-top: 28px; }
+  .access-shell .guardian-today-next { margin: 0; }
+  .access-shell .mudir-place-title { margin: 28px 0 4px; font-size: 16px; }
+}
+
+/* Pembelajaran critique 2026-12-17: readiness count that jumps to the next incomplete student, fields kept
+   clear of the sticky header and bar, a read-only submitted lesson at full contrast, an unsent earlier draft
+   called out, and the lesson list folding while a lesson is open at every width. */
+@media screen {
+  .access-shell .lesson-next { display: inline-flex; align-items: baseline; gap: 4px; min-height: 44px; margin: -8px 0; padding: 8px 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+  .access-shell .lesson-next .lesson-next-cue { display: inline-flex; gap: 4px; color: var(--green); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+  .access-shell .lesson-next:hover .lesson-next-cue { text-decoration-thickness: 2px; }
+  .access-shell .lesson-next:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .access-shell .lesson-progress:has(.lesson-next) { align-content: center; }
+  .access-shell .lesson-table :is(tr, input, .attendance-choice) { scroll-margin-block: calc(var(--access-header-height, 64px) + 24px) 112px; }
+  .access-shell .lesson-stale { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 16px 0 0; }
+  .access-shell .lesson-stale p { margin: 0; flex: 1 1 280px; }
+  .access-shell .lesson-stale button { min-height: 44px; }
+  /* A sent lesson is a record, not a disabled form: only the chosen values, at full contrast. */
+  .access-shell .lesson-fields.readonly .attendance-choice label:not(:has(input:checked)) { display: none; }
+  .access-shell .lesson-fields.readonly .attendance-choice label:has(input:disabled) { opacity: 1; cursor: default; }
+  .access-shell .lesson-fields.readonly input:not([type=radio]) { min-height: 0; padding-inline: 0; border-color: transparent; background: transparent; color: var(--ink); -webkit-text-fill-color: var(--ink); opacity: 1; }
+  .access-shell .lesson-actions:has(.field-label) .field-label { flex: 1 1 100%; }
+  .access-shell .lesson-list-toggle { display: inline-flex; }
+  .access-shell .lesson-list-block.collapsed #lesson-list-body, .access-shell .fold-when-editing { display: none; }
+  @media (min-width: 761px) {
+    .access-shell .lesson-table :is(th, td) { padding-inline: 8px; }
+    .access-shell .lesson-table .lesson-student { min-width: 140px; }
+    .access-shell .lesson-table .lesson-note input { min-width: 96px; }
+  }
+  @media (max-width: 760px) {
+    .access-shell .lesson-fields.readonly .lesson-note.empty-note { display: none; }
+    .access-shell .lesson-fields.readonly .lesson-table tr { gap: 6px 12px; }
+  }
+  /* On the narrowest phones the count shares a line with the unsaved hint; keep the bar within two rows. */
+  @media (max-width: 360px) { .access-shell .lesson-next { min-height: 32px; margin: -6px 0; padding: 6px 0; } }
 }

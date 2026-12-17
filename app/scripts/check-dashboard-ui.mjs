@@ -103,6 +103,7 @@ try {
         else if (/^\/api\/teachers\/[^/]+\/profile$/.test(url.pathname)) body = { teacherId: url.pathname.split('/')[3], name: 'Guru Uji', email: 'guru.uji@example.test', version: 0, values: { gender: 'P', birthPlace: null, birthDate: null, phone: '0812 0000 0000', address: null, education: null, startedOn: null }, classes: [{ id: 'class-1', name: className, active: true, cohortName: null }] };
         else if (/^\/api\/teachers\/[^/]+\/history$/.test(url.pathname)) body = [];
         else if (url.pathname === '/api/mudir') body = [{ id: 'm2', name: 'Widodo S.E.I., M.E', phone: '6285227683832', startsOn: '2024-06-10', endsOn: null }, { id: 'm1', name: 'Mudir Lama', phone: null, startsOn: '2020-07-01', endsOn: '2024-06-09' }];
+        else if (url.pathname === '/api/institution') body = { place: 'Yogyakarta' };
         else if (url.pathname === '/api/schedule') body = { period: { id: 'period-1', schoolYear: '2026/2027', semester: 1, startsOn: '2026-07-01', endsOn: '2099-12-31' }, editable: role === 'admin',
           slots: populated ? [{ id: 'slot-1', weekday: 1, startsAt: '15:30', endsAt: '16:40', session: 1, classId: 'class-1', className, classActive: true, cohortId: 'h1', cohortName: 'Angkatan 4', cohortColor: 'biru', teacherId: 'g1', teacherName: 'Guru Uji', teacherGender: 'P', activity: null, place: 'Masjid Al-Makmur', mine: role === 'guru', teacherClash: role === 'admin', studentNames: role === 'wali' ? ['Santri Uji'] : null },
             { id: 'slot-2', weekday: 1, startsAt: '16:40', endsAt: '17:00', session: null, classId: null, className: null, classActive: null, cohortId: null, cohortName: null, cohortColor: null, teacherId: null, teacherName: null, teacherGender: null, activity: 'Istirahat', place: null, mine: false }] : [],
@@ -518,15 +519,16 @@ try {
     await evaluate(`document.querySelector('${row} .entry-toggle').click()`); await pause(100);
     assert.equal(await evaluate(shown('Jilid')),false,'Progress fields can be closed');
     assert.equal(await evaluate(`document.querySelector('${row} .entry-toggle').textContent.trim()`),'Isi capaian');
-    // The sticky bar is one row with progress; the delete action sits outside it.
-    assert.match(await evaluate('document.querySelector("#pembelajaran .lesson-progress").textContent'),/^Kehadiran 1\/\d+/);
+    // The sticky bar is one row with readiness (Hadir without progress is not ready yet); the delete action sits outside it.
+    assert.match(await evaluate('document.querySelector("#pembelajaran .lesson-progress").textContent'),/^Lengkap 0\/\d+/);
+    assert.ok(await evaluate('!!document.querySelector("#pembelajaran .lesson-progress button.lesson-next")'),'Readiness count jumps to the next incomplete student');
     for (const width of [390,320]) {
       await viewport(width,700); await pause(150);
       assert.ok(await evaluate('document.querySelector("#pembelajaran .lesson-actions").getBoundingClientRect().height')<=(width===390?72:96),`Lesson action bar stays compact at ${width}`);
       assert.equal(await evaluate('Array.from(document.querySelectorAll("#pembelajaran .lesson-actions button")).every(e=>e.getBoundingClientRect().height<=46)'),true,`Lesson bar labels do not wrap at ${width}`);
       assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`Lesson bar fits ${width}`);
     }
-    assert.equal(await evaluate('Array.from(document.querySelectorAll("#pembelajaran .lesson-actions button")).map(e=>e.textContent).join("|")'),'Simpan draf|Kirim pertemuan','Short labels keep their full names');
+    assert.equal(await evaluate('Array.from(document.querySelectorAll("#pembelajaran .lesson-actions .form-actions button")).map(e=>e.textContent).join("|")'),'Simpan draf|Kirim pertemuan','Short labels keep their full names');
     assert.equal(await evaluate('!!document.querySelector("#pembelajaran .lesson-actions .danger-text")'),false,'Delete is not in the sticky bar');
     const listShown=()=>evaluate('getComputedStyle(document.querySelector("#lesson-list-body")).display!=="none"');
     assert.equal(await listShown(),false,'Lesson list folds on phones while a lesson is open');
@@ -673,15 +675,29 @@ try {
   await until(()=>evaluate('document.querySelectorAll("ul[aria-label=\\"Riwayat mudir\\"] .record-row").length===2'),'mudir history');
   assert.deepEqual(await evaluate('[...document.querySelectorAll("ul[aria-label=\\"Riwayat mudir\\"] .record-state")].map(e=>e.textContent)'),['Aktif','Selesai'],'Terms show their status');
   assert.equal(await evaluate('document.querySelectorAll("#mudir button[aria-label^=\\"Hapus data mudir\\"]").length'),1,'Only the latest term can be deleted');
-  assert.match(await evaluate('document.querySelector("#mudir .record-row").textContent'),/6285227683832/,'Admin sees the phone');
+  assert.match(await evaluate('document.querySelector("#mudir .record-row").textContent'),/0852 2768 3832/,'Admin sees the phone');
+  assert.match(await evaluate('document.querySelector("#mudir ul[aria-labelledby=mudir-place-title] .record-row")?.textContent ?? ""'),/Yogyakarta.*Tempat penandatanganan/s,'Admin sees the signature place');
+  await evaluate('document.querySelector("#mudir button[aria-label=\\"Ubah tempat penandatanganan\\"]").click()');
+  await until(()=>evaluate('document.querySelector("#mudir-form")?.closest("dialog")?.open && document.querySelector("#mudir-form input").value==="Yogyakarta"'),'place drawer opens with the current place');
+  await evaluate('document.querySelector("#mudir-form").closest("dialog").querySelector("button[aria-label^=Tutup], .drawer-close")?.click()');
+  await until(()=>evaluate('!document.querySelector("#mudir-form").closest("dialog").open'),'place drawer closes');
   // Jadwal KBM: per-day table with angkatan, Ustadz/Ustadzah teacher, activity and uniform; the edit drawer keeps the teacher.
   await evaluate(`document.querySelector('nav a[href="#jadwal"]').click()`);
   await until(()=>evaluate('[...document.querySelectorAll("#jadwal .schedule-row")].some(r=>r.textContent.includes("Ustadzah Guru Uji") && r.textContent.includes("Angkatan 4") && r.textContent.includes("Masjid Al-Makmur"))'),'schedule row with teacher and place');
-  assert.match(await evaluate('document.querySelector("#jadwal .schedule-day").textContent'),/Seragam: Batik Abu.*Istirahat/s,'Day shows uniform and activities');
+  // Desktop: a week grid, days across and sessions down, today's column marked, uniform under each day.
+  assert.match(await evaluate('document.querySelector("#jadwal table.schedule-week thead").textContent'),/Senin.*Batik Abu/s,'Week grid shows each day with its uniform');
+  assert.deepEqual(await evaluate('[...document.querySelectorAll("#jadwal .schedule-week tbody th")].map(t=>t.textContent)'),['Sesi 1','Istirahat'],'Grid rows are sessions and shared activities in time order');
+  assert.match(await evaluate('document.querySelector("#jadwal .schedule-week th[aria-current=date]")?.textContent ?? ""'),/Hari ini/,'Today is marked in the week grid');
+  assert.match(await evaluate('document.querySelector("#jadwal .schedule-clash-note")?.textContent ?? ""'),/1 jadwal berlabel/,'Clashes are summed up above the grid');
+  await evaluate('(()=>{const s=[...document.querySelectorAll("#jadwal .schedule-filters select")][1];s.value="class-1";s.dispatchEvent(new Event("change",{bubbles:true}))})()');
+  await until(()=>evaluate('(document.querySelector("#jadwal .schedule-filter-note")?.textContent ?? "").includes("Menampilkan 1 dari 1 jadwal kelas")'),'class filter narrows the grid');
+  await evaluate('[...document.querySelectorAll("#jadwal .schedule-filter-note button")][0].click()');
+  await until(()=>evaluate('!document.querySelector("#jadwal .schedule-filter-note")'),'filter reset');
   assert.equal(await evaluate('document.querySelector("#jadwal .schedule-clash")?.textContent'),'Pengajar bentrok','Admin sees a teacher clash as a labelled warning');
   assert.equal(await evaluate('document.querySelector("#jadwal a[href^=\\"/jadwal-kbm\\"]")?.getAttribute("href")'),'/jadwal-kbm?periodId=period-1','Print link keeps the semester');
   await evaluate('document.querySelector("button[aria-label^=\\"Ubah jadwal Senin 15:30\\"]").click()');
   await until(()=>evaluate('document.querySelector("#schedule-form")?.closest("dialog")?.open && [...document.querySelectorAll("#schedule-form select")].some(s=>s.value==="g1")'),'schedule drawer keeps the assigned teacher');
+  assert.equal(await evaluate('!!document.querySelector("#schedule-form .schedule-delete")'),true,'Hapus sits in the edit form of a grid card');
   await evaluate('document.querySelector("#schedule-form .drawer-close").click()');
   await until(()=>evaluate('!document.querySelector("#schedule-form").closest("dialog").open'),'schedule drawer closes');
   await checkDiscard({evaluate,until,setAccept:value=>acceptNavigation=value,dialogCount:()=>dialogs});

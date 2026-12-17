@@ -42,7 +42,7 @@
     <section class="narrative"><h2>Capaian Hafalan</h2><p dir="auto">{report.memorization || '-'}</p></section>
     <section class="narrative"><h2>Nasihat Wali Kelas</h2><p dir="auto">{report.advice || '-'}</p></section>
     <div class="report-notes"><p>Nilai berbobot sama. Predikat: A mulai 86; B mulai 71; C mulai 60; D di bawah 60, setelah pembulatan satu desimal. Penerapan predikat komponen menunggu penerimaan TPQ.</p><p>Kehadiran berasal dari pertemuan terkirim di seluruh kelas selama periode dan disimpan saat pengesahan.</p></div>
-    <footer class="report-authorization"><div><strong>Rapor disahkan dalam sistem</strong><span>Versi {report.revision}</span></div><div><span>{dateLabel(report.approvedAt)}</span><strong>{report.approvedByName ?? 'Admin'}</strong><span>Pengesah</span></div><MudirSignature name={report.mudirName} /></footer>
+    <footer class="report-authorization"><div><strong>Rapor disahkan dalam sistem</strong><span>Versi {report.revision}</span></div><div><span>{dateLabel(report.approvedAt)}</span><strong>{report.approvedByName ?? 'Admin'}</strong><span>Pengesah</span></div><MudirSignature name={report.mudirName} date={null} /></footer>
   </article>
 </main>
 

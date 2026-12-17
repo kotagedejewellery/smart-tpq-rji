@@ -91,3 +91,21 @@ export async function deleteMudir(db: Pool, actorId: string, mudirId: string) {
     return { id: mudirId, deleted: true };
   });
 }
+
+// The place written before the date above "Mengetahui," on printed documents. Admins change it in menu Mudir;
+// print pages read it without a role check of their own (their loads already require a signed-in user).
+export async function signaturePlace(db: Pool | PoolClient): Promise<string> {
+  return (await db.query('select signature_place from institution_profile where id')).rows[0]?.signature_place ?? '';
+}
+
+export async function updateSignaturePlace(db: Pool, actorId: string, input: Record<string, unknown>) {
+  return adminTransaction(db, actorId, async client => {
+    const place = requiredText(input.place, 'Tempat penandatanganan', 60);
+    const before = (await client.query('select signature_place from institution_profile where id for update')).rows[0]?.signature_place ?? null;
+    await client.query(`insert into institution_profile (id, signature_place, updated_by) values (true, $1, $2)
+      on conflict (id) do update set signature_place = excluded.signature_place, updated_by = excluded.updated_by, updated_at = current_timestamp`, [place, actorId]);
+    if (before !== place) await client.query('insert into institution_profile_audit (id, actor_id, action, before_data, after_data) values ($1,$2,$3,$4,$5)',
+      [randomUUID(), actorId, 'signature_place_updated', before === null ? null : JSON.stringify({ place: before }), JSON.stringify({ place })]);
+    return { place };
+  });
+}

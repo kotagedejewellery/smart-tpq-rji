@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 import { Pool } from 'pg';
 import { createClass, createStudent, listClasses, updateClass, transferStudent } from './master';
+import { updateTeacherProfile } from './teachers';
 import { classRoster, createCohort, deleteCohort, importPlacements, listCohorts, moveStudents, updateCohort } from './cohorts';
 import { writeProfile } from './student-profile';
 
@@ -66,6 +67,10 @@ describe.skipIf(process.env.MASTER_TEST_DATABASE !== '1')('angkatan, class roste
     expect(roster.class).toMatchObject({ id: cls.id, name: `${id}-1A`, cohortName: `${id} Angkatan`, jilid: '3', teachers: [teacher] });
     expect(roster.students.map(s => [s.name, s.gender, s.fatherName])).toEqual([['Annisa Uji', 'P', null], ['Gibran Uji', 'L', 'Yunianto']]);
     expect((await classRoster(db, admin, cls.id)).students).toHaveLength(2);
+    // With a gender in Profil Saya, the wali kelas is named with Ustadz/Ustadzah, as in Jadwal KBM and menu Guru.
+    await updateTeacherProfile(db, admin, teacher, { gender: 'P', birthPlace: '', birthDate: '', phone: '', address: '', education: '', startedOn: '', version: 0 });
+    expect((await classRoster(db, admin, cls.id)).class.teachers).toEqual([`Ustadzah ${teacher}`]);
+    expect((await listClasses(db, admin)).find(row => row.id === cls.id)?.teachers).toEqual([`Ustadzah ${teacher}`]);
     await expect(classRoster(db, other, cls.id)).rejects.toMatchObject({ status: 404 });
     await expect(classRoster(db, guardian, cls.id)).rejects.toMatchObject({ status: 404 });
   }, 30000);

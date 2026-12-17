@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 import { Pool } from 'pg';
-import { createMudir, currentMudir, deleteMudir, listMudir, updateMudir } from './mudir';
+import { createMudir, currentMudir, deleteMudir, listMudir, signaturePlace, updateMudir, updateSignaturePlace } from './mudir';
+import { listAudit } from './audit';
 
 const day = (iso: string, add: number) => new Date(Date.parse(`${iso}T00:00:00Z`) + add * 86400000).toISOString().slice(0, 10);
 
@@ -69,5 +70,17 @@ describe.skipIf(process.env.MASTER_TEST_DATABASE !== '1')('mudir on an isolated 
     await expect(deleteMudir(db, admin, second.id)).rejects.toMatchObject({ status: 404 });
     const audit = await db.query('select action from mudir_audit where mudir_id = $1 order by created_at', [second.id]);
     expect(audit.rows.map(r => r.action)).toEqual(['mudir_created', 'mudir_updated', 'mudir_deleted']);
+  });
+
+  it('keeps the place written before the date on printed documents, changed by admins only and audited', async () => {
+    const { id, admin, teacher } = await setup();
+    const before = await signaturePlace(db);
+    await expect(updateSignaturePlace(db, teacher, { place: 'Sleman' })).rejects.toMatchObject({ status: 403 });
+    await expect(updateSignaturePlace(db, admin, { place: '  ' })).rejects.toMatchObject({ status: 400 });
+    expect(await updateSignaturePlace(db, admin, { place: `  ${id} Yogyakarta ` })).toEqual({ place: `${id} Yogyakarta` });
+    expect(await signaturePlace(db)).toBe(`${id} Yogyakarta`);
+    const audited = (await listAudit(db, admin, 0, { category: 'mudir', actor: admin })).items;
+    expect(audited.some((row: { target: string }) => row.target === `Tempat penandatanganan: ${id} Yogyakarta`)).toBe(true);
+    await updateSignaturePlace(db, admin, { place: before || 'Yogyakarta' });
   });
 });
