@@ -43,7 +43,7 @@ export async function checkAdminForms(api) {
   const {fill,navigate,click} = controls(api);
   const section = title => `section[aria-labelledby=${title}]`;
   const drawerOpen = id => evaluate(`document.querySelector('#${id}').closest('dialog').open`);
-  const openDrawer = async (opener,id) => { await click(opener); await until(()=>drawerOpen(id),`${id} drawer open`); };
+  const openDrawer = async (opener,id) => { await until(()=>evaluate(`document.querySelector(${JSON.stringify(opener)})?.disabled===false`),`${id} opener ready`); await click(opener); await until(()=>drawerOpen(id),`${id} drawer open`); };
   const closeDrawer = async id => { await click(`#${id} .drawer-close`); await until(async()=>!await drawerOpen(id),`${id} drawer closed`); };
   // Record forms live in drawers: [view, opener, form id, list section, fields, API path, success text].
   const forms = [
@@ -53,8 +53,10 @@ export async function checkAdminForms(api) {
     ['#santri-terakses','button[aria-label="Pindahkan santri Santri Uji"]','student-form','student-list-title',[['#student-form select','class-1'],['#student-form input[type=date]','2026-12-02']],'/api/students/s1/transfer','dipindahkan'],
     ['#periode',`${section('period-list-title')} .records-add`,'period-form','period-list-title',[['#period-form label:nth-child(1) input','2027/2028'],['#period-form select','1'],['#period-form label:nth-child(3) input','2027-07-01'],['#period-form label:nth-child(4) input','2027-12-31']],'/api/periods','berhasil dibuat'],
     ['#periode','button[aria-label^="Ubah periode"]','period-form','period-list-title',[['#period-form label:nth-child(1) input','2027/2028'],['#period-form label:nth-child(3) input','2027-07-01'],['#period-form label:nth-child(4) input','2027-12-31']],'/api/periods/period-1','berhasil diperbarui'],
-    ['#akun-akses',`${section('account-list-title')} .records-add`,'account-form','account-list-title',[['#account-form .drawer-fields label:nth-child(1) input','Guru Baru'],['#account-form input[type=email]','guru@example.test'],['#account-form input[type=password]','synthetic-password-123']],'/api/accounts','Guru Baru'],
-    ['#akun-akses',`${section('link-list-title')} .records-add`,'account-form','link-list-title',[['#account-form .drawer-fields label:nth-child(2) select','g1'],['#account-form .drawer-fields label:nth-child(3) select','class-1']],'/api/access-links','berhasil diberikan']
+    ['#akun-akses',`${section('account-list-title')} .records-add`,'account-form','account-list-title',[['#account-form .drawer-fields label:nth-child(1) input','Wali Baru'],['#account-form input[type=email]','wali@example.test'],['#account-form input[type=password]','synthetic-password-123']],'/api/accounts','Wali Baru'],
+    ['#akun-akses',`${section('link-list-title')} .records-add`,'account-form','link-list-title',[['#account-form .drawer-fields label:nth-child(1) select','w1'],['#account-form .drawer-fields label:nth-child(2) select','s1']],'/api/access-links','berhasil diberikan'],
+    ['#mudir',`${section('mudir-title')} .records-add`,'mudir-form','mudir-title',[['#mudir-form .drawer-fields label:nth-child(1) input','Mudir Baru, S.Pd'],['#mudir-form input[type=date]','2099-07-01']],'/api/mudir','Mudir Mudir Baru, S.Pd dicatat'],
+    ['#guru',`${section('teacher-list-title')} .records-add`,'teacher-form','teacher-list-title',[['#teacher-form .drawer-fields label:nth-child(1) input','Guru Baru'],['#teacher-form input[type=email]','guru@example.test'],['#teacher-form input[type=password]','synthetic-password-123']],'/api/teachers','Guru Baru']
   ];
   for(const [hash,opener,id,list,fields,path,success] of forms) {
     await navigate(hash);

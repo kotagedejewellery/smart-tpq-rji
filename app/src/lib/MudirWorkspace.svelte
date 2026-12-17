@@ -1,0 +1,124 @@
+<script lang="ts">
+  import { tick } from 'svelte';
+  import Plus from '@lucide/svelte/icons/plus';
+  import Pencil from '@lucide/svelte/icons/pencil';
+  import Trash2 from '@lucide/svelte/icons/trash-2';
+  import Landmark from '@lucide/svelte/icons/landmark';
+  import RecordDrawer from './RecordDrawer.svelte';
+  import DateHint from './DateHint.svelte';
+  import { sendJson, type Ask, type RequestFn } from './record-workspace';
+  import { formatDate } from './date-format';
+  import { institutionName } from './institution';
+
+  type Term = { id: string; name: string; phone: string | null; startsOn: string; endsOn: string | null };
+  type Period = { schoolYear: string; semester: number; startsOn: string; endsOn: string };
+  let { periods, request, confirm, confirmDiscard, onchange, oncurrent }: {
+    periods: Period[]; request: RequestFn; confirm: Ask; confirmDiscard: (message: string) => Promise<boolean>;
+    onchange: (dirty: boolean, busy: boolean) => void; oncurrent: (name: string | null) => void;
+  } = $props();
+
+  let terms = $state<Term[]>([]), loading = $state(false), loadError = $state(''), loaded = $state(false);
+  let busy = $state(false), message = $state(''), failed = $state(false), feedback = $state<HTMLElement>();
+  let drawer = $state<RecordDrawer>(), editing = $state<Term | null>(null), open = $state(false), formError = $state('');
+  let form = $state({ name: '', phone: '', startsOn: '' }), initial = $state('');
+  const dirty = $derived(open && JSON.stringify(form) !== initial);
+  $effect(() => onchange(dirty, busy));
+
+  const today = new Date().toLocaleDateString('en-CA');
+  const status = (t: Term) => t.startsOn > today ? 'Akan menjabat' : t.endsOn && t.endsOn < today ? 'Selesai' : 'Aktif';
+  // Like EMIS: the school year and semester the term started in, read from Semester rather than typed again.
+  const periodOf = (date: string) => { const p = periods.find(x => x.startsOn <= date && x.endsOn >= date); return p ? `${p.schoolYear} · Semester ${p.semester}` : ''; };
+  const dayBefore = (iso: string) => new Date(Date.parse(`${iso}T00:00:00Z`) - 86400000).toISOString().slice(0, 10);
+  const latest = $derived(terms[0] ?? null);
+
+  export function discardChanges() { closeDrawer(); }
+  export async function load() {
+    loading = true; loadError = '';
+    try { terms = await (await request('/api/mudir')).json(); loaded = true; oncurrent(terms.find(t => status(t) === 'Aktif')?.name ?? null); }
+    catch (error) { loadError = error instanceof Error ? error.message : 'Data mudir belum dapat dimuat.'; }
+    finally { loading = false; }
+  }
+
+  async function openDrawer(term: Term | null, event: Event) {
+    editing = term; formError = '';
+    form = term ? { name: term.name, phone: term.phone ?? '', startsOn: term.startsOn } : { name: '', phone: '', startsOn: '' };
+    initial = JSON.stringify(form); open = true;
+    await tick(); await drawer?.open(event.currentTarget);
+  }
+  function closeDrawer() { open = false; editing = null; formError = ''; drawer?.close(); }
+  async function requestClose() {
+    if (busy) return;
+    if (dirty && !await confirmDiscard('Isian mudir belum disimpan. Tutup formulir dan abaikan isian?')) return;
+    closeDrawer();
+  }
+
+  async function save() {
+    if (!form.name.trim() || !form.startsOn) { formError = 'Lengkapi nama lengkap dan tanggal mulai menjabat.'; drawer?.focusFirstInvalid(); return; }
+    if (editing && !dirty) { closeDrawer(); return; }
+    const body = { name: form.name.trim(), phone: form.phone.trim(), startsOn: form.startsOn };
+    // Recording a new mudir ends the current term; say so before it happens.
+    if (!editing && latest && form.startsOn > latest.startsOn && !await confirm({ title: 'Catat mudir baru?',
+      message: `Masa jabatan ${latest.name} akan berakhir pada ${formatDate(dayBefore(form.startsOn))}, lalu ${body.name} menjabat mulai ${formatDate(form.startsOn)}. Riwayat mudir sebelumnya tetap tersimpan.`, confirm: 'Catat mudir baru' })) return;
+    busy = true; formError = '';
+    try {
+      await sendJson(request, editing ? `/api/mudir/${encodeURIComponent(editing.id)}` : '/api/mudir', editing ? 'PATCH' : 'POST', body);
+      const text = editing ? `Data mudir ${body.name} diperbarui.` : `Mudir ${body.name} dicatat mulai ${formatDate(body.startsOn)}.`;
+      busy = false; closeDrawer(); await reportSaved(text);
+    } catch (error) { formError = error instanceof Error ? error.message : 'Data mudir belum dapat disimpan.'; drawer?.focusFirstInvalid(); }
+    finally { busy = false; }
+  }
+
+  async function remove(term: Term) {
+    const previous = terms[1];
+    if (busy || !await confirm({ title: 'Hapus data mudir?', message: `Data ${term.name} dihapus, misalnya karena salah catat.${previous ? ` ${previous.name} kembali tercatat sebagai mudir aktif.` : ''} Penghapusan tercatat di riwayat audit.`, confirm: 'Hapus data mudir', danger: true })) return;
+    busy = true;
+    try { await sendJson(request, `/api/mudir/${encodeURIComponent(term.id)}`, 'DELETE'); busy = false; await reportSaved(`Data mudir ${term.name} dihapus.`); }
+    catch (error) { failed = true; message = error instanceof Error ? error.message : 'Data mudir belum dapat dihapus.'; await tick(); feedback?.focus(); }
+    finally { busy = false; }
+  }
+
+  async function reportSaved(text: string) {
+    failed = false; message = '';
+    await load();
+    message = loadError ? `${text} Daftar belum dapat dimuat ulang; muat ulang halaman.` : text;
+    await tick(); feedback?.focus();
+  }
+</script>
+
+<section class="panel" aria-labelledby="mudir-title">
+  <div class="records-head">
+    <div><h2 id="mudir-title">Mudir/Pimpinan</h2><p class="muted">Nama mudir yang menjabat tampil di header, dashboard semua pengguna, dan blok “Mengetahui” pada rapor serta dokumen cetak. No. HP hanya terlihat oleh admin.</p></div>
+    <button class="primary records-add" type="button" disabled={busy || loading} onclick={event => openDrawer(null, event)}><Plus size={18} aria-hidden="true" />Catat mudir</button>
+  </div>
+  <p class="records-feedback" class:failed bind:this={feedback} tabindex="-1" role={failed ? 'alert' : 'status'} aria-live="polite">{message}</p>
+  {#if loading && !loaded}<p role="status">Memuat data mudir...</p>
+  {:else if loadError}<div class="workspace-empty"><h3>Data mudir belum dapat dimuat</h3><p>{loadError}</p><button type="button" class="outline" onclick={load}>Coba lagi</button></div>
+  {:else if !terms.length}
+    <div class="workspace-empty"><Landmark size={28} aria-hidden="true" /><h3>Belum ada data mudir</h3><p>Catat mudir {institutionName} agar namanya tampil di sistem dan pada dokumen resmi.</p></div>
+  {:else}
+    <ul class="records-rows" aria-label="Riwayat mudir">
+      {#each terms as term, index (term.id)}
+        <li class="record-row">
+          <Landmark size={20} aria-hidden="true" />
+          <span class="record-main"><span class="record-name">{term.name}</span>
+            <span class="record-meta">{formatDate(term.startsOn)} – {term.endsOn ? formatDate(term.endsOn) : 'sekarang'}{periodOf(term.startsOn) ? ` · mulai ${periodOf(term.startsOn)}` : ''}{term.phone ? ` · ${term.phone}` : ''}</span></span>
+          <span class="record-state" class:off={status(term) === 'Selesai'} class:warn={status(term) === 'Akan menjabat'}>{status(term)}</span>
+          <span class="record-actions">
+            <button type="button" class="outline" disabled={busy} onclick={event => openDrawer(term, event)} aria-label={`Ubah data mudir ${term.name}`}><Pencil size={16} aria-hidden="true" /><span>Ubah</span></button>
+            {#if index === 0}<button type="button" class="outline danger-text" disabled={busy} onclick={() => remove(term)} aria-label={`Hapus data mudir ${term.name}`}><Trash2 size={16} aria-hidden="true" /><span>Hapus</span></button>{/if}
+          </span>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+</section>
+
+<RecordDrawer bind:this={drawer} id="mudir-form" title={editing ? 'Ubah data mudir' : 'Catat mudir'} {busy} {dirty} error={formError}
+  submitLabel={editing ? 'Simpan perubahan' : 'Simpan mudir'} onsubmit={save} onrequestclose={requestClose}>
+  <div class="drawer-fields">
+    <label class="wide">Nama lengkap dan gelar<input bind:value={form.name} maxlength="150" required autocomplete="off" placeholder="Misalnya Widodo S.E.I., M.E" disabled={busy} /></label>
+    <label>No. HP/WA<input type="tel" bind:value={form.phone} maxlength="20" autocomplete="off" inputmode="tel" disabled={busy} /></label>
+    <label>Tanggal mulai menjabat<input type="date" bind:value={form.startsOn} required disabled={busy} /><DateHint value={form.startsOn} /></label>
+  </div>
+  {#if !editing && latest}<p class="muted">Masa jabatan {latest.name} berakhir sehari sebelum tanggal mulai mudir baru.</p>{/if}
+</RecordDrawer>

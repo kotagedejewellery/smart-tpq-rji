@@ -5,6 +5,7 @@ import { reportComponents } from '../report-scoring';
 import { createClass, createStudent, transferStudent, updateStudent } from './master';
 import { createLesson, dashboardTasks, saveLesson } from './lessons';
 import { classReportCards, approveReportCard, createReportCard, getReportCard, listReportCards, returnReportCard, reviseReportCard, saveReportCard, submitReportCard } from './report-cards';
+import { mudirOn } from './mudir';
 import { createPeriod, updatePeriod } from './periods';
 
 describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an isolated database', () => {
@@ -56,8 +57,8 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an is
     const teacherTasks = await dashboardTasks(db, teacher, today);
     expect(teacherTasks.pending).toEqual([]);
     expect(teacherTasks.today).toEqual([
-      { id: done.id, name: `${cls} Done`, draftId: null, recorded: 0, total: 0, submitted: 1 },
-      { id: mine.id, name: `${cls} Mine`, draftId: draft.id, recorded: 1, total: 2, submitted: 0 }
+      { id: done.id, name: `${cls} Done`, draftId: null, recorded: 0, total: 0, submitted: 1, schedule: [] },
+      { id: mine.id, name: `${cls} Mine`, draftId: draft.id, recorded: 1, total: 2, submitted: 0, schedule: [] }
     ]);
     expect((await dashboardTasks(db, admin, today)).today.map(item => item.id)).toEqual(expect.arrayContaining([mine.id, other.id, done.id]));
     await expect(dashboardTasks(db, guardian, today)).rejects.toMatchObject({ status: 403 });
@@ -134,7 +135,12 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an is
     await expect(approveReportCard(db, teacher, card.id, submitted.version)).rejects.toMatchObject({ status: 403 });
     const returned = await returnReportCard(db, admin, card.id, submitted.version, 'Periksa nilai');
     const resent = await submitReportCard(db, teacher, card.id, returned.version);
+    // A one-day term for today, so the approval has a mudir to keep (shared by reruns on this database).
+    await db.query(`insert into mudir (id, name, starts_on, ends_on) values ($1, 'Mudir Uji Hari Ini', current_date, current_date) on conflict (starts_on) do nothing`, [`${card.id}-mudir`]);
+    const mudir = (await mudirOn(db))!.name;
     const approved = await approveReportCard(db, admin, card.id, resent.version);
+    // The mudir in office on the approval day stays on the rapor, even if the record changes later.
+    expect(approved.mudirName).toBe(mudir);
     expect(approved.jilid).toBe('3');
     await db.query('update "user" set name=$1 where id=$2', ['Nama admin berubah', admin]);
     expect((await getReportCard(db, guardian, card.id)).approvedByName).toBe(approved.approvedByName);

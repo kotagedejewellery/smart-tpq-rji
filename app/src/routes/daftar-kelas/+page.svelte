@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MudirSignature from '#lib/MudirSignature.svelte';
   import { binBinti, classJilidLabel } from '#lib/class-jilid.ts';
   let { data } = $props();
   const cls = $derived(data.roster.class);
@@ -28,6 +29,7 @@
         </tbody>
       </table>
     </section>
+    <MudirSignature name={data.mudirName} />
     <p class="official-approval">Dicetak {printed}</p>
   </article>
 </main>

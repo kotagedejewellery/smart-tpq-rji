@@ -26,22 +26,25 @@ export async function listAccounts(db: Pool, actorId: string) {
 }
 
 export async function createAccount(db: Pool, actorId: string, input: Record<string, unknown>) {
-  return adminTransaction(db, actorId, async client => {
-    const name = requiredText(input.name, 'Nama', 150);
-    const email = parseEmail(input.email);
-    const role = input.role;
-    if (role !== 'guru' && role !== 'wali') throw new MasterError(400, 'Peran harus guru atau wali.');
-    const password = input.password;
-    if (!passwordLengthValid(password)) throw new MasterError(400, `Kata sandi harus ${PASSWORD_MIN} sampai ${PASSWORD_MAX} karakter.`);
-    await requireUnusedEmail(client, email);
-    const id = randomUUID();
-    const passwordHash = await hashPassword(password);
-    await client.query('insert into "user" (id, name, email, "emailVerified") values ($1, $2, $3, false)', [id, name, email]);
-    await client.query('insert into "account" (id, "accountId", "providerId", "userId", password, "updatedAt") values ($1, $2, $3, $2, $4, now())', [randomUUID(), id, 'credential', passwordHash]);
-    await client.query('insert into user_role (user_id, role) values ($1, $2)', [id, role]);
-    await client.query('insert into access_audit (id, actor_id, action, target_user_id) values ($1, $2, $3, $4)', [randomUUID(), actorId, 'account_created', id]);
-    return { id, name, email, role };
-  });
+  return adminTransaction(db, actorId, client => insertAccount(client, actorId, input));
+}
+
+// Caller runs inside an admin transaction; shared by the account and teacher workspaces.
+export async function insertAccount(client: PoolClient, actorId: string, input: Record<string, unknown>) {
+  const name = requiredText(input.name, 'Nama', 150);
+  const email = parseEmail(input.email);
+  const role = input.role;
+  if (role !== 'guru' && role !== 'wali') throw new MasterError(400, 'Peran harus guru atau wali.');
+  const password = input.password;
+  if (!passwordLengthValid(password)) throw new MasterError(400, `Kata sandi harus ${PASSWORD_MIN} sampai ${PASSWORD_MAX} karakter.`);
+  await requireUnusedEmail(client, email);
+  const id = randomUUID();
+  const passwordHash = await hashPassword(password);
+  await client.query('insert into "user" (id, name, email, "emailVerified") values ($1, $2, $3, false)', [id, name, email]);
+  await client.query('insert into "account" (id, "accountId", "providerId", "userId", password, "updatedAt") values ($1, $2, $3, $2, $4, now())', [randomUUID(), id, 'credential', passwordHash]);
+  await client.query('insert into user_role (user_id, role) values ($1, $2)', [id, role]);
+  await client.query('insert into access_audit (id, actor_id, action, target_user_id) values ($1, $2, $3, $4)', [randomUUID(), actorId, 'account_created', id]);
+  return { id, name, email, role };
 }
 
 export async function linkAccess(db: Pool, actorId: string, input: Record<string, unknown>) {

@@ -2,6 +2,7 @@
   import { componentGrade } from '#lib/report-scoring.ts';
   import { formatScore } from '#lib/report-presentation.ts';
   import logo from '#lib/assets/rji-logo.png';
+  import MudirSignature from '#lib/MudirSignature.svelte';
   let { data } = $props();
   let report = $derived(data.report);
   let groups = $derived([...new Set<string>(report.components.map((item: { group: string }) => item.group))]);
@@ -41,7 +42,7 @@
     <section class="narrative"><h2>Capaian Hafalan</h2><p dir="auto">{report.memorization || '-'}</p></section>
     <section class="narrative"><h2>Nasihat Wali Kelas</h2><p dir="auto">{report.advice || '-'}</p></section>
     <div class="report-notes"><p>Nilai berbobot sama. Predikat: A mulai 86; B mulai 71; C mulai 60; D di bawah 60, setelah pembulatan satu desimal. Penerapan predikat komponen menunggu penerimaan TPQ.</p><p>Kehadiran berasal dari pertemuan terkirim di seluruh kelas selama periode dan disimpan saat pengesahan.</p></div>
-    <footer class="report-authorization"><div><strong>Rapor disahkan dalam sistem</strong><span>Versi {report.revision}</span></div><div><span>{dateLabel(report.approvedAt)}</span><strong>{report.approvedByName ?? 'Admin'}</strong><span>Pengesah</span></div></footer>
+    <footer class="report-authorization"><div><strong>Rapor disahkan dalam sistem</strong><span>Versi {report.revision}</span></div><div><span>{dateLabel(report.approvedAt)}</span><strong>{report.approvedByName ?? 'Admin'}</strong><span>Pengesah</span></div><MudirSignature name={report.mudirName} /></footer>
   </article>
 </main>
 
@@ -80,7 +81,8 @@
   .report-notes { margin-top: 12px; font-size: 10px; line-height: 1.4; color: #435c4b; }
   .report-notes p + p { margin-top: 4px; }
   .report-authorization { display: flex; justify-content: space-between; gap: 20px; border-top: 1px solid #b79b50; margin-top: 18px; padding-top: 12px; padding-bottom: 0; font-size: 12px; color: #17392c; break-inside: avoid; }
-  .report-authorization div { display: grid; gap: 6px; } .report-authorization div:last-child { text-align: right; }
+  .report-authorization div { display: grid; gap: 6px; } .report-authorization > div:nth-child(2) { text-align: right; }
+  .report-authorization :global(.mudir-signature) { margin: 0; min-width: 180px; font-size: inherit; }
   .report-authorization span { display: block; font-size: inherit; color: inherit; }
   @media screen and (max-width: 600px) {
     .semester-document { padding: 12px; }
@@ -109,7 +111,9 @@
     .narrative { margin-top: 3mm; } .narrative h2 { break-after: avoid; }
     .narrative p { padding: 6px 8px; font-size: 10pt; line-height: 1.4; orphans: 3; widows: 3; }
     .report-notes { font-size: 7pt; }
-    .report-authorization { margin-top: 3mm; font-size: 9pt; }
+    .report-authorization { flex-direction: row; align-items: flex-start; margin-top: 3mm; font-size: 9pt; }
+    .report-authorization :global(.mudir-signature) { gap: 0; line-height: 1.2; }
+    .report-authorization :global(.mudir-signature-space) { height: 9mm; }
     .semester-paper :global(*) { print-color-adjust: exact; }
   }
 </style>

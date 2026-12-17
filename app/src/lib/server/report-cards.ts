@@ -3,6 +3,7 @@ import type { Pool, PoolClient } from 'pg';
 import { calculateReport, parseReportScores, reportComponents } from '../report-scoring';
 import { MasterError, requiredText } from './master';
 import { authorizeClass } from './lessons';
+import { mudirOn } from './mudir';
 import { recordDeletion, requireCurrentVersion, requireDraftOwner, takeAuditTrail } from './deletion';
 
 const fields = `id, student_id as "studentId", class_id as "classId", student_name as "studentName", student_nis as "studentNis", class_name as "className",
@@ -10,7 +11,7 @@ const fields = `id, student_id as "studentId", class_id as "classId", student_na
   components, scores, jilid, memorization, advice, return_reason as "returnReason", average_tenths as "averageTenths", grade, attendance,
   approved_by as "approvedBy", created_by as "createdBy", coalesce((select a.after_data->>'approvedByName' from report_card_audit a
     where a.report_id=report_card.id and a.action='approved' order by a.created_at desc, a.id desc limit 1),
-    (select name from "user" where id = report_card.approved_by)) as "approvedByName", approved_at as "approvedAt"`;
+    (select name from "user" where id = report_card.approved_by)) as "approvedByName", approved_at as "approvedAt", mudir_name as "mudirName"`;
 
 async function transaction<T>(db: Pool, fn: (client: PoolClient) => Promise<T>): Promise<T> {
   const client = await db.connect();
@@ -201,7 +202,9 @@ export async function approveReportCard(db: Pool, actorId: string, id: string, v
     const total = attendance.hadir + attendance.izin + attendance.sakit + attendance.alpa;
     attendance.total = total;
     attendance.percent = total ? Math.round(100 * attendance.hadir / total) : null;
-    await client.query("update report_card set state='approved', attendance=$1, approved_by=$2, approved_at=now(), version=version+1, updated_at=now() where id=$3", [JSON.stringify(attendance), actorId, id]);
+    // The mudir in office on the approval day is kept on the rapor, like the approver's name.
+    const mudir = (await mudirOn(client))?.name ?? null;
+    await client.query("update report_card set state='approved', attendance=$1, approved_by=$2, approved_at=now(), mudir_name=$4, version=version+1, updated_at=now() where id=$3", [JSON.stringify(attendance), actorId, id, mudir]);
     const after = await readReport(client, id);
     await audit(client, actorId, id, 'approved', before, after);
     return after;

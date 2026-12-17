@@ -276,15 +276,15 @@
     "semantic_hash": ""
   },
   "app/src/routes/akses/+page.server.ts": {
-    "mtime": 1796024127.139786,
-    "seen": 1796024482.4295802,
-    "ast_hash": "1422513b392c3084ecf9438b49c2baf6",
+    "mtime": 1797488487.9422817,
+    "seen": 1797489887.8779001,
+    "ast_hash": "beec8d3229f31cfa6aa548487808dc2f",
     "semantic_hash": ""
   },
   "app/src/routes/akses/+page.svelte": {
-    "mtime": 1797474386.18067,
-    "seen": 1797475546.4563532,
-    "ast_hash": "c420bf4d3178ec4903895cbbf1f365de",
+    "mtime": 1797489284.119948,
+    "seen": 1797489887.8779035,
+    "ast_hash": "8b8fa5319c08bedf3b61ff8dcfeeecde",
     "semantic_hash": ""
   },
   "app/migrations/003_access_audit.sql": {
@@ -366,9 +366,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/accounts.ts": {
-    "mtime": 1797302845.6545,
-    "seen": 1797303191.385789,
-    "ast_hash": "35c8517d395e69dea4821335b9ae801e",
+    "mtime": 1797479768.41883,
+    "seen": 1797480839.1971595,
+    "ast_hash": "74521fbaaa8d7eb85d322544db719ae0",
     "semantic_hash": ""
   },
   "app/src/lib/server/audit.integration.test.ts": {
@@ -378,9 +378,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/audit.ts": {
-    "mtime": 1796963903.2065792,
-    "seen": 1796964831.3476353,
-    "ast_hash": "92d639d4e5dc1171689d76ba857b0204",
+    "mtime": 1797488475.3492465,
+    "seen": 1797489887.877728,
+    "ast_hash": "9c046c3618ee5478b0999f40587337b6",
     "semantic_hash": ""
   },
   "app/src/lib/server/lessons.integration.test.ts": {
@@ -390,9 +390,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/lessons.ts": {
-    "mtime": 1797238954.166782,
-    "seen": 1797240166.9524024,
-    "ast_hash": "e3e27cdf88348056377b9a480c8eef31",
+    "mtime": 1797482699.4385893,
+    "seen": 1797483713.8712213,
+    "ast_hash": "2a1d5bba5e6f4f474d679e9a5a8d8336",
     "semantic_hash": ""
   },
   "app/src/lib/server/migrate.integration.test.ts": {
@@ -420,21 +420,21 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/periods.ts": {
-    "mtime": 1796867119.5525038,
-    "seen": 1796867563.4873424,
-    "ast_hash": "10c75bca9a1913cccee36f30f9625200",
+    "mtime": 1797481048.6200275,
+    "seen": 1797482206.5292058,
+    "ast_hash": "3679b32e40bfd3e00383aecd36974bdd",
     "semantic_hash": ""
   },
   "app/src/lib/server/report-cards.integration.test.ts": {
-    "mtime": 1797477956.369392,
-    "seen": 1797478320.6670084,
-    "ast_hash": "d1b0650bb68e2ff0cafa25ef118ae7f7",
+    "mtime": 1797488433.664787,
+    "seen": 1797489887.8777897,
+    "ast_hash": "906b270b3153aee35da01935c3befa06",
     "semantic_hash": ""
   },
   "app/src/lib/server/report-cards.ts": {
-    "mtime": 1796867118.6502273,
-    "seen": 1796867563.487352,
-    "ast_hash": "f6b92bd4a1e8b0a2abba6a0dcc73815d",
+    "mtime": 1797488451.1031892,
+    "seen": 1797489887.8777914,
+    "ast_hash": "82ed61cc4752aa91580e4817ae2b1e05",
     "semantic_hash": ""
   },
   "app/src/lib/server/report-excel.test.ts": {
@@ -594,9 +594,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/rapor/[id]/+page.svelte": {
-    "mtime": 1796281848.3063636,
-    "seen": 1796282018.6969032,
-    "ast_hash": "def12c7f93edeadd9d1c50d78b0f17cc",
+    "mtime": 1797489011.8886175,
+    "seen": 1797489887.8782022,
+    "ast_hash": "a2e64e604da971e4d3e0f5dad403a8ae",
     "semantic_hash": ""
   },
   "deploy/backup.sh": {
@@ -690,15 +690,15 @@
     "semantic_hash": ""
   },
   "app/src/routes/laporan-kelas/+page.server.ts": {
-    "mtime": 1796086803.2590103,
-    "seen": 1796087034.172935,
-    "ast_hash": "92f2b5343ce41b24ac92b2612f716fc8",
+    "mtime": 1797488487.9509335,
+    "seen": 1797489887.8781714,
+    "ast_hash": "565c8692aea64dab19244556f1ff5e2c",
     "semantic_hash": ""
   },
   "app/src/routes/laporan-kelas/+page.svelte": {
-    "mtime": 1796270507.6255805,
-    "seen": 1796271128.3545089,
-    "ast_hash": "a718cb92e7e0c0454e36f647cd39cee1",
+    "mtime": 1797488487.9509335,
+    "seen": 1797489887.8781743,
+    "ast_hash": "f0a81d8cc929a69b748ad69ac37b544f",
     "semantic_hash": ""
   },
   "app/migrations/014_teacher_attendance_note.sql": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "app/scripts/check-dashboard-ui.mjs": {
-    "mtime": 1797474470.0767891,
-    "seen": 1797475546.4557583,
-    "ast_hash": "d55f726e3290e7ddd7c299559102d915",
+    "mtime": 1797488612.634486,
+    "seen": 1797489887.8775716,
+    "ast_hash": "b25a221c70f1a70c8ce61a75268aa56f",
     "semantic_hash": ""
   },
   "docs/ANALISIS-DASHBOARD-UX.md": {
@@ -1140,9 +1140,9 @@
     "semantic_hash": ""
   },
   "app/scripts/role-ui-scenarios.mjs": {
-    "mtime": 1797297697.2299788,
-    "seen": 1797298283.0515604,
-    "ast_hash": "12a54746d19588934fe7e0d987416943",
+    "mtime": 1797489686.5936499,
+    "seen": 1797489887.8775992,
+    "ast_hash": "679df5e39af4a9b8227cef31d22b6426",
     "semantic_hash": ""
   },
   ".impeccable/workspace/admin-cetak-kelas-390.png": {
@@ -6540,9 +6540,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/ClassWorkspace.svelte": {
-    "mtime": 1797474344.1999116,
-    "seen": 1797475546.4558618,
-    "ast_hash": "fe0ad34679f363584e6e68dd47ee5193",
+    "mtime": 1797481256.0798616,
+    "seen": 1797482206.5288906,
+    "ast_hash": "39a1bb1a6579ab4a850a3dcecd5146b4",
     "semantic_hash": ""
   },
   "app/src/lib/server/classes.integration.test.ts": {
@@ -6564,15 +6564,15 @@
     "semantic_hash": ""
   },
   "app/src/lib/AccountWorkspace.svelte": {
-    "mtime": 1797302845.6565614,
-    "seen": 1797303191.3856623,
-    "ast_hash": "b717ea646a7ec0967801560f354b4709",
+    "mtime": 1797480125.8199728,
+    "seen": 1797480839.1968055,
+    "ast_hash": "0b38aa3fa6dac200dd0b4238351f62de",
     "semantic_hash": ""
   },
   "app/src/lib/PeriodWorkspace.svelte": {
-    "mtime": 1796964000.9112558,
-    "seen": 1796964831.347524,
-    "ast_hash": "26c0d1eb1a9ff77a06e082e7be244e98",
+    "mtime": 1797481380.6068928,
+    "seen": 1797482206.5289419,
+    "ast_hash": "5bcef30f96c00e5160bea5a7025abd5b",
     "semantic_hash": ""
   },
   "app/src/lib/RecordDrawer.svelte": {
@@ -6828,9 +6828,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/DashboardTasks.svelte": {
-    "mtime": 1797232720.699431,
-    "seen": 1797233565.893883,
-    "ast_hash": "894ca2a060060e1baefcb3dfe02cfeb0",
+    "mtime": 1797483145.3099682,
+    "seen": 1797483713.870986,
+    "ast_hash": "f9174b0333b5f33fb45be7c86a276c38",
     "semantic_hash": ""
   },
   "app/src/routes/api/dashboard/tasks/+server.ts": {
@@ -7044,9 +7044,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/cohorts.ts": {
-    "mtime": 1797474137.203281,
-    "seen": 1797475546.4560716,
-    "ast_hash": "9077da534cc434c6216c16e8fe909600",
+    "mtime": 1797480989.9507465,
+    "seen": 1797482206.5291288,
+    "ast_hash": "19a123a0838d0fe68f5864e6e6d530e0",
     "semantic_hash": ""
   },
   "app/src/routes/api/classes/[id]/move/+server.ts": {
@@ -7080,15 +7080,189 @@
     "semantic_hash": ""
   },
   "app/src/routes/daftar-kelas/+page.server.ts": {
-    "mtime": 1797474177.9003143,
-    "seen": 1797475546.4566813,
-    "ast_hash": "df8de6db58459de39d62b252cdddedf8",
+    "mtime": 1797488487.9422817,
+    "seen": 1797489887.8781514,
+    "ast_hash": "22a164b7c652933b663aa75ed4032c8d",
     "semantic_hash": ""
   },
   "app/src/routes/daftar-kelas/+page.svelte": {
-    "mtime": 1797474188.4688008,
-    "seen": 1797475546.4566839,
-    "ast_hash": "84d514d2c572f8cf3cf862dab6fbe9ec",
+    "mtime": 1797488487.9509335,
+    "seen": 1797489887.8781545,
+    "ast_hash": "c157457312db5b425d72ef9ab5aa1331",
+    "semantic_hash": ""
+  },
+  "app/migrations/027_teacher_profile.sql": {
+    "mtime": 1797479754.6986077,
+    "seen": 1797480839.196645,
+    "ast_hash": "896f507dda5815a118cb2dc3c74d8804",
+    "semantic_hash": ""
+  },
+  "app/src/lib/TeacherProfile.svelte": {
+    "mtime": 1797479951.9413483,
+    "seen": 1797480839.1969707,
+    "ast_hash": "2e9195eeb4b91364a08f325081c7d389",
+    "semantic_hash": ""
+  },
+  "app/src/lib/TeacherWorkspace.svelte": {
+    "mtime": 1797480357.9048252,
+    "seen": 1797480839.1969776,
+    "ast_hash": "cb939fc8130e2c22f9e552cb4ccc894d",
+    "semantic_hash": ""
+  },
+  "app/src/lib/server/teachers.integration.test.ts": {
+    "mtime": 1797479912.532089,
+    "seen": 1797480839.1974998,
+    "ast_hash": "fca5b2dbd5bb0c191facec754c7daef8",
+    "semantic_hash": ""
+  },
+  "app/src/lib/server/teachers.ts": {
+    "mtime": 1797479912.3628333,
+    "seen": 1797480839.197507,
+    "ast_hash": "426310b69212c8a3f713f3852c2e7f53",
+    "semantic_hash": ""
+  },
+  "app/src/lib/teacher-profile-fields.ts": {
+    "mtime": 1797479754.904131,
+    "seen": 1797480839.1975482,
+    "ast_hash": "9059731abd9a3251e4f412788ac47616",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/teachers/+server.ts": {
+    "mtime": 1797479873.5475495,
+    "seen": 1797480839.1979525,
+    "ast_hash": "81aa5ac7ff927e5b279945a1365c6a20",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/teachers/[id]/classes/+server.ts": {
+    "mtime": 1797479873.6123612,
+    "seen": 1797480839.1979594,
+    "ast_hash": "ed54cc53817794f11657b57b1750e88d",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/teachers/[id]/history/+server.ts": {
+    "mtime": 1797479912.7490456,
+    "seen": 1797480839.1979656,
+    "ast_hash": "5fc0981d547f428ab625be1b1a813dea",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/teachers/[id]/profile/+server.ts": {
+    "mtime": 1797479873.6721692,
+    "seen": 1797480839.1979718,
+    "ast_hash": "85d201141d737c274332fc2bf0329126",
+    "semantic_hash": ""
+  },
+  "app/migrations/028_schedule.sql": {
+    "mtime": 1797480908.383602,
+    "seen": 1797482206.5287871,
+    "ast_hash": "36ea7e59397388a7cda4927774d0be93",
+    "semantic_hash": ""
+  },
+  "app/src/lib/ScheduleWorkspace.svelte": {
+    "mtime": 1797487227.6921954,
+    "seen": 1797487775.646297,
+    "ast_hash": "eea25c22d0854ffb107513cc983d22f4",
+    "semantic_hash": ""
+  },
+  "app/src/lib/schedule-colors.ts": {
+    "mtime": 1797480999.874985,
+    "seen": 1797482206.529077,
+    "ast_hash": "ee239044867218f3840db5332ba8d318",
+    "semantic_hash": ""
+  },
+  "app/src/lib/server/schedule.integration.test.ts": {
+    "mtime": 1797487167.2578645,
+    "seen": 1797487775.6469817,
+    "ast_hash": "df6e1ac7f39ddc9d32b256aa4ff2841b",
+    "semantic_hash": ""
+  },
+  "app/src/lib/server/schedule.ts": {
+    "mtime": 1797487191.1209114,
+    "seen": 1797487775.6469884,
+    "ast_hash": "65a6224bee5b907daa82bca622bf9957",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/schedule/+server.ts": {
+    "mtime": 1797481099.3734818,
+    "seen": 1797482206.5295172,
+    "ast_hash": "4787ac2ce57698842ce3c4c1bfd847bf",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/schedule/[id]/+server.ts": {
+    "mtime": 1797481099.4275618,
+    "seen": 1797482206.5295217,
+    "ast_hash": "77bb6e9e4be980a980262b88a346af81",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/schedule/copy/+server.ts": {
+    "mtime": 1797481099.5431762,
+    "seen": 1797482206.529525,
+    "ast_hash": "eeec22adc7add8b9a39476c57107debc",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/schedule/uniform/+server.ts": {
+    "mtime": 1797481099.4931836,
+    "seen": 1797482206.5295281,
+    "ast_hash": "f67773bbc21115f9b5316cd7062f403e",
+    "semantic_hash": ""
+  },
+  "app/src/routes/jadwal-kbm/+page.server.ts": {
+    "mtime": 1797488487.9422817,
+    "seen": 1797489887.8781652,
+    "ast_hash": "aca5a1a083a7ac621f0d2f5170281786",
+    "semantic_hash": ""
+  },
+  "app/src/routes/jadwal-kbm/+page.svelte": {
+    "mtime": 1797488487.9509335,
+    "seen": 1797489887.8781686,
+    "ast_hash": "5cac2518506acb15a294b8b705c8a3fc",
+    "semantic_hash": ""
+  },
+  "app/migrations/029_mudir.sql": {
+    "mtime": 1797488360.2759707,
+    "seen": 1797489887.8775616,
+    "ast_hash": "0a888d35bead9a688a61a5225a495cd8",
+    "semantic_hash": ""
+  },
+  "app/src/lib/MudirSignature.svelte": {
+    "mtime": 1797489693.524981,
+    "seen": 1797489887.8776383,
+    "ast_hash": "9246d67d60e0011d593a82237c4bc046",
+    "semantic_hash": ""
+  },
+  "app/src/lib/MudirWorkspace.svelte": {
+    "mtime": 1797488544.3829856,
+    "seen": 1797489887.8776402,
+    "ast_hash": "98e390d44058edcac5a0fd11fa621014",
+    "semantic_hash": ""
+  },
+  "app/src/lib/institution.ts": {
+    "mtime": 1797488475.541433,
+    "seen": 1797489887.8776836,
+    "ast_hash": "9bad2d049f87ec14c9027aa1efd81cc1",
+    "semantic_hash": ""
+  },
+  "app/src/lib/server/mudir.integration.test.ts": {
+    "mtime": 1797488360.3279712,
+    "seen": 1797489887.8777735,
+    "ast_hash": "a422768c9265fbda8779448903101646",
+    "semantic_hash": ""
+  },
+  "app/src/lib/server/mudir.ts": {
+    "mtime": 1797488396.7149081,
+    "seen": 1797489887.8777757,
+    "ast_hash": "afd93279fe0f63e19816edb900c6eb91",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/mudir/+server.ts": {
+    "mtime": 1797488475.449071,
+    "seen": 1797489887.8780417,
+    "ast_hash": "1f52b6894d85743655cd3661edf308d4",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/mudir/[id]/+server.ts": {
+    "mtime": 1797488475.494242,
+    "seen": 1797489887.8780458,
+    "ast_hash": "6b33ae59302e13fc6a538d9102bcfb7d",
     "semantic_hash": ""
   }
 }

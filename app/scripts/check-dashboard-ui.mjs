@@ -73,7 +73,7 @@ try {
         if(exported) { await send('Fetch.fulfillRequest',{requestId,...exported}); return; }
         const workspace = printResponse(request) ?? await workspaceResponse(request);
         if (workspace) { body=workspace.body; status=workspace.status; }
-        else if (url.pathname.startsWith('/akses')) body = { type: 'data', nodes: [null, { type: 'data', data: [{ id: 1, name: 2, role: 3 }, 'ui-test', `Pengguna Uji ${role}`, role], uses: {} }] };
+        else if (url.pathname.startsWith('/akses')) body = { type: 'data', nodes: [null, { type: 'data', data: [{ id: 1, name: 2, role: 3, mudirName: 4 }, 'ui-test', `Pengguna Uji ${role}`, role, 'Widodo S.E.I., M.E'], uses: {} }] };
         else if (url.pathname === '/api/auth/sign-in/email' || url.pathname === '/api/auth/sign-out') body = {};
         else if (url.pathname === '/api/dashboard') {
           dashboardRequests++; lastQuery = url.searchParams;
@@ -86,8 +86,9 @@ try {
           students: [{ id: 's1', nis: 'TEST-1', nisTemporary: false, name: 'Santri Uji', active: true, inactiveReason: null, inactiveOn: null, classId: 'class-1', className, gender: 'L', fatherName: 'Ayah Uji' }] };
         else if (url.pathname === '/api/dashboard/tasks') {
           taskDates.push(url.searchParams.get('date'));
-          body = { date: url.searchParams.get('date'), hasMoreClasses: false,
-            today: populated ? [{ id: 'class-1', name: className, draftId: null, recorded: 0, total: 0, submitted: 0 }] : [],
+          body = { date: url.searchParams.get('date'), scheduled: populated, uniform: populated ? 'Batik Abu' : null, hasMoreClasses: false,
+            today: populated ? [{ id: 'class-1', name: className, draftId: null, recorded: 0, total: 0, submitted: 0,
+              schedule: [{ startsAt: '15:30', endsAt: '16:40', session: 1, place: 'Masjid Al-Makmur', teacherName: 'Guru Uji', teacherGender: 'P' }] }] : [],
             pending: role === 'admin' && populated ? [{ classId: 'class-1', className, periodId: 'period-1', schoolYear: '2026/2027', semester: 1, count: 2 }] : [] };
         }
         else if (url.pathname === '/api/lessons' && request.method === 'POST') {
@@ -98,7 +99,15 @@ try {
         else if (url.pathname === '/api/lessons/lesson-1') body = { id:'lesson-1', classId:'class-1', date:'2026-12-02', number:1, state: request.method==='PUT' ? JSON.parse(request.postData).state : 'draft', version:1, entries: request.method==='PUT' ? JSON.parse(request.postData).entries.map(e=>({...e,name:'Santri Uji',nis:'TEST'})) : [{studentId:'s1',name:'Santri Uji',nis:'TEST',attendance:null,jilid:null,page:null,fluency:null,note:null,previous:workspaceFixture.lessonPrevious ?? null}] };
         else if (url.pathname === '/api/students') body = (list => workspaceFixture.singleStudent ? list.slice(0,1) : list)(populated ? [{ id: 's1', nis: 'TEST-1', nisTemporary: true, name: 'Santri Uji', active: true, inactiveReason: null, inactiveOn: null, classId: 'class-0', className }, { id: 's2', nis: 'TEMP-2', nisTemporary: !workspaceFixture.regularSecond, name: 'Santri Nonaktif', active: false, inactiveReason: 'keluar', inactiveOn: '2026-03-01', classId: null, className: null }] : []);
         else if (/^\/api\/students\/[^/]+\/profile$/.test(url.pathname)) body = { studentId: url.pathname.split('/')[3], version: 0, canEdit: role !== 'wali', photo: null, values: role === 'wali' ? { nickname: 'Uji', gender: 'P', birthPlace: null, birthDate: '2017-07-10', acceptedOn: null } : { nickname: 'Uji', gender: 'P', birthPlace: null, birthDate: '2017-07-10', childOrder: null, siblingCount: null, aspiration: null, address: null, acceptedOn: null, initialJilid: null, schoolName: null, schoolLevel: null, schoolGrade: null, fatherName: null, fatherJob: null, motherName: null, motherJob: null, parentPhone: null } };
-        else if (url.pathname === '/api/accounts') body = [{ id: 'g1', name: 'Guru Uji', email: 'guru.uji@example.test', role: 'guru', enabled: true }];
+        else if (url.pathname === '/api/teachers') body = [{ id: 'g1', name: 'Guru Uji', email: 'guru.uji@example.test', enabled: true, gender: 'P', phone: '0812 0000 0000', classes: [{ id: 'class-1', name: className, active: true, cohortName: null }] }];
+        else if (/^\/api\/teachers\/[^/]+\/profile$/.test(url.pathname)) body = { teacherId: url.pathname.split('/')[3], name: 'Guru Uji', email: 'guru.uji@example.test', version: 0, values: { gender: 'P', birthPlace: null, birthDate: null, phone: '0812 0000 0000', address: null, education: null, startedOn: null }, classes: [{ id: 'class-1', name: className, active: true, cohortName: null }] };
+        else if (/^\/api\/teachers\/[^/]+\/history$/.test(url.pathname)) body = [];
+        else if (url.pathname === '/api/mudir') body = [{ id: 'm2', name: 'Widodo S.E.I., M.E', phone: '6285227683832', startsOn: '2024-06-10', endsOn: null }, { id: 'm1', name: 'Mudir Lama', phone: null, startsOn: '2020-07-01', endsOn: '2024-06-09' }];
+        else if (url.pathname === '/api/schedule') body = { period: { id: 'period-1', schoolYear: '2026/2027', semester: 1, startsOn: '2026-07-01', endsOn: '2099-12-31' }, editable: role === 'admin',
+          slots: populated ? [{ id: 'slot-1', weekday: 1, startsAt: '15:30', endsAt: '16:40', session: 1, classId: 'class-1', className, classActive: true, cohortId: 'h1', cohortName: 'Angkatan 4', cohortColor: 'biru', teacherId: 'g1', teacherName: 'Guru Uji', teacherGender: 'P', activity: null, place: 'Masjid Al-Makmur', mine: role === 'guru', teacherClash: role === 'admin', studentNames: role === 'wali' ? ['Santri Uji'] : null },
+            { id: 'slot-2', weekday: 1, startsAt: '16:40', endsAt: '17:00', session: null, classId: null, className: null, classActive: null, cohortId: null, cohortName: null, cohortColor: null, teacherId: null, teacherName: null, teacherGender: null, activity: 'Istirahat', place: null, mine: false }] : [],
+          uniforms: populated && role !== 'wali' ? [{ weekday: 1, uniform: 'Batik Abu' }] : [] };
+        else if (url.pathname === '/api/accounts') body = [{ id: 'g1', name: 'Guru Uji', email: 'guru.uji@example.test', role: 'guru', enabled: true }, { id: 'w1', name: 'Wali Uji', email: 'wali.uji@example.test', role: 'wali', enabled: true }];
         else if (url.pathname === '/api/reports') {
           status = reportFailure ? 503 : 200;
           body = { classId: url.searchParams.get('classId'), date: url.searchParams.get('date'), period: url.searchParams.get('period'), offset: 0, limit: 50, summary: { sessions: 1, students: 1, records: 1, hadir: 1, izin: 0, sakit: 0, alpa: 0, attendancePercent: 100, fluencyPercent: 100 }, items: [{date:'2026-12-01',number:1,name:'Santri Uji',nis:'TEST-1',attendance:'Hadir',jilid:'3',page:12,fluency:'Lancar'}] };
@@ -457,6 +466,22 @@ try {
       await until(()=>evaluate(`document.querySelector('nav a[href="${href}"]').getAttribute('aria-current')==='page'`),`${role} ${href}`);
       for(const width of [320,390,768,1366,1920]) { await viewport(width,900); assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`${role} ${href} overflow ${width}`); }
     }
+    // Guru and wali see the TPQ and its mudir on their dashboard: in the header on wide screens, under the greeting on phones.
+    await evaluate(`document.querySelector('nav a[href="#ringkasan"]').click()`);
+    await until(()=>evaluate('location.hash==="#ringkasan"'),`${role} dashboard`);
+    await viewport(1366,900);
+    assert.equal(await evaluate('(()=>{const e=document.querySelector(".topbar .org-mudir");return !!e&&e.getClientRects().length>0&&e.textContent.includes("Widodo S.E.I., M.E")})()'),true,`${role} header shows the mudir`);
+    await viewport(390,844);
+    assert.equal(await evaluate('(()=>{const e=document.querySelector(".dashboard-identity");return !!e&&e.getClientRects().length>0&&e.textContent.includes("Mudir: Widodo S.E.I., M.E")})()'),true,`${role} phone dashboard shows the mudir`);
+    await viewport(1366,900);
+    if (role === 'wali') {
+      // Wali: only the days the child has lessons, the child named on the class row, no teacher uniform or edit controls.
+      await evaluate(`document.querySelector('nav a[href="#jadwal"]').click()`);
+      await until(()=>evaluate('!!document.querySelector("#jadwal .schedule-row")'),'wali schedule');
+      assert.deepEqual(await evaluate('[...document.querySelectorAll("#jadwal .schedule-day h3")].map(h=>h.textContent)'),['Senin'],'Wali sees only days with lessons');
+      assert.match(await evaluate('document.querySelector("#jadwal .schedule-row").textContent'),/Santri Uji.*Ustadzah Guru Uji/s,'Wali sees the child and teacher');
+      assert.equal(await evaluate('!!document.querySelector("#jadwal .schedule-uniform, #jadwal .records-add, #jadwal .schedule-clash, #jadwal button[aria-label^=\\"Ubah\\"]")'),false,'Wali has no uniform, warnings or edit controls');
+    }
     await checkRoleFlows({role,evaluate,until,viewport,screenshot,key,send,download,setAccept:value=>acceptNavigation=value});
     await checkHeader({role,evaluate,until,viewport,screenshot,key,login,setAuto:value=>autoConfirm=value});
   }
@@ -467,6 +492,9 @@ try {
     await until(()=>evaluate('!!document.querySelector(".task-panel .task-list a")'),'today tasks');
     assert.equal(taskDates.at(-1),localToday,'Tasks use the device date');
     assert.match(await evaluate('document.querySelector(".task-list li").textContent'),/Belum dicatat/);
+    assert.match(await evaluate('document.querySelector(".task-list li").textContent'),/15:30–16:40 · Sesi 1 · Masjid Al-Makmur/,'Today row shows the scheduled time and place');
+    assert.doesNotMatch(await evaluate('document.querySelector(".task-list li").textContent'),/Ustadzah/,'A guru does not see their own name on their lessons');
+    assert.match(await evaluate('document.querySelector(".task-head").textContent'),/Seragam Batik Abu/,'Today shows the uniform');
     assert.ok(await evaluate('document.querySelector(".task-panel").compareDocumentPosition(document.querySelector("#ringkasan")) & Node.DOCUMENT_POSITION_FOLLOWING'),'Tasks come before the monthly report');
     const creates=lessonCreates.length;
     await evaluate('document.querySelector(".task-list a").click()');
@@ -628,6 +656,34 @@ try {
   await until(()=>evaluate('document.querySelector(".class-roster .records-head-actions button.primary").textContent.includes("Pindahkan (1)")'),'selection is counted on Pindahkan');
   await evaluate(`document.querySelector('.class-crumbs a[href="#kelas"]').click()`);
   await until(()=>evaluate('location.hash==="#kelas" && document.querySelector("#class-list-title")?.textContent==="Angkatan"'),'breadcrumb returns to angkatan');
+  // Guru: the teacher list shows the classes taught; the class drawer has them ticked; the detail shows personal data.
+  await evaluate(`document.querySelector('nav a[href="#guru"]').click()`);
+  await until(()=>evaluate('[...document.querySelectorAll("ul[aria-label=\\"Daftar guru\\"] .record-row")].some(r=>r.textContent.includes("Ustadzah Guru Uji") && r.textContent.includes("1 kelas"))'),'teacher row with greeting and class count');
+  await evaluate('document.querySelector("button[aria-label=\\"Ubah kelas diampu Guru Uji\\"]").click()');
+  await until(()=>evaluate('document.querySelector("#teacher-form")?.closest("dialog")?.open && document.querySelectorAll("#teacher-form .class-pick input:checked").length===1'),'class drawer ticks the taught class');
+  await evaluate('document.querySelector("#teacher-form").closest("dialog").querySelector(".drawer-close, button[aria-label^=\\"Tutup\\"]")?.click()');
+  await until(()=>evaluate('!document.querySelector("#teacher-form").closest("dialog").open'),'class drawer closes');
+  await evaluate('document.querySelector("button[aria-label=\\"Data diri Guru Uji\\"]").click()');
+  await until(()=>evaluate('document.querySelector("#teacher-panel-data")?.textContent.includes("0812 0000 0000")'),'teacher detail shows personal data');
+  await evaluate('document.querySelector("button[aria-label=\\"Tutup detail guru\\"]").click()');
+  await until(()=>evaluate('!document.querySelector("#teacher-detail-title")'),'teacher detail closes');
+  // Mudir: header shows the TPQ and mudir; menu Mudir lists terms with status, newest deletable only.
+  assert.match(await evaluate('document.querySelector(".topbar .org-identity").textContent'),/TPQ Riyadhul Jannah Indonesia.*Mudir: Widodo S\.E\.I\., M\.E/s,'Header shows the TPQ and its mudir');
+  await evaluate(`document.querySelector('nav a[href="#mudir"]').click()`);
+  await until(()=>evaluate('document.querySelectorAll("ul[aria-label=\\"Riwayat mudir\\"] .record-row").length===2'),'mudir history');
+  assert.deepEqual(await evaluate('[...document.querySelectorAll("ul[aria-label=\\"Riwayat mudir\\"] .record-state")].map(e=>e.textContent)'),['Aktif','Selesai'],'Terms show their status');
+  assert.equal(await evaluate('document.querySelectorAll("#mudir button[aria-label^=\\"Hapus data mudir\\"]").length'),1,'Only the latest term can be deleted');
+  assert.match(await evaluate('document.querySelector("#mudir .record-row").textContent'),/6285227683832/,'Admin sees the phone');
+  // Jadwal KBM: per-day table with angkatan, Ustadz/Ustadzah teacher, activity and uniform; the edit drawer keeps the teacher.
+  await evaluate(`document.querySelector('nav a[href="#jadwal"]').click()`);
+  await until(()=>evaluate('[...document.querySelectorAll("#jadwal .schedule-row")].some(r=>r.textContent.includes("Ustadzah Guru Uji") && r.textContent.includes("Angkatan 4") && r.textContent.includes("Masjid Al-Makmur"))'),'schedule row with teacher and place');
+  assert.match(await evaluate('document.querySelector("#jadwal .schedule-day").textContent'),/Seragam: Batik Abu.*Istirahat/s,'Day shows uniform and activities');
+  assert.equal(await evaluate('document.querySelector("#jadwal .schedule-clash")?.textContent'),'Pengajar bentrok','Admin sees a teacher clash as a labelled warning');
+  assert.equal(await evaluate('document.querySelector("#jadwal a[href^=\\"/jadwal-kbm\\"]")?.getAttribute("href")'),'/jadwal-kbm?periodId=period-1','Print link keeps the semester');
+  await evaluate('document.querySelector("button[aria-label^=\\"Ubah jadwal Senin 15:30\\"]").click()');
+  await until(()=>evaluate('document.querySelector("#schedule-form")?.closest("dialog")?.open && [...document.querySelectorAll("#schedule-form select")].some(s=>s.value==="g1")'),'schedule drawer keeps the assigned teacher');
+  await evaluate('document.querySelector("#schedule-form .drawer-close").click()');
+  await until(()=>evaluate('!document.querySelector("#schedule-form").closest("dialog").open'),'schedule drawer closes');
   await checkDiscard({evaluate,until,setAccept:value=>acceptNavigation=value,dialogCount:()=>dialogs});
   assert.deepEqual(failures,[]); assert.deepEqual(browserErrors,[]);
   await writeFile(join(output,'contrast.json'),JSON.stringify(contrastResults,null,2));

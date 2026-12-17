@@ -1,4 +1,5 @@
 <script lang="ts">
+  import MudirSignature from '#lib/MudirSignature.svelte';
   import { summarizeAttendance } from '#lib/operations.ts';
   let { data } = $props();
   let rows = $derived(data.report.rows);
@@ -14,5 +15,6 @@
     <dl class="official-meta"><div><dt>Kelas</dt><dd>{data.report.className}</dd></div></dl>
     <section class="official-group"><h2>Ringkasan</h2><p>Pertemuan {sessions} - Santri tercatat {students} - Catatan {rows.length}</p><p>Hadir {summary.present} - Izin {rows.filter((row: { attendance: string }) => row.attendance === 'Izin').length} - Sakit {rows.filter((row: { attendance: string }) => row.attendance === 'Sakit').length} - Alpa {rows.filter((row: { attendance: string }) => row.attendance === 'Alpa').length}</p><p>Kehadiran {summary.attendancePercent === null ? '-' : `${summary.attendancePercent}%`} - Kelancaran {summary.fluencyPercent === null ? '-' : `${summary.fluencyPercent}%`}</p><p class="muted">Hanya pertemuan terkirim. Kehadiran dihitung dari seluruh catatan; kelancaran dari catatan hadir yang dinilai.</p></section>
     <section class="official-group progress-print"><h2>Rincian pertemuan</h2><p class="print-scroll-hint">Geser tabel ke samping untuk melihat seluruh kolom.</p><!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) --><div class="table-wrap" role="region" aria-label="Rincian laporan kelas" tabindex="0"><table><thead><tr><th>Tanggal / pertemuan</th><th>Santri / NIS</th><th>Kehadiran</th><th>Capaian</th><th>Kelancaran</th></tr></thead><tbody>{#each rows as row}<tr><td>{row.date} / {row.number}</td><td class="audit-value">{row.name}<br/>{row.nis}</td><td>{row.attendance ?? '-'}</td><td>{row.attendance === 'Hadir' && row.jilid && row.page ? `Jilid ${row.jilid}, hal. ${row.page}` : '-'}</td><td>{row.attendance === 'Hadir' ? row.fluency ?? '-' : '-'}</td></tr>{:else}<tr><td colspan="5">Belum ada catatan terkirim pada periode ini.</td></tr>{/each}</tbody></table></div></section>
+    <MudirSignature name={data.mudirName} />
   </article>
 </main>

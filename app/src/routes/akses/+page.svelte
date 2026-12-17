@@ -24,7 +24,12 @@
   import GuardianOverview from '#lib/GuardianOverview.svelte';
   import { validationText } from '#lib/validation-messages.ts';
   import PeriodWorkspace from '#lib/PeriodWorkspace.svelte';
+  import ScheduleWorkspace from '#lib/ScheduleWorkspace.svelte';
+  import MudirWorkspace from '#lib/MudirWorkspace.svelte';
+  import { institutionName } from '#lib/institution.ts';
   import AccountWorkspace from '#lib/AccountWorkspace.svelte';
+  import TeacherWorkspace from '#lib/TeacherWorkspace.svelte';
+  import TeacherProfile from '#lib/TeacherProfile.svelte';
   import ImportDialog from '#lib/ImportDialog.svelte';
   import FilePicker from '#lib/FilePicker.svelte';
   import { approvedHistory } from '#lib/report-presentation.ts';
@@ -35,11 +40,16 @@
   let matrixWorkspace = $state<ReportClassWorkspace>();
   let classWorkspace = $state<ClassWorkspace>();
   let studentWorkspace = $state<StudentWorkspace>(), periodWorkspace = $state<PeriodWorkspace>(), accountWorkspace = $state<AccountWorkspace>();
+  let teacherWorkspace = $state<TeacherWorkspace>(), myProfile = $state<TeacherProfile>(), scheduleWorkspace = $state<ScheduleWorkspace>(), mudirWorkspace = $state<MudirWorkspace>();
   let studentDetail = $state<StudentDetail<Student>>();
   // The detail panel belongs to the Santri view; leaving the view (menu, Back, hash) closes it.
   $effect(() => { if (activeView !== 'santri') studentDetail?.close(); });
+  // The teacher list is read each time the view opens, so account changes made elsewhere show up.
+  $effect(() => { if (activeView === 'guru' && data.role === 'admin') void teacherWorkspace?.load(); });
+  $effect(() => { if (activeView === 'mudir' && data.role === 'admin' && mudirWorkspace) untrack(() => void mudirWorkspace!.load()); });
+  $effect(() => { if (activeView === 'jadwal' && scheduleWorkspace) untrack(() => void scheduleWorkspace!.load()); });
   // Unsaved-input and pending-request flags reported by the record workspaces, keyed by workspace.
-  const noRecords = () => ({ class: false, student: false, period: false, account: false, profile: false });
+  const noRecords = () => ({ class: false, student: false, period: false, account: false, profile: false, teacher: false, myProfile: false, schedule: false, mudir: false });
   let recordDirty = $state(noRecords()), recordBusy = $state(noRecords());
   const recordPending = () => Object.values(recordBusy).some(Boolean);
   let logoutPending = false;
@@ -55,12 +65,18 @@
   import KeyRound from '@lucide/svelte/icons/key-round';
   import History from '@lucide/svelte/icons/history';
   import CalendarDays from '@lucide/svelte/icons/calendar-days';
+  import CalendarClock from '@lucide/svelte/icons/calendar-clock';
+  import Landmark from '@lucide/svelte/icons/landmark';
+  import GraduationCap from '@lucide/svelte/icons/graduation-cap';
+  import UserRoundPen from '@lucide/svelte/icons/user-round-pen';
   import Menu from '@lucide/svelte/icons/menu';
   import X from '@lucide/svelte/icons/x';
   import Upload from '@lucide/svelte/icons/upload';
   import { matchesReportPeriod, summarizeAttendance, parseStudentCsv } from '#lib/operations.ts';
   import { monthlyProgress } from '#lib/monthly-progress.ts';
   let { data } = $props();
+  // The mudir in office today (server page data), refreshed when admin changes it in menu Mudir.
+  let mudirName = $state<string | null>(untrack(() => data.mudirName));
   type Account = { id: string; name: string; email: string; role: string; enabled: boolean };
   type Class = { id: string; name: string; active: boolean; cohortId?: string | null; cohortName?: string | null; jilid?: string | null; studentCount?: number; teachers?: string[] };
   type Student = { id: string; nis: string; nisTemporary: boolean; name: string; classId: string | null; className: string | null; active: boolean; inactiveReason: ExitReason | null; inactiveOn: string | null };
@@ -449,21 +465,25 @@
     { id: 'ringkasan', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin', 'guru', 'wali'] },
     { id: 'santri', label: 'Santri', icon: Users, roles: ['admin', 'guru', 'wali'], hash: 'santri-terakses' },
     { id: 'kelas', label: 'Kelas', icon: School, roles: ['admin', 'guru'] },
+    { id: 'jadwal', label: 'Jadwal KBM', icon: CalendarClock, roles: ['admin', 'guru', 'wali'] },
     { id: 'pembelajaran', label: 'Pembelajaran', icon: BookOpenCheck, roles: ['admin', 'guru'] },
     { id: 'laporan', label: 'Laporan Kelas', icon: ClipboardList, roles: ['admin', 'guru'], hash: 'laporan-kelas' },
     { id: 'rapor', label: 'Rapor Santri', icon: FileText, roles: ['admin', 'guru', 'wali'], hash: 'rapor-semester' },
     { id: 'presensi', label: 'Presensi Guru', icon: UserCheck, roles: ['admin', 'guru'], hash: 'presensi-guru' },
-    { id: 'periode', label: 'Periode Semester', icon: CalendarDays, roles: ['admin'] },
+    { id: 'mudir', label: 'Mudir', icon: Landmark, roles: ['admin'] },
+    { id: 'guru', label: 'Guru', icon: GraduationCap, roles: ['admin'] },
+    { id: 'periode', label: 'Semester', icon: CalendarDays, roles: ['admin'] },
     { id: 'akun', label: 'Akun dan Akses', icon: Settings, roles: ['admin'], hash: 'akun-akses' },
     { id: 'audit', label: 'Riwayat Audit', icon: History, roles: ['admin'] },
+    { id: 'profil', label: 'Profil Saya', icon: UserRoundPen, roles: ['guru'] },
     { id: 'kata-sandi', label: 'Kata Sandi', icon: KeyRound, roles: ['admin', 'guru', 'wali'] }
   ];
   const availableNavigation = $derived(navigation.filter(item => data.role && item.roles.includes(data.role)));
   const navigationGroups = [
     { label: 'Ringkasan', ids: ['ringkasan'] },
-    { label: 'Akademik', ids: ['santri', 'kelas', 'pembelajaran', 'laporan', 'rapor', 'presensi'] },
-    { label: 'Pengelolaan', ids: ['periode', 'akun'] },
-    { label: 'Sistem', ids: ['audit', 'kata-sandi'] }
+    { label: 'Akademik', ids: ['santri', 'kelas', 'jadwal', 'pembelajaran', 'laporan', 'rapor', 'presensi'] },
+    { label: 'Pengelolaan', ids: ['mudir', 'guru', 'periode', 'akun'] },
+    { label: 'Sistem', ids: ['audit', 'profil', 'kata-sandi'] }
   ];
   const currentTitle = $derived(availableNavigation.find(item => item.id === activeView)?.label ?? 'Dashboard');
   const cardStateLabel = (state: string) => ({ draft: 'Draf', returned: 'Dikembalikan', submitted: 'Diajukan', approved: 'Disahkan' }[state] ?? state);
@@ -474,8 +494,12 @@
     laporan: 'Tinjau pertemuan terkirim berdasarkan kelas dan periode, lalu unduh atau cetak laporan.',
     rapor: data.role === 'wali' ? 'Lihat rapor semester anak Anda yang telah disahkan.' : data.role === 'admin' ? 'Buat, isi, tinjau, dan sahkan rapor semester tiap santri.' : 'Buat, isi, dan ajukan rapor semester santri di kelas Anda.',
     presensi: data.role === 'admin' ? 'Pilih guru dan tanggal untuk mencatat presensi serta meninjau jam amal.' : 'Pilih tanggal untuk melihat presensi dan jam amal Anda. Pencatatan dilakukan oleh pengelola TPQ.',
+    jadwal: data.role === 'admin' ? 'Susun jadwal KBM per semester: kelas, pengajar, tempat, kegiatan, dan seragam harian.' : data.role === 'wali' ? 'Lihat hari, jam, tempat, dan pengajar kelas anak Anda.' : 'Lihat jadwal KBM semester ini; jadwal yang Anda ampu ditandai.',
     periode: 'Tetapkan rentang semester dan perbarui periode yang belum digunakan oleh rapor.',
-    akun: 'Kelola akun guru dan wali, penugasan kelas, serta hubungan akses santri.',
+    mudir: 'Catat mudir yang menjabat beserta riwayat pimpinan TPQ.',
+    guru: 'Kelola guru, kelas yang diampu, dan data dirinya.',
+    profil: 'Lengkapi data diri Anda dan lihat kelas yang Anda ampu.',
+    akun: 'Kelola akun wali santri dan hubungannya dengan santri, serta nama, email, kata sandi, dan status semua akun.',
     audit: 'Telusuri perubahan data, pelaku, dan alasan koreksi yang tercatat.',
     'kata-sandi': 'Perbarui kata sandi akun Anda. Sesi lain akan berakhir setelah perubahan berhasil.'
   });
@@ -590,7 +614,7 @@
   function discardLocalChanges() {
     for (const [id, dirty] of Object.entries(dirtyForms)) if (dirty) formDiscards.get(id)?.();
     if (matrixDirty) { matrixWorkspace?.discardChanges(); matrixDirty = false; }
-    const workspaces = { class: classWorkspace, student: studentWorkspace, period: periodWorkspace, account: accountWorkspace, profile: studentDetail };
+    const workspaces = { class: classWorkspace, student: studentWorkspace, period: periodWorkspace, account: accountWorkspace, profile: studentDetail, teacher: teacherWorkspace, myProfile, schedule: scheduleWorkspace, mudir: mudirWorkspace };
     for (const key of Object.keys(workspaces) as (keyof typeof workspaces)[]) if (recordDirty[key]) workspaces[key]?.discardChanges();
     recordDirty = noRecords();
     if (lessonDirty) { lesson = null; lessonDirty = false; lessonCorrecting = false; lessonReason = ''; lessonMessage = ''; lessonFailed = false; }
@@ -875,12 +899,12 @@
     catch (err) { auditDetailError = errorText(err, 'Detail koreksi tidak dapat dimuat. Periksa akses dan coba lagi.'); }
     finally { auditDetailBusy = false; }
   }
-  const auditModules = ['akses', 'akun', 'santri', 'kelas', 'periode', 'pembelajaran', 'presensi guru', 'rapor'];
+  const auditModules = ['akses', 'akun', 'santri', 'kelas', 'periode', 'pembelajaran', 'presensi guru', 'rapor', 'jadwal', 'mudir'];
   const auditModule = (category: string) => category.charAt(0).toUpperCase() + category.slice(1);
   // Audit subjects carry ISO dates from the database; show them like every other date.
   const auditTarget = (target: string) => target.replace(/\b\d{4}-\d{2}-\d{2}\b/g, iso => formatDate(iso));
   function auditAction(action: string) {
-    return ({ account_created: 'Akun dibuat', profile_updated: 'Biodata santri diubah', photo_updated: 'Foto santri diperbarui', photo_deleted: 'Foto santri dihapus', account_enabled: 'Akun diaktifkan', account_disabled: 'Akun dinonaktifkan', teacher_assigned: 'Guru ditugaskan', guardian_linked: 'Wali dihubungkan', teacher_unassigned: 'Penugasan dicabut', guardian_unlinked: 'Hubungan dicabut', password_reset: 'Kata sandi diatur ulang', password_changed: 'Kata sandi diubah', student_imported: 'Santri diimpor', student_updated: 'Data santri diubah', class_transferred: 'Santri dipindahkan', class_updated: 'Kelas diubah', class_deactivated: 'Kelas dinonaktifkan', class_activated: 'Kelas diaktifkan', class_deleted: 'Kelas dihapus', lesson_draft_deleted: 'Draf pertemuan dihapus', report_draft_deleted: 'Draf rapor dihapus', teacher_attendance_deleted: 'Presensi guru dihapus', period_deleted: 'Periode dihapus', student_deleted: 'Santri dihapus', account_updated: 'Akun diubah', created: 'Dibuat', updated: 'Diubah', saved: 'Disimpan', draft_saved: 'Draf disimpan', submitted: 'Diajukan atau dikirim', corrected: 'Pertemuan dikoreksi', returned: 'Dikembalikan', approved: 'Disahkan', revised: 'Revisi dibuat' } as Record<string, string>)[action] ?? action;
+    return ({ account_created: 'Akun dibuat', profile_updated: 'Biodata santri diubah', photo_updated: 'Foto santri diperbarui', photo_deleted: 'Foto santri dihapus', account_enabled: 'Akun diaktifkan', account_disabled: 'Akun dinonaktifkan', teacher_assigned: 'Guru ditugaskan', guardian_linked: 'Wali dihubungkan', teacher_unassigned: 'Penugasan dicabut', guardian_unlinked: 'Hubungan dicabut', password_reset: 'Kata sandi diatur ulang', password_changed: 'Kata sandi diubah', student_imported: 'Santri diimpor', student_updated: 'Data santri diubah', class_transferred: 'Santri dipindahkan', class_updated: 'Kelas diubah', class_deactivated: 'Kelas dinonaktifkan', class_activated: 'Kelas diaktifkan', class_deleted: 'Kelas dihapus', lesson_draft_deleted: 'Draf pertemuan dihapus', report_draft_deleted: 'Draf rapor dihapus', teacher_attendance_deleted: 'Presensi guru dihapus', period_deleted: 'Periode dihapus', student_deleted: 'Santri dihapus', account_updated: 'Akun diubah', teacher_profile_updated: 'Data diri guru diubah', cohort_created: 'Angkatan dibuat', cohort_updated: 'Angkatan diubah', cohort_deleted: 'Angkatan dihapus', slot_created: 'Jadwal ditambahkan', slot_updated: 'Jadwal diubah', slot_deleted: 'Jadwal dihapus', uniform_updated: 'Seragam diubah', schedule_copied: 'Jadwal disalin', mudir_created: 'Mudir dicatat', mudir_updated: 'Data mudir diubah', mudir_deleted: 'Data mudir dihapus', created: 'Dibuat', updated: 'Diubah', saved: 'Disimpan', draft_saved: 'Draf disimpan', submitted: 'Diajukan atau dikirim', corrected: 'Pertemuan dikoreksi', returned: 'Dikembalikan', approved: 'Disahkan', revised: 'Revisi dibuat' } as Record<string, string>)[action] ?? action;
   }
   // Laporan kelas loads as soon as class, period and a full date are chosen; one class is chosen for the user.
   $effect(() => { if (activeView === 'laporan' && !reportClass && classes.length === 1) reportClass = classes[0].id; });
@@ -1116,7 +1140,7 @@
   <a class="skip-link" href="#main-content" inert={menuOpen} onclick={event => { event.preventDefault(); document.querySelector<HTMLElement>('#main-content h1')?.focus(); }}>Lewati ke konten</a>
   {#if menuOpen}<button class="backdrop" aria-label="Tutup navigasi" onclick={() => closeMenu()}></button>{/if}
   <aside id="access-navigation" class:open={menuOpen} class="sidebar" aria-label="Navigasi utama">
-    <div class="brand"><img class="rji-brand-mark" src={rjiMark} width="42" height="42" alt=""/><div><strong>RJI Smart TPQ</strong><span>Riyadhul Jannah Indonesia</span></div><button class="close-nav icon-button" aria-label="Tutup navigasi" onclick={() => closeMenu()}><X size={20}/></button></div>
+    <div class="brand"><img class="rji-brand-mark" src={rjiMark} width="42" height="42" alt=""/><div><strong>RJI Smart TPQ</strong><span>Riyadhul Jannah Indonesia</span>{#if mudirName}<span class="side-mudir">Mudir: {mudirName}</span>{/if}</div><button class="close-nav icon-button" aria-label="Tutup navigasi" onclick={() => closeMenu()}><X size={20}/></button></div>
     <nav aria-label="Menu utama">{#each navigationGroups as group}
       {@const items = availableNavigation.filter(item => group.ids.includes(item.id))}
       {#if items.length}<div class="navigation-group"><p class="side-caption">{group.label}</p>
@@ -1126,9 +1150,9 @@
     <div class="side-footer">RJI Smart TPQ | Riyadhul Jannah Indonesia</div>
   </aside>
   <div class="main-area" inert={menuOpen}>
-    <header class="topbar"><div class="top-left"><button class="mobile-menu icon-button" aria-label="Buka navigasi" aria-controls="access-navigation" aria-expanded={menuOpen} onclick={openMenu}><Menu size={22}/></button><span>RJI Smart TPQ</span><strong>{currentTitle}</strong></div><div class="top-right"><div class="profile"><div class="avatar">{nameInitial(data.name)}</div><div class="profile-text"><strong>{data.name}</strong><span>{data.role === 'admin' ? 'Admin' : data.role === 'guru' ? 'Guru / Wali Kelas' : 'Wali Santri'}</span></div></div><button class="outline" onclick={signOut} disabled={matrixBusy || busy || lessonBusy || cardBusy || teacherBusy || historyBusy || teacherHistoryBusy}>Keluar</button></div></header>
+    <header class="topbar"><div class="top-left"><button class="mobile-menu icon-button" aria-label="Buka navigasi" aria-controls="access-navigation" aria-expanded={menuOpen} onclick={openMenu}><Menu size={22}/></button><span class="org-identity"><span class="org-name">{institutionName}</span>{#if mudirName}<span class="org-mudir">Mudir: {mudirName}</span>{/if}</span><strong>{currentTitle}</strong></div><div class="top-right"><div class="profile"><div class="avatar">{nameInitial(data.name)}</div><div class="profile-text"><strong>{data.name}</strong><span>{data.role === 'admin' ? 'Admin' : data.role === 'guru' ? 'Guru / Wali Kelas' : 'Wali Santri'}</span></div></div><button class="outline" onclick={signOut} disabled={matrixBusy || busy || lessonBusy || cardBusy || teacherBusy || historyBusy || teacherHistoryBusy}>Keluar</button></div></header>
     <main id="main-content" class="access-page" class:dashboard-page={activeView === 'ringkasan'} class:workspace-page={activeView !== 'ringkasan'}>
-      <div class="page-heading access-heading"><div><h1 tabindex="-1">{activeView === 'ringkasan' ? `Assalamu'alaikum, ${data.name}` : currentTitle}</h1><p>{activeView === 'ringkasan' ? 'Pantau pembelajaran dan perkembangan santri dalam satu tempat.' : viewDescriptions[activeView]}</p></div></div>
+      <div class="page-heading access-heading"><div><h1 tabindex="-1">{activeView === 'ringkasan' ? `Assalamu'alaikum, ${data.name}` : currentTitle}</h1><p>{activeView === 'ringkasan' ? 'Pantau pembelajaran dan perkembangan santri dalam satu tempat.' : viewDescriptions[activeView]}</p>{#if activeView === 'ringkasan'}<p class="dashboard-identity">{institutionName}{mudirName ? ` · Mudir: ${mudirName}` : ''}</p>{/if}</div></div>
       {#if busy && !feedbackTarget}<p class="workspace-hint" role="status">Sedang memproses tindakan Anda...</p>{/if}
       {#if message && !feedbackTarget}<div class="notice" role={failed ? 'alert' : 'status'}>{message}</div>{/if}
       {#if sessionExpired}<div class="notice warning" role="alert">Sesi berakhir. Isian Anda tetap tersedia. <a href="/login" target="_blank" rel="noopener">Masuk kembali di tab baru</a></div>{/if}
@@ -1194,9 +1218,17 @@
     </div>{/if}
 {#if data.role === 'wali' ? dashboard.records > 0 : classes.length > 0}<div class="dashboard-classes">{#if data.role !== 'wali'}<h2>Rekap per kelas</h2><!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) --><div class="table-wrap card-wrap" role="region" aria-label="Rekap pembelajaran per kelas" tabindex="0"><table class="card-table"><thead><tr><th>Kelas</th><th>Catatan</th><th>Hadir</th><th>Kehadiran</th><th>Kelancaran</th><th>Aksi</th></tr></thead><tbody>{#each dashboard.classes as cls}<tr><td class="card-title">{cls.name}</td><td data-label="Catatan">{cls.records}</td><td data-label="Hadir">{cls.hadir}</td><td data-label="Kehadiran">{cls.attendancePercent === null ? '-' : `${cls.attendancePercent}%`}</td><td data-label="Kelancaran">{cls.fluencyPercent === null ? '-' : `${cls.fluencyPercent}%`}</td><td class="card-wide">{#if !reportBusy && !dashboardBusy}<a href="#laporan-kelas" onclick={(event) => navigateView(event, () => openClassDetails(cls.id))} aria-label={`Lihat laporan ${cls.name}`}>Lihat laporan</a>{/if}</td></tr>{:else}<tr><td colspan="6" class="empty">Tidak ada kelas dalam cakupan ini.</td></tr>{/each}</tbody></table></div>{#if dashboard.offset > 0 || dashboard.hasMore}<div class="form-actions"><button class="outline" disabled={dashboardBusy || dashboard.offset === 0} onclick={() => dashboard && loadDashboardPage(Math.max(0, dashboard.offset - 50), dashboard.month, dashboard.classId)}>Sebelumnya</button><button class="outline" disabled={dashboardBusy || !dashboard.hasMore} onclick={() => dashboard && loadDashboardPage(dashboard.offset + 50, dashboard.month, dashboard.classId)}>Berikutnya</button></div>{/if}{/if}{#if data.role === 'wali'}<p><a href="#santri-terakses" onclick={(event) => navigateView(event)}>Lihat riwayat santri</a></p>{:else if reportBusy || dashboardBusy}<p class="muted">Laporan sedang dimuat.</p>{:else}<p><a href="#laporan-kelas" onclick={(event) => navigateView(event, openDashboardReport)}>{dashboard.classId ? 'Buka rincian kelas dan bulan ini' : 'Pilih kelas untuk melihat rincian bulan ini'}</a></p>{/if}</div>{/if}</div>{/if}</div>{/if}</section>
     <section class="panel compact-panel account-panel" id="kata-sandi" hidden={activeView !== 'kata-sandi'}><div class="account-intro"><h2>Ubah kata sandi saya</h2><p class="muted">Masukkan kata sandi saat ini dan kata sandi baru minimal {PASSWORD_MIN} karakter; sesi lain akan berakhir.</p></div><form use:protectForm id="password-change" onsubmit={changePassword}><fieldset class="mutation-fields" disabled={busy && feedbackTarget === 'password-change'}><div class="form-grid"><label>Kata sandi saat ini<PasswordField name="currentPassword" autocomplete="current-password" required /></label><label>Kata sandi baru<PasswordField name="newPassword" minlength={PASSWORD_MIN} maxlength={PASSWORD_MAX} autocomplete="new-password" required /></label><label>Ulangi kata sandi baru<PasswordField name="confirmation" minlength={PASSWORD_MIN} maxlength={PASSWORD_MAX} autocomplete="new-password" required /></label></div><div class="form-actions"><button class="primary" disabled={busy}>Ubah kata sandi</button></div></fieldset>{@render actionFeedback('password-change')}</form></section>
+    {#if data.role}
+      <div id="jadwal" hidden={activeView !== 'jadwal'}><ScheduleWorkspace bind:this={scheduleWorkspace} {periods} {classes} admin={data.role === 'admin'} guardian={data.role === 'wali'} {request} confirm={options => confirmation.ask(options)} {confirmDiscard} onchange={(dirty, pending) => { recordDirty.schedule = dirty; recordBusy.schedule = pending; }}/></div>
+    {/if}
+    {#if data.role === 'guru' && data.id}
+      <section class="panel compact-panel" id="profil-saya" hidden={activeView !== 'profil'} aria-label="Profil saya"><TeacherProfile bind:this={myProfile} teacherId={data.id} self {request} {confirmDiscard} onchange={(dirty, pending) => { recordDirty.myProfile = dirty; recordBusy.myProfile = pending; }}/></section>
+    {/if}
     {#if data.role === 'admin'}
       <div hidden={activeView !== 'periode'}><PeriodWorkspace bind:this={periodWorkspace} {periods} {request} confirm={options => confirmation.ask(options)} {confirmDiscard} onchange={(dirty, pending) => { recordDirty.period = dirty; recordBusy.period = pending; }} onsaved={refresh}/></div>
-      <div id="akun-akses" hidden={activeView !== 'akun'}><AccountWorkspace bind:this={accountWorkspace} {accounts} {links} {classes} {students} {request} confirm={options => confirmation.ask(options)} {confirmDiscard} onchange={(dirty, pending) => { recordDirty.account = dirty; recordBusy.account = pending; }} onsaved={refresh}/></div>
+      <div id="mudir" hidden={activeView !== 'mudir'}><MudirWorkspace bind:this={mudirWorkspace} {periods} {request} confirm={options => confirmation.ask(options)} {confirmDiscard} onchange={(dirty, pending) => { recordDirty.mudir = dirty; recordBusy.mudir = pending; }} oncurrent={name => mudirName = name}/></div>
+      <div id="guru" hidden={activeView !== 'guru'}><TeacherWorkspace bind:this={teacherWorkspace} {classes} {request} confirm={options => confirmation.ask(options)} {confirmDiscard} onchange={(dirty, pending) => { recordDirty.teacher = dirty; recordBusy.teacher = pending; }} onsaved={refresh}/></div>
+      <div id="akun-akses" hidden={activeView !== 'akun'}><AccountWorkspace bind:this={accountWorkspace} {accounts} {links} {students} {request} confirm={options => confirmation.ask(options)} {confirmDiscard} onchange={(dirty, pending) => { recordDirty.account = dirty; recordBusy.account = pending; }} onsaved={refresh}/></div>
       <section class="panel" id="audit" hidden={activeView !== 'audit'}><h2 class="visually-hidden">Riwayat audit</h2><p class="muted">Perubahan penting dan pelakunya; kata sandi tidak ditampilkan.</p><div class="workspace-toolbar audit-filters"><div class="form-grid"><label>Modul<select bind:value={auditCategory} onchange={() => loadAudit()} disabled={auditBusy || auditDetailBusy}><option value="">Semua modul</option>{#each auditModules as module}<option value={module}>{auditModule(module)}</option>{/each}</select></label><label>Pelaku<select bind:value={auditActor} onchange={() => loadAudit()} disabled={auditBusy || auditDetailBusy}><option value="">Semua pelaku</option>{#each accounts as account}<option value={account.id}>{account.name}</option>{/each}</select></label></div><div class="form-actions"><button class="outline" disabled={auditBusy || auditDetailBusy} onclick={() => loadAudit()}>{auditBusy ? 'Memuat...' : 'Muat ulang'}</button></div></div>{#if auditError}<p role="alert">{auditError} {audit ? 'Hasil terakhir masih ditampilkan.' : ''}</p>{/if}{#if auditBusy}<p role="status">Memuat riwayat audit...</p>{/if}{#if audit}<p class="table-scroll-hint card-scroll-hint">Geser tabel ke samping untuk melihat seluruh kolom.</p><!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) --><div class="table-wrap card-wrap" role="region" aria-label="Riwayat audit" tabindex="0"><table class="card-table"><thead><tr><th>Waktu</th><th>Pelaku</th><th>Modul</th><th>Tindakan</th><th>Subjek</th></tr></thead><tbody>{#each audit.items as item}<tr><td data-label="Waktu">{new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' }).format(new Date(item.created_at))}</td><td data-label="Pelaku">{item.actorName}</td><td data-label="Modul">{auditModule(item.category)}</td><td data-label="Tindakan">{auditAction(item.action)}{#if item.correctionReason}<small class="under">Alasan: {item.correctionReason}</small>{/if}{#if item.category === 'pembelajaran' && item.action === 'corrected'}<button class="outline audit-detail" disabled={auditBusy || auditDetailBusy} onclick={() => loadAuditDetail(item.id)} aria-label={`Lihat perubahan ${item.target}`}>Lihat perubahan</button>{/if}</td><td class="card-title">{auditTarget(item.target)}</td></tr>{:else}<tr><td colspan="5" class="empty">{auditCategory || auditActor ? 'Tidak ada catatan audit untuk filter ini.' : 'Belum ada catatan audit.'}</td></tr>{/each}</tbody></table></div>{#if auditDetailBusy}<p role="status">Memuat detail koreksi...</p>{/if}{#if auditDetailError}<p role="alert">{auditDetailError}</p>{/if}{#if auditDetail}<div class="annual-summary"><h3>Detail koreksi: {auditDetail.className} · {formatDate(auditDetail.date)}, pertemuan {auditDetail.number}</h3><p class="muted">Oleh {auditDetail.actorName} pada {new Intl.DateTimeFormat('id-ID', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(auditDetail.createdAt))}. Alasan: {auditDetail.reason}</p>{#each auditDetail.changes as change}<h4>{change.name} · {change.nis}</h4><p class="table-scroll-hint">Geser tabel ke samping untuk melihat seluruh kolom.</p><!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) --><div class="table-wrap" role="region" aria-label={`Perubahan ${change.name}`} tabindex="0"><table><thead><tr><th>Bagian</th><th>Sebelum</th><th>Sesudah</th></tr></thead><tbody>{#each change.fields as field}<tr><td>{field.field}</td><td class="audit-value">{field.before ?? '-'}</td><td class="audit-value">{field.after ?? '-'}</td></tr>{/each}</tbody></table></div>{:else}<p>Tidak ada nilai yang berubah.</p>{/each}<div class="form-actions"><button class="outline" onclick={() => auditDetail = null}>Tutup detail</button></div></div>{/if}{#if audit.offset > 0 || audit.hasMore}<div class="form-actions audit-pager"><span class="muted">{audit.items.length ? `Menampilkan ${audit.offset + 1}–${audit.offset + audit.items.length}` : ''}</span><button class="outline" disabled={auditBusy || auditDetailBusy || audit.offset === 0} onclick={() => audit && loadAudit(Math.max(0, audit.offset - audit.limit))}>Sebelumnya</button><button class="outline" disabled={auditBusy || auditDetailBusy || !audit.hasMore} onclick={() => audit && loadAudit(audit.offset + audit.limit)}>Berikutnya</button></div>{/if}{/if}</section>
     {/if}
     <div hidden={activeView !== 'kelas'}><ClassWorkspace bind:this={classWorkspace} {classes} admin={data.role === 'admin'} route={classRoute} ondetail={(student, tab, trigger) => studentDetail?.open(student, tab, trigger)} {request} confirm={options => confirmation.ask(options)} {confirmDiscard} onchange={(dirty, pending) => { recordDirty.class = dirty; recordBusy.class = pending; }} onsaved={refresh} onopen={openClassView}/></div>

@@ -2,14 +2,21 @@ import { randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';
 import { adminTransaction, MasterError, moveStudent, requireActiveClass, requiredText, transferReason, validDate } from './master';
 import { parseCsvRows } from '../operations';
+import { cohortColors } from '../schedule-colors';
 
 export const MAX_PLACEMENT_CSV = 200_000;
 const MAX_ROWS = 500;
 const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, ' ');
+// Omitted keeps the current color; null or '' clears it.
+function cohortColor(value: unknown): string | null {
+  if (value === null || value === '') return null;
+  if (typeof value !== 'string' || !(value in cohortColors)) throw new MasterError(400, 'Warna angkatan tidak valid.');
+  return value;
+}
 
 // Angkatan (cohort) management is admin only; teachers reach their classes through listClasses.
 export async function listCohorts(db: Pool, userId: string) {
-  return adminTransaction(db, userId, async client => (await client.query(`select h.id, h.name,
+  return adminTransaction(db, userId, async client => (await client.query(`select h.id, h.name, h.color,
       (select count(*)::int from school_class c where c.cohort_id = h.id) as "classCount"
     from cohort h order by h.name, h.id`)).rows);
 }
@@ -17,24 +24,26 @@ export async function listCohorts(db: Pool, userId: string) {
 export async function createCohort(db: Pool, userId: string, input: Record<string, unknown>) {
   return adminTransaction(db, userId, async client => {
     const name = requiredText(input.name, 'Nama angkatan', 100);
+    const color = input.color === undefined ? null : cohortColor(input.color);
     if ((await client.query('select 1 from cohort where lower(name) = lower($1)', [name])).rowCount) throw new MasterError(409, 'Nama angkatan sudah digunakan.');
     const id = randomUUID();
-    await client.query('insert into cohort (id, name) values ($1, $2)', [id, name]);
-    await client.query('insert into cohort_audit (id, actor_id, cohort_id, action, before_data, after_data) values ($1,$2,$3,$4,null,$5)', [randomUUID(), userId, id, 'cohort_created', { name }]);
-    return { id, name };
+    await client.query('insert into cohort (id, name, color) values ($1, $2, $3)', [id, name, color]);
+    await client.query('insert into cohort_audit (id, actor_id, cohort_id, action, before_data, after_data) values ($1,$2,$3,$4,null,$5)', [randomUUID(), userId, id, 'cohort_created', { name, color }]);
+    return { id, name, color };
   });
 }
 
 export async function updateCohort(db: Pool, userId: string, cohortId: string, input: Record<string, unknown>) {
   return adminTransaction(db, userId, async client => {
-    const current = await client.query('select name from cohort where id = $1 for update', [cohortId]);
+    const current = await client.query('select name, color from cohort where id = $1 for update', [cohortId]);
     if (!current.rowCount) throw new MasterError(404, 'Angkatan tidak ditemukan.');
     const name = requiredText(input.name, 'Nama angkatan', 100);
-    if (name === current.rows[0].name) return { id: cohortId, name };
+    const color = input.color === undefined ? current.rows[0].color : cohortColor(input.color);
+    if (name === current.rows[0].name && color === current.rows[0].color) return { id: cohortId, name, color };
     if ((await client.query('select 1 from cohort where lower(name) = lower($1) and id <> $2', [name, cohortId])).rowCount) throw new MasterError(409, 'Nama angkatan sudah digunakan.');
-    await client.query('update cohort set name = $1 where id = $2', [name, cohortId]);
-    await client.query('insert into cohort_audit (id, actor_id, cohort_id, action, before_data, after_data) values ($1,$2,$3,$4,$5,$6)', [randomUUID(), userId, cohortId, 'cohort_updated', current.rows[0], { name }]);
-    return { id: cohortId, name };
+    await client.query('update cohort set name = $1, color = $2 where id = $3', [name, color, cohortId]);
+    await client.query('insert into cohort_audit (id, actor_id, cohort_id, action, before_data, after_data) values ($1,$2,$3,$4,$5,$6)', [randomUUID(), userId, cohortId, 'cohort_updated', current.rows[0], { name, color }]);
+    return { id: cohortId, name, color };
   });
 }
 

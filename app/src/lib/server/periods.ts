@@ -49,6 +49,8 @@ export async function deletePeriod(db: Pool, actorId: string, id: string) {
     if (!existing.rowCount) throw new MasterError(404, 'Periode tidak ditemukan.');
     const references = await client.query('select 1 from report_card where period_id=$1 limit 1', [id]);
     if (references.rowCount) throw new MasterError(409, 'Periode sudah digunakan oleh rapor sehingga tidak dapat dihapus.');
+    if ((await client.query('select 1 from schedule_slot where period_id=$1 union all select 1 from schedule_uniform where period_id=$1 limit 1', [id])).rowCount)
+      throw new MasterError(409, 'Periode memiliki jadwal KBM. Hapus jadwal dan seragamnya terlebih dahulu.');
     const period = existing.rows[0];
     const audit = await takeAuditTrail(client, 'period', id);
     await client.query('delete from academic_period where id=$1', [id]);

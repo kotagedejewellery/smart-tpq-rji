@@ -671,3 +671,69 @@
     .access-shell .roster-table .roster-name { display: grid; }
   }
 }
+
+/* Guru: class picker grouped by angkatan, classes taught, assignment history. */
+@media screen {
+  .access-shell .records-footnote { margin: 12px 0 0; font-size: 14px; }
+  .access-shell .teacher-class-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .access-shell .teacher-class-list li { padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-soft); font-size: 14px; }
+  .access-shell .teacher-class-picker { display: grid; gap: 14px; }
+  .access-shell .class-pick-title { margin: 0 0 6px; color: var(--muted); font-size: 14px; font-weight: 600; }
+  .access-shell .class-pick-options { display: flex; flex-wrap: wrap; gap: 8px; }
+  .access-shell .record-drawer label.class-pick { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--control-radius); font-weight: 500; cursor: pointer; }
+  .access-shell .record-drawer label.class-pick input { width: 18px; height: 18px; min-height: 0; margin: 0; }
+  .access-shell .record-drawer label.class-pick:has(input:checked) { border-color: var(--green); background: var(--surface-soft); }
+  .access-shell .teacher-history { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .access-shell .teacher-history li { display: grid; gap: 2px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+}
+
+/* Jadwal KBM: one table per day; angkatan color as a tinted row with a colored edge, always beside its name. */
+@media screen {
+  .access-shell .cohort-icon { display: inline-flex; color: var(--slot-edge); }
+  .access-shell .schedule-toolbar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .access-shell .schedule-toolbar label { display: grid; gap: 6px; min-width: min(100%, 280px); font-weight: 600; }
+  .access-shell .schedule-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  .access-shell .schedule-tools :is(a, button) { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+  .access-shell .schedule-note { margin: 0 0 12px; padding: 10px 14px; border-radius: var(--control-radius); background: var(--surface-warm); color: #5b430d; }
+  .access-shell .schedule-day { margin-top: 18px; }
+  .access-shell .schedule-day-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 8px; }
+  .access-shell .schedule-day-head h3 { margin: 0; font-size: 18px; }
+  .access-shell .schedule-day-head .record-actions { margin-left: auto; }
+  .access-shell .schedule-uniform { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: 14px; }
+  .access-shell .schedule-empty { margin: 0; padding: 12px 14px; border: 1px dashed var(--border); border-radius: var(--control-radius); }
+  .access-shell .schedule-table td { vertical-align: middle; }
+  .access-shell .schedule-table .schedule-row td { background: var(--slot-tint, transparent); }
+  .access-shell .schedule-table .schedule-row td:first-child { box-shadow: inset 4px 0 0 var(--slot-edge, transparent); }
+  .access-shell .schedule-table .schedule-row.schedule-activity td { background: var(--surface-warm); }
+  .access-shell .schedule-table .schedule-row.mine td:first-child { box-shadow: inset 6px 0 0 var(--green); }
+  .access-shell .schedule-table td.card-wide .record-actions { flex-wrap: nowrap; justify-content: flex-start; }
+  .access-shell .schedule-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .access-shell :is(.schedule-mine, .schedule-clash) { display: inline-block; justify-self: start; width: fit-content; margin-left: 8px; }
+  .access-shell .task-schedule { display: block; }
+  .access-shell .schedule-students { display: block; }
+  .access-shell .schedule-kind { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 0 0 12px; padding: 0; border: 0; }
+  .access-shell .schedule-kind legend { margin-bottom: 6px; font-weight: 600; }
+  .access-shell .record-drawer .schedule-kind label { display: inline-flex; flex-direction: row; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; }
+  .access-shell .record-drawer .schedule-kind input { width: 18px; height: 18px; min-height: 0; margin: 0; }
+  @media (max-width: 760px) {
+    .access-shell .schedule-table .schedule-row { background: var(--slot-tint, var(--paper)); box-shadow: inset 4px 0 0 var(--slot-edge, var(--border)); }
+    .access-shell .schedule-table .schedule-row.schedule-activity { background: var(--surface-warm); }
+    .access-shell .schedule-table .schedule-row.mine { box-shadow: inset 6px 0 0 var(--green); }
+    .access-shell .schedule-table .schedule-row td, .access-shell .schedule-table .schedule-row :is(td, td:first-child), .access-shell .schedule-table .schedule-row.mine td:first-child { background: transparent; box-shadow: none; }
+    .access-shell .schedule-day-head .record-actions { margin-left: 0; }
+    .access-shell :is(.schedule-mine, .schedule-clash) { margin: 4px 0 0; }
+  }
+}
+
+/* Mudir: TPQ and mudir in the header (wide screens), in the navigation drawer and on the dashboard (phones). */
+@media screen {
+  .access-shell .org-identity { display: grid; gap: 1px; min-width: 0; padding-right: 12px; border-right: 1px solid var(--border); }
+  .access-shell .org-name { color: var(--ink); font-size: 13px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .access-shell .org-mudir { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .access-shell .brand .side-mudir { display: none; margin-top: 4px; color: #f1e2b4; }
+  .access-shell .dashboard-identity { display: none; margin: 6px 0 0; color: var(--ink); font-weight: 600; }
+  @media (max-width: 760px) {
+    .access-shell .brand .side-mudir { display: block; }
+    .access-shell .dashboard-identity { display: block; }
+  }
+}

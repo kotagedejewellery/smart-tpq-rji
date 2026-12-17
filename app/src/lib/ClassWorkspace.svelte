@@ -14,9 +14,10 @@
   import PlacementImport from './PlacementImport.svelte';
   import { sendJson, type Ask, type RequestFn } from './record-workspace';
   import { classJilidLabel, classJilidOptions } from './class-jilid';
+  import { cohortColors, cohortStyle } from './schedule-colors';
 
   type Class = { id: string; name: string; active: boolean; cohortId?: string | null; cohortName?: string | null; jilid?: string | null; studentCount?: number; teachers?: string[] };
-  type Cohort = { id: string; name: string; classCount: number };
+  type Cohort = { id: string; name: string; classCount: number; color?: string | null };
   // Kelas is one drill-down: angkatan -> classes in it -> the class roster. `route` is the hash after "#kelas/":
   // "", "angkatan/<id>" ("angkatan/tanpa" = classes outside any angkatan) or "kelas/<id>". Teachers start at their classes.
   let { classes, admin, route, request, confirm, confirmDiscard, onchange, onsaved, onopen, ondetail }: {
@@ -41,10 +42,13 @@
   let busy = $state(false), message = $state(''), failed = $state(false), feedback = $state<HTMLElement>();
   let drawer = $state<RecordDrawer>(), editing = $state<Class | null>(null), open = $state(false), formError = $state('');
   let form = $state({ name: '', cohortId: '', jilid: '' }), initial = $state('');
-  let cohortDrawer = $state<RecordDrawer>(), cohortEditing = $state<Cohort | null>(null), cohortOpen = $state(false), cohortName = $state(''), cohortError2 = $state('');
+  let cohortDrawer = $state<RecordDrawer>(), cohortEditing = $state<Cohort | null>(null), cohortOpen = $state(false), cohortName = $state(''), cohortColor = $state(''), cohortError2 = $state('');
+  // A new angkatan starts with the first color no other angkatan uses yet.
+  const cohortColorDefault = $derived(Object.keys(cohortColors).find(key => !cohorts.some(c => c.color === key)) ?? '');
+  const cohortChanged = $derived(cohortOpen && (cohortName.trim() !== (cohortEditing?.name ?? '') || cohortColor !== (cohortEditing ? cohortEditing.color ?? '' : cohortColorDefault)));
   let roster = $state<ClassRoster>(), importer = $state<PlacementImport>();
   let childDirty = $state({ roster: false, import: false }), childBusy = $state({ roster: false, import: false });
-  const dirty = $derived((open && JSON.stringify(form) !== initial) || (cohortOpen && cohortName.trim() !== (cohortEditing?.name ?? '')) || childDirty.roster || childDirty.import);
+  const dirty = $derived((open && JSON.stringify(form) !== initial) || cohortChanged || childDirty.roster || childDirty.import);
   $effect(() => onchange(dirty, busy || childBusy.roster || childBusy.import));
 
   const cohortOf = (cls: Class) => cls.cohortId ?? null;
@@ -86,13 +90,13 @@
     closeDrawer();
   }
   async function openCohortDrawer(cohort: Cohort | null, event: Event) {
-    cohortEditing = cohort; cohortName = cohort?.name ?? ''; cohortError2 = ''; cohortOpen = true;
+    cohortEditing = cohort; cohortName = cohort?.name ?? ''; cohortColor = cohort ? cohort.color ?? '' : cohortColorDefault; cohortError2 = ''; cohortOpen = true;
     await cohortDrawer?.open(event.currentTarget);
   }
   function closeCohortDrawer() { cohortOpen = false; cohortEditing = null; cohortName = ''; cohortError2 = ''; cohortDrawer?.close(); }
   async function requestCohortClose() {
     if (busy) return;
-    if (cohortName.trim() !== (cohortEditing?.name ?? '') && !await confirmDiscard('Nama angkatan belum disimpan. Tutup formulir dan abaikan isian?')) return;
+    if (cohortChanged && !await confirmDiscard('Isian angkatan belum disimpan. Tutup formulir dan abaikan isian?')) return;
     closeCohortDrawer();
   }
 
@@ -128,12 +132,13 @@
   async function saveCohort() {
     const value = cohortName.trim();
     if (!value) { cohortError2 = 'Isi nama angkatan.'; cohortDrawer?.focusFirstInvalid(); return; }
-    if (cohortEditing && value === cohortEditing.name) { closeCohortDrawer(); return; }
+    if (cohortEditing && !cohortChanged) { closeCohortDrawer(); return; }
     busy = true; cohortError2 = '';
     try {
-      if (cohortEditing) await send(`/api/cohorts/${encodeURIComponent(cohortEditing.id)}`, 'PATCH', { name: value });
-      else await send('/api/cohorts', 'POST', { name: value });
-      const text = cohortEditing ? `Angkatan “${cohortEditing.name}” diubah menjadi “${value}”.` : `Angkatan “${value}” berhasil dibuat.`;
+      const body = { name: value, color: cohortColor || null };
+      if (cohortEditing) await send(`/api/cohorts/${encodeURIComponent(cohortEditing.id)}`, 'PATCH', body);
+      else await send('/api/cohorts', 'POST', body);
+      const text = !cohortEditing ? `Angkatan “${value}” berhasil dibuat.` : value !== cohortEditing.name ? `Angkatan “${cohortEditing.name}” diubah menjadi “${value}”.` : `Angkatan “${value}” diperbarui.`;
       busy = false; closeCohortDrawer(); await done(text, true);
     } catch (error) { cohortError2 = error instanceof Error ? error.message : 'Angkatan belum dapat disimpan.'; cohortDrawer?.focusFirstInvalid(); }
     finally { busy = false; }
@@ -216,8 +221,8 @@
       <ul class="records-rows" aria-label="Daftar angkatan">
         {#each cohorts as cohort (cohort.id)}
           <li class="record-row">
-            <Layers size={20} aria-hidden="true" />
-            <span class="record-main"><a class="record-name record-link" href={`#kelas/angkatan/${encodeURIComponent(cohort.id)}`}>{cohort.name}</a><span class="record-meta">{cohort.classCount} kelas · {cohortStudents(cohort.id)} santri</span></span>
+            <span class="cohort-icon" style={cohortStyle(cohort.color)}><Layers size={20} aria-hidden="true" /></span>
+            <span class="record-main"><a class="record-name record-link" href={`#kelas/angkatan/${encodeURIComponent(cohort.id)}`}>{cohort.name}</a><span class="record-meta">{cohort.classCount} kelas · {cohortStudents(cohort.id)} santri{cohort.color && cohort.color in cohortColors ? ` · Warna ${cohortColors[cohort.color as keyof typeof cohortColors].label.toLowerCase()}` : ''}</span></span>
             <span aria-hidden="true"></span>
             <span class="record-actions">
               <a class="outline" href={`#kelas/angkatan/${encodeURIComponent(cohort.id)}`} aria-label={`Buka ${cohort.name}`}>Buka</a>
@@ -293,9 +298,10 @@
   {#if editing}<p class="drawer-note">Nama baru tampil pada laporan berjalan. Rapor yang sudah disahkan tetap memakai nama saat pengesahan.</p>{/if}
 </RecordDrawer>
 
-<RecordDrawer bind:this={cohortDrawer} id="cohort-form" title={cohortEditing ? 'Ubah angkatan' : 'Tambah angkatan'} {busy} dirty={cohortOpen && cohortName.trim() !== (cohortEditing?.name ?? '')} error={cohortError2}
+<RecordDrawer bind:this={cohortDrawer} id="cohort-form" title={cohortEditing ? 'Ubah angkatan' : 'Tambah angkatan'} {busy} dirty={cohortChanged} error={cohortError2}
   submitLabel={cohortEditing ? 'Simpan perubahan' : 'Simpan angkatan'} onsubmit={saveCohort} onrequestclose={requestCohortClose}>
   <label>Nama angkatan<input bind:value={cohortName} maxlength="100" required autocomplete="off" placeholder="Misalnya Angkatan 1" aria-invalid={!!cohortError2} disabled={busy} /></label>
+  <label>Warna pada jadwal KBM<select bind:value={cohortColor} disabled={busy}><option value="">Tanpa warna</option>{#each Object.entries(cohortColors) as [key, color] (key)}<option value={key}>{color.label}</option>{/each}</select></label>
 </RecordDrawer>
 
 {#if admin}<PlacementImport bind:this={importer} {request} {confirmDiscard} {onsaved} onchange={(d, b) => { childDirty.import = d; childBusy.import = b; }} />{/if}

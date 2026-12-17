@@ -57,7 +57,7 @@
 
   async function remove(period: Period) {
     if (busy) return;
-    if (!await confirm({ title: 'Hapus periode?', message: `Periode ${label(period)} akan dihapus permanen. Penghapusan hanya berhasil jika periode belum dipakai rapor, dan tercatat di riwayat audit.`, confirm: 'Hapus periode', danger: true })) return;
+    if (!await confirm({ title: 'Hapus periode?', message: `Periode ${label(period)} akan dihapus permanen. Penghapusan hanya berhasil jika periode belum dipakai rapor dan belum memiliki jadwal KBM, dan tercatat di riwayat audit.`, confirm: 'Hapus periode', danger: true })) return;
     busy = true; failed = false; message = '';
     try {
       await sendJson(request, `/api/periods/${encodeURIComponent(period.id)}`, 'DELETE');

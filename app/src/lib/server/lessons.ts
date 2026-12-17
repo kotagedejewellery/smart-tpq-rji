@@ -178,21 +178,33 @@ export async function dashboardSummary(db: Pool, actorId: string, date: string, 
 
 // What needs doing now, for the dashboard: today's lesson state per class the actor can record,
 // and (admin only) report cards awaiting approval. "today" is the TPQ's local date sent by the client.
+// The Jadwal KBM of the semester covering today adds each class's lessons today (a guru gets only the ones they
+// teach, or the ones of their class without a named teacher), puts scheduled classes first by time, and the uniform.
 export async function dashboardTasks(db: Pool, actorId: string, todayValue: unknown) {
   const today = validDate(todayValue);
   return transaction(db, async client => {
     await client.query('set transaction isolation level repeatable read');
     const role = (await client.query('select role from user_role where user_id = $1 and enabled', [actorId])).rows[0]?.role;
     if (role !== 'admin' && role !== 'guru') throw new MasterError(403, 'Akses ditolak.');
+    const periodId = (await client.query(`select id from academic_period where starts_on <= $1::date and ends_on >= $1::date
+      order by starts_on desc, id limit 1`, [today])).rows[0]?.id ?? null;
     const classes = await client.query(`select c.id, c.name, d.id as "draftId", coalesce(d.recorded, 0) as recorded, coalesce(d.total, 0) as total,
-        (select count(*)::int from lesson_session s where s.class_id = c.id and s.session_date = $2::date and s.state = 'submitted') as submitted
+        (select count(*)::int from lesson_session s where s.class_id = c.id and s.session_date = $2::date and s.state = 'submitted') as submitted,
+        coalesce(sch.items, '[]'::json) as schedule
       from school_class c
+      left join lateral (select json_agg(json_build_object('startsAt', to_char(s.starts_at, 'HH24:MI'), 'endsAt', to_char(s.ends_at, 'HH24:MI'),
+          'session', s.session, 'place', s.place, 'teacherName', u.name, 'teacherGender', tp.gender) order by s.starts_at, s.id) as items, min(s.starts_at) as first
+        from schedule_slot s left join "user" u on u.id = s.teacher_id left join teacher_profile tp on tp.user_id = s.teacher_id
+        where s.period_id = $4 and s.class_id = c.id and s.weekday = extract(isodow from $2::date)
+          and ($3 = 'admin' or s.teacher_id is null or s.teacher_id = $1)) sch on true
       left join lateral (select l.id, count(e.attendance)::int as recorded, count(e.student_id)::int as total
         from lesson_session l left join lesson_entry e on e.session_id = l.id
         where l.class_id = c.id and l.session_date = $2::date and l.state = 'draft'
         group by l.id, l.number order by l.number desc limit 1) d on true
       where c.active and ($3 = 'admin' or exists (select 1 from teacher_class t where t.user_id = $1 and t.class_id = c.id))
-      order by c.name, c.id limit 101`, [actorId, today, role]);
+      order by sch.first nulls last, c.name, c.id limit 101`, [actorId, today, role, periodId]);
+    const scheduled = !!periodId && !!(await client.query('select 1 from schedule_slot where period_id = $1 limit 1', [periodId])).rowCount;
+    const uniform = periodId ? (await client.query('select uniform from schedule_uniform where period_id = $1 and weekday = extract(isodow from $2::date)', [periodId, today])).rows[0]?.uniform ?? null : null;
     const pending = role !== 'admin' ? [] : (await client.query(`select r.class_id as "classId", c.name as "className", p.id as "periodId",
         r.school_year as "schoolYear", r.semester, count(*)::int as count
       from report_card r join school_class c on c.id = r.class_id
@@ -200,7 +212,7 @@ export async function dashboardTasks(db: Pool, actorId: string, todayValue: unkn
       where r.state = 'submitted'
       group by r.class_id, c.name, p.id, r.school_year, r.semester
       order by r.school_year desc, r.semester desc, c.name, r.class_id`)).rows;
-    return { date: today, hasMoreClasses: classes.rows.length > 100, today: classes.rows.slice(0, 100), pending };
+    return { date: today, scheduled, uniform, hasMoreClasses: classes.rows.length > 100, today: classes.rows.slice(0, 100), pending };
   });
 }
 

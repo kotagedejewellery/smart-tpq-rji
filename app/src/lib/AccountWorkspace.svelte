@@ -19,8 +19,8 @@
   type Link = { userId: string; userName: string; role: 'guru' | 'wali'; targetId: string; targetName: string };
   type Option = { id: string; name: string; active?: boolean };
   type Mode = 'create' | 'edit' | 'password' | 'link';
-  let { accounts, links, classes, students, request, confirm, confirmDiscard, onchange, onsaved }: {
-    accounts: Account[]; links: Link[]; classes: Option[]; students: Option[];
+  let { accounts, links, students, request, confirm, confirmDiscard, onchange, onsaved }: {
+    accounts: Account[]; links: Link[]; students: Option[];
     request: RequestFn;
     confirm: Ask; confirmDiscard: (message: string) => Promise<boolean>;
     onchange: (dirty: boolean, busy: boolean) => void; onsaved: () => Promise<void>;
@@ -28,11 +28,11 @@
 
   const roleLabel: Record<string, string> = { admin: 'Admin', guru: 'Guru', wali: 'Wali santri' };
   let accountQuery = $state(''), accountRole = $state<'semua' | 'guru' | 'wali'>('semua');
-  let linkQuery = $state(''), linkFilter = $state<'semua' | 'guru' | 'wali'>('semua');
+  let linkQuery = $state('');
   let busy = $state(false), message = $state(''), failed = $state(false), feedback = $state<HTMLElement>();
   let linkMessage = $state(''), linkFailed = $state(false), linkFeedback = $state<HTMLElement>();
   let drawer = $state<RecordDrawer>(), mode = $state<Mode>('create'), target = $state<Account | null>(null), open = $state(false), formError = $state('');
-  let form = $state({ name: '', email: '', role: 'guru', password: '', userId: '', targetId: '' }), initial = $state('');
+  let form = $state({ name: '', email: '', role: 'wali', password: '', userId: '', targetId: '' }), initial = $state('');
   // The password input is uncontrolled; a new key per opening guarantees it starts empty.
   let opening = $state(0);
   const dirty = $derived(open && JSON.stringify(form) !== initial);
@@ -40,29 +40,28 @@
 
   let accountPage = $state(0), linkPage = $state(0);
   $effect(() => { void accountQuery; void accountRole; accountPage = 0; });
-  $effect(() => { void linkQuery; void linkFilter; linkPage = 0; });
+  $effect(() => { void linkQuery; linkPage = 0; });
   const visibleAccounts = $derived.by(() => {
     const text = accountQuery.trim().toLocaleLowerCase('id');
     return accounts.filter(a => (accountRole === 'semua' || a.role === accountRole)
       && (!text || a.name.toLocaleLowerCase('id').includes(text) || a.email.toLowerCase().includes(text)));
   });
+  // Teacher-to-class assignments are managed in the Guru menu; this list holds guardian links only.
+  const guardianLinks = $derived(links.filter(l => l.role === 'wali'));
   const visibleLinks = $derived.by(() => {
     const text = linkQuery.trim().toLocaleLowerCase('id');
-    return links.filter(l => (linkFilter === 'semua' || l.role === linkFilter)
-      && (!text || l.userName.toLocaleLowerCase('id').includes(text) || l.targetName.toLocaleLowerCase('id').includes(text)));
+    return guardianLinks.filter(l => (!text || l.userName.toLocaleLowerCase('id').includes(text) || l.targetName.toLocaleLowerCase('id').includes(text)));
   });
-  const linkRole = $derived(form.role === 'wali' ? 'wali' : 'guru');
-  const linkAccounts = $derived(accounts.filter(a => a.role === linkRole && a.enabled));
-  // Inactive classes keep their history but cannot receive new assignments.
-  const linkTargets = $derived(linkRole === 'guru' ? classes.filter(c => c.active !== false) : students);
-  const titles: Record<Mode, string> = { create: 'Tambah akun guru atau wali', edit: 'Ubah akun', password: 'Atur ulang kata sandi', link: 'Tambah penugasan atau hubungan wali' };
+  const linkAccounts = $derived(accounts.filter(a => a.role === 'wali' && a.enabled));
+  const linkTargets = $derived(students);
+  const titles: Record<Mode, string> = { create: 'Tambah akun wali santri', edit: 'Ubah akun', password: 'Atur ulang kata sandi', link: 'Hubungkan wali dengan santri' };
   const submitLabels: Record<Mode, string> = { create: 'Buat akun', edit: 'Simpan perubahan', password: 'Atur ulang kata sandi', link: 'Berikan akses' };
 
   export function discardChanges() { closeDrawer(); }
 
   async function openDrawer(next: Mode, account: Account | null, event: Event) {
     mode = next; target = account; formError = '';
-    form = { name: account?.name ?? '', email: account?.email ?? '', role: 'guru', password: '', userId: '', targetId: '' };
+    form = { name: account?.name ?? '', email: account?.email ?? '', role: 'wali', password: '', userId: '', targetId: '' };
     initial = JSON.stringify(form); open = true; opening++;
     await tick(); await drawer?.open(event.currentTarget);
   }
@@ -87,7 +86,7 @@
   function invalid(): string {
     if ((mode === 'create' || mode === 'edit') && (!form.name.trim() || !form.email.trim())) return 'Lengkapi nama dan email.';
     if ((mode === 'create' || mode === 'password') && !passwordLengthValid(form.password)) return `Kata sandi harus ${PASSWORD_MIN} sampai ${PASSWORD_MAX} karakter.`;
-    if (mode === 'link' && (!form.userId || !form.targetId)) return linkRole === 'guru' ? 'Pilih guru dan kelas.' : 'Pilih wali dan santri.';
+    if (mode === 'link' && (!form.userId || !form.targetId)) return 'Pilih wali dan santri.';
     return '';
   }
 
@@ -110,7 +109,7 @@
         await send(`/api/accounts/${encodeURIComponent(account.id)}/reset-password`, 'POST', { password: form.password });
         text = `Kata sandi ${account.name} berhasil diatur ulang. Sesi akun tersebut telah diakhiri.`;
       } else {
-        await send('/api/access-links', 'POST', { role: linkRole, userId: form.userId, targetId: form.targetId });
+        await send('/api/access-links', 'POST', { role: 'wali', userId: form.userId, targetId: form.targetId });
         text = `Akses ke ${nameOf(linkTargets, form.targetId)} berhasil diberikan.`;
       }
       const isLink = mode === 'link';
@@ -139,8 +138,8 @@
 
 <section class="panel" aria-labelledby="account-list-title">
   <div class="records-head">
-    <div><h2 id="account-list-title">Akun pengguna</h2><p class="muted">Admin dapat mengubah nama dan email, mengatur ulang kata sandi, atau menonaktifkan akun guru dan wali. Peran akun tidak dapat diubah.</p></div>
-    <button class="primary records-add" type="button" disabled={busy} onclick={event => openDrawer('create', null, event)}><Plus size={18} aria-hidden="true" />Tambah akun</button>
+    <div><h2 id="account-list-title">Akun pengguna</h2><p class="muted">Admin dapat mengubah nama dan email, mengatur ulang kata sandi, atau menonaktifkan akun guru dan wali. Peran akun tidak dapat diubah. Akun guru baru dibuat di menu Guru.</p></div>
+    <button class="primary records-add" type="button" disabled={busy} onclick={event => openDrawer('create', null, event)}><Plus size={18} aria-hidden="true" />Tambah akun wali</button>
   </div>
   <div class="records-toolbar">
     <div class="records-search"><Search size={18} aria-hidden="true" /><input type="search" aria-label="Cari akun" placeholder="Cari nama atau email" bind:value={accountQuery} /></div>
@@ -176,26 +175,21 @@
 
 <section class="panel" aria-labelledby="link-list-title">
   <div class="records-head">
-    <div><h2 id="link-list-title">Penugasan dan hubungan wali</h2><p class="muted">Guru mengakses kelas yang ditugaskan; wali hanya melihat santri yang terhubung. Pastikan identitas wali sebelum menautkan.</p></div>
-    <button class="primary records-add" type="button" disabled={busy || !accounts.some(a => a.role !== 'admin' && a.enabled)} onclick={event => openDrawer('link', null, event)}><Link2 size={18} aria-hidden="true" />Tambah akses</button>
+    <div><h2 id="link-list-title">Hubungan wali dan santri</h2><p class="muted">Wali hanya melihat santri yang terhubung. Pastikan identitas wali sebelum menautkan. Kelas yang diampu guru diatur di menu Guru.</p></div>
+    <button class="primary records-add" type="button" disabled={busy || !accounts.some(a => a.role === 'wali' && a.enabled)} onclick={event => openDrawer('link', null, event)}><Link2 size={18} aria-hidden="true" />Hubungkan wali</button>
   </div>
-  {#if links.length}
+  {#if guardianLinks.length}
     <div class="records-toolbar">
-      <div class="records-search"><Search size={18} aria-hidden="true" /><input type="search" aria-label="Cari penugasan" placeholder="Cari pengguna, kelas, atau santri" bind:value={linkQuery} /></div>
-      <div class="records-filter" role="group" aria-label="Filter jenis akses">
-        {#each [['semua', 'Semua'], ['guru', 'Guru → kelas'], ['wali', 'Wali → santri']] as [value, text]}
-          <button type="button" aria-pressed={linkFilter === value} onclick={() => { linkFilter = value as typeof linkFilter; }}>{text}</button>
-        {/each}
-      </div>
+      <div class="records-search"><Search size={18} aria-hidden="true" /><input type="search" aria-label="Cari hubungan wali" placeholder="Cari wali atau santri" bind:value={linkQuery} /></div>
     </div>
   {/if}
   <p class="records-feedback" class:failed={linkFailed} bind:this={linkFeedback} tabindex="-1" role={linkFailed ? 'alert' : 'status'} aria-live="polite">{linkMessage}</p>
-  {#if !links.length}
-    <div class="workspace-empty"><Link2 size={28} aria-hidden="true" /><h3>Belum ada penugasan</h3><p>Tugaskan guru ke kelas atau hubungkan wali dengan santri.</p></div>
+  {#if !guardianLinks.length}
+    <div class="workspace-empty"><Link2 size={28} aria-hidden="true" /><h3>Belum ada hubungan wali</h3><p>Hubungkan akun wali dengan santri yang menjadi anaknya.</p></div>
   {:else if !visibleLinks.length}
-    <p class="records-none">Tidak ada penugasan yang cocok dengan pencarian atau filter.</p>
+    <p class="records-none">Tidak ada hubungan wali yang cocok dengan pencarian.</p>
   {:else}
-    <ul class="records-rows" aria-label="Daftar penugasan">
+    <ul class="records-rows" aria-label="Daftar hubungan wali">
       {#each pageItems(visibleLinks, linkPage) as link (`${link.role}:${link.userId}:${link.targetId}`)}
         <li class="record-row">
           <Link2 size={20} aria-hidden="true" />
@@ -205,7 +199,7 @@
         </li>
       {/each}
     </ul>
-    <Pagination total={visibleLinks.length} bind:page={linkPage} noun="penugasan" label="Halaman daftar penugasan" />
+    <Pagination total={visibleLinks.length} bind:page={linkPage} noun="hubungan" label="Halaman daftar hubungan wali" />
   {/if}
 </section>
 
@@ -216,17 +210,14 @@
       <label class="wide">Nama<input bind:value={form.name} maxlength="150" required autocomplete="off" disabled={busy} /></label>
       <label class="wide">Email<input type="email" bind:value={form.email} maxlength="254" required autocomplete="off" disabled={busy} /></label>
     {/if}
-    {#if mode === 'create' || mode === 'link'}
-      <label class="wide">Peran<select bind:value={form.role} disabled={busy} onchange={() => { form.userId = ''; form.targetId = ''; }}><option value="guru">Guru</option><option value="wali">Wali santri</option></select></label>
-    {/if}
     {#if mode === 'create' || mode === 'password'}
       {#key opening}<label class="wide">{mode === 'create' ? 'Kata sandi awal' : 'Kata sandi baru'}<PasswordField minlength={PASSWORD_MIN} maxlength={PASSWORD_MAX} autocomplete="new-password" required disabled={busy} oninput={event => { form.password = event.currentTarget.value; }} /></label>{/key}
     {/if}
     {#if mode === 'link'}
-      <label class="wide">{linkRole === 'guru' ? 'Guru' : 'Wali'}<select bind:value={form.userId} required disabled={busy}><option value="">Pilih akun</option>{#each linkAccounts as account (account.id)}<option value={account.id}>{account.name}</option>{/each}</select></label>
-      <label class="wide">{linkRole === 'guru' ? 'Kelas' : 'Santri'}<select bind:value={form.targetId} required disabled={busy}><option value="">{linkRole === 'guru' ? 'Pilih kelas' : 'Pilih santri'}</option>{#each linkTargets as item (item.id)}<option value={item.id}>{item.name}</option>{/each}</select></label>
+      <label class="wide">Wali<select bind:value={form.userId} required disabled={busy}><option value="">Pilih akun</option>{#each linkAccounts as account (account.id)}<option value={account.id}>{account.name}</option>{/each}</select></label>
+      <label class="wide">Santri<select bind:value={form.targetId} required disabled={busy}><option value="">Pilih santri</option>{#each linkTargets as item (item.id)}<option value={item.id}>{item.name}</option>{/each}</select></label>
     {/if}
   </div>
-  {#if mode === 'create'}<p class="drawer-note">Kata sandi awal minimal {PASSWORD_MIN} karakter. Admin dapat mengatur ulang kata sandi guru dan wali.</p>{/if}
+  {#if mode === 'create'}<p class="drawer-note">Kata sandi awal minimal {PASSWORD_MIN} karakter. Admin dapat mengatur ulang kata sandi wali. Akun guru dibuat di menu Guru.</p>{/if}
   {#if mode === 'edit'}<p class="drawer-note">Email dipakai untuk masuk. Beri tahu pengguna jika email diubah.</p>{/if}
 </RecordDrawer>

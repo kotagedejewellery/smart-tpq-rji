@@ -1,8 +1,10 @@
 <script lang="ts">
   import { formatDate } from './date-format';
-  export type TodayClass = { id: string; name: string; draftId: string | null; recorded: number; total: number; submitted: number };
+  import { teacherGreeting } from './teacher-profile-fields';
+  export type TodaySlot = { startsAt: string; endsAt: string; session: number | null; place: string | null; teacherName: string | null; teacherGender: string | null };
+  export type TodayClass = { id: string; name: string; draftId: string | null; recorded: number; total: number; submitted: number; schedule?: TodaySlot[] };
   export type PendingGroup = { classId: string; className: string; periodId: string | null; schoolYear: string; semester: number; count: number };
-  export type Tasks = { date: string; hasMoreClasses: boolean; today: TodayClass[]; pending: PendingGroup[] };
+  export type Tasks = { date: string; scheduled?: boolean; uniform?: string | null; hasMoreClasses: boolean; today: TodayClass[]; pending: PendingGroup[] };
   let { role, tasks, busy, error, onretry, onrecord, onpending }: {
     role: string; tasks: Tasks | null; busy: boolean; error: string;
     onretry: () => void;
@@ -18,6 +20,11 @@
     const none = tasks.today.filter(item => !item.draftId && !item.submitted).length, draft = tasks.today.filter(item => item.draftId).length, sent = tasks.today.filter(item => !item.draftId && item.submitted).length;
     return [`${none} belum dicatat`, `${draft} draf`, `${sent} terkirim`].join(' · ');
   });
+  // Today's lessons from the Jadwal KBM; admin also sees who teaches. Unscheduled classes say so only once a jadwal exists.
+  const slotText = (slot: TodaySlot) => [`${slot.startsAt}–${slot.endsAt}`, slot.session ? `Sesi ${slot.session}` : '', slot.place ?? '',
+    role === 'admin' && slot.teacherName ? [teacherGreeting(slot.teacherGender), slot.teacherName].filter(Boolean).join(' ') : ''].filter(Boolean).join(' · ');
+  const scheduleText = (item: TodayClass) => item.schedule?.length ? item.schedule.map(slotText).join('; ') : tasks?.scheduled ? 'Tidak terjadwal hari ini' : '';
+  const off = (item: TodayClass) => !!tasks?.scheduled && !item.schedule?.length;
   const action = (item: TodayClass) => item.draftId ? 'Lanjutkan draf' : item.submitted ? 'Lihat' : 'Catat hari ini';
 </script>
 
@@ -31,7 +38,7 @@
   {#if busy}<section class="panel task-panel" aria-busy="true"><h2>Hari ini</h2><p class="muted" role="status">Memuat tugas hari ini...</p></section>{/if}
 {:else if tasks.today.length || role === 'admin'}
   <section class="panel task-panel" aria-labelledby="task-title">
-    <div class="task-head"><h2 id="task-title">Hari ini</h2><p class="muted">{formatDate(tasks.date, 'long')}</p></div>
+    <div class="task-head"><h2 id="task-title">Hari ini</h2><p class="muted">{formatDate(tasks.date, 'long')}{tasks.uniform ? ` · Seragam ${tasks.uniform}` : ''}</p></div>
     {#if role === 'admin'}
       <div class="task-group" role="group" aria-labelledby="pending-title">
         <h3 id="pending-title">Menunggu pengesahan</h3>
@@ -56,9 +63,9 @@
         {#snippet todayList()}<ul class="lesson-list task-list">
           {#each tasks.today as item (item.id)}
             <li>
-              <span class="lesson-list-main"><span class="lesson-list-date">{item.name}</span></span>
+              <span class="lesson-list-main"><span class="lesson-list-date">{item.name}</span>{#if scheduleText(item)}<span class="record-meta task-schedule">{scheduleText(item)}</span>{/if}</span>
               <span class="workspace-status" data-state={item.draftId ? 'draft' : item.submitted ? 'submitted' : 'none'}>{status(item)}</span>
-              <a class={role === 'admin' || (item.submitted && !item.draftId) ? 'outline' : 'primary'} href="#pembelajaran" aria-label={`${action(item)}: ${item.name}`} onclick={event => onrecord(event, item)}>{action(item)}</a>
+              <a class={role === 'admin' || (item.submitted && !item.draftId) || off(item) ? 'outline' : 'primary'} href="#pembelajaran" aria-label={`${action(item)}: ${item.name}`} onclick={event => onrecord(event, item)}>{action(item)}</a>
             </li>
           {/each}
         </ul>{/snippet}
