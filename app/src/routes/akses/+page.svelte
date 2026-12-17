@@ -16,6 +16,7 @@
   import StudentWorkspace from '#lib/StudentWorkspace.svelte';
   import Pagination from '#lib/Pagination.svelte';
   import StudentDetail from '#lib/StudentDetail.svelte';
+  import type { ExitReason } from '#lib/student-status.ts';
   import { pageItems } from '#lib/pagination.ts';
   import { formatDate, reportRangeLabel } from '#lib/date-format.ts';
   import DateHint from '#lib/DateHint.svelte';
@@ -35,7 +36,7 @@
   let classWorkspace = $state<ClassWorkspace>();
   let studentWorkspace = $state<StudentWorkspace>(), periodWorkspace = $state<PeriodWorkspace>(), accountWorkspace = $state<AccountWorkspace>();
   let studentDetail = $state<StudentDetail<Student>>();
-  // The detail panel belongs to Daftar santri; leaving the view (menu, Back, hash) closes it.
+  // The detail panel belongs to the Santri view; leaving the view (menu, Back, hash) closes it.
   $effect(() => { if (activeView !== 'santri') studentDetail?.close(); });
   // Unsaved-input and pending-request flags reported by the record workspaces, keyed by workspace.
   const noRecords = () => ({ class: false, student: false, period: false, account: false, profile: false });
@@ -61,8 +62,8 @@
   import { monthlyProgress } from '#lib/monthly-progress.ts';
   let { data } = $props();
   type Account = { id: string; name: string; email: string; role: string; enabled: boolean };
-  type Class = { id: string; name: string; active: boolean };
-  type Student = { id: string; nis: string; nisTemporary: boolean; name: string; classId: string | null; className: string | null; active: boolean };
+  type Class = { id: string; name: string; active: boolean; cohortId?: string | null; cohortName?: string | null; jilid?: string | null; studentCount?: number; teachers?: string[] };
+  type Student = { id: string; nis: string; nisTemporary: boolean; name: string; classId: string | null; className: string | null; active: boolean; inactiveReason: ExitReason | null; inactiveOn: string | null };
   type Period = { id: string; schoolYear: string; semester: number; startsOn: string; endsOn: string; used?: boolean };
   type Link = { userId: string; userName: string; role: 'guru' | 'wali'; targetId: string; targetName: string };
   type LessonReading = { date: string; jilid: string; page: number | null; fluency: string | null };
@@ -421,6 +422,8 @@
   });
   const filtersChanged = $derived(!!dashboard && (dashboardMonth !== dashboard.month || dashboardClass !== dashboard.classId));
   let activeView = $state('ringkasan');
+  // Kelas drill-down below the view: "angkatan/<id>" or "kelas/<id>" (hash "#kelas/...").
+  let classRoute = $state('');
   let menuOpen = $state(false);
   async function openMenu() {
     menuOpen = true;
@@ -444,7 +447,7 @@
   const aliases: Record<string, string> = { 'data-santri': 'santri', 'kelola-santri': 'santri', 'akun-akses': 'akun', 'rapor-semester': 'rapor', 'santri-terakses': 'santri', 'laporan-kelas': 'laporan', 'presensi-guru': 'presensi' };
   const navigation = [
     { id: 'ringkasan', label: 'Dashboard', icon: LayoutDashboard, roles: ['admin', 'guru', 'wali'] },
-    { id: 'santri', label: 'Daftar santri', icon: Users, roles: ['admin', 'guru', 'wali'], hash: 'santri-terakses' },
+    { id: 'santri', label: 'Santri', icon: Users, roles: ['admin', 'guru', 'wali'], hash: 'santri-terakses' },
     { id: 'kelas', label: 'Kelas', icon: School, roles: ['admin', 'guru'] },
     { id: 'pembelajaran', label: 'Pembelajaran', icon: BookOpenCheck, roles: ['admin', 'guru'] },
     { id: 'laporan', label: 'Laporan Kelas', icon: ClipboardList, roles: ['admin', 'guru'], hash: 'laporan-kelas' },
@@ -493,9 +496,10 @@
     } catch { discardAfterNavigation = ''; allowedNavigation = ''; feedbackTarget = ''; failed = true; message = 'Menu belum dapat dibuka. Silakan coba lagi.'; }
   }
   function syncNavigation() {
-    const hash = window.location.hash.slice(1);
-    const view = aliases[hash] ?? hash;
+    const [head, ...rest] = window.location.hash.slice(1).split('/');
+    const view = aliases[head] ?? head;
     activeView = availableNavigation.some(item => item.id === view) ? view : 'ringkasan';
+    classRoute = activeView === 'kelas' ? rest.join('/') : '';
     closeMenu(false);
     void tick().then(() => document.querySelector<HTMLElement>('.access-heading h1')?.focus());
   }
@@ -1195,7 +1199,7 @@
       <div id="akun-akses" hidden={activeView !== 'akun'}><AccountWorkspace bind:this={accountWorkspace} {accounts} {links} {classes} {students} {request} confirm={options => confirmation.ask(options)} {confirmDiscard} onchange={(dirty, pending) => { recordDirty.account = dirty; recordBusy.account = pending; }} onsaved={refresh}/></div>
       <section class="panel" id="audit" hidden={activeView !== 'audit'}><h2 class="visually-hidden">Riwayat audit</h2><p class="muted">Perubahan penting dan pelakunya; kata sandi tidak ditampilkan.</p><div class="workspace-toolbar audit-filters"><div class="form-grid"><label>Modul<select bind:value={auditCategory} onchange={() => loadAudit()} disabled={auditBusy || auditDetailBusy}><option value="">Semua modul</option>{#each auditModules as module}<option value={module}>{auditModule(module)}</option>{/each}</select></label><label>Pelaku<select bind:value={auditActor} onchange={() => loadAudit()} disabled={auditBusy || auditDetailBusy}><option value="">Semua pelaku</option>{#each accounts as account}<option value={account.id}>{account.name}</option>{/each}</select></label></div><div class="form-actions"><button class="outline" disabled={auditBusy || auditDetailBusy} onclick={() => loadAudit()}>{auditBusy ? 'Memuat...' : 'Muat ulang'}</button></div></div>{#if auditError}<p role="alert">{auditError} {audit ? 'Hasil terakhir masih ditampilkan.' : ''}</p>{/if}{#if auditBusy}<p role="status">Memuat riwayat audit...</p>{/if}{#if audit}<p class="table-scroll-hint card-scroll-hint">Geser tabel ke samping untuk melihat seluruh kolom.</p><!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) --><div class="table-wrap card-wrap" role="region" aria-label="Riwayat audit" tabindex="0"><table class="card-table"><thead><tr><th>Waktu</th><th>Pelaku</th><th>Modul</th><th>Tindakan</th><th>Subjek</th></tr></thead><tbody>{#each audit.items as item}<tr><td data-label="Waktu">{new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' }).format(new Date(item.created_at))}</td><td data-label="Pelaku">{item.actorName}</td><td data-label="Modul">{auditModule(item.category)}</td><td data-label="Tindakan">{auditAction(item.action)}{#if item.correctionReason}<small class="under">Alasan: {item.correctionReason}</small>{/if}{#if item.category === 'pembelajaran' && item.action === 'corrected'}<button class="outline audit-detail" disabled={auditBusy || auditDetailBusy} onclick={() => loadAuditDetail(item.id)} aria-label={`Lihat perubahan ${item.target}`}>Lihat perubahan</button>{/if}</td><td class="card-title">{auditTarget(item.target)}</td></tr>{:else}<tr><td colspan="5" class="empty">{auditCategory || auditActor ? 'Tidak ada catatan audit untuk filter ini.' : 'Belum ada catatan audit.'}</td></tr>{/each}</tbody></table></div>{#if auditDetailBusy}<p role="status">Memuat detail koreksi...</p>{/if}{#if auditDetailError}<p role="alert">{auditDetailError}</p>{/if}{#if auditDetail}<div class="annual-summary"><h3>Detail koreksi: {auditDetail.className} · {formatDate(auditDetail.date)}, pertemuan {auditDetail.number}</h3><p class="muted">Oleh {auditDetail.actorName} pada {new Intl.DateTimeFormat('id-ID', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(auditDetail.createdAt))}. Alasan: {auditDetail.reason}</p>{#each auditDetail.changes as change}<h4>{change.name} · {change.nis}</h4><p class="table-scroll-hint">Geser tabel ke samping untuk melihat seluruh kolom.</p><!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) --><div class="table-wrap" role="region" aria-label={`Perubahan ${change.name}`} tabindex="0"><table><thead><tr><th>Bagian</th><th>Sebelum</th><th>Sesudah</th></tr></thead><tbody>{#each change.fields as field}<tr><td>{field.field}</td><td class="audit-value">{field.before ?? '-'}</td><td class="audit-value">{field.after ?? '-'}</td></tr>{/each}</tbody></table></div>{:else}<p>Tidak ada nilai yang berubah.</p>{/each}<div class="form-actions"><button class="outline" onclick={() => auditDetail = null}>Tutup detail</button></div></div>{/if}{#if audit.offset > 0 || audit.hasMore}<div class="form-actions audit-pager"><span class="muted">{audit.items.length ? `Menampilkan ${audit.offset + 1}–${audit.offset + audit.items.length}` : ''}</span><button class="outline" disabled={auditBusy || auditDetailBusy || audit.offset === 0} onclick={() => audit && loadAudit(Math.max(0, audit.offset - audit.limit))}>Sebelumnya</button><button class="outline" disabled={auditBusy || auditDetailBusy || !audit.hasMore} onclick={() => audit && loadAudit(audit.offset + audit.limit)}>Berikutnya</button></div>{/if}{/if}</section>
     {/if}
-    <div hidden={activeView !== 'kelas'}><ClassWorkspace bind:this={classWorkspace} {classes} admin={data.role === 'admin'} {request} confirm={options => confirmation.ask(options)} {confirmDiscard} onchange={(dirty, pending) => { recordDirty.class = dirty; recordBusy.class = pending; }} onsaved={refresh} onopen={openClassView}/></div>
+    <div hidden={activeView !== 'kelas'}><ClassWorkspace bind:this={classWorkspace} {classes} admin={data.role === 'admin'} route={classRoute} ondetail={(student, tab, trigger) => studentDetail?.open(student, tab, trigger)} {request} confirm={options => confirmation.ask(options)} {confirmDiscard} onchange={(dirty, pending) => { recordDirty.class = dirty; recordBusy.class = pending; }} onsaved={refresh} onopen={openClassView}/></div>
     <div id="santri-terakses" hidden={activeView !== 'santri'}><div id="data-santri">
       <StudentWorkspace bind:this={studentWorkspace} {students} {classes} role={data.role ?? ''} {request} confirm={options => confirmation.ask(options)} {confirmDiscard} onchange={(dirty, pending) => { recordDirty.student = dirty; recordBusy.student = pending; }} onsaved={refresh} ondetail={(student, tab, trigger) => studentDetail?.open(student, tab, trigger)} onimport={openImport}/>
       {#if data.role === 'admin'}

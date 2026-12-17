@@ -99,8 +99,57 @@ describe.skipIf(process.env.MASTER_TEST_DATABASE !== '1')('master data on an iso
     await expect(db.query('insert into class_enrollment (student_id, class_id, starts_on) values ($1,$2,$3)', [child.id, oldClass.id, '2024-02-01'])).rejects.toMatchObject({ code: '23P01' });
     await expect(transferStudent(db, admin, child.id, { classId: oldClass.id, startsOn: '2024-01-01' })).rejects.toMatchObject({ status: 400 });
     await expect(updateStudent(db, teacher, child.id, { name: 'Forbidden', active: false })).rejects.toMatchObject({ status: 403 });
-    await updateStudent(db, admin, child.id, { name: 'Updated', active: false });
+    await updateStudent(db, admin, child.id, { name: 'Updated', active: false, inactiveReason: 'keluar', inactiveOn: '2024-06-30' });
     expect((await db.query('select name, active from student where id = $1', [child.id])).rows[0]).toEqual({ name: 'Updated', active: false });
     expect((await db.query('select action from student_audit where student_id = $1 order by action', [child.id])).rows.map(row => row.action)).toEqual(['class_transferred', 'student_updated']);
   });
+  it('records why a student left, ends the placement on that date and requires a new placement to return', async () => {
+    const id = randomUUID(), admin = `${id}-admin`, teacher = `${id}-teacher`;
+    for (const [user, role] of [[admin, 'admin'], [teacher, 'guru']]) {
+      await db.query('insert into "user" (id, name, email, "emailVerified") values ($1, $1, $2, false)', [user, `${user}@example.test`]);
+      await db.query('insert into user_role (user_id, role) values ($1, $2)', [user, role]);
+    }
+    const cls = await createClass(db, admin, { name: `${id}-class` });
+    await db.query('insert into teacher_class values ($1, $2)', [teacher, cls.id]);
+    const leaver = await createStudent(db, admin, { name: 'Lulus Uji', nis: `${id}-1`, classId: cls.id, startsOn: '2026-01-01' });
+    const stayer = await createStudent(db, admin, { name: 'Tetap Uji', nis: `${id}-2`, classId: cls.id, startsOn: '2026-01-01' });
+    await createLesson(db, admin, { classId: cls.id, date: '2026-03-01', number: 1 });
+
+    await expect(updateStudent(db, teacher, leaver.id, { active: false, inactiveReason: 'lulus', inactiveOn: '2026-03-01' })).rejects.toMatchObject({ status: 403 });
+    await expect(updateStudent(db, admin, leaver.id, { active: false })).rejects.toMatchObject({ status: 400 });
+    await expect(updateStudent(db, admin, leaver.id, { active: false, inactiveReason: 'pindah', inactiveOn: '2026-03-01' })).rejects.toMatchObject({ status: 400 });
+    await expect(updateStudent(db, admin, leaver.id, { active: false, inactiveReason: 'lulus', inactiveOn: '2999-01-01' })).rejects.toMatchObject({ status: 400 });
+    await expect(updateStudent(db, admin, leaver.id, { active: false, inactiveReason: 'lulus', inactiveOn: '2025-12-31' })).rejects.toMatchObject({ status: 400 });
+    // A lesson on 1 March already lists the student, so they cannot have left before it.
+    await expect(updateStudent(db, admin, leaver.id, { active: false, inactiveReason: 'lulus', inactiveOn: '2026-02-28' })).rejects.toMatchObject({ status: 409 });
+
+    expect(await updateStudent(db, admin, leaver.id, { active: false, inactiveReason: 'lulus', inactiveOn: '2026-03-01' }))
+      .toMatchObject({ active: false, inactiveReason: 'lulus', inactiveOn: '2026-03-01' });
+    expect((await db.query('select ends_on::text from class_enrollment where student_id = $1', [leaver.id])).rows).toEqual([{ ends_on: '2026-03-01' }]);
+    expect((await listStudents(db, admin)).find(row => row.id === leaver.id)).toMatchObject({ active: false, inactiveReason: 'lulus', inactiveOn: '2026-03-01', className: cls.name });
+    expect((await listStudents(db, teacher)).map(row => row.id)).toEqual([stayer.id]);
+    expect((await createLesson(db, admin, { classId: cls.id, date: '2026-03-02', number: 1 })).entries.map((entry: { studentId: string }) => entry.studentId)).toEqual([stayer.id]);
+    expect((await updateStudent(db, admin, leaver.id, { name: 'Lulus Ganti Nama' }))).toMatchObject({ active: false, inactiveReason: 'lulus' });
+    expect((await db.query(`select after_data from student_audit where student_id = $1 and action = 'student_updated' order by created_at limit 1`, [leaver.id])).rows[0].after_data)
+      .toMatchObject({ active: false, inactiveReason: 'lulus', inactiveOn: '2026-03-01', classId: cls.id });
+
+    await expect(updateStudent(db, admin, leaver.id, { active: true })).rejects.toMatchObject({ status: 400 });
+    await expect(updateStudent(db, admin, leaver.id, { active: true, classId: cls.id, startsOn: '2026-03-01' })).rejects.toMatchObject({ status: 409 });
+    expect(await updateStudent(db, admin, leaver.id, { active: true, classId: cls.id, startsOn: '2026-04-01' })).toMatchObject({ active: true, inactiveReason: null, inactiveOn: null });
+    expect((await listStudents(db, teacher)).map(row => row.id).sort()).toEqual([leaver.id, stayer.id].sort());
+  }, 30000);
+  it('keeps legacy inactive students readable and lets admin record their reason or reactivate them in place', async () => {
+    const id = randomUUID(), admin = `${id}-admin`;
+    await db.query('insert into "user" (id, name, email, "emailVerified") values ($1, $1, $2, false)', [admin, `${admin}@example.test`]);
+    await db.query('insert into user_role (user_id, role) values ($1, $2)', [admin, 'admin']);
+    const cls = await createClass(db, admin, { name: `${id}-class` });
+    const legacy = await createStudent(db, admin, { name: 'Lama Uji', nis: `${id}-1`, classId: cls.id, startsOn: '2026-01-01' });
+    await db.query('update student set active = false where id = $1', [legacy.id]);
+    expect((await listStudents(db, admin)).find(row => row.id === legacy.id)).toMatchObject({ active: false, inactiveReason: null, inactiveOn: null, className: cls.name });
+    // The placement never ended, so reactivating needs no new class.
+    expect(await updateStudent(db, admin, legacy.id, { active: true })).toMatchObject({ active: true, inactiveReason: null });
+    await db.query('update student set active = false where id = $1', [legacy.id]);
+    expect(await updateStudent(db, admin, legacy.id, { active: false, inactiveReason: 'keluar', inactiveOn: '2026-05-01' })).toMatchObject({ active: false, inactiveReason: 'keluar', inactiveOn: '2026-05-01' });
+    await expect(updateStudent(db, admin, legacy.id, { active: false, inactiveReason: 'lulus', inactiveOn: '2026-05-02' })).rejects.toMatchObject({ status: 409 });
+  }, 30000);
 });

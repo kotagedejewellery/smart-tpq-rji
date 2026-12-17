@@ -3,7 +3,7 @@
   import type { RequestFn } from './record-workspace';
   import { formatDate } from './date-format';
 
-  type Student = { id: string; nis: string; nisTemporary: boolean; name: string; active: boolean; classId: string | null; className: string | null };
+  type Student = { id: string; nis: string; nisTemporary: boolean; name: string; active: boolean; inactiveReason: 'lulus' | 'keluar' | null; inactiveOn: string | null; classId: string | null; className: string | null };
   type Entry = { id: string; date: string; number: number; className: string; attendance: string | null; jilid: string | null; page: number | null; fluency: string | null; note: string | null };
   type Card = { id: string; schoolYear: string; semester: number | string; state: string };
   type Summary = { entries: Entry[]; cards: Card[] };

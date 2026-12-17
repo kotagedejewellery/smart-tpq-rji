@@ -39,8 +39,10 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an is
       await db.query('insert into user_role (user_id,role) values ($1,$2)', [user, role]);
     }
     const year = 2100 + parseInt(id.slice(0, 4), 16) % 5000, today = `${year}-03-02`;
-    const mine = await createClass(db, admin, { name: `${id} Mine` }), other = await createClass(db, admin, { name: `${id} Other` });
-    const done = await createClass(db, admin, { name: `${id} Done` });
+    // dashboardTasks returns the first 100 classes by name; the 0000 prefix keeps these classes in that window on a reused test database.
+    const cls = `0000 ${id}`;
+    const mine = await createClass(db, admin, { name: `${cls} Mine` }), other = await createClass(db, admin, { name: `${cls} Other` });
+    const done = await createClass(db, admin, { name: `${cls} Done` });
     await db.query('insert into teacher_class(user_id,class_id) values ($1,$2),($1,$3)', [teacher, mine.id, done.id]);
     const period = await createPeriod(db, admin, { schoolYear: `${year}/${year + 1}`, semester: 1, startsOn: `${year}-01-01`, endsOn: `${year}-06-30` });
     const first = await createStudent(db, admin, { name: `${id} A`, nis: '', classId: mine.id, startsOn: `${year}-01-01` });
@@ -54,8 +56,8 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an is
     const teacherTasks = await dashboardTasks(db, teacher, today);
     expect(teacherTasks.pending).toEqual([]);
     expect(teacherTasks.today).toEqual([
-      { id: done.id, name: `${id} Done`, draftId: null, recorded: 0, total: 0, submitted: 1 },
-      { id: mine.id, name: `${id} Mine`, draftId: draft.id, recorded: 1, total: 2, submitted: 0 }
+      { id: done.id, name: `${cls} Done`, draftId: null, recorded: 0, total: 0, submitted: 1 },
+      { id: mine.id, name: `${cls} Mine`, draftId: draft.id, recorded: 1, total: 2, submitted: 0 }
     ]);
     expect((await dashboardTasks(db, admin, today)).today.map(item => item.id)).toEqual(expect.arrayContaining([mine.id, other.id, done.id]));
     await expect(dashboardTasks(db, guardian, today)).rejects.toMatchObject({ status: 403 });
@@ -67,7 +69,7 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an is
     expect((await dashboardTasks(db, admin, today)).pending.filter(item => item.classId === mine.id)).toEqual([]);
     await submitReportCard(db, teacher, card.id, saved.version);
     expect((await dashboardTasks(db, admin, today)).pending.filter(item => item.classId === mine.id)).toEqual([
-      { classId: mine.id, className: `${id} Mine`, periodId: period.id, schoolYear: `${year}/${year + 1}`, semester: 1, count: 1 }
+      { classId: mine.id, className: `${cls} Mine`, periodId: period.id, schoolYear: `${year}/${year + 1}`, semester: 1, count: 1 }
     ]);
     expect((await dashboardTasks(db, teacher, today)).pending).toEqual([]);
   }, 30000);

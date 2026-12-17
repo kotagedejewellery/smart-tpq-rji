@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { parseStudentCsv } from '../operations';
+import { classJilidOptions } from '../class-jilid';
 
 export class MasterError extends Error {
   constructor(public status: number, message: string) { super(message); }
@@ -41,8 +42,14 @@ export async function requireActiveClass(client: PoolClient, classId: string, no
   if (!cls.rows[0].active) throw new MasterError(409, inactive);
 }
 
+// Includes the angkatan, jilid, assigned teachers (wali kelas) and the number of students placed today.
 export async function listClasses(db: Pool, userId: string) {
-  const result = await db.query(`select c.id, c.name, c.active from school_class c
+  const result = await db.query(`select c.id, c.name, c.active, c.cohort_id as "cohortId", h.name as "cohortName", c.jilid,
+      (select count(*)::int from class_enrollment e where e.class_id = c.id and e.starts_on <= current_date
+        and (e.ends_on is null or e.ends_on >= current_date)) as "studentCount",
+      coalesce((select array_agg(u.name order by u.name) from teacher_class t join "user" u on u.id = t.user_id
+        join user_role tr on tr.user_id = t.user_id and tr.enabled where t.class_id = c.id), '{}') as teachers
+    from school_class c left join cohort h on h.id = c.cohort_id
     join user_role r on r.user_id = $1 and r.enabled
     where r.role = 'admin' or (r.role = 'guru' and exists (
       select 1 from teacher_class t where t.user_id = r.user_id and t.class_id = c.id
@@ -50,31 +57,48 @@ export async function listClasses(db: Pool, userId: string) {
   return result.rows;
 }
 
+function classJilid(value: unknown): string | null {
+  if (value === null || value === '') return null;
+  if (typeof value !== 'string' || !(classJilidOptions as readonly string[]).includes(value)) throw new MasterError(400, 'Jilid kelas tidak valid.');
+  return value;
+}
+
+async function classCohort(client: PoolClient, value: unknown): Promise<string | null> {
+  if (value === null || value === '') return null;
+  const id = requiredText(value, 'Angkatan', 100);
+  if (!(await client.query('select 1 from cohort where id = $1 for share', [id])).rowCount) throw new MasterError(400, 'Angkatan tidak ditemukan.');
+  return id;
+}
+
 export async function createClass(db: Pool, userId: string, input: Record<string, unknown>) {
   return adminTransaction(db, userId, async client => {
     const name = requiredText(input.name, 'Nama kelas', 100);
+    const cohortId = input.cohortId === undefined ? null : await classCohort(client, input.cohortId);
+    const jilid = input.jilid === undefined ? null : classJilid(input.jilid);
     const id = randomUUID();
-    await client.query('insert into school_class (id, name) values ($1, $2)', [id, name]);
-    return { id, name };
+    await client.query('insert into school_class (id, name, cohort_id, jilid) values ($1, $2, $3, $4)', [id, name, cohortId, jilid]);
+    return { id, name, cohortId, jilid };
   });
 }
 
 export async function updateClass(db: Pool, userId: string, classId: string, input: Record<string, unknown>) {
   return adminTransaction(db, userId, async client => {
     // Fields left out keep their stored value, so a rename never undoes a concurrent status change and vice versa.
-    if (input.name === undefined && input.active === undefined) throw new MasterError(400, 'Tidak ada perubahan kelas.');
+    if (input.name === undefined && input.active === undefined && input.cohortId === undefined && input.jilid === undefined) throw new MasterError(400, 'Tidak ada perubahan kelas.');
     if (input.active !== undefined && typeof input.active !== 'boolean') throw new MasterError(400, 'Status kelas tidak valid.');
-    const current = await client.query('select name, active from school_class where id = $1 for update', [classId]);
+    const current = await client.query('select name, active, cohort_id as "cohortId", jilid from school_class where id = $1 for update', [classId]);
     if (!current.rowCount) throw new MasterError(404, 'Kelas tidak ditemukan.');
-    const before = { name: current.rows[0].name as string, active: current.rows[0].active as boolean };
+    const before = current.rows[0] as { name: string; active: boolean; cohortId: string | null; jilid: string | null };
     const name = input.name === undefined ? before.name : requiredText(input.name, 'Nama kelas', 100);
-    const after = { name, active: input.active === undefined ? before.active : input.active as boolean };
+    const after = { name, active: input.active === undefined ? before.active : input.active as boolean,
+      cohortId: input.cohortId === undefined ? before.cohortId : await classCohort(client, input.cohortId),
+      jilid: input.jilid === undefined ? before.jilid : classJilid(input.jilid) };
     if (name !== before.name && (await client.query('select 1 from school_class where name = $1 and id <> $2', [name, classId])).rowCount)
       throw new MasterError(409, 'Nama kelas sudah digunakan.');
     if (before.active && !after.active && (await client.query('select 1 from class_enrollment where class_id = $1 and (ends_on is null or ends_on >= current_date) limit 1', [classId])).rowCount)
       throw new MasterError(409, 'Kelas masih memiliki santri aktif. Pindahkan santri ke kelas lain sebelum menonaktifkan.');
-    if (before.name !== after.name || before.active !== after.active) {
-      await client.query('update school_class set name = $1, active = $2 where id = $3', [name, after.active, classId]);
+    if (before.name !== after.name || before.active !== after.active || before.cohortId !== after.cohortId || before.jilid !== after.jilid) {
+      await client.query('update school_class set name = $1, active = $2, cohort_id = $3, jilid = $4 where id = $5', [name, after.active, after.cohortId, after.jilid, classId]);
       const action = before.active === after.active ? 'class_updated' : after.active ? 'class_activated' : 'class_deactivated';
       await client.query('insert into class_audit (id, actor_id, class_id, action, before_data, after_data) values ($1,$2,$3,$4,$5,$6)', [randomUUID(), userId, classId, action, before, after]);
     }
@@ -167,23 +191,69 @@ export async function updateStudent(db: Pool, userId: string, studentId: string,
     if (input.name === undefined && input.active === undefined && input.nis === undefined) throw new MasterError(400, 'Tidak ada perubahan santri.');
     if (input.active !== undefined && typeof input.active !== 'boolean') throw new MasterError(400, 'Status tidak valid.');
     if (typeof input.nis === 'string' && input.nis.trim()) await client.query('lock table student in share row exclusive mode');
-    const current = await client.query('select name, active, nis, nis_temporary as "nisTemporary" from student where id = $1 for update', [studentId]);
+    const current = await client.query(`select name, active, nis, nis_temporary as "nisTemporary", inactive_reason as "inactiveReason", inactive_on::text as "inactiveOn"
+      from student where id = $1 for update`, [studentId]);
     if (!current.rowCount) throw new MasterError(404, 'Santri tidak ditemukan.');
     const before = current.rows[0];
     const name = input.name === undefined ? before.name as string : requiredText(input.name, 'Nama santri', 150);
     const active = input.active === undefined ? before.active as boolean : input.active as boolean;
+    const exitGiven = input.inactiveReason !== undefined || input.inactiveOn !== undefined;
+    if (exitGiven && active) throw new MasterError(400, 'Alasan lulus atau keluar hanya untuk santri yang dinonaktifkan.');
+    if (exitGiven && !before.active && before.inactiveReason) throw new MasterError(409, 'Status lulus atau keluar santri ini sudah dicatat.');
+    let exit: { inactiveReason: string | null; inactiveOn: string | null } = { inactiveReason: before.inactiveReason, inactiveOn: before.inactiveOn };
+    let placement: Record<string, unknown> = {};
+    // Deactivating, or recording the reason for a student made inactive before reasons existed.
+    if (!active && (before.active || exitGiven)) {
+      ({ placement, ...exit } = await recordExit(client, studentId, input));
+    } else if (active && !before.active) {
+      exit = { inactiveReason: null, inactiveOn: null };
+      placement = await reopenPlacement(client, studentId, input);
+    }
     if (input.nis !== undefined && typeof input.nis !== 'string') throw new MasterError(400, 'NIS tidak valid.');
     const nis = typeof input.nis === 'string' && input.nis.trim() ? requiredText(input.nis, 'NIS', 50) : before.nis;
     if (!before.nisTemporary && nis !== before.nis) throw new MasterError(400, 'NIS resmi tidak dapat diubah melalui formulir ini.');
     if (before.nisTemporary && nis !== before.nis && /^ID-SEMENTARA-/i.test(nis)) throw new MasterError(400, 'Masukkan NIS resmi, bukan ID sementara.');
     if (nis !== before.nis && (await client.query('select 1 from student where lower(nis)=lower($1) and id<>$2 limit 1', [nis, studentId])).rowCount) throw new MasterError(409, 'NIS sudah tersimpan.');
-    const after = { name, active, nis, nisTemporary: before.nisTemporary && nis === before.nis };
-    if (before.name !== after.name || before.active !== after.active || before.nis !== after.nis) {
-      await client.query('update student set name = $1, active = $2, nis = $3, nis_temporary = $4 where id = $5', [name, active, nis, after.nisTemporary, studentId]);
-      await client.query('insert into student_audit (id, actor_id, student_id, action, before_data, after_data) values ($1,$2,$3,$4,$5,$6)', [randomUUID(), userId, studentId, 'student_updated', before, after]);
+    const after = { name, active, nis, nisTemporary: before.nisTemporary && nis === before.nis, inactiveReason: exit.inactiveReason, inactiveOn: exit.inactiveOn };
+    if (before.name !== after.name || before.active !== after.active || before.nis !== after.nis || before.inactiveReason !== after.inactiveReason) {
+      await client.query('update student set name = $1, active = $2, nis = $3, nis_temporary = $4, inactive_reason = $5, inactive_on = $6 where id = $7',
+        [name, active, nis, after.nisTemporary, after.inactiveReason, after.inactiveOn, studentId]);
+      await client.query('insert into student_audit (id, actor_id, student_id, action, before_data, after_data) values ($1,$2,$3,$4,$5,$6)', [randomUUID(), userId, studentId, 'student_updated', before, { ...after, ...placement }]);
     }
     return { id: studentId, ...after };
   });
+}
+
+const exitReasons = ['lulus', 'keluar'];
+
+// A student who graduates or leaves keeps their history; their placement ends on that date so later lessons and report lists skip them.
+async function recordExit(client: PoolClient, studentId: string, input: Record<string, unknown>) {
+  if (typeof input.inactiveReason !== 'string' || !exitReasons.includes(input.inactiveReason)) throw new MasterError(400, 'Pilih alasan nonaktif: Lulus atau Keluar.');
+  const inactiveOn = validDate(input.inactiveOn);
+  if ((await client.query('select $1::date > current_date as future', [inactiveOn])).rows[0].future) throw new MasterError(400, 'Tanggal lulus atau keluar tidak boleh setelah hari ini.');
+  const enrollments = (await client.query(`select class_id as "classId", starts_on::text as "startsOn", ends_on::text as "endsOn"
+    from class_enrollment where student_id = $1 order by starts_on for update`, [studentId])).rows;
+  if (enrollments.length && inactiveOn < enrollments[0].startsOn) throw new MasterError(400, 'Tanggal lulus atau keluar tidak boleh sebelum santri mulai di kelas.');
+  if (enrollments.some(row => row.startsOn > inactiveOn)) throw new MasterError(409, 'Santri memiliki penempatan kelas setelah tanggal tersebut.');
+  if ((await client.query(`select 1 from lesson_entry le join lesson_session ls on ls.id = le.session_id
+    where le.student_id = $1 and ls.session_date > $2::date limit 1`, [studentId, inactiveOn])).rowCount)
+    throw new MasterError(409, 'Santri sudah tercatat pada pertemuan setelah tanggal tersebut. Pilih tanggal pertemuan terakhirnya atau sesudahnya.');
+  const open = enrollments.find(row => row.endsOn === null || row.endsOn >= inactiveOn);
+  if (open) await client.query('update class_enrollment set ends_on = $1 where student_id = $2 and starts_on = $3::date', [inactiveOn, studentId, open.startsOn]);
+  return { inactiveReason: input.inactiveReason as string, inactiveOn, placement: open ? { classId: open.classId, placementEndsOn: inactiveOn, previousEndsOn: open.endsOn } : {} };
+}
+
+// A student whose placement was never ended returns in place; one who left needs a new placement after the last one.
+async function reopenPlacement(client: PoolClient, studentId: string, input: Record<string, unknown>) {
+  const enrollments = (await client.query('select ends_on::text as "endsOn" from class_enrollment where student_id = $1 for update', [studentId])).rows;
+  if (enrollments.some(row => row.endsOn === null)) return {};
+  if (input.classId === undefined || input.startsOn === undefined) throw new MasterError(400, 'Pilih kelas dan tanggal mulai untuk mengaktifkan kembali santri.');
+  const classId = requiredText(input.classId, 'Kelas', 100);
+  const startsOn = validDate(input.startsOn);
+  await requireActiveClass(client, classId);
+  if (enrollments.some(row => row.endsOn >= startsOn)) throw new MasterError(409, 'Tanggal mulai harus setelah penempatan terakhir santri berakhir.');
+  await client.query('insert into class_enrollment (student_id, class_id, starts_on) values ($1,$2,$3)', [studentId, classId, startsOn]);
+  return { classId, startsOn };
 }
 
 // Only a student with a single placement and no lessons, report cards, guardians or audit history may be erased.
@@ -207,18 +277,30 @@ export async function transferStudent(db: Pool, userId: string, studentId: strin
   return adminTransaction(db, userId, async client => {
     const classId = requiredText(input.classId, 'Kelas', 100);
     const startsOn = validDate(input.startsOn);
-    const student = await client.query('select id from student where id = $1 for update', [studentId]);
-    if (!student.rowCount) throw new MasterError(404, 'Santri tidak ditemukan.');
     await requireActiveClass(client, classId);
-    const old = await client.query(`select class_id as "classId", starts_on::text as "startsOn", ends_on::text as "endsOn"
-      from class_enrollment where student_id = $1 and starts_on <= $2::date and (ends_on is null or ends_on >= $2::date) for update`, [studentId, startsOn]);
-    if (old.rowCount !== 1) throw new MasterError(409, 'Tidak ada penempatan tunggal pada tanggal tersebut.');
-    const before = old.rows[0];
-    if (before.startsOn === startsOn || before.classId === classId) throw new MasterError(400, 'Tanggal perpindahan atau kelas tujuan tidak valid.');
-    await client.query('update class_enrollment set ends_on = $1::date - 1 where student_id = $2 and starts_on = $3::date', [startsOn, studentId, before.startsOn]);
-    await client.query('insert into class_enrollment (student_id, class_id, starts_on, ends_on) values ($1,$2,$3,$4)', [studentId, classId, startsOn, before.endsOn]);
-    const after = { classId, startsOn, endsOn: before.endsOn };
-    await client.query('insert into student_audit (id, actor_id, student_id, action, before_data, after_data) values ($1,$2,$3,$4,$5,$6)', [randomUUID(), userId, studentId, 'class_transferred', before, after]);
-    return { id: studentId, ...after };
+    return moveStudent(client, userId, studentId, classId, startsOn, transferReason(input.reason));
   });
+}
+
+export function transferReason(value: unknown): string | null {
+  if (value === undefined || value === null || (typeof value === 'string' && !value.trim())) return null;
+  return requiredText(value, 'Alasan pindah', 300);
+}
+
+// The placement on startsOn ends the day before and a new one starts in classId; history stays with the old class.
+// fromClassId, when given, refuses a student who is not in that class on startsOn.
+export async function moveStudent(client: PoolClient, userId: string, studentId: string, classId: string, startsOn: string, reason: string | null, fromClassId?: string) {
+  const student = await client.query('select name from student where id = $1 for update', [studentId]);
+  if (!student.rowCount) throw new MasterError(404, 'Santri tidak ditemukan.');
+  const old = await client.query(`select class_id as "classId", starts_on::text as "startsOn", ends_on::text as "endsOn"
+    from class_enrollment where student_id = $1 and starts_on <= $2::date and (ends_on is null or ends_on >= $2::date) for update`, [studentId, startsOn]);
+  if (old.rowCount !== 1) throw new MasterError(409, `${student.rows[0].name}: tidak ada penempatan tunggal pada tanggal tersebut.`);
+  const before = old.rows[0];
+  if (fromClassId && before.classId !== fromClassId) throw new MasterError(409, `${student.rows[0].name} tidak berada di kelas ini pada tanggal tersebut.`);
+  if (before.startsOn === startsOn || before.classId === classId) throw new MasterError(400, 'Tanggal perpindahan atau kelas tujuan tidak valid.');
+  await client.query('update class_enrollment set ends_on = $1::date - 1 where student_id = $2 and starts_on = $3::date', [startsOn, studentId, before.startsOn]);
+  await client.query('insert into class_enrollment (student_id, class_id, starts_on, ends_on) values ($1,$2,$3,$4)', [studentId, classId, startsOn, before.endsOn]);
+  const after = { classId, startsOn, endsOn: before.endsOn, ...(reason ? { reason } : {}) };
+  await client.query('insert into student_audit (id, actor_id, student_id, action, before_data, after_data) values ($1,$2,$3,$4,$5,$6)', [randomUUID(), userId, studentId, 'class_transferred', before, after]);
+  return { id: studentId, ...after };
 }

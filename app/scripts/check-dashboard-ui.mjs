@@ -81,6 +81,9 @@ try {
           status = dashboardFailure ? 503 : 200;
           body = summary(Number(url.searchParams.get('offset')));
         } else if (url.pathname === '/api/classes') { body = classes(); status = initialFailure ? 503 : 200; }
+        else if (url.pathname === '/api/cohorts') body = [];
+        else if (url.pathname === '/api/classes/class-1/roster') body = { class: { id: 'class-1', name: className, active: true, jilid: '5', cohortId: null, cohortName: null, teachers: ['Guru Uji'] },
+          students: [{ id: 's1', nis: 'TEST-1', nisTemporary: false, name: 'Santri Uji', active: true, inactiveReason: null, inactiveOn: null, classId: 'class-1', className, gender: 'L', fatherName: 'Ayah Uji' }] };
         else if (url.pathname === '/api/dashboard/tasks') {
           taskDates.push(url.searchParams.get('date'));
           body = { date: url.searchParams.get('date'), hasMoreClasses: false,
@@ -93,7 +96,7 @@ try {
         }
         else if (url.pathname === '/api/lessons') body = [{ id:'lesson-1', date:'2026-12-02', number:1, state:'draft' }];
         else if (url.pathname === '/api/lessons/lesson-1') body = { id:'lesson-1', classId:'class-1', date:'2026-12-02', number:1, state: request.method==='PUT' ? JSON.parse(request.postData).state : 'draft', version:1, entries: request.method==='PUT' ? JSON.parse(request.postData).entries.map(e=>({...e,name:'Santri Uji',nis:'TEST'})) : [{studentId:'s1',name:'Santri Uji',nis:'TEST',attendance:null,jilid:null,page:null,fluency:null,note:null,previous:workspaceFixture.lessonPrevious ?? null}] };
-        else if (url.pathname === '/api/students') body = (list => workspaceFixture.singleStudent ? list.slice(0,1) : list)(populated ? [{ id: 's1', nis: 'TEST-1', nisTemporary: true, name: 'Santri Uji', active: true, classId: 'class-0', className }, { id: 's2', nis: 'TEMP-2', nisTemporary: !workspaceFixture.regularSecond, name: 'Santri Nonaktif', active: false, classId: null, className: null }] : []);
+        else if (url.pathname === '/api/students') body = (list => workspaceFixture.singleStudent ? list.slice(0,1) : list)(populated ? [{ id: 's1', nis: 'TEST-1', nisTemporary: true, name: 'Santri Uji', active: true, inactiveReason: null, inactiveOn: null, classId: 'class-0', className }, { id: 's2', nis: 'TEMP-2', nisTemporary: !workspaceFixture.regularSecond, name: 'Santri Nonaktif', active: false, inactiveReason: 'keluar', inactiveOn: '2026-03-01', classId: null, className: null }] : []);
         else if (/^\/api\/students\/[^/]+\/profile$/.test(url.pathname)) body = { studentId: url.pathname.split('/')[3], version: 0, canEdit: role !== 'wali', photo: null, values: role === 'wali' ? { nickname: 'Uji', gender: 'P', birthPlace: null, birthDate: '2017-07-10', acceptedOn: null } : { nickname: 'Uji', gender: 'P', birthPlace: null, birthDate: '2017-07-10', childOrder: null, siblingCount: null, aspiration: null, address: null, acceptedOn: null, initialJilid: null, schoolName: null, schoolLevel: null, schoolGrade: null, fatherName: null, fatherJob: null, motherName: null, motherJob: null, parentPhone: null } };
         else if (url.pathname === '/api/accounts') body = [{ id: 'g1', name: 'Guru Uji', email: 'guru.uji@example.test', role: 'guru', enabled: true }];
         else if (url.pathname === '/api/reports') {
@@ -217,7 +220,7 @@ try {
   await until(()=>evaluate('document.activeElement.classList.contains("mobile-menu")'),'focus restored');
   await evaluate('document.querySelector(".mobile-menu").click()');
   await evaluate(`document.querySelector('nav a[href="#santri-terakses"]').click()`);
-  await until(()=>evaluate('document.querySelector(".access-heading h1").textContent==="Daftar santri"'),'navigation');
+  await until(()=>evaluate('document.querySelector(".access-heading h1").textContent==="Santri"'),'navigation');
   assert.equal(await evaluate('document.querySelector(".main-area").inert'),false);
   await evaluate('history.back()');
   await until(()=>evaluate('!!document.querySelector(".dashboard-page")'),'history back');
@@ -313,11 +316,14 @@ try {
   await filter('#santri-terakses .records-search input','nonaktif','input');
   await until(()=>evaluate('document.querySelector("#santri-terakses .records-rows")?.textContent.includes("Santri Nonaktif")'),'search by name');
   await checkContrast('#santri-terakses .record-state');
+  assert.equal(await evaluate('document.querySelector("#santri-terakses .record-state").textContent'),'Keluar','Inactive row says why the student left');
+  assert.match(await evaluate('document.querySelector("#santri-terakses .record-row.inactive .record-meta").textContent'),/hingga 1 Mar 2026/,'Inactive row shows the exit date');
   await filter('#santri-terakses .records-search input','','input');
   await statusFilter('Aktif');
   await until(()=>evaluate('document.querySelectorAll("#santri-terakses .record-row").length===1 && !document.querySelector("#santri-terakses .record-row.inactive")'),'filter active');
   assert.equal(await evaluate('document.querySelectorAll("#santri-terakses .record-state").length'),0,'Active filter does not repeat an Aktif badge on every row');
-  await statusFilter('Nonaktif');
+  assert.equal(await evaluate('[...document.querySelectorAll("#santri-terakses .records-filter button")].some(b=>b.textContent.startsWith("Nonaktif"))'),false,'Nonaktif filter appears only for students without a recorded reason');
+  await statusFilter('Keluar');
   await until(()=>evaluate('document.querySelector("#santri-terakses .records-rows")?.textContent.includes("TEMP-2")'),'filter inactive');
   await filter('#santri-terakses .records-toolbar select','class-1');
   await until(()=>evaluate('!!document.querySelector("#santri-terakses .workspace-empty")'),'combined filter no matches');
@@ -609,6 +615,19 @@ try {
     await until(()=>evaluate(`location.hash==="${hash}"`),'clean navigation after discard');
     assert.equal(dialogs,cleanDialogs,'Discarded master input does not prompt again');
   }
+  // Kelas drill-down: a class outside any angkatan opens from "Belum masuk angkatan", then its roster; the breadcrumb returns.
+  await until(()=>evaluate('!!document.querySelector(\'a.record-link[href="#kelas/angkatan/tanpa"]\')'),'unassigned angkatan group');
+  await evaluate(`document.querySelector('a.record-link[href="#kelas/angkatan/tanpa"]').click()`);
+  await until(()=>evaluate('location.hash==="#kelas/angkatan/tanpa" && !!document.querySelector(\'a.record-link[href="#kelas/kelas/class-1"]\')'),'angkatan level lists its classes');
+  await evaluate(`document.querySelector('a.record-link[href="#kelas/kelas/class-1"]').click()`);
+  await until(()=>evaluate('document.querySelector("#class-roster-title")?.textContent.includes("Kelas Al Quran")'),'class roster');
+  assert.match(await evaluate('document.querySelector(".roster-table tbody tr").textContent'),/Santri Uji.*bin.*Ayah Uji/,'Roster shows bin/binti and the father name');
+  assert.match(await evaluate('document.querySelector(".roster-facts").textContent'),/Jilid 5.*Guru Uji/,'Roster shows jilid and wali kelas');
+  assert.equal(await evaluate('document.querySelector(".class-roster .records-head-actions button.primary").disabled'),true,'Pindahkan waits for a selection');
+  await evaluate(`document.querySelector('.roster-table tbody input[type=checkbox]').click()`);
+  await until(()=>evaluate('document.querySelector(".class-roster .records-head-actions button.primary").textContent.includes("Pindahkan (1)")'),'selection is counted on Pindahkan');
+  await evaluate(`document.querySelector('.class-crumbs a[href="#kelas"]').click()`);
+  await until(()=>evaluate('location.hash==="#kelas" && document.querySelector("#class-list-title")?.textContent==="Angkatan"'),'breadcrumb returns to angkatan');
   await checkDiscard({evaluate,until,setAccept:value=>acceptNavigation=value,dialogCount:()=>dialogs});
   assert.deepEqual(failures,[]); assert.deepEqual(browserErrors,[]);
   await writeFile(join(output,'contrast.json'),JSON.stringify(contrastResults,null,2));

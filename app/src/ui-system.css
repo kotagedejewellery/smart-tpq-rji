@@ -293,7 +293,7 @@
   .access-shell .record-drawer form { display: flex; flex-direction: column; gap: 16px; height: 100%; padding: 20px 24px; overflow-y: auto; }
   .access-shell .drawer-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .access-shell .record-drawer h2 { margin: 0; font-size: 20px; }
-  .access-shell .record-drawer label { display: grid; gap: 8px; font-weight: 600; color: #294c3b; }
+  .access-shell .record-drawer label { display: grid; align-content: start; gap: 8px; font-weight: 600; color: #294c3b; }
   .access-shell .record-drawer :is(input, select) { width: 100%; min-height: 44px; font-size: 16px; }
   .access-shell .drawer-fields { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .access-shell .drawer-fields > .wide { grid-column: 1 / -1; }
@@ -631,5 +631,43 @@
   @media (max-width: 760px) {
     .access-shell .check-choice { grid-template-columns: repeat(3, minmax(0, 1fr)); font-size: 14px; }
     .access-shell .check-choice label { padding: 4px 6px; white-space: normal; text-align: center; line-height: 1.2; }
+  }
+}
+
+/* Santri lulus/keluar: the reason is a two-choice group inside the record drawer. */
+@media screen {
+  .access-shell .drawer-choice { display: grid; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+  .access-shell .drawer-choice legend { padding: 0; margin-bottom: 6px; font-weight: 650; color: var(--ink); }
+  .access-shell .drawer-choice .fluency-choice label { min-width: 96px; }
+}
+
+/* Kelas drill-down: breadcrumb (Kelas > Angkatan > Kelas), linked row names and the class roster. */
+@media screen {
+  .access-shell .class-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0 0 12px; padding: 0; list-style: none; font-size: 14px; }
+  .access-shell .class-crumbs li { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); }
+  .access-shell .class-crumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--green); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .access-shell .class-crumbs [aria-current] { color: var(--ink); font-weight: 650; }
+  .access-shell a.record-link { text-decoration: none; }
+  .access-shell a.record-link:hover, .access-shell a.record-link:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+  .access-shell .roster-facts { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 8px 0 0; font-size: 14px; }
+  .access-shell .roster-facts div { display: flex; gap: 6px; }
+  .access-shell .roster-facts dt { color: var(--muted); }
+  .access-shell .roster-facts dd { margin: 0; color: var(--ink); font-weight: 600; }
+  .access-shell .roster-table { font-size: 14px; }
+  .access-shell .roster-table td { color: var(--ink); }
+  .access-shell .roster-table .roster-check { width: 44px; text-align: center; }
+  .access-shell .roster-table .roster-check input { width: 20px; height: 20px; margin: 0; }
+  .access-shell .roster-table .roster-no { width: 48px; font-variant-numeric: tabular-nums; }
+  .access-shell .roster-table .roster-name { display: table-cell; }
+  .access-shell .roster-table .roster-name .record-meta { display: block; margin-top: 2px; }
+  .access-shell .roster-table .roster-actions { white-space: nowrap; text-align: right; }
+  .access-shell .roster-table .roster-actions button { margin-left: 6px; }
+  .access-shell .roster-table tr.selected td { background: var(--surface-soft); }
+  @media (max-width: 760px) {
+    .access-shell .roster-table .roster-name, .access-shell .roster-table .roster-actions { grid-column: 1 / -1; }
+    .access-shell .roster-table .roster-actions { display: flex; flex-wrap: wrap; gap: 8px; text-align: left; }
+    .access-shell .roster-table .roster-actions button { margin: 0; }
+    .access-shell .roster-table .roster-check, .access-shell .roster-table .roster-no { width: auto; text-align: left; }
+    .access-shell .roster-table .roster-name { display: grid; }
   }
 }

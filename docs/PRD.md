@@ -39,6 +39,7 @@ Notifikasi otomatis, aplikasi mobile native, pembayaran dan integrasi eksternal 
 
 - Admin dapat membuat dan memperbarui santri dengan NIS unik, identitas yang diperlukan, status verifikasi/aktif/nonaktif dan penempatan kelas berdasarkan periode. Penonaktifan tidak menghapus riwayat.
 - Admin mengelola akun, peran dan penugasan guru ke kelas. Guru sebagai wali kelas hanya melihat dan mengubah data kelas yang ditugaskan. Wali santri hanya melihat data monitoring anak yang terhubung ke akunnya dan tidak dapat mengubah data. Verifikasi identitas dan hubungan wali sebelum penautan tetap menjadi prosedur TPQ.
+- Pindah kelas hanya dilakukan admin, termasuk perpindahan lintas angkatan dengan peringatan. Tidak ada fitur usulan pindah kelas oleh guru (keputusan 17 Desember 2026): guru menyampaikan usulan langsung kepada admin, lalu admin memindahkan santri dan mencatat pengusul serta alasannya pada kolom alasan yang tersimpan di audit. Fitur usulan, atau penanda ringan "perlu dievaluasi", baru dipertimbangkan kembali jika usulan sering terlupa, admin jarang berada di TPQ, atau perpindahan dikumpulkan per evaluasi.
 - Akses tanpa izin ditolak pada server, termasuk akses langsung ke URL, ekspor dan berkas; penolakan tidak menampilkan data santri lain.
 - Impor awal melalui pratinjau dan validasi NIS duplikat, kelas dan status; tidak menimpa data diam-diam. Prototype menyatakan kelas dan status sumber perlu diverifikasi. Jangan menyalin data contoh sebagai data produksi tanpa persetujuan dan verifikasi.
 

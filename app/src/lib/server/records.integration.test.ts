@@ -90,9 +90,9 @@ describe.skipIf(process.env.MASTER_TEST_DATABASE !== '1')('student delete, accou
 
     const other = await createClass(db, admin, { name: `${id}-santri` });
     const student = await createStudent(db, admin, { name: 'Nama Awal', classId: other.id, startsOn: '2026-01-01', nis: '' });
-    await updateStudent(db, admin, student.id, { active: false });
+    await updateStudent(db, admin, student.id, { active: false, inactiveReason: 'keluar', inactiveOn: '2026-06-01' });
     expect(await updateStudent(db, admin, student.id, { name: 'Nama Baru' })).toMatchObject({ name: 'Nama Baru', active: false });
-    expect(await updateStudent(db, admin, student.id, { active: true })).toMatchObject({ name: 'Nama Baru', active: true });
+    expect(await updateStudent(db, admin, student.id, { active: true, classId: other.id, startsOn: '2026-07-01' })).toMatchObject({ name: 'Nama Baru', active: true });
     await expect(updateStudent(db, admin, student.id, {})).rejects.toMatchObject({ status: 400 });
   }, 30000);
 

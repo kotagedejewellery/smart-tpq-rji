@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   "docs/PRD.md": {
-    "mtime": 1796281664.419164,
-    "seen": 1796282018.696994,
-    "ast_hash": "989ce3a19ff10d36946c7af92a322ca6",
+    "mtime": 1797477604.9359627,
+    "seen": 1797478320.6677053,
+    "ast_hash": "9683e0ee59895b76337a711c0993265e",
     "semantic_hash": ""
   },
   "docs/TECH-STACK-RESEARCH.md": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796192325.1917086,
-    "seen": 1796192407.2670276,
-    "ast_hash": "cd41cb0199d4bea0dcc6b9263fd33f69",
+    "mtime": 1797473103.024635,
+    "seen": 1797473151.1896625,
+    "ast_hash": "3d7cd65bf29e8915c9c9f1123594dbb7",
     "semantic_hash": ""
   },
   "app/README.md": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/students.ts": {
-    "mtime": 1796098438.383109,
-    "seen": 1796098990.8070428,
-    "ast_hash": "fb2db5930334af7de84d23e38e71ae2b",
+    "mtime": 1797471511.5374384,
+    "seen": 1797472519.1725981,
+    "ast_hash": "bc2445195aec04f08472402c3e36fb80",
     "semantic_hash": ""
   },
   "app/src/routes/api/students/+server.ts": {
@@ -240,15 +240,15 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/master.integration.test.ts": {
-    "mtime": 1796098924.7559106,
-    "seen": 1796098990.8069923,
-    "ast_hash": "fc24352a32c493077d95d3ea41296779",
+    "mtime": 1797471411.5821924,
+    "seen": 1797472519.172522,
+    "ast_hash": "bdbf7df807144d0c56e6342c8e50eaef",
     "semantic_hash": ""
   },
   "app/src/lib/server/master.ts": {
-    "mtime": 1796867098.391222,
-    "seen": 1796867563.487326,
-    "ast_hash": "734e0f3da3ded83bf9a6f1396b5ab059",
+    "mtime": 1797474103.5292816,
+    "seen": 1797475546.4561222,
+    "ast_hash": "f847383035d89dfcfcb6723f4fa34d66",
     "semantic_hash": ""
   },
   "app/src/routes/api/classes/+server.ts": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/akses/+page.svelte": {
-    "mtime": 1797302845.6595626,
-    "seen": 1797303191.3859234,
-    "ast_hash": "79916cd19ac31ed27dfb1cb73fd23f9a",
+    "mtime": 1797474386.18067,
+    "seen": 1797475546.4563532,
+    "ast_hash": "c420bf4d3178ec4903895cbbf1f365de",
     "semantic_hash": ""
   },
   "app/migrations/003_access_audit.sql": {
@@ -342,9 +342,9 @@
     "semantic_hash": ""
   },
   "app/scripts/migrate.mjs": {
-    "mtime": 1796022544.164126,
-    "seen": 1796024482.429439,
-    "ast_hash": "b66f35423d8b4e2239f0ec1650a72e23",
+    "mtime": 1797472879.0644114,
+    "seen": 1797473151.1892343,
+    "ast_hash": "d0c0f42fe06bdcde472068fe74d85e65",
     "semantic_hash": ""
   },
   "app/src/lib/report-scoring.test.ts": {
@@ -396,9 +396,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/migrate.integration.test.ts": {
-    "mtime": 1797304029.6751573,
-    "seen": 1797304411.6231885,
-    "ast_hash": "633ace333853fcdf6287db2e848e068b",
+    "mtime": 1797472849.8825529,
+    "seen": 1797473151.189398,
+    "ast_hash": "be4be593a203acf6ca5c4f073081df88",
     "semantic_hash": ""
   },
   "app/src/lib/server/password.integration.test.ts": {
@@ -426,9 +426,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/server/report-cards.integration.test.ts": {
-    "mtime": 1797222492.3268008,
-    "seen": 1797224131.607152,
-    "ast_hash": "e7bb32acf58fe2791ae0e879f5b6f022",
+    "mtime": 1797477956.369392,
+    "seen": 1797478320.6670084,
+    "ast_hash": "d1b0650bb68e2ff0cafa25ef118ae7f7",
     "semantic_hash": ""
   },
   "app/src/lib/server/report-cards.ts": {
@@ -804,9 +804,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/deploy.yml": {
-    "mtime": 1796202260.1974118,
-    "seen": 1796202322.4470446,
-    "ast_hash": "651919e91c68a02dfc9e506d99e6eb92",
+    "mtime": 1797472935.0862641,
+    "seen": 1797473151.189583,
+    "ast_hash": "e6aad35137ee181f0ead5d73c789dce9",
     "semantic_hash": ""
   },
   "compose.production.yml": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "app/scripts/check-dashboard-ui.mjs": {
-    "mtime": 1797297513.9518416,
-    "seen": 1797298283.0515287,
-    "ast_hash": "1c08b954d77ca41b2716783711e0b619",
+    "mtime": 1797474470.0767891,
+    "seen": 1797475546.4557583,
+    "ast_hash": "d55f726e3290e7ddd7c299559102d915",
     "semantic_hash": ""
   },
   "docs/ANALISIS-DASHBOARD-UX.md": {
@@ -6540,15 +6540,15 @@
     "semantic_hash": ""
   },
   "app/src/lib/ClassWorkspace.svelte": {
-    "mtime": 1796961708.132345,
-    "seen": 1796962217.1257093,
-    "ast_hash": "000624041e6f6fd36e9328fdcb9cc4e8",
+    "mtime": 1797474344.1999116,
+    "seen": 1797475546.4558618,
+    "ast_hash": "fe0ad34679f363584e6e68dd47ee5193",
     "semantic_hash": ""
   },
   "app/src/lib/server/classes.integration.test.ts": {
-    "mtime": 1796808540.952449,
-    "seen": 1796809731.2133138,
-    "ast_hash": "f1f357a458051e1dff464ce09a786cdf",
+    "mtime": 1797474703.3110535,
+    "seen": 1797475546.456064,
+    "ast_hash": "0f46eeaa4c1aa9b1a5fcbd8654e13f47",
     "semantic_hash": ""
   },
   "app/src/routes/api/classes/[id]/+server.ts": {
@@ -6582,15 +6582,15 @@
     "semantic_hash": ""
   },
   "app/src/lib/StudentWorkspace.svelte": {
-    "mtime": 1796980972.7417765,
-    "seen": 1796982274.0327904,
-    "ast_hash": "8c09c69bb6a6a4136625ebb0de592a98",
+    "mtime": 1797474478.1246197,
+    "seen": 1797475546.4559572,
+    "ast_hash": "3eff5d7abfba837cd9d53e90f6bef67c",
     "semantic_hash": ""
   },
   "app/src/lib/server/records.integration.test.ts": {
-    "mtime": 1796866529.5156212,
-    "seen": 1796866995.3172126,
-    "ast_hash": "8b7f578fa09ea405696a13cbcf953800",
+    "mtime": 1797471412.2472997,
+    "seen": 1797472519.172553,
+    "ast_hash": "d1a12847eb55ddc70e91e8d512d81f10",
     "semantic_hash": ""
   },
   "app/src/routes/api/accounts/[id]/+server.ts": {
@@ -6660,9 +6660,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/StudentDetail.svelte": {
-    "mtime": 1796894751.278438,
-    "seen": 1796895587.0820744,
-    "ast_hash": "cc1aaeb5a6d85362f0574b211eb7af26",
+    "mtime": 1797471711.402289,
+    "seen": 1797472519.1723535,
+    "ast_hash": "fb751024947af1c9fd191c8d8aeda8d1",
     "semantic_hash": ""
   },
   "app/src/lib/photo-resize.ts": {
@@ -6756,9 +6756,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/GuardianOverview.svelte": {
-    "mtime": 1797215475.8676767,
-    "seen": 1797216202.1519043,
-    "ast_hash": "6a74ad57604b470d876717f5c06b0683",
+    "mtime": 1797471805.9566863,
+    "seen": 1797472519.1723156,
+    "ast_hash": "5a3fb61435e5fdfbcd046d407ab39702",
     "semantic_hash": ""
   },
   ".impeccable/critique/2026-12-11T00-00-00Z__app-src-routes-akses-page-svelte.md": {
@@ -6975,6 +6975,120 @@
     "mtime": 1797302845.4638183,
     "seen": 1797303191.3857481,
     "ast_hash": "a1225b22597b7b5ff4a2db2fe2f744b0",
+    "semantic_hash": ""
+  },
+  "app/migrations/025_student_exit.sql": {
+    "mtime": 1797471534.9365046,
+    "seen": 1797472519.1722057,
+    "ast_hash": "ea8c602ae561a3155bad3359a2595027",
+    "semantic_hash": ""
+  },
+  "app/src/lib/student-status.test.ts": {
+    "mtime": 1797471565.1684217,
+    "seen": 1797472519.1726208,
+    "ast_hash": "448ad204668278b3101152108730b6ce",
+    "semantic_hash": ""
+  },
+  "app/src/lib/student-status.ts": {
+    "mtime": 1797471583.2380016,
+    "seen": 1797472519.172624,
+    "ast_hash": "995c1858abbbe232bc5457fc1a88c0e5",
+    "semantic_hash": ""
+  },
+  "app/scripts/migration-plan.mjs": {
+    "mtime": 1797472817.016475,
+    "seen": 1797473151.189238,
+    "ast_hash": "9cf6f9367aaeb7ce850672387b88b10d",
+    "semantic_hash": ""
+  },
+  "app/scripts/migration-plan.test.mjs": {
+    "mtime": 1797472793.6695058,
+    "seen": 1797473151.1892397,
+    "ast_hash": "5c5e5671889b80426028c8ddb2a28327",
+    "semantic_hash": ""
+  },
+  "deploy/apply-new-migrations.sh": {
+    "mtime": 1797472934.4137688,
+    "seen": 1797473151.1895752,
+    "ast_hash": "f62007eda3e75ad67c6d700a4dbff8a2",
+    "semantic_hash": ""
+  },
+  "app/migrations/026_class_cohort.sql": {
+    "mtime": 1797474074.6970766,
+    "seen": 1797475546.4557412,
+    "ast_hash": "a8176f7b63a3bdde11fbb510dc58f037",
+    "semantic_hash": ""
+  },
+  "app/src/lib/ClassRoster.svelte": {
+    "mtime": 1797474273.2507222,
+    "seen": 1797475546.4558568,
+    "ast_hash": "c822fa7ddd1fadb43d240e57c714c721",
+    "semantic_hash": ""
+  },
+  "app/src/lib/PlacementImport.svelte": {
+    "mtime": 1797474234.8434782,
+    "seen": 1797475546.4559348,
+    "ast_hash": "b7e97838cd5da795dd6ba0b5e474186f",
+    "semantic_hash": ""
+  },
+  "app/src/lib/class-jilid.ts": {
+    "mtime": 1797474074.901127,
+    "seen": 1797475546.4559653,
+    "ast_hash": "5d967293493fcb13215ab92e28ee9623",
+    "semantic_hash": ""
+  },
+  "app/src/lib/server/cohorts.integration.test.ts": {
+    "mtime": 1797474386.115309,
+    "seen": 1797475546.4560676,
+    "ast_hash": "b95325c51b6a7e4d51fa899ce86ab6bd",
+    "semantic_hash": ""
+  },
+  "app/src/lib/server/cohorts.ts": {
+    "mtime": 1797474137.203281,
+    "seen": 1797475546.4560716,
+    "ast_hash": "9077da534cc434c6216c16e8fe909600",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/classes/[id]/move/+server.ts": {
+    "mtime": 1797474177.6470191,
+    "seen": 1797475546.456559,
+    "ast_hash": "ff856dbc0833b6a43d198e58932fdd7d",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/classes/[id]/roster/+server.ts": {
+    "mtime": 1797474177.5694215,
+    "seen": 1797475546.4565635,
+    "ast_hash": "160f71db92680cdd2bfc4ce3e3d30edd",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/classes/placement-import/+server.ts": {
+    "mtime": 1797474177.7959607,
+    "seen": 1797475546.4565816,
+    "ast_hash": "068241246b7a19454333d3a1cc7a639d",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/cohorts/+server.ts": {
+    "mtime": 1797474177.3779452,
+    "seen": 1797475546.4565847,
+    "ast_hash": "8c5e2747e016c2df99b6ef6793c8e815",
+    "semantic_hash": ""
+  },
+  "app/src/routes/api/cohorts/[id]/+server.ts": {
+    "mtime": 1797474177.4875126,
+    "seen": 1797475546.4565878,
+    "ast_hash": "46b41696745a5754a493b72a353c555d",
+    "semantic_hash": ""
+  },
+  "app/src/routes/daftar-kelas/+page.server.ts": {
+    "mtime": 1797474177.9003143,
+    "seen": 1797475546.4566813,
+    "ast_hash": "df8de6db58459de39d62b252cdddedf8",
+    "semantic_hash": ""
+  },
+  "app/src/routes/daftar-kelas/+page.svelte": {
+    "mtime": 1797474188.4688008,
+    "seen": 1797475546.4566839,
+    "ast_hash": "84d514d2c572f8cf3cf862dab6fbe9ec",
     "semantic_hash": ""
   }
 }

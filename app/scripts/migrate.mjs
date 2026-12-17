@@ -3,9 +3,13 @@ import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import pg from 'pg';
+import { planNewMigrations } from './migration-plan.mjs';
 
 const targetIndex = process.argv.indexOf('--target');
 const expected = targetIndex >= 0 ? process.argv[targetIndex + 1] : '';
+// --new-only: the automatic deploy mode; applies only safe files numbered after the last applied one (migration-plan.mjs).
+// --dry-run: lists unapplied files and changes nothing.
+const newOnly = process.argv.includes('--new-only'), dryRun = process.argv.includes('--dry-run');
 let connection;
 try { connection = new URL(process.env.DATABASE_URL ?? ''); } catch { /* validated below */ }
 if (!connection || !['postgres:', 'postgresql:'].includes(connection.protocol)) {
@@ -29,13 +33,19 @@ try {
   const result = await client.query('select current_database() as name');
   if (result.rows[0].name !== database) throw new Error('Target database tidak cocok.');
   await client.query("select pg_advisory_lock(hashtext('rji-migrations'))");
-  await client.query('create table if not exists migration_history (name text primary key, checksum text not null, applied_at timestamptz not null default current_timestamp)');
-  const applied = await client.query('select name, checksum from migration_history');
-  for (const row of applied.rows) {
+  const exists = (await client.query("select to_regclass('migration_history') is not null as exists")).rows[0].exists;
+  if (!exists && !dryRun) await client.query('create table if not exists migration_history (name text primary key, checksum text not null, applied_at timestamptz not null default current_timestamp)');
+  const applied = exists || !dryRun ? (await client.query('select name, checksum from migration_history')).rows : [];
+  if (!newOnly) for (const row of applied) {
     const file = files.find(item => item.name === row.name);
     if (!file || file.checksum !== row.checksum) throw new Error(`Migrasi ${row.name} hilang atau berubah; tidak ada migrasi baru dijalankan.`);
   }
-  for (const file of files.filter(item => !applied.rows.some(row => row.name === item.name))) {
+  const pending = newOnly ? planNewMigrations(files, applied) : files.filter(item => !applied.some(row => row.name === item.name));
+  if (dryRun) {
+    for (const file of pending) console.log(`Belum diterapkan: ${file.name}`);
+    if (!pending.length) console.log('Tidak ada migrasi baru.');
+  }
+  for (const file of dryRun ? [] : pending) {
     current = file.name;
     await client.query('begin');
     try {

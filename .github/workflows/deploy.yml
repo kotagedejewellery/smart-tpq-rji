@@ -143,10 +143,13 @@ jobs:
           compose=(docker compose -p sistem-smart-tpq --env-file .env.production -f compose.production.yml)
           "${compose[@]}" config -q </dev/null
           test -n "$("${compose[@]}" ps -q db </dev/null)" || { echo 'Database belum disiapkan; jalankan persiapan dan migrasi manual.' >&2; exit 1; }
+          "${compose[@]}" build app </dev/null
+          # New safe migrations run automatically after a dump; anything else stops here for a manual run.
+          TPQ_COMPOSE_PROJECT=sistem-smart-tpq TPQ_ENV_FILE=.env.production TPQ_COMPOSE_FILE=compose.production.yml \
+            TPQ_BACKUP_DIR="$HOME/backups/sistem-smart-tpq" bash deploy/apply-new-migrations.sh </dev/null
           expected="$(for f in app/migrations/[0-9][0-9][0-9]_*.sql; do printf '%s\t%s\n' "$(basename "$f")" "$(sha256sum "$f" | cut -d ' ' -f 1)"; done | LC_ALL=C sort)"
           actual="$("${compose[@]}" exec -T db psql -U tpq -d tpq -At -c 'select name || chr(9) || checksum from migration_history order by name collate "C"' </dev/null)"
           test "$actual" = "$expected" || { echo 'Riwayat migrasi berbeda; tinjau, backup dan jalankan migrasi manual sebelum deploy.' >&2; exit 1; }
-          "${compose[@]}" build app </dev/null
           "${compose[@]}" up -d --no-deps app </dev/null
           id="$("${compose[@]}" ps -q app </dev/null)"
           for attempt in {1..30}; do

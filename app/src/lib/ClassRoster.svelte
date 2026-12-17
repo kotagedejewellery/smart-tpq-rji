@@ -1,0 +1,155 @@
+<script lang="ts">
+  import { tick } from 'svelte';
+  import Printer from '@lucide/svelte/icons/printer';
+  import ArrowRightLeft from '@lucide/svelte/icons/arrow-right-left';
+  import UserRound from '@lucide/svelte/icons/user-round';
+  import RecordDrawer from './RecordDrawer.svelte';
+  import DateHint from './DateHint.svelte';
+  import { sendJson, type Ask, type RequestFn } from './record-workspace';
+  import { binBinti, classJilidLabel } from './class-jilid';
+  import { formatDate } from './date-format';
+  import type { ExitReason } from './student-status';
+
+  type ClassItem = { id: string; name: string; active: boolean; cohortId?: string | null; cohortName?: string | null };
+  type RosterStudent = { id: string; nis: string; nisTemporary: boolean; name: string; active: boolean; inactiveReason: ExitReason | null; inactiveOn: string | null;
+    classId: string | null; className: string | null; gender: string | null; fatherName: string | null };
+  type Roster = { class: { id: string; name: string; active: boolean; jilid: string | null; cohortId: string | null; cohortName: string | null; teachers: string[] }; students: RosterStudent[] };
+
+  // One class: who is in it today (as on the printed "Daftar nama dan kelas"), and for admin, moving students out.
+  let { classId, classes, admin, request, confirm, confirmDiscard, onchange, onsaved, ondetail, onopen }: {
+    classId: string; classes: ClassItem[]; admin: boolean;
+    request: RequestFn; confirm: Ask; confirmDiscard: (message: string) => Promise<boolean>;
+    onchange: (dirty: boolean, busy: boolean) => void; onsaved: () => Promise<void>;
+    ondetail: (student: RosterStudent, tab: 'biodata' | 'riwayat', trigger: EventTarget | null) => void;
+    onopen?: (classId: string, view: 'pembelajaran' | 'laporan' | 'rapor', event: MouseEvent) => void;
+  } = $props();
+
+  let roster = $state<Roster | null>(null), loadError = $state(''), loading = $state(false);
+  let selected = $state<string[]>([]);
+  let busy = $state(false), message = $state(''), failed = $state(false), feedback = $state<HTMLElement>();
+  let drawer = $state<RecordDrawer>(), open = $state(false), formError = $state('');
+  let moving = $state<string[]>([]), form = $state({ classId: '', startsOn: '', reason: '' });
+  const dirty = $derived(open && (!!form.classId || !!form.startsOn || !!form.reason.trim()));
+  $effect(() => onchange(dirty, busy));
+
+  const info = $derived(roster?.class);
+  const students = $derived(roster?.students ?? []);
+  const counts = $derived({ l: students.filter(s => s.gender === 'L').length, p: students.filter(s => s.gender === 'P').length });
+  const missing = $derived(students.filter(s => !s.gender || !s.fatherName).length);
+  const allSelected = $derived(students.length > 0 && selected.length === students.length);
+  // Target classes grouped by angkatan; the current class and inactive classes cannot receive students.
+  const targets = $derived(classes.filter(c => c.active && c.id !== classId));
+  const targetGroups = $derived([...new Set(targets.map(c => c.cohortName ?? ''))].sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b, 'id')))
+    .map(name => ({ name: name || 'Belum masuk angkatan', classes: targets.filter(c => (c.cohortName ?? '') === name) })));
+  const target = $derived(classes.find(c => c.id === form.classId));
+  const crossCohort = $derived(!!target && (target.cohortId ?? null) !== (info?.cohortId ?? null));
+  const movingNames = $derived(students.filter(s => moving.includes(s.id)).map(s => s.name));
+
+  let loaded = '';
+  $effect(() => { if (classId !== loaded) { loaded = classId; selected = []; message = ''; void load(); } });
+  async function load() {
+    loading = true; loadError = '';
+    try { roster = await (await request(`/api/classes/${encodeURIComponent(classId)}/roster`)).json(); selected = selected.filter(id => roster?.students.some(s => s.id === id)); }
+    catch (error) { roster = null; loadError = error instanceof Error ? error.message : 'Daftar santri kelas belum dapat dimuat.'; }
+    finally { loading = false; }
+  }
+  export function discardChanges() { closeDrawer(); }
+  function toggleAll() { selected = allSelected ? [] : students.map(s => s.id); }
+  function toggle(id: string) { selected = selected.includes(id) ? selected.filter(x => x !== id) : [...selected, id]; }
+
+  async function openMove(ids: string[], trigger: EventTarget | null) {
+    moving = ids; form = { classId: '', startsOn: '', reason: '' }; formError = ''; open = true;
+    await drawer?.open(trigger);
+  }
+  function closeDrawer() { open = false; formError = ''; drawer?.close(); }
+  async function requestClose() {
+    if (busy) return;
+    if (dirty && !await confirmDiscard('Isian pindah kelas belum disimpan. Tutup formulir dan abaikan isian?')) return;
+    closeDrawer();
+  }
+  async function save() {
+    formError = !form.classId ? 'Pilih kelas tujuan.' : !form.startsOn ? 'Isi tanggal mulai di kelas tujuan.' : '';
+    if (formError) { drawer?.focusFirstInvalid(); return; }
+    const count = moving.length, to = target?.name ?? '';
+    const who = count === 1 ? movingNames[0] : `${count} santri`;
+    if (!await confirm({ title: 'Pindahkan santri?', message: `Pindahkan ${who} ke ${to} mulai ${formatDate(form.startsOn)}? Penempatan di ${info?.name} berakhir sehari sebelumnya; riwayat tetap tersimpan.`, confirm: 'Pindahkan santri' })) return;
+    busy = true;
+    try {
+      await sendJson(request, `/api/classes/${encodeURIComponent(classId)}/move`, 'POST', { studentIds: moving, classId: form.classId, startsOn: form.startsOn, reason: form.reason.trim() });
+      busy = false; closeDrawer(); selected = [];
+      failed = false; message = `${who} dipindahkan ke ${to} mulai ${formatDate(form.startsOn)}.`;
+      try { await Promise.all([load(), onsaved()]); } catch { message += ' Daftar belum dapat dimuat ulang; muat ulang halaman.'; }
+      await tick(); feedback?.focus();
+    } catch (error) { formError = error instanceof Error ? error.message : 'Santri belum dapat dipindahkan.'; drawer?.focusFirstInvalid(); }
+    finally { busy = false; }
+  }
+</script>
+
+<section class="panel class-roster" aria-labelledby="class-roster-title">
+  {#if loading && !roster}<p role="status">Memuat daftar santri...</p>
+  {:else if loadError}
+    <div class="workspace-empty"><h3>Daftar santri belum dapat dimuat</h3><p>{loadError}</p><button type="button" class="outline" onclick={load}>Coba lagi</button></div>
+  {:else if info}
+    <div class="records-head">
+      <div>
+        <h2 id="class-roster-title" tabindex="-1">{info.name}{#if !info.active} <span class="record-state off">Nonaktif</span>{/if}</h2>
+        <dl class="roster-facts">
+          <div><dt>Angkatan</dt><dd>{info.cohortName ?? 'Belum masuk angkatan'}</dd></div>
+          <div><dt>Jilid</dt><dd>{classJilidLabel(info.jilid)}</dd></div>
+          <div><dt>Wali kelas</dt><dd>{info.teachers.length ? info.teachers.join(', ') : 'Belum ditugaskan'}</dd></div>
+          <div><dt>Santri</dt><dd>{students.length}{students.length ? ` (${counts.l} L, ${counts.p} P)` : ''}</dd></div>
+        </dl>
+      </div>
+      <div class="records-head-actions">
+        {#if !admin && onopen}
+          <a class="outline" href="#pembelajaran" onclick={event => onopen(info.id, 'pembelajaran', event)}>Pembelajaran</a>
+          <a class="outline" href="#laporan-kelas" onclick={event => onopen(info.id, 'laporan', event)}>Laporan</a>
+          <a class="outline" href="#rapor-semester" onclick={event => onopen(info.id, 'rapor', event)}>Rapor</a>
+        {/if}
+        <a class="outline" href={`/daftar-kelas?classId=${encodeURIComponent(info.id)}`} target="_blank" rel="noopener"><Printer size={18} aria-hidden="true" />Cetak</a>
+        {#if admin}<button class="primary" type="button" disabled={busy || !selected.length || !targets.length} onclick={event => openMove(selected, event.currentTarget)}><ArrowRightLeft size={18} aria-hidden="true" />Pindahkan{selected.length ? ` (${selected.length})` : ''}</button>{/if}
+      </div>
+    </div>
+    {#if admin && students.length}<p class="muted">Centang santri yang kemampuannya lebih sesuai di kelas lain, lalu pilih Pindahkan.</p>{/if}
+    {#if missing}<p class="workspace-hint">{missing} santri belum memiliki jenis kelamin atau nama ayah di biodata, sehingga bin/binti atau nama orang tua tampil kosong. Lengkapi melalui tombol Biodata.</p>{/if}
+    <p class="records-feedback" class:failed bind:this={feedback} tabindex="-1" role={failed ? 'alert' : 'status'} aria-live="polite">{message}</p>
+
+    {#if !students.length}
+      <div class="workspace-empty"><UserRound size={28} aria-hidden="true" /><h3>Belum ada santri di kelas ini</h3><p>{admin ? 'Tempatkan santri melalui menu Santri, Pindahkan dari kelas lain, atau Impor penempatan.' : 'Hubungi pengelola untuk memeriksa penempatan santri.'}</p></div>
+    {:else}
+      <div class="table-wrap roster-wrap"><table class="card-table roster-table">
+        <caption class="visually-hidden">Santri di kelas {info.name}</caption>
+        <thead><tr>
+          {#if admin}<th scope="col" class="roster-check"><input type="checkbox" checked={allSelected} indeterminate={selected.length > 0 && !allSelected} onchange={toggleAll} aria-label="Pilih semua santri" disabled={busy} /></th>{/if}
+          <th scope="col" class="roster-no">No</th><th scope="col">Nama lengkap</th><th scope="col">bin / binti</th><th scope="col">Nama orang tua</th><th scope="col"><span class="visually-hidden">Aksi</span></th>
+        </tr></thead>
+        <tbody>
+          {#each students as student, index (student.id)}
+            <tr class:selected={selected.includes(student.id)}>
+              {#if admin}<td class="roster-check" data-label="Pilih"><input type="checkbox" checked={selected.includes(student.id)} onchange={() => toggle(student.id)} aria-label={`Pilih ${student.name}`} disabled={busy} /></td>{/if}
+              <td class="roster-no" data-label="No">{index + 1}</td>
+              <td class="roster-name" data-label="Nama lengkap"><strong>{student.name}</strong><span class="record-meta">{student.nisTemporary ? 'ID sementara' : `NIS ${student.nis}`}</span></td>
+              <td data-label="bin / binti">{binBinti(student.gender) || '—'}</td>
+              <td data-label="Nama orang tua">{student.fatherName ?? '—'}</td>
+              <td class="roster-actions" data-label="Aksi">
+                <button type="button" class="outline" onclick={event => ondetail(student, 'biodata', event.currentTarget)} aria-label={`Biodata ${student.name}`}>Biodata</button>
+                <button type="button" class="outline" onclick={event => ondetail(student, 'riwayat', event.currentTarget)} aria-label={`Lihat riwayat ${student.name}`}>Riwayat</button>
+                {#if admin}<button type="button" class="outline" disabled={busy || !targets.length} onclick={event => openMove([student.id], event.currentTarget)} aria-label={`Pindahkan ${student.name} ke kelas lain`}>Pindahkan</button>{/if}
+              </td>
+            </tr>
+          {/each}
+        </tbody>
+      </table></div>
+    {/if}
+  {/if}
+</section>
+
+<RecordDrawer bind:this={drawer} id="class-move-form" title="Pindahkan santri" {busy} {dirty} error={formError} submitLabel="Pindahkan santri" onsubmit={save} onrequestclose={requestClose}>
+  <p class="drawer-note">{moving.length === 1 ? movingNames[0] : `${moving.length} santri: ${movingNames.slice(0, 5).join(', ')}${movingNames.length > 5 ? `, dan ${movingNames.length - 5} lainnya` : ''}`}. Penempatan di {info?.name} berakhir sehari sebelum tanggal mulai; riwayat pembelajaran dan rapor tetap tersimpan.</p>
+  <div class="drawer-fields">
+    <label>Kelas tujuan<select bind:value={form.classId} required disabled={busy} aria-invalid={!!formError && !form.classId}><option value="">Pilih kelas</option>{#each targetGroups as group (group.name)}<optgroup label={group.name}>{#each group.classes as cls (cls.id)}<option value={cls.id}>{cls.name}</option>{/each}</optgroup>{/each}</select></label>
+    <label>Mulai di kelas tujuan<input type="date" bind:value={form.startsOn} required disabled={busy} aria-invalid={!!formError && !!form.classId && !form.startsOn} /><DateHint value={form.startsOn} /></label>
+    <label class="wide">Alasan (opsional)<textarea bind:value={form.reason} maxlength="300" rows="2" disabled={busy} placeholder="Misalnya: kemampuan membaca di atas kelas ini"></textarea></label>
+  </div>
+  {#if crossCohort}<p class="workspace-hint dirty-hint">Kelas tujuan berada di angkatan lain ({target?.cohortName ?? 'belum masuk angkatan'}). Pastikan perpindahan angkatan ini memang dimaksudkan.</p>{/if}
+</RecordDrawer>
