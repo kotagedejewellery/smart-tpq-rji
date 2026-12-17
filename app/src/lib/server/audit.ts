@@ -53,7 +53,7 @@ export async function lessonCorrectionDetail(db: Pool, actorId: string, auditId:
     const previous = new Map(before.map(row => [row?.studentId, row]));
     if (previous.size !== before.length || after.some(row => !row || typeof row.studentId !== 'string' || !previous.has(row.studentId)) || new Set(after.map(row => row.studentId)).size !== after.length)
       throw new MasterError(409, 'Riwayat koreksi tidak lengkap.');
-    const fields = [['attendance', 'Kehadiran'], ['jilid', 'Jilid'], ['page', 'Halaman'], ['fluency', 'Kelancaran'], ['note', 'Catatan']] as const;
+    const fields = [['attendance', 'Kehadiran'], ['jilid', 'Jilid'], ['page', 'Halaman'], ['fluency', 'Kelancaran'], ['adab', 'Adab'], ['note', 'Catatan']] as const;
     const changes = after.flatMap(row => {
       const old = previous.get(row.studentId);
       const changed = fields.filter(([key]) => (old[key] ?? null) !== (row[key] ?? null))

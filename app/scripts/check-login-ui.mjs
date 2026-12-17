@@ -61,8 +61,9 @@ try {
           const path = new URL(request.url).pathname;
           const body = path === '/api/dashboard'
             ? { sessions: 0, records: 0, hadir: 0, izin: 0, sakit: 0, alpa: 0, lancar: 0, attendancePercent: null, fluencyPercent: null, trend: [], classes: [], hasMore: false }
+            : path === '/api/schedule' ? { period: null, slots: [] } // Wali dashboard "Hari ini" reads the Jadwal KBM.
             : [];
-          if (!['/api/dashboard', '/api/classes', '/api/students', '/api/periods'].includes(path)) failures.push(`Unexpected API request: ${path}`);
+          if (!['/api/dashboard', '/api/classes', '/api/students', '/api/periods', '/api/schedule'].includes(path)) failures.push(`Unexpected API request: ${path}`);
           await send('Fetch.fulfillRequest', { requestId, responseCode: 200,
             responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(JSON.stringify(body)).toString('base64') });
         }

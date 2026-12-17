@@ -1,9 +1,13 @@
-export function summarizeAttendance(records: { attendance: string; fluency: string }[]) {
+export function summarizeAttendance(records: { attendance: string; fluency: string; adab?: string | null }[]) {
   const recorded = records.filter((record) => ['Hadir', 'Izin', 'Sakit', 'Alpa'].includes(record.attendance));
   const present = recorded.filter((record) => record.attendance === 'Hadir').length;
   const fluent = records.filter((record) => record.attendance === 'Hadir' && record.fluency === 'Lancar').length;
   const assessed = records.filter((record) => record.attendance === 'Hadir' && ['Lancar', 'Belum lancar'].includes(record.fluency)).length;
-  return { present, fluent, attendancePercent: recorded.length ? Math.round(100 * present / recorded.length) : null, fluencyPercent: assessed ? Math.round(100 * fluent / assessed) : null };
+  // Adab baik among present students who were rated; lessons from before adab existed are not counted.
+  const good = records.filter((record) => record.attendance === 'Hadir' && record.adab === 'Baik').length;
+  const rated = records.filter((record) => record.attendance === 'Hadir' && (record.adab === 'Baik' || record.adab === 'Tidak baik')).length;
+  return { present, fluent, attendancePercent: recorded.length ? Math.round(100 * present / recorded.length) : null, fluencyPercent: assessed ? Math.round(100 * fluent / assessed) : null,
+    adabPercent: rated ? Math.round(100 * good / rated) : null };
 }
 
 export function parseStudentCsv(text: string): { valid: { id: string; name: string; className: string }[]; errors: string[] } {

@@ -252,6 +252,9 @@ export async function checkRoleFlows(api) {
     await click('#pembelajaran [role=radiogroup][aria-label^=Kelancaran] input[value=Lancar]');
     // Headless Chrome sends no focus events for scripted focus, so the focus move is dispatched explicitly.
     const leaveRow=to=>evaluate(`document.querySelector("#pembelajaran [role=radiogroup][aria-label^=Kelancaran] input:checked").dispatchEvent(new FocusEvent("focusout",{bubbles:true,relatedTarget:document.querySelector(${JSON.stringify(to)})}))`);
+    await leaveRow('#lesson-editor-title');
+    assert.equal(await evaluate('document.querySelector("#pembelajaran .lesson-table tbody tr").classList.contains("compact")'),false,'A Hadir row without Adab is not complete yet');
+    await click('#pembelajaran [role=radiogroup][aria-label^=Adab] input[value=Baik]');
     await leaveRow('#pembelajaran .lesson-note input');
     assert.equal(await evaluate('document.querySelector("#pembelajaran .lesson-table tbody tr").classList.contains("compact")'),false,'A row stays open while focus moves within it');
     await leaveRow('#lesson-editor-title');
@@ -269,7 +272,7 @@ export async function checkRoleFlows(api) {
     await until(()=>evaluate('document.querySelector("#pembelajaran .notice")?.textContent.includes("Pertemuan dikirim")'),'lesson submitted');
     assert.equal(await evaluate('document.querySelector("#pembelajaran fieldset").disabled'),true,'Submitted lesson read only');
     const sent=workspaceFixture.requests.filter(r=>r.path==='/api/lessons/lesson-1' && r.method==='PUT').at(-1).input;
-    assert.deepEqual([sent.state,sent.entries[0].attendance,sent.entries[0].jilid,sent.entries[0].page,sent.entries[0].fluency],['submitted','Hadir','3',12,'Lancar']);
+    assert.deepEqual([sent.state,sent.entries[0].attendance,sent.entries[0].jilid,sent.entries[0].page,sent.entries[0].fluency,sent.entries[0].adab],['submitted','Hadir','3',12,'Lancar','Baik']);
     workspaceFixture.lessonPrevious=null;
 
     await navigate('#presensi-guru');
@@ -334,6 +337,7 @@ export async function checkRoleFlows(api) {
   if(role!=='wali') assert.equal(await evaluate(`(()=>{const e=document.querySelector('.score-list input'),s=getComputedStyle(e);return e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)>=65})()`),true,'Score field leaves room for decimal values and spinner');
   if(role!=='wali') assert.equal(await evaluate(`(async()=>{const e=document.querySelector('.score-list input');e.setAttribute('aria-invalid','true');await new Promise(resolve=>setTimeout(resolve,200));const color=getComputedStyle(e).borderTopColor;e.removeAttribute('aria-invalid');await new Promise(resolve=>setTimeout(resolve,200));return color})()`),'rgb(161, 38, 34)','Invalid input border overrides normal control style');
   assert.equal(await evaluate('document.querySelectorAll(".report-score-group").length'),3,'Report scores have three labelled groups');
+  if(role!=='wali') assert.equal(await evaluate('document.querySelector(".report-score-group:last-child .report-adab-reference")?.textContent ?? ""'),'Acuan: adab baik 18 dari 20 pertemuan hadir semester ini.','Akhlak shows the semester adab tally as a reference');
   assert.equal(await evaluate('[...document.querySelectorAll(".score-list label>span, .score-read dt")].some(e=>/Materi pokok -|Materi penunjang -|Akhlak -/.test(e.textContent))'),false,'Component labels do not repeat group names');
   for(const width of [390,1366]) {
     await viewport(width,900);
@@ -462,7 +466,7 @@ export async function checkRoleFlows(api) {
     await fill('#laporan-kelas select','class-1','change'); await fill('#laporan-kelas input','2026-12-01');
     await evaluate('document.querySelector("#laporan-kelas form").requestSubmit()');
     await until(()=>evaluate(`!!document.querySelector('#laporan-kelas a[href^="/laporan-kelas"]')?.getAttribute('href').includes('date=2026-12-01')`),'class report loaded for chosen date');
-    assert.deepEqual(await evaluate('[...document.querySelectorAll("#laporan-kelas .report-metrics dt")].map(e=>e.textContent)'),['Pertemuan terkirim','Kehadiran','Kelancaran'],'Laporan leads with the dashboard metrics');
+    assert.deepEqual(await evaluate('[...document.querySelectorAll("#laporan-kelas .report-metrics dt")].map(e=>e.textContent)'),['Pertemuan terkirim','Kehadiran','Kelancaran','Adab baik'],'Laporan leads with the dashboard metrics and the adab share');
     assert.equal(await evaluate('!!document.querySelector("#laporan-kelas .report-stats")'),false,'No eight equal tiles');
     for(const path of ['/api/reports/export','/api/reports/excel']) { const selector=`#laporan-kelas a[href^="${path}"]`; const href=await evaluate(`document.querySelector(${JSON.stringify(selector)}).href`); const query=new URL(href).searchParams; assert.deepEqual([query.get('classId'),query.get('date'),query.get('period')],['class-1','2026-12-01','Bulanan']); await download(selector,path.endsWith('excel')?'excel':'csv'); }
     await print('#laporan-kelas a[href^="/laporan-kelas"]','#laporan-kelas','cetak-kelas');

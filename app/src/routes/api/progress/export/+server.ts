@@ -20,8 +20,8 @@ export const GET: RequestHandler = async ({ locals, url }) => {
       const buffer = await studentProgressWorkbook(report.rows, report.name, report.nis, period, date);
       return new Response(new Uint8Array(buffer), { headers: { ...headers, 'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'content-disposition': 'attachment; filename="perkembangan-santri.xlsx"' } });
     }
-    const csv = toCsv([['Santri', report.name, 'NIS', report.nis, 'Periode', period, 'Tanggal acuan', date], ['Tanggal', 'Pertemuan', 'Kelas', 'Kehadiran', 'Jilid', 'Halaman', 'Kelancaran', 'Catatan'],
-      ...report.rows.map(row => [row.date, String(row.number), row.className, row.attendance ?? '', row.attendance === 'Hadir' ? row.jilid ?? '' : '', row.attendance === 'Hadir' && row.page != null ? String(row.page) : '', row.attendance === 'Hadir' ? row.fluency ?? '' : '', row.note ?? ''])]);
+    const csv = toCsv([['Santri', report.name, 'NIS', report.nis, 'Periode', period, 'Tanggal acuan', date], ['Tanggal', 'Pertemuan', 'Kelas', 'Kehadiran', 'Jilid', 'Halaman', 'Kelancaran', 'Adab', 'Catatan'],
+      ...report.rows.map(row => [row.date, String(row.number), row.className, row.attendance ?? '', row.attendance === 'Hadir' ? row.jilid ?? '' : '', row.attendance === 'Hadir' && row.page != null ? String(row.page) : '', row.attendance === 'Hadir' ? row.fluency ?? '' : '', row.attendance === 'Hadir' ? row.adab ?? '' : '', row.note ?? ''])]);
     return new Response(csv, { headers: { ...headers, 'content-type': 'text/csv; charset=utf-8', 'content-disposition': 'attachment; filename="perkembangan-santri.csv"' } });
   } catch (err) { if (err instanceof MasterError) error(err.status, err.message); throw err; }
 };

@@ -10,7 +10,7 @@ let approvedSnapshot = null;
 let card = {
   id: 'card-1', studentId: 's1', studentName: 'Santri Uji', studentNis: 'TEST-1', className: 'Kelas Uji',
   schoolYear: '2026/2027', semester: 1, revision: 1, state: 'draft', version: 1,
-  periodStart: '2026-07-01', periodEnd: '2026-12-31', components: reportComponents,
+  periodStart: '2026-07-01', periodEnd: '2026-12-31', components: reportComponents, adabTally: { baik: 18, dinilai: 20 },
   scores: Object.fromEntries(reportComponents.map(c => [c.id, 8000])), jilid: '3', memorization: 'Surat pendek',
   advice: 'Terus berlatih membaca.', returnReason: null, averageTenths: 800, grade: 'B', attendance: null
 };

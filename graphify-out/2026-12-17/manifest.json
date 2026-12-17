@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "app/src/routes/akses/+page.svelte": {
-    "mtime": 1797493862.669051,
-    "seen": 1797494497.9864693,
-    "ast_hash": "61e8463f3cee381b8513c6c5373afb01",
+    "mtime": 1797497850.1762235,
+    "seen": 1797498316.4226756,
+    "ast_hash": "89ee18cde53c13bdcd378667d0c853c5",
     "semantic_hash": ""
   },
   "app/migrations/003_access_audit.sql": {
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "app/scripts/check-dashboard-ui.mjs": {
-    "mtime": 1797493967.4966164,
-    "seen": 1797494497.9858544,
-    "ast_hash": "60f1dd34d9ffa36ae3f81d6e8650cfa1",
+    "mtime": 1797497551.6968236,
+    "seen": 1797498316.420743,
+    "ast_hash": "9015cc71eb361b8da2d9d871f6cc00eb",
     "semantic_hash": ""
   },
   "docs/ANALISIS-DASHBOARD-UX.md": {
@@ -6750,9 +6750,9 @@
     "semantic_hash": ""
   },
   "app/src/lib/LessonList.svelte": {
-    "mtime": 1796895874.430469,
-    "seen": 1796897726.6089437,
-    "ast_hash": "852f72ad209d71643bedcabb4d31f162",
+    "mtime": 1797497501.6330156,
+    "seen": 1797498316.4208565,
+    "ast_hash": "a85aa409332b4c34940d1fe7f9b27300",
     "semantic_hash": ""
   },
   "app/src/lib/GuardianOverview.svelte": {
@@ -7293,6 +7293,12 @@
     "mtime": 1797493726.350064,
     "seen": 1797494497.9865458,
     "ast_hash": "4955772738bed2d6c9064cf8b6ba9fb8",
+    "semantic_hash": ""
+  },
+  ".impeccable/critique/2026-12-17T08-45-49Z__app-src-routes-akses-page-svelte.md": {
+    "mtime": 1797497149.3079753,
+    "seen": 1797498316.423047,
+    "ast_hash": "dd26b7038b1ed233f69d7ccc8227585d",
     "semantic_hash": ""
   }
 }

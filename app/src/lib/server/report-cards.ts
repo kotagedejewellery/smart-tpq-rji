@@ -53,7 +53,17 @@ export async function listReportCards(db: Pool, actorId: string, studentId: stri
 }
 
 export async function getReportCard(db: Pool, actorId: string, id: string) {
-  return transaction(db, async client => { const report = await readReport(client, id); await authorizeRead(client, actorId, report); return report; });
+  return transaction(db, async client => {
+    const report = await readReport(client, id); await authorizeRead(client, actorId, report);
+    // Reference for the Akhlak scores: the semester's daily adab of the student, counted like rapor attendance
+    // (sent meetings in every class). Read live, never stored on the rapor.
+    const tally = await client.query(`select count(*) filter (where e.adab = 'Baik')::int as baik,
+      count(*) filter (where e.adab in ('Baik', 'Tidak baik'))::int as dinilai
+      from lesson_entry e join lesson_session l on l.id = e.session_id
+      where e.student_id = $1 and e.attendance = 'Hadir' and l.state = 'submitted' and l.session_date >= $2::date and l.session_date <= $3::date`,
+      [report.studentId, report.periodStart, report.periodEnd]);
+    return { ...report, adabTally: tally.rows[0] as { baik: number; dinilai: number } };
+  });
 }
 
 export async function classReportCards(db: Pool, actorId: string, classId: string, periodId: string, offset = 0) {

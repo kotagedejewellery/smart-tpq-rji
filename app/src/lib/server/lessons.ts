@@ -3,7 +3,7 @@ import type { Pool, PoolClient } from 'pg';
 import { MasterError, requireActiveClass, requiredText, validDate } from './master';
 import { recordDeletion, requireCurrentVersion, requireDraftOwner, takeAuditTrail } from './deletion';
 
-type Entry = { studentId: string; attendance: string | null; jilid: string | null; page: number | null; fluency: string | null; note: string | null };
+type Entry = { studentId: string; attendance: string | null; jilid: string | null; page: number | null; fluency: string | null; adab: string | null; note: string | null };
 
 // Returns the actor's role so callers can apply role rules without querying it again.
 export async function authorizeClass(client: PoolClient, actorId: string, classId: string): Promise<'admin' | 'guru'> {
@@ -28,7 +28,7 @@ async function transaction<T>(db: Pool, fn: (client: PoolClient) => Promise<T>):
 
 async function entriesFor(client: PoolClient, sessionId: string) {
   const result = await client.query(`select student_id as "studentId", student_name as name, student_nis as nis,
-    attendance, jilid, page, fluency, note from lesson_entry where session_id = $1 order by student_name, student_id`, [sessionId]);
+    attendance, jilid, page, fluency, adab, note from lesson_entry where session_id = $1 order by student_name, student_id`, [sessionId]);
   return result.rows;
 }
 
@@ -47,6 +47,10 @@ async function withPrevious(client: PoolClient, sessionId: string, entries: { st
   return entries.map(entry => ({ ...entry, previous: previous.get(entry.studentId) ?? null }));
 }
 
+// Adab is required for present students except in imported history and in lessons sent before adab existed.
+const adabRequired = (session: { state: string; source?: string | null }, entries: { adab?: string | null }[]) =>
+  session.source !== 'history' && !(session.state === 'submitted' && !entries.some(entry => entry.adab));
+
 export async function listLessons(db: Pool, actorId: string, classId: string) {
   return transaction(db, async client => {
     await authorizeClass(client, actorId, classId);
@@ -58,7 +62,7 @@ export async function listLessons(db: Pool, actorId: string, classId: string) {
 
 export async function listProgress(db: Pool, actorId: string, studentId: string) {
   const result = await db.query(`select l.id, l.session_date::text as date, l.number, c.name as "className",
-    e.attendance, e.jilid, e.page, e.fluency, e.note
+    e.attendance, e.jilid, e.page, e.fluency, e.adab, e.note
     from lesson_entry e join lesson_session l on l.id = e.session_id
     join school_class c on c.id = l.class_id join user_role r on r.user_id = $1 and r.enabled
     where e.student_id = $2 and l.state = 'submitted' and (
@@ -90,7 +94,7 @@ export async function studentProgressExport(db: Pool, actorId: string, studentId
     join user_role r on r.user_id=$1 and r.enabled
     left join lateral (
       select l.id, l.session_date::text as date, l.number, c.name as "className",
-        e.attendance, e.jilid, e.page, e.fluency, e.note
+        e.attendance, e.jilid, e.page, e.fluency, e.adab, e.note
       from lesson_entry e join lesson_session l on l.id=e.session_id join school_class c on c.id=l.class_id
       where e.student_id=s.id and l.state='submitted'
         and ($3::date is null or (l.session_date >= $3::date and l.session_date < $4::date))
@@ -231,15 +235,17 @@ export async function classReport(db: Pool, actorId: string, classId: string, da
       count(*) filter (where e.attendance = 'Sakit')::int as sakit,
       count(*) filter (where e.attendance = 'Alpa')::int as alpa,
       count(*) filter (where e.attendance = 'Hadir' and e.fluency = 'Lancar')::int as lancar,
-      count(*) filter (where e.attendance = 'Hadir' and e.fluency in ('Lancar', 'Belum lancar'))::int as dinilai
+      count(*) filter (where e.attendance = 'Hadir' and e.fluency in ('Lancar', 'Belum lancar'))::int as dinilai,
+      count(*) filter (where e.attendance = 'Hadir' and e.adab = 'Baik')::int as "adabBaik",
+      count(*) filter (where e.attendance = 'Hadir' and e.adab in ('Baik', 'Tidak baik'))::int as "adabDinilai"
       from lesson_session l join lesson_entry e on e.session_id = l.id where ${filter}`, params);
     const details = await client.query(`select l.session_date::text as date, l.number, e.student_id as "studentId", e.student_name as name,
-      e.student_nis as nis, e.attendance, e.jilid, e.page, e.fluency, e.note
+      e.student_nis as nis, e.attendance, e.jilid, e.page, e.fluency, e.adab, e.note
       from lesson_session l join lesson_entry e on e.session_id = l.id where ${filter}
       order by l.session_date desc, l.number desc, e.student_name, e.student_id limit 50 offset $4`, [...params, offset]);
     const summary = result.rows[0];
     const recorded = summary.hadir + summary.izin + summary.sakit + summary.alpa;
-    return { classId, date, period, offset, limit: 50, summary: { ...summary, attendancePercent: recorded ? Math.round(100 * summary.hadir / recorded) : null, fluencyPercent: summary.dinilai ? Math.round(100 * summary.lancar / summary.dinilai) : null }, items: details.rows };
+    return { classId, date, period, offset, limit: 50, summary: { ...summary, attendancePercent: recorded ? Math.round(100 * summary.hadir / recorded) : null, fluencyPercent: summary.dinilai ? Math.round(100 * summary.lancar / summary.dinilai) : null, adabPercent: summary.adabDinilai ? Math.round(100 * summary.adabBaik / summary.adabDinilai) : null }, items: details.rows };
   });
 }
 
@@ -250,7 +256,7 @@ export async function classReportExport(db: Pool, actorId: string, classId: stri
     const cls = await client.query('select name from school_class where id=$1', [classId]);
     if (!cls.rowCount) throw new MasterError(404, 'Kelas tidak ditemukan.');
     const result = await client.query(`select l.session_date::text as date, l.number, e.student_id as "studentId", e.student_name as name, e.student_nis as nis,
-      e.attendance, e.jilid, e.page, e.fluency, e.note from lesson_session l join lesson_entry e on e.session_id = l.id
+      e.attendance, e.jilid, e.page, e.fluency, e.adab, e.note from lesson_session l join lesson_entry e on e.session_id = l.id
       where l.class_id = $1 and l.state = 'submitted' and l.session_date >= $2::date and l.session_date < $3::date
       order by l.session_date desc, l.number desc, e.student_name, e.student_id limit 20001`, [classId, bounds.start, bounds.end]);
     if (result.rows.length > 20000) throw new MasterError(413, 'Laporan terlalu besar; pilih periode yang lebih pendek.');
@@ -263,7 +269,8 @@ export async function getLesson(db: Pool, actorId: string, id: string) {
     const found = await client.query('select id, class_id as "classId", session_date::text as date, number, state, version, source, created_by as "createdBy" from lesson_session where id = $1', [id]);
     if (!found.rowCount) throw new MasterError(404, 'Pertemuan tidak ditemukan.');
     await authorizeClass(client, actorId, found.rows[0].classId);
-    return { ...found.rows[0], entries: await withPrevious(client, id, await entriesFor(client, id)) };
+    const entries = await entriesFor(client, id);
+    return { ...found.rows[0], adabRequired: adabRequired(found.rows[0], entries), entries: await withPrevious(client, id, entries) };
   });
 }
 
@@ -287,7 +294,7 @@ export async function createLesson(db: Pool, actorId: string, input: Record<stri
       select $1, x.id, x.name, x.nis from jsonb_to_recordset($2::jsonb) as x(id text, name text, nis text)`, [id, JSON.stringify(roster.rows)]);
     const entries = await entriesFor(client, id);
     await client.query('insert into lesson_audit (id, session_id, actor_id, action, after_data) values ($1,$2,$3,$4,$5)', [randomUUID(), id, actorId, 'created', JSON.stringify(entries)]);
-    return { id, classId, date, number, state: 'draft', version: 1, createdBy: actorId, entries: await withPrevious(client, id, entries) };
+    return { id, classId, date, number, state: 'draft', version: 1, createdBy: actorId, adabRequired: true, entries: await withPrevious(client, id, entries) };
   });
 }
 
@@ -312,20 +319,23 @@ export async function deleteLessonDraft(db: Pool, actorId: string, id: string, v
   });
 }
 
-function parseEntries(value: unknown, submitted: boolean, historical = false): Entry[] {
+// Adab is required with the other progress fields for a present student, except in imported history and in
+// lessons recorded before adab existed (withoutAdab), which stay correctable without inventing one.
+function parseEntries(value: unknown, submitted: boolean, historical = false, withoutAdab = false): Entry[] {
   if (!Array.isArray(value) || !value.length || value.length > 500) throw new MasterError(400, 'Daftar santri tidak valid.');
   const entries = value.map((item: unknown) => {
     if (!item || typeof item !== 'object' || Array.isArray(item)) throw new MasterError(400, 'Catatan santri tidak valid.');
     const row = item as Record<string, unknown>;
     const studentId = requiredText(row.studentId, 'Santri', 100);
     const optionalText = (v: unknown, max: number) => v == null || v === '' ? null : requiredText(v, 'Catatan', max);
-    const attendance = optionalText(row.attendance, 20), jilid = optionalText(row.jilid, 50), fluency = optionalText(row.fluency, 30), note = optionalText(row.note, 1000);
+    const attendance = optionalText(row.attendance, 20), jilid = optionalText(row.jilid, 50), fluency = optionalText(row.fluency, 30), adab = optionalText(row.adab, 20), note = optionalText(row.note, 1000);
     const page = row.page == null || row.page === '' ? null : row.page;
     if (attendance !== null && !['Hadir', 'Izin', 'Sakit', 'Alpa'].includes(attendance)) throw new MasterError(400, 'Kehadiran tidak valid.');
     if (fluency !== null && !['Lancar', 'Belum lancar'].includes(fluency)) throw new MasterError(400, 'Kelancaran tidak valid.');
+    if (adab !== null && !['Baik', 'Tidak baik'].includes(adab)) throw new MasterError(400, 'Adab tidak valid.');
     if (page !== null && (typeof page !== 'number' || !Number.isInteger(page) || page < 1 || page > 100000)) throw new MasterError(400, 'Halaman tidak valid.');
-    if (submitted && (!attendance || (!historical && attendance === 'Hadir' && (!jilid || page === null || !fluency)))) throw new MasterError(400, 'Lengkapi kehadiran dan capaian santri yang hadir.');
-    return { studentId, attendance, jilid, page, fluency, note } as Entry;
+    if (submitted && (!attendance || (!historical && attendance === 'Hadir' && (!jilid || page === null || !fluency || (!withoutAdab && !adab))))) throw new MasterError(400, 'Lengkapi kehadiran, capaian, dan adab santri yang hadir.');
+    return { studentId, attendance, jilid, page, fluency, adab, note } as Entry;
   });
   if (new Set(entries.map(row => row.studentId)).size !== entries.length) throw new MasterError(400, 'Santri tercatat lebih dari sekali.');
   return entries;
@@ -343,16 +353,17 @@ export async function saveLesson(db: Pool, actorId: string, id: string, input: R
     if (correcting && input.state !== 'submitted') throw new MasterError(409, 'Pertemuan terkirim tidak dapat dikembalikan menjadi draf.');
     const reason = correcting ? requiredText(input.reason, 'Alasan koreksi', 1000) : null;
     if (reason !== null && reason.length < 3) throw new MasterError(400, 'Alasan koreksi minimal 3 karakter.');
-    const rows = parseEntries(input.entries, input.state === 'submitted', session.source === 'history');
     const before = await entriesFor(client, id);
+    const withoutAdab = !adabRequired(session, before);
+    const rows = parseEntries(input.entries, input.state === 'submitted', session.source === 'history', withoutAdab);
     const roster = new Set(before.map(row => row.studentId));
     if (rows.length !== roster.size || rows.some(row => !roster.has(row.studentId))) throw new MasterError(400, 'Daftar santri tidak sesuai pertemuan.');
-    await client.query(`update lesson_entry e set attendance = r.attendance, jilid = r.jilid, page = r.page, fluency = r.fluency, note = r.note
-      from jsonb_to_recordset($2::jsonb) as r("studentId" text, attendance text, jilid text, page integer, fluency text, note text)
+    await client.query(`update lesson_entry e set attendance = r.attendance, jilid = r.jilid, page = r.page, fluency = r.fluency, adab = r.adab, note = r.note
+      from jsonb_to_recordset($2::jsonb) as r("studentId" text, attendance text, jilid text, page integer, fluency text, adab text, note text)
       where e.session_id = $1 and e.student_id = r."studentId"`, [id, JSON.stringify(rows)]);
     await client.query('update lesson_session set state = $1, version = version + 1, updated_at = now() where id = $2', [input.state, id]);
     const after = await entriesFor(client, id);
     await client.query('insert into lesson_audit (id, session_id, actor_id, action, before_data, after_data, correction_reason) values ($1,$2,$3,$4,$5,$6,$7)', [randomUUID(), id, actorId, correcting ? 'corrected' : input.state === 'submitted' ? 'submitted' : 'draft_saved', JSON.stringify(before), JSON.stringify(after), reason]);
-    return { ...session, state: input.state, version: session.version + 1, entries: await withPrevious(client, id, after) };
+    return { ...session, state: input.state, version: session.version + 1, adabRequired: adabRequired({ ...session, state: input.state }, after), entries: await withPrevious(client, id, after) };
   });
 }

@@ -4,7 +4,7 @@
   import { formatDate } from './date-format';
 
   type Student = { id: string; nis: string; nisTemporary: boolean; name: string; active: boolean; inactiveReason: 'lulus' | 'keluar' | null; inactiveOn: string | null; classId: string | null; className: string | null };
-  type Entry = { id: string; date: string; number: number; className: string; attendance: string | null; jilid: string | null; page: number | null; fluency: string | null; note: string | null };
+  type Entry = { id: string; date: string; number: number; className: string; attendance: string | null; jilid: string | null; page: number | null; fluency: string | null; adab?: string | null; note: string | null };
   type Card = { id: string; schoolYear: string; semester: number | string; state: string };
   type Summary = { entries: Entry[]; cards: Card[] };
   // Wali home: one card per linked child, in plain sentences instead of percentages.
@@ -37,7 +37,7 @@
     const last = entries.find(entry => entry.attendance === 'Hadir' && (entry.jilid || entry.page != null));
     if (!last) return 'Belum ada catatan bacaan.';
     const parts = [last.jilid ? `Jilid ${last.jilid}` : '', last.page != null ? `halaman ${last.page}` : ''].filter(Boolean).join(' ');
-    return `Bacaan terakhir: ${parts}${last.fluency ? `, ${last.fluency.toLocaleLowerCase('id')}` : ''} (${formatDate(last.date, 'weekday')}).`;
+    return `Bacaan terakhir: ${parts}${last.fluency ? `, ${last.fluency.toLocaleLowerCase('id')}` : ''}${last.adab ? `, adab ${last.adab.toLocaleLowerCase('id')}` : ''} (${formatDate(last.date, 'weekday')}).`;
   }
   const lastNote = (entries: Entry[]) => entries.find(entry => entry.note?.trim());
 </script>

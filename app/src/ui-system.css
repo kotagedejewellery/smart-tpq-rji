@@ -851,3 +851,19 @@
   /* On the narrowest phones the count shares a line with the unsaved hint; keep the bar within two rows. */
   @media (max-width: 360px) { .access-shell .lesson-next { min-height: 32px; margin: -6px 0; padding: 6px 0; } }
 }
+
+/* Adab per pertemuan: a second two-choice group after Kelancaran; the rapor shows the semester tally beside Akhlak. */
+@media screen {
+  .access-shell .attendance-choice label:has(input[value="Tidak baik"]:checked) { border-color: #7a5a0e; background: #7a5a0e; color: #fff; }
+  .access-shell .report-adab-reference { margin: 0 0 10px; font-size: 13px; color: var(--muted); text-wrap: pretty; }
+}
+/* With Adab the desktop table has eight columns: tighter chips and cells keep it within 915px (1280 screens). */
+@media screen and (min-width: 761px) {
+  .access-shell .lesson-table :is(th, td) { padding-inline: 6px; min-width: 0; }
+  .access-shell .lesson-table .lesson-student { min-width: 118px; }
+  .access-shell .lesson-table .attendance-choice { gap: 3px; }
+  .access-shell .lesson-table .attendance-choice label { padding: 0 7px; }
+  .access-shell .lesson-table .fluency-choice label { padding: 0 6px; }
+  .access-shell .lesson-table :is(td[data-label="Jilid"], td[data-label="Halaman"]) input { width: 72px; min-width: 0; padding-inline: 6px; }
+  .access-shell .lesson-table .lesson-note input { min-width: 80px; }
+}

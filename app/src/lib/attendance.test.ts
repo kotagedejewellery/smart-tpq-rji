@@ -18,10 +18,10 @@ describe('attendance summary', () => {
   });
   it('does not count absent students as fluent', () => {
     const result = summarizeAttendance(students);
-    expect(result).toEqual({ present: 5, fluent: 4, attendancePercent: 83, fluencyPercent: 80 });
+    expect(result).toEqual({ present: 5, fluent: 4, attendancePercent: 83, fluencyPercent: 80, adabPercent: null });
   });
   it('shows an unavailable percentage when there is no denominator', () => {
-    expect(summarizeAttendance([])).toEqual({ present: 0, fluent: 0, attendancePercent: null, fluencyPercent: null });
+    expect(summarizeAttendance([])).toEqual({ present: 0, fluent: 0, attendancePercent: null, fluencyPercent: null, adabPercent: null });
     expect(summarizeAttendance([students[3]]).fluencyPercent).toBeNull();
     expect(summarizeAttendance([{ ...students[0], attendance: '' }]).attendancePercent).toBeNull();
   });
@@ -31,5 +31,10 @@ describe('attendance summary', () => {
     expect(summarizeAttendance(records).attendancePercent).toBe(90);
     expect(summarizeAttendance([{ ...students[0], attendance: 'Alpa' }]).attendancePercent).toBe(0);
   });
+  it('counts adab baik among present students rated for adab, like kelancaran', () => {
+    const records = [{ attendance: 'Hadir', fluency: 'Lancar', adab: 'Baik' }, { attendance: 'Hadir', fluency: 'Lancar', adab: 'Tidak baik' },
+      { attendance: 'Hadir', fluency: 'Lancar', adab: 'Baik' }, { attendance: 'Hadir', fluency: 'Lancar', adab: '' }, { attendance: 'Izin', fluency: '', adab: 'Baik' }];
+    expect(summarizeAttendance(records).adabPercent).toBe(67);
+    expect(summarizeAttendance([records[3], records[4]]).adabPercent).toBeNull();
+  });
 });
-
