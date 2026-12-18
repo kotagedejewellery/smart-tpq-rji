@@ -1,6 +1,6 @@
 import ExcelJS from 'exceljs';
 import { describe, expect, it } from 'vitest';
-import { reportWorkbook, studentProgressWorkbook } from './report-excel';
+import { reportWorkbook, studentProgressWorkbook, teacherRecapWorkbook } from './report-excel';
 
 describe('Excel report', () => {
   it('writes untrusted text as text and retains report values', async () => {
@@ -31,5 +31,17 @@ describe('Excel report', () => {
     expect(sheet.getCell('H3').value).toBe('Adab');
     expect(sheet.getCell('H4').value).toBe('');
     expect(sheet.getCell('I4').value).toBe('+catatan');
+  });
+  it('writes the monthly guru recap with sheet-style durations and names kept as text', async () => {
+    const buffer = await teacherRecapWorkbook({ month: '2025-07', teachers: [
+      { teacherId: 'a', name: '=1+1', hadir: 12, totalJam: 35, scheduledDays: 25, percent: 48, averageMinutes: 235, weeklyMinutes: 1410, monthlyMinutes: 5640 },
+      { teacherId: 'b', name: 'Guru Baru', hadir: 0, totalJam: 0, scheduledDays: 0, percent: null, averageMinutes: null, weeklyMinutes: 0, monthlyMinutes: 0 }] }, 'Juli 2025');
+    const workbook = new ExcelJS.Workbook(); await workbook.xlsx.load(buffer);
+    const sheet = workbook.getWorksheet('Rekap guru')!;
+    expect(sheet.getCell('A1').value).toBe('Rekap kehadiran guru - Juli 2025');
+    expect(sheet.getRow(2).values).toEqual([, 'Nama guru', 'Hari terjadwal', 'Hari hadir (H)', 'Kehadiran (%)', 'Total jam mengajar', 'Jam amal rata-rata per hari', 'Asumsi jam amal per pekan', 'Asumsi jam amal per bulan']);
+    expect(sheet.getCell('A3').type).toBe(ExcelJS.ValueType.String);
+    expect(sheet.getRow(3).values).toEqual([, '=1+1', 25, 12, 48, 35, '3:55', '23:30', '94:00']);
+    expect(sheet.getRow(4).values).toEqual([, 'Guru Baru', 0, 0, '', 0, '', '', '']);
   });
 });

@@ -104,6 +104,9 @@ try {
         else if (/^\/api\/teachers\/[^/]+\/history$/.test(url.pathname)) body = [];
         else if (url.pathname === '/api/mudir') body = [{ id: 'm2', name: 'Widodo S.E.I., M.E', phone: '6285227683832', startsOn: '2024-06-10', endsOn: null }, { id: 'm1', name: 'Mudir Lama', phone: null, startsOn: '2020-07-01', endsOn: '2024-06-09' }];
         else if (url.pathname === '/api/institution') body = { place: 'Yogyakarta' };
+        else if (url.pathname === '/api/dashboard/standings') body = role !== 'guru' || !populated ? [] : [{ classId: 'class-1', className, month: '2026-12', minMeetings: 4, ranked: 4, unranked: 1,
+          top: [{ studentId: 's1', name: 'Santri Uji', meetings: 8, attendancePercent: 100, fluencyPercent: 88, adabPercent: 100, score: 96 }, { studentId: 's2', name: 'Santri Kedua', meetings: 8, attendancePercent: 88, fluencyPercent: 75, adabPercent: 100, score: 88 }, { studentId: 's3', name: 'Santri Ketiga', meetings: 6, attendancePercent: 83, fluencyPercent: 60, adabPercent: 80, score: 74 }],
+          bottom: [{ studentId: 's4', name: 'Santri Keempat', meetings: 5, attendancePercent: 60, fluencyPercent: null, adabPercent: 67, score: 64 }] }];
         else if (url.pathname === '/api/schedule') body = { period: { id: 'period-1', schoolYear: '2026/2027', semester: 1, startsOn: '2026-07-01', endsOn: '2099-12-31' }, editable: role === 'admin',
           slots: populated ? [{ id: 'slot-1', weekday: 1, startsAt: '15:30', endsAt: '16:40', session: 1, classId: 'class-1', className, classActive: true, cohortId: 'h1', cohortName: 'Angkatan 4', cohortColor: 'biru', teacherId: 'g1', teacherName: 'Guru Uji', teacherGender: 'P', activity: null, place: 'Masjid Al-Makmur', mine: role === 'guru', teacherClash: role === 'admin', studentNames: role === 'wali' ? ['Santri Uji'] : null },
             { id: 'slot-2', weekday: 1, startsAt: '16:40', endsAt: '17:00', session: null, classId: null, className: null, classActive: null, cohortId: null, cohortName: null, cohortColor: null, teacherId: null, teacherName: null, teacherGender: null, activity: 'Istirahat', place: null, mine: false }] : [],
@@ -497,6 +500,11 @@ try {
     assert.doesNotMatch(await evaluate('document.querySelector(".task-list li").textContent'),/Ustadzah/,'A guru does not see their own name on their lessons');
     assert.match(await evaluate('document.querySelector(".task-head").textContent'),/Seragam Batik Abu/,'Today shows the uniform');
     assert.ok(await evaluate('document.querySelector(".task-panel").compareDocumentPosition(document.querySelector("#ringkasan")) & Node.DOCUMENT_POSITION_FOLLOWING'),'Tasks come before the monthly report');
+    // Santri terbaik dan terendah per kelas yang diampu, each with the parts of its score.
+    await until(()=>evaluate('!!document.querySelector(".class-standings .standing-list li")'),'guru standings');
+    assert.deepEqual(await evaluate('[...document.querySelectorAll(".class-standings .standing-list.top li button")].map(b=>b.textContent)'),['Santri Uji','Santri Kedua','Santri Ketiga'],'Three best santri of the class');
+    assert.match(await evaluate('document.querySelector(".class-standings .standing-list.bottom li").textContent'),/Santri Keempat\s*64\s*Hadir 60% · Lancar — · Adab baik 67%/,'Lowest list shows the score and its parts');
+    assert.match(await evaluate('document.querySelector(".class-standings").textContent'),/1 santri belum diperingkat/,'Unranked santri are counted, not hidden');
     const creates=lessonCreates.length;
     await evaluate('document.querySelector(".task-list a").click()');
     await until(()=>lessonCreates.length===creates+1,'today lesson created');

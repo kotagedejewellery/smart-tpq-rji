@@ -867,3 +867,94 @@
   .access-shell .lesson-table :is(td[data-label="Jilid"], td[data-label="Halaman"]) input { width: 72px; min-width: 0; padding-inline: 6px; }
   .access-shell .lesson-table .lesson-note input { min-width: 80px; }
 }
+
+/* Presensi Guru: the guru's own day as the sheet's check boxes, the month grid, jam amal and the admin recap. */
+@media screen {
+  .access-shell .teacher-self .self-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 10px 0 16px; }
+  .access-shell .self-check { position: relative; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 8px 12px; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--paper); color: var(--ink); font-weight: 650; cursor: pointer; }
+  .access-shell .self-check input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--green); }
+  .access-shell .self-check span { display: grid; gap: 1px; line-height: 1.25; }
+  .access-shell .self-check small { font-size: 12px; font-weight: 600; color: var(--muted); }
+  .access-shell .self-check.scheduled { border-color: var(--green); }
+  .access-shell .self-check:has(input:checked) { background: var(--surface-soft); border-color: var(--green); }
+  .access-shell .self-check:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .access-shell .self-check:has(input:disabled) { cursor: default; opacity: .7; }
+  .access-shell .teacher-locked { margin-top: 12px; }
+
+  .access-shell .teacher-month, .access-shell .work-schedule, .access-shell .teacher-recap { margin-top: 28px; }
+  .access-shell :is(.teacher-month, .work-schedule, .teacher-recap) h3 { margin: 0 0 6px; font-size: 18px; }
+  .access-shell .teacher-month-totals { margin: 12px 0 8px; }
+  .access-shell .teacher-month-totals dd { font-size: 28px; }
+  .access-shell :is(.teacher-month-table, .work-schedule-table, .teacher-recap-table) { font-variant-numeric: tabular-nums; }
+  .access-shell .teacher-month-table :is(th, td) { padding: 8px 10px; min-width: 0; }
+  .access-shell .teacher-month-table thead th { white-space: nowrap; }
+  .access-shell .teacher-month-table tbody th { font-weight: 600; text-align: left; white-space: nowrap; }
+  .access-shell .teacher-month-table .mark { width: 44px; text-align: center; color: var(--green); }
+  .access-shell .teacher-month-table .note { min-width: 180px; color: var(--muted); }
+  .access-shell .teacher-month-table tr.unscheduled :is(th, td.num) { color: var(--muted); font-weight: 400; }
+  .access-shell .teacher-month-table tr.selected { background: var(--surface-warm); }
+  .access-shell .teacher-month-table tr.week-total { background: var(--surface-soft); }
+  .access-shell .teacher-month-table tr.week-total :is(th, td) { font-weight: 700; color: var(--ink); text-align: right; }
+  .access-shell .teacher-month-table tr.week-total td.mark { text-align: center; }
+
+  .access-shell .work-schedule-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+  .access-shell .work-schedule-table { max-width: 560px; }
+  .access-shell .work-schedule-table :is(th, td) { min-width: 0; padding: 8px 12px; }
+  .access-shell .work-schedule-table tbody th { text-align: left; font-weight: 600; }
+  .access-shell .work-schedule-table .num { text-align: right; }
+  .access-shell .work-schedule-table tfoot :is(th, td) { font-weight: 700; color: var(--ink); background: var(--surface-soft); text-align: right; }
+  .access-shell .work-schedule-form fieldset { border: 0; padding: 0; margin: 12px 0 0; display: grid; gap: 10px; max-width: 620px; }
+  .access-shell .work-schedule-row { display: grid; grid-template-columns: 80px repeat(2, minmax(0, 1fr)) 64px; align-items: end; gap: 10px; }
+  .access-shell .work-schedule-row label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+  .access-shell .work-day { padding-bottom: 12px; font-weight: 650; color: var(--ink); }
+  .access-shell .work-minutes { padding-bottom: 12px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+  @media (max-width: 480px) {
+    .access-shell .work-schedule-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .access-shell .work-day { grid-column: 1 / -1; padding: 6px 0 0; }
+    .access-shell .work-minutes { display: none; }
+  }
+
+  .access-shell .teacher-recap { padding-top: 24px; border-top: 1px solid var(--border); }
+  .access-shell .teacher-recap-month { max-width: 260px; }
+  .access-shell .teacher-recap-table :is(th, td) { min-width: 0; padding: 10px 12px; }
+  .access-shell .teacher-recap-table td.num { text-align: right; }
+  .access-shell .teacher-recap .report-exports { display: flex; flex-wrap: wrap; gap: 8px; }
+  .access-shell .teacher-recap .report-exports a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid; border-radius: var(--control-radius); font-weight: 650; text-decoration: none; }
+  .access-shell .link-button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--green); font: inherit; font-weight: 650; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+}
+
+/* Dashboard guru: santri terbaik dan terendah per kelas. */
+@media screen {
+  .access-shell .class-standings { margin-top: 20px; }
+  .access-shell .class-standings > h2 { margin: 0 0 4px; }
+  .access-shell .standing-class { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--border); }
+  .access-shell .standing-class h3 { margin: 0 0 10px; font-size: 17px; }
+  .access-shell .standing-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px 28px; }
+  .access-shell .standing-list h4 { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
+  .access-shell .standing-list ol { margin: 0; padding: 0; list-style: none; counter-reset: standing; }
+  .access-shell .standing-list li { counter-increment: standing; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--border); }
+  .access-shell .standing-list li::before { content: counter(standing); grid-row: 1 / 3; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .access-shell .standing-list li:last-child { border-bottom: 0; }
+  .access-shell .standing-list .link-button { min-height: 36px; justify-self: start; }
+  .access-shell .standing-score { grid-row: 1 / 3; grid-column: 3; min-width: 44px; padding: 4px 8px; border-radius: 999px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--surface-soft); color: var(--green); }
+  .access-shell .standing-list.bottom .standing-score { background: var(--surface-warm); color: #6b4f0c; }
+  .access-shell .standing-parts { grid-column: 2; padding-bottom: 6px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .access-shell .standing-few { margin: 26px 0 0; }
+}
+/* The guru's own boxes sit in .teacher-checks; keep them side by side with their label, several per row. */
+@media screen {
+  .access-shell .teacher-checks.teacher-self > div.self-checks { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+  .access-shell .teacher-checks.teacher-self > div.self-checks label.self-check { display: flex; gap: 10px; font-weight: 650; }
+  /* Every cell carries the row's surface, so the Hari column never reads as a separate band. */
+  .access-shell .teacher-month-table tbody > tr > * { background: var(--paper); }
+  .access-shell .teacher-month-table tbody > tr.selected > * { background: var(--surface-warm); }
+  .access-shell .teacher-month-table tbody > tr.week-total > * { background: var(--surface-soft); }
+}
+/* On phones the grid scrolls sideways: each pekan's total reads beside its label, from the left. */
+@media screen {
+  .access-shell .week-total-inline { display: none; }
+  @media (max-width: 760px) {
+    .access-shell .teacher-month-table tr.week-total th { text-align: left; }
+    .access-shell .week-total-inline { display: inline; }
+  }
+}

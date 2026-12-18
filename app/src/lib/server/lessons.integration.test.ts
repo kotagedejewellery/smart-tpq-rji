@@ -3,7 +3,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { Pool } from 'pg';
 import { createClass, createStudent, transferStudent, updateStudent } from './master';
 import { lessonCorrectionDetail, listAudit } from './audit';
-import { classReport, classReportExport, createLesson, dashboardSummary, getLesson, listLessons, listProgress, saveLesson, studentProgressExport } from './lessons';
+import { classReport, classReportExport, classStandings, createLesson, dashboardSummary, getLesson, listLessons, listProgress, saveLesson, studentProgressExport } from './lessons';
 
 describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('lessons on an isolated database', () => {
   const db = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -270,4 +270,46 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('lessons on an isolate
     const moved = await createLesson(db, teacher, { classId: other.id, date: '2026-03-06', number: 1 });
     expect(moved.entries[0].previous).toBeNull();
   }, 30000);
+  it('ranks the best and lowest santri of each class a guru teaches from the month\'s submitted lessons', async () => {
+    const id = randomUUID(), admin = `${id}-admin`, teacher = `${id}-teacher`;
+    for (const [user, role] of [[admin, 'admin'], [teacher, 'guru']]) {
+      await db.query('insert into "user" (id,name,email,"emailVerified") values ($1,$1,$2,false)', [user, `${user}@example.test`]);
+      await db.query('insert into user_role (user_id,role) values ($1,$2)', [user, role]);
+    }
+    const cls = await createClass(db, admin, { name: `${id}-A` }), untaught = await createClass(db, admin, { name: `${id}-B` });
+    await db.query('insert into teacher_class values ($1,$2)', [teacher, cls.id]);
+    const names = ['Ahmad', 'Bilal', 'Citra', 'Dewi'];
+    const students = [];
+    for (const name of names) students.push(await createStudent(db, admin, { nis: `${id}-${name}`, name, classId: cls.id, startsOn: '2020-01-01' }));
+    const late = await createStudent(db, admin, { nis: `${id}-Eka`, name: 'Eka', classId: cls.id, startsOn: '2026-03-04' });
+    await createStudent(db, admin, { nis: `${id}-Fajar`, name: 'Fajar', classId: untaught.id, startsOn: '2020-01-01' });
+    const nameOf = new Map<string, string>([...students, late].map(student => [student.id, student.name]));
+    const hadir = (fluency: string, adab: string) => ({ attendance: 'Hadir', jilid: '1', page: 1, fluency, adab });
+    const plan: Record<string, (day: number) => object> = {
+      Ahmad: () => hadir('Lancar', 'Baik'),
+      Bilal: day => day === 2 ? { attendance: 'Alpa' } : hadir('Lancar', 'Baik'),
+      Citra: () => hadir('Belum lancar', 'Baik'),
+      Dewi: () => hadir('Belum lancar', 'Tidak baik'),
+      Eka: () => hadir('Lancar', 'Baik')
+    };
+    for (const day of [2, 3, 4, 5]) {
+      const lesson = await createLesson(db, teacher, { classId: cls.id, date: `2026-03-0${day}`, number: 1 });
+      const entries = lesson.entries.map((entry: { studentId: string }) => ({ studentId: entry.studentId, ...plan[nameOf.get(entry.studentId)!](day) }));
+      await saveLesson(db, teacher, lesson.id, { version: 1, state: 'submitted', entries });
+    }
+    // A draft does not count.
+    const draft = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-06', number: 1 });
+    await saveLesson(db, teacher, draft.id, { version: 1, state: 'draft', entries: draft.entries.map((entry: { studentId: string }) => ({ studentId: entry.studentId, attendance: 'Alpa' })) });
+
+    const standings = await classStandings(db, teacher, '2026-03-20');
+    expect(standings.map(c => c.className)).toEqual([`${id}-A`]);
+    const [row] = standings;
+    expect(row.top.map(s => [s.name, s.attendancePercent, s.fluencyPercent, s.adabPercent, s.score])).toEqual([
+      ['Ahmad', 100, 100, 100, 100], ['Bilal', 75, 100, 100, 92], ['Citra', 100, 0, 100, 67]]);
+    expect(row.bottom.map(s => [s.name, s.score])).toEqual([['Dewi', 33]]);
+    expect(row).toMatchObject({ ranked: 4, unranked: 1, minMeetings: 4, month: '2026-03' });
+    expect(late.id).toBeTruthy();
+    expect((await classStandings(db, teacher, '2026-04-02'))[0]).toMatchObject({ ranked: 0, top: [], bottom: [] });
+    await expect(classStandings(db, admin, '2026-03-20')).rejects.toMatchObject({ status: 403 });
+  });
 });

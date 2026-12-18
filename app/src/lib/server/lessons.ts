@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { MasterError, requireActiveClass, requiredText, validDate } from './master';
+import { MIN_MEETINGS, rankStudents, type StandingCounts } from '../class-standings';
 import { recordDeletion, requireCurrentVersion, requireDraftOwner, takeAuditTrail } from './deletion';
 
 type Entry = { studentId: string; attendance: string | null; jilid: string | null; page: number | null; fluency: string | null; adab: string | null; note: string | null };
@@ -110,6 +111,31 @@ export async function studentProgressExport(db: Pool, actorId: string, studentId
   if (result.rows.length > 20000) throw new MasterError(413, 'Laporan terlalu besar; pilih periode yang lebih pendek.');
   const { name, nis } = result.rows[0];
   return { name, nis, rows: result.rows.filter(row => row.id !== null) };
+}
+
+/** Dashboard guru: santri terbaik dan terendah of each active class the guru teaches, from the month's submitted lessons. */
+export async function classStandings(db: Pool, actorId: string, date: string) {
+  const bounds = reportBounds(date, 'Bulanan');
+  return transaction(db, async client => {
+    const role = await client.query('select role from user_role where user_id = $1 and enabled for share', [actorId]);
+    if (role.rows[0]?.role !== 'guru') throw new MasterError(403, 'Akses ditolak.');
+    const classes = (await client.query(`select c.id as "classId", c.name as "className" from teacher_class t join school_class c on c.id = t.class_id
+      where t.user_id = $1 and c.active order by lower(c.name), c.id`, [actorId])).rows as { classId: string; className: string }[];
+    // Only santri still placed in the class; counts follow the dashboard: kelancaran and adab among Hadir.
+    const counts = (await client.query(`select l.class_id as "classId", e.student_id as "studentId", min(e.student_name) as name,
+      count(*) filter (where e.attendance in ('Hadir', 'Izin', 'Sakit', 'Alpa'))::int as recorded,
+      count(*) filter (where e.attendance = 'Hadir')::int as hadir,
+      count(*) filter (where e.attendance = 'Hadir' and e.fluency = 'Lancar')::int as lancar,
+      count(*) filter (where e.attendance = 'Hadir' and e.fluency in ('Lancar', 'Belum lancar'))::int as dinilai,
+      count(*) filter (where e.attendance = 'Hadir' and e.adab = 'Baik')::int as baik,
+      count(*) filter (where e.attendance = 'Hadir' and e.adab in ('Baik', 'Tidak baik'))::int as "adabDinilai"
+      from lesson_session l join lesson_entry e on e.session_id = l.id
+      where l.class_id = any($1) and l.state = 'submitted' and l.session_date >= $2::date and l.session_date < $3::date
+        and exists (select 1 from class_enrollment ce where ce.student_id = e.student_id and ce.class_id = l.class_id
+          and ce.starts_on <= current_date and (ce.ends_on is null or ce.ends_on >= current_date))
+      group by l.class_id, e.student_id`, [classes.map(c => c.classId), bounds.start, bounds.end])).rows as (StandingCounts & { classId: string })[];
+    return classes.map(c => ({ ...c, month: bounds.start.slice(0, 7), minMeetings: MIN_MEETINGS, ...rankStudents(counts.filter(row => row.classId === c.classId)) }));
+  });
 }
 
 export async function dashboardSummary(db: Pool, actorId: string, date: string, classId = '', offset = 0) {

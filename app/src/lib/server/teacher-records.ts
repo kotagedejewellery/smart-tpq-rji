@@ -1,13 +1,34 @@
 import { randomUUID } from 'node:crypto';
-import type { Pool } from 'pg';
-import { summarizeTeacherAttendance, teacherWorkMinutes } from '../teacher-attendance';
+import type { Pool, PoolClient } from 'pg';
+import { scheduledDates, summarizeTeacherAttendance, teacherMonth, teacherWorkMinutes, workScheduleSummary, type SchedulePeriod } from '../teacher-attendance';
 import { adminTransaction, MasterError, requiredText, validDate } from './master';
 import { reportBounds } from './lessons';
 import { recordDeletion, requireCurrentVersion } from './deletion';
 
 const fields = ['h', 'session1', 'session2', 'session3', 'ev', 'tb'] as const;
 
-export async function teacherAttendance(db: Pool, actorId: string, teacherId: string, date: string) {
+/** Today in the TPQ's time zone: a guru may fill only this date. */
+export const jakartaToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+
+// Jadwal KBM weekdays of the teacher per semester that overlaps the month.
+async function teacherSchedulePeriods(client: PoolClient, teacherIds: string[], start: string, end: string) {
+  const result = await client.query(`select s.teacher_id as "teacherId", p.starts_on::text as "startsOn", p.ends_on::text as "endsOn", array_agg(distinct s.weekday) as weekdays
+    from schedule_slot s join academic_period p on p.id = s.period_id
+    where s.teacher_id = any($1) and p.starts_on < $3::date and p.ends_on >= $2::date group by s.teacher_id, p.id`, [teacherIds, start, end]);
+  const byTeacher = new Map<string, SchedulePeriod[]>();
+  for (const row of result.rows) byTeacher.set(row.teacherId, [...byTeacher.get(row.teacherId) ?? [], row]);
+  return byTeacher;
+}
+
+async function workScheduleEntries(client: PoolClient, teacherIds: string[]) {
+  const result = await client.query(`select teacher_id as "teacherId", weekday, to_char(arrival, 'HH24:MI') as arrival, to_char(departure, 'HH24:MI') as departure
+    from teacher_work_schedule where teacher_id = any($1) order by weekday`, [teacherIds]);
+  const byTeacher = new Map<string, { weekday: number; arrival: string; departure: string }[]>();
+  for (const { teacherId, ...entry } of result.rows) byTeacher.set(teacherId, [...byTeacher.get(teacherId) ?? [], entry]);
+  return byTeacher;
+}
+
+export async function teacherAttendance(db: Pool, actorId: string, teacherId: string, date: string, today = jakartaToday()) {
   date = validDate(date);
   const month = reportBounds(date, 'Bulanan'), week = reportBounds(date, 'Pekanan');
   const client = await db.connect();
@@ -23,20 +44,43 @@ export async function teacherAttendance(db: Pool, actorId: string, teacherId: st
     const schedules = await client.query(`select s.id, s.source_label as "sourceLabel", s.created_at as "createdAt",
       json_agg(json_build_object('weekday',e.weekday,'arrival',to_char(e.arrival,'HH24:MI'),'departure',to_char(e.departure,'HH24:MI')) order by array_position(array['Senin','Selasa','Rabu','Kamis','Jum''at','Sabtu'],e.weekday)) as entries
       from teacher_schedule_snapshot s join teacher_schedule_entry e on e.snapshot_id=s.id where s.teacher_id=$1 group by s.id order by s.created_at desc, s.id`, [teacherId]);
+    const periods = (await teacherSchedulePeriods(client, [teacherId], month.start, month.end)).get(teacherId) ?? [];
+    const amal = (await workScheduleEntries(client, [teacherId])).get(teacherId) ?? [];
+    const sessions = await client.query(`select distinct s.session from schedule_slot s join academic_period p on p.id = s.period_id
+      where s.teacher_id = $1 and s.session is not null and s.weekday = extract(isodow from $2::date) and $2::date between p.starts_on and p.ends_on order by 1`, [teacherId, date]);
     await client.query('commit');
     const monthRows = result.rows.filter(row => row.date >= month.start && row.date < month.end);
     const weekRows = result.rows.filter(row => row.date >= week.start && row.date < week.end && row.arrival && row.departure);
     const weeklyMinutes = weekRows.reduce((sum, row) => sum + (teacherWorkMinutes(row.arrival, row.departure) ?? 0), 0);
     return { teacherId, date, current: result.rows.find(row => row.date === date) ?? null, monthCount: monthRows.length,
       summary: summarizeTeacherAttendance(monthRows), weeklyMinutes: weekRows.length ? weeklyMinutes : null,
-      estimatedFourWeeksMinutes: weekRows.length ? weeklyMinutes * 4 : null, schedules: schedules.rows };
+      estimatedFourWeeksMinutes: weekRows.length ? weeklyMinutes * 4 : null, schedules: schedules.rows,
+      editable: actor.rows[0].role === 'admin' || date === today, scheduledSessions: sessions.rows.map(row => row.session as number),
+      month: teacherMonth(month.start.slice(0, 7), monthRows, scheduledDates(month.start.slice(0, 7), periods)),
+      workSchedule: workScheduleSummary(amal) };
   } catch (err) { await client.query('rollback'); throw err; }
   finally { client.release(); }
 }
 
-export async function saveTeacherAttendance(db: Pool, actorId: string, input: Record<string, unknown>) {
-  return adminTransaction(db, actorId, async client => {
+// Admin may fill any date; a guru only their own presensi for today, and never the jam datang/pulang.
+async function attendanceWriter<T>(db: Pool, actorId: string, action: (client: PoolClient, admin: boolean) => Promise<T>) {
+  const client = await db.connect();
+  try {
+    await client.query('begin');
+    const role = await client.query('select role from user_role where user_id = $1 and enabled for share', [actorId]);
+    if (!['admin', 'guru'].includes(role.rows[0]?.role)) throw new MasterError(403, 'Akses ditolak.');
+    const result = await action(client, role.rows[0].role === 'admin');
+    await client.query('commit');
+    return result;
+  } catch (err) { await client.query('rollback'); throw err; }
+  finally { client.release(); }
+}
+
+export async function saveTeacherAttendance(db: Pool, actorId: string, input: Record<string, unknown>, today = jakartaToday()) {
+  return attendanceWriter(db, actorId, async (client, admin) => {
     const teacherId = requiredText(input.teacherId, 'Guru', 100), date = validDate(input.date);
+    if (!admin && teacherId !== actorId) throw new MasterError(403, 'Akses ditolak.');
+    if (!admin && date !== today) throw new MasterError(403, 'Guru hanya dapat mengisi presensi hari ini.');
     const role = await client.query('select role from user_role where user_id = $1 for share', [teacherId]);
     if (role.rows[0]?.role !== 'guru') throw new MasterError(404, 'Akun guru tidak ditemukan.');
     await client.query('select id from "user" where id = $1 for update', [teacherId]);
@@ -45,14 +89,15 @@ export async function saveTeacherAttendance(db: Pool, actorId: string, input: Re
       if (input[key] !== null && typeof input[key] !== 'boolean') throw new MasterError(400, 'Centang kegiatan tidak valid.');
       flags[key] = input[key] as boolean | null;
     }
-    const arrival = input.arrival == null || input.arrival === '' ? null : input.arrival;
-    const departure = input.departure == null || input.departure === '' ? null : input.departure;
-    if ((arrival !== null || departure !== null) && (typeof arrival !== 'string' || typeof departure !== 'string' || teacherWorkMinutes(arrival, departure) === null)) throw new MasterError(400, 'Isi jam datang dan pulang yang valid dan berbeda.');
+    let arrival = input.arrival == null || input.arrival === '' ? null : input.arrival;
+    let departure = input.departure == null || input.departure === '' ? null : input.departure;
+    if (admin && ((arrival !== null || departure !== null) && (typeof arrival !== 'string' || typeof departure !== 'string' || teacherWorkMinutes(arrival, departure) === null))) throw new MasterError(400, 'Isi jam datang dan pulang yang valid dan berbeda.');
     const existing = await client.query(`select attendance_date::text as date, h, session1, session2, session3, ev, tb,
       to_char(arrival, 'HH24:MI') as arrival, to_char(departure, 'HH24:MI') as departure, note, version
       from teacher_attendance where user_id = $1 and attendance_date = $2::date for update`, [teacherId, date]);
     const before = existing.rows[0] ?? null;
     if (before ? input.version !== before.version : input.version !== null) throw new MasterError(409, 'Data berubah. Muat ulang sebelum menyimpan.');
+    if (!admin) { arrival = before?.arrival ?? null; departure = before?.departure ?? null; }
     const note = input.note === undefined ? before?.note ?? null : input.note === null || input.note === '' ? null : requiredText(input.note, 'Keterangan', 1000);
     const version = before ? before.version + 1 : 1;
     await client.query(`insert into teacher_attendance (user_id, attendance_date, h, session1, session2, session3, ev, tb, arrival, departure, version, note)
@@ -63,6 +108,50 @@ export async function saveTeacherAttendance(db: Pool, actorId: string, input: Re
     const after = { date, ...flags, arrival, departure, note, version };
     await client.query('insert into teacher_attendance_audit (id, actor_id, teacher_id, attendance_date, before_data, after_data) values ($1,$2,$3,$4,$5,$6)', [randomUUID(), actorId, teacherId, date, before ? JSON.stringify(before) : null, JSON.stringify(after)]);
     return after;
+  });
+}
+
+/** Jam amal: replaces the guru's fixed weekly datang/pulang (admin only). */
+export async function saveWorkSchedule(db: Pool, actorId: string, input: Record<string, unknown>) {
+  return adminTransaction(db, actorId, async client => {
+    const teacherId = requiredText(input.teacherId, 'Guru', 100);
+    const role = await client.query('select role from user_role where user_id = $1 for share', [teacherId]);
+    if (role.rows[0]?.role !== 'guru') throw new MasterError(404, 'Akun guru tidak ditemukan.');
+    await client.query('select id from "user" where id = $1 for update', [teacherId]);
+    if (!Array.isArray(input.entries) || input.entries.length > 7) throw new MasterError(400, 'Jam amal tidak valid.');
+    const entries = input.entries.map(raw => {
+      const entry = raw as Record<string, unknown>;
+      if (!Number.isInteger(entry?.weekday) || (entry.weekday as number) < 1 || (entry.weekday as number) > 7) throw new MasterError(400, 'Hari jam amal tidak valid.');
+      if (typeof entry.arrival !== 'string' || typeof entry.departure !== 'string' || teacherWorkMinutes(entry.arrival, entry.departure) === null) throw new MasterError(400, 'Isi jam datang dan pulang yang valid dan berbeda.');
+      return { weekday: entry.weekday as number, arrival: entry.arrival, departure: entry.departure };
+    }).sort((a, b) => a.weekday - b.weekday);
+    if (new Set(entries.map(e => e.weekday)).size !== entries.length) throw new MasterError(400, 'Setiap hari hanya satu jam amal.');
+    const before = (await workScheduleEntries(client, [teacherId])).get(teacherId) ?? [];
+    await client.query('delete from teacher_work_schedule where teacher_id = $1', [teacherId]);
+    for (const e of entries) await client.query('insert into teacher_work_schedule (teacher_id, weekday, arrival, departure) values ($1,$2,$3,$4)', [teacherId, e.weekday, e.arrival, e.departure]);
+    await client.query('insert into teacher_work_schedule_audit (id, actor_id, teacher_id, before_data, after_data) values ($1,$2,$3,$4,$5)', [randomUUID(), actorId, teacherId, JSON.stringify(before), JSON.stringify(entries)]);
+    return { teacherId, ...workScheduleSummary(entries) };
+  });
+}
+
+/** Rekap kehadiran semua guru dalam satu bulan (admin only). */
+export async function teacherMonthRecap(db: Pool, actorId: string, month: string) {
+  if (typeof month !== 'string' || !/^\d{4}-\d{2}$/.test(month)) throw new MasterError(400, 'Bulan tidak valid.');
+  const bounds = reportBounds(`${month}-01`, 'Bulanan');
+  return adminTransaction(db, actorId, async client => {
+    const teachers = (await client.query(`select u.id as "teacherId", u.name from user_role r join "user" u on u.id = r.user_id
+      where r.role = 'guru' and r.enabled order by lower(u.name), u.id`)).rows as { teacherId: string; name: string }[];
+    const ids = teachers.map(t => t.teacherId);
+    const rows = (await client.query(`select user_id as "teacherId", attendance_date::text as date, h, session1, session2, session3, ev, tb
+      from teacher_attendance where user_id = any($1) and attendance_date >= $2::date and attendance_date < $3::date`, [ids, bounds.start, bounds.end])).rows;
+    const periods = await teacherSchedulePeriods(client, ids, bounds.start, bounds.end);
+    const amal = await workScheduleEntries(client, ids);
+    return { month, teachers: teachers.map(t => {
+      const recap = teacherMonth(month, rows.filter(row => row.teacherId === t.teacherId), scheduledDates(month, periods.get(t.teacherId) ?? []));
+      const work = workScheduleSummary(amal.get(t.teacherId) ?? []);
+      return { ...t, hadir: recap.hadir, totalJam: recap.totalJam, scheduledDays: recap.scheduledDays, percent: recap.percent,
+        averageMinutes: work.averageMinutes, weeklyMinutes: work.weeklyMinutes, monthlyMinutes: work.monthlyMinutes };
+    }) };
   });
 }
 

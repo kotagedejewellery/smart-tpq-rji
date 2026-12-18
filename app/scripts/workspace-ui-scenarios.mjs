@@ -38,7 +38,7 @@ export async function workspaceResponse(request) {
     return {status:200,body:{classId:'class-1',periodId:'period-1',className:'Kelas Uji',schoolYear:'2026/2027',semester:1,offset:0,limit:25,summary,items}};
   }
   if (path === '/api/report-cards/next-card') return {status:200,body:queuedCard()};
-  if (!['/api/report-cards','/api/report-cards/card-1','/api/report-cards/card-1/action','/api/teacher-attendance','/api/history/students','/api/history/teachers','/api/students/import','/api/accounts/g1/reset-password','/api/periods'].includes(path)) return null;
+  if (!['/api/report-cards','/api/report-cards/card-1','/api/report-cards/card-1/action','/api/teacher-attendance','/api/teacher-attendance/recap','/api/teacher-attendance/schedule','/api/history/students','/api/history/teachers','/api/students/import','/api/accounts/g1/reset-password','/api/periods'].includes(path)) return null;
   const input = request.postData ? JSON.parse(request.postData) : {};
   let body;
   if (path === '/api/report-cards') body = request.method === 'POST' ? card : workspaceFixture.noCards ? [] : workspaceFixture.newerCardList ? [{...card,state:'approved',version:card.version+1,averageTenths:950,grade:'A'}] : [card,...(approvedSnapshot?[approvedSnapshot]:[])];
@@ -49,8 +49,15 @@ export async function workspaceResponse(request) {
   } else if (path === '/api/teacher-attendance') {
     if (request.method === 'PUT' && workspaceFixture.enforceTeacherVersion && input.version !== teacher.version) return {status:409,body:{message:'Data telah berubah.'}};
     if (request.method === 'PUT') { teacher = { ...teacher, ...input, version: teacher.version + 1 }; body = teacher; }
-    else body = { teacherId: new URL(request.url).searchParams.get('teacherId'), date: teacher.date, current: workspaceFixture.teacherEmpty ? null : teacher, monthCount: 1, summary: { h: 1, session1: 1, session2: 0, session3: 0, ev: 0, tb: 0, activities: 1 }, weeklyMinutes: workspaceFixture.teacherEmpty ? null : 90, estimatedFourWeeksMinutes: workspaceFixture.teacherEmpty ? null : 360, schedules: [{ id:'schedule-1', sourceLabel:'Jadwal sintetis', createdAt:'2026-12-01T00:00:00Z', entries:[{weekday:'Senin',arrival:'15:00',departure:'16:30'}] }] };
-  } else if (path === '/api/history/students') body = input.confirmed ? { imported:1,sessions:1 } : { className:'Kelas Uji',sheet:'Angk. 1',entries:[{date:'2026-12-01',name:'Santri Uji',nis:'TEST-1',attendance:'Hadir'}],issues:[] };
+    else body = { teacherId: new URL(request.url).searchParams.get('teacherId'), date: new URL(request.url).searchParams.get('date') ?? teacher.date, current: workspaceFixture.teacherEmpty ? null : teacher, monthCount: 1, summary: { h: 1, session1: 1, session2: 0, session3: 0, ev: 0, tb: 0, activities: 1 }, weeklyMinutes: workspaceFixture.teacherEmpty ? null : 90, estimatedFourWeeksMinutes: workspaceFixture.teacherEmpty ? null : 360, schedules: [{ id:'schedule-1', sourceLabel:'Jadwal sintetis', createdAt:'2026-12-01T00:00:00Z', entries:[{weekday:'Senin',arrival:'15:00',departure:'16:30'}] }],
+      editable: !!workspaceFixture.teacherEditable, scheduledSessions: [1],
+      month: { month:'2026-12', totalJam: workspaceFixture.teacherEmpty ? 0 : 1, hadir: workspaceFixture.teacherEmpty ? 0 : 1, scheduledDays: 4, percent: workspaceFixture.teacherEmpty ? 0 : 25,
+        weeks: [{ number:1, jam: workspaceFixture.teacherEmpty ? 0 : 1, days: [{ date:'2026-12-01', weekday:2, scheduled:true, jam: workspaceFixture.teacherEmpty ? 0 : 1, record: workspaceFixture.teacherEmpty ? null : teacher }, { date:'2026-12-02', weekday:3, scheduled:false, jam:0, record:null }] }] },
+      workSchedule: workspaceFixture.teacherEmpty ? { days: [], averageMinutes: null, weeklyMinutes: 0, monthlyMinutes: 0 }
+        : { days: [{ weekday:1, arrival:'15:30', departure:'20:00', minutes:270 }, { weekday:6, arrival:'15:30', departure:'17:30', minutes:120 }], averageMinutes: 195, weeklyMinutes: 390, monthlyMinutes: 1560 } };
+  } else if (path === '/api/teacher-attendance/schedule') body = { teacherId: input.teacherId, days: input.entries.map(e => ({ ...e, minutes: 60 })), averageMinutes: 60, weeklyMinutes: 60 * input.entries.length, monthlyMinutes: 240 * input.entries.length };
+  else if (path === '/api/teacher-attendance/recap') body = { month: new URL(request.url).searchParams.get('month'), teachers: [{ teacherId:'g1', name:'Guru Uji', hadir:12, totalJam:35, scheduledDays:25, percent:48, averageMinutes:235, weeklyMinutes:1410, monthlyMinutes:5640 }] };
+  else if (path === '/api/history/students') body = input.confirmed ? { imported:1,sessions:1 } : { className:'Kelas Uji',sheet:'Angk. 1',entries:[{date:'2026-12-01',name:'Santri Uji',nis:'TEST-1',attendance:'Hadir'}],issues:[] };
   else if (path === '/api/history/teachers') body = input.confirmed ? { imported:1 } : { kind:input.kind,sourceName:'Guru Sumber',teacherName:'Guru Uji',entries:[{date:'2026-12-01',weekday:'Senin',h:true,session1:true,session2:null,session3:false,ev:false,tb:false,arrival:'15:00',departure:'16:30',note:'Uji pratinjau'}],issues:[] };
   else if (path === '/api/students/import') body = { imported:1 };
   else if (path === '/api/periods') body = [{id:'period-1',schoolYear:'2026/2027',semester:1,startsOn:'2026-07-01',endsOn:'2026-12-31'}];

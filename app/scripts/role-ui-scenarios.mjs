@@ -289,6 +289,23 @@ export async function checkRoleFlows(api) {
     if(role==='admin') {
       assert.equal(await evaluate('document.querySelectorAll("#presensi-guru .teacher-checks select").length'),0,'Presensi checks are choices, not selects');
       assert.equal(await evaluate('document.querySelectorAll("#presensi-guru .check-choice[role=radiogroup]").length'),6,'Six labelled Ya / Tidak / Belum dicatat groups');
+      // The month as the TPQ sheet, jam amal, and the recap of every guru.
+      assert.deepEqual(await evaluate('[...document.querySelectorAll("#presensi-guru .teacher-month-totals dd")].map(d=>d.textContent)'),['1','1 hari','25,00%'],'Month totals: jam, kehadiran, percentage');
+      assert.match(await evaluate('document.querySelector("#presensi-guru .teacher-month-table .week-total").textContent'),/Total jam pekan 1: 1\s*1$/,'Each pekan has its jam total');
+      assert.deepEqual(await evaluate('[...document.querySelectorAll("#presensi-guru .work-schedule-table tfoot td")].map(d=>d.textContent)'),['3:15','6:30','26:00'],'Jam amal average, week and month');
+      await until(()=>evaluate('!!document.querySelector("#presensi-guru .teacher-recap-table tbody th button")'),'guru recap');
+      assert.match(await evaluate('document.querySelector("#presensi-guru .teacher-recap-table tbody tr").textContent'),/Guru Uji\s*25\s*12\s*48,00%\s*35\s*3:55\s*23:30\s*94:00/,'Recap row follows the sheets');
+      const recapLinks=await evaluate('[...document.querySelectorAll("#presensi-guru .teacher-recap .report-exports a")].map(a=>a.getAttribute("href"))');
+      assert.match(recapLinks.join(' '),/^\/api\/teacher-attendance\/recap\?month=\d{4}-\d{2}&format=excel \/rekap-guru\?month=\d{4}-\d{2}$/,'Recap downloads Excel and prints');
+      await button('#presensi-guru .work-schedule','Ubah jam amal');
+      await fill('#work-schedule-1-arrival','15:30');
+      await evaluate('document.querySelector("#presensi-guru .work-schedule-form").requestSubmit()');
+      await until(()=>evaluate('document.querySelector("#work-schedule-feedback")?.getAttribute("role")==="alert"'),'jam amal half-filled day');
+      assert.match(await evaluate('document.querySelector("#work-schedule-feedback").textContent'),/Selasa: isi jam datang dan pulang/);
+      await evaluate('{const i=document.querySelectorAll("#presensi-guru .work-schedule-row")[1].querySelectorAll("input")[1];i.value="17:30";i.dispatchEvent(new Event("input",{bubbles:true}));}');
+      await evaluate('document.querySelector("#presensi-guru .work-schedule-form").requestSubmit()');
+      await until(()=>workspaceFixture.requests.some(r=>r.path==='/api/teacher-attendance/schedule'),'jam amal saved');
+      assert.deepEqual(workspaceFixture.requests.filter(r=>r.path==='/api/teacher-attendance/schedule').at(-1).input.entries.map(e=>e.weekday),[1,2,6],'Jam amal sends only filled days');
     }
     await layout('presensi');
     if(role==='guru') {
@@ -308,8 +325,22 @@ export async function checkRoleFlows(api) {
       await until(()=>evaluate('document.querySelector("#presensi-guru").textContent.includes("Belum ada catatan pada tanggal ini")'),'empty date loaded');
       assert.equal(await evaluate('!!document.querySelector("#presensi-guru .teacher-record, #presensi-guru .teacher-checks")'),false,'No values shown for a date without a record');
       const hoursText=await evaluate('document.querySelector("#presensi-guru").textContent');
-      assert.ok(hoursText.includes('Belum ada jam datang dan pulang yang tercatat pada pekan pilihan')&&!hoursText.includes('Estimasi empat minggu: -'),'Empty week reads as a sentence, not dashes');
+      assert.ok(hoursText.includes('Jam amal Anda belum diisi admin')&&!hoursText.includes('Estimasi empat minggu'),'Empty jam amal reads as a sentence, not dashes');
+      assert.ok(hoursText.includes('Presensi hanya dapat diisi pada hari itu'),'Another day is read-only for a guru');
       workspaceFixture.teacherEmpty=false;
+      // Today: the guru checks their own boxes like the sheet; the scheduled session is marked.
+      workspaceFixture.teacherEditable=true; workspaceFixture.teacherEmpty=true;
+      await fill('#presensi-guru form input','2026-12-03');
+      await until(()=>evaluate('!!document.querySelector("#presensi-guru .teacher-self")'),'own presensi form');
+      assert.deepEqual(await evaluate('[...document.querySelectorAll("#presensi-guru .self-check")].map(l=>l.textContent.trim())'),['H · Hadir','Sesi 1Terjadwal','Sesi 2','Sesi 3','EV · Evaluasi','TB · Tahsin'],'Six sheet boxes; Jadwal KBM session marked');
+      assert.equal(await evaluate('!!document.querySelector("#presensi-guru .teacher-self input[type=time]")'),false,'Guru does not enter jam datang/pulang');
+      await evaluate('[...document.querySelectorAll("#presensi-guru .self-check input")].slice(0,2).forEach(i=>i.click())');
+      await click('#presensi-guru > .form-actions button');
+      await until(()=>evaluate('document.querySelector("#presensi-guru .notice")?.textContent.includes("Presensi tersimpan")'),'own presensi saved');
+      const own=workspaceFixture.requests.filter(r=>r.path==='/api/teacher-attendance'&&r.method==='PUT').at(-1).input;
+      assert.deepEqual([own.teacherId,own.h,own.session1,own.session2],['ui-test',true,true,false],'Guru saves their own checked boxes');
+      assert.equal(await evaluate('!!document.querySelector("#presensi-guru .danger-text")'),false,'Guru cannot delete presensi');
+      workspaceFixture.teacherEditable=false; workspaceFixture.teacherEmpty=false;
     }
   }
 
