@@ -150,7 +150,8 @@ Jika penyebut nol, tampilkan "—", bukan 0%.
   - presensi guru terjadwal;
   - rapor menunggu pengesahan;
   - santri alpa hari itu dan alpa 3 pertemuan berturut-turut;
-  - tunggakan pembelajaran semester ini, dikelompokkan per kelas (jumlah hari, rentang tanggal, draf, pengajar).
+  - tunggakan pembelajaran semester ini, dikelompokkan per kelas (jumlah hari, rentang tanggal, draf, pengajar);
+  - pengingat hari libur: tahun semester mendatang yang belum tercakup daftar SKB, dan hari libur tersimpan yang berubah menurut SKB terbaru.
 - **Wali:** kartu harian per anak (kehadiran, capaian, kelancaran, adab, catatan, pengajar) dengan pilihan tanggal, ditambah riwayat dan jadwal.
 
 **Laporan kelas dan riwayat santri**
@@ -258,7 +259,11 @@ Rekap dapat dicetak/PDF dan diekspor ke Excel.
 **Hari libur**
 - Admin mengelola libur nasional dan cuti bersama (usulan dari SKB yang dibundel aplikasi, ditinjau admin) serta libur TPQ, sebagai rentang tanggal untuk seluruh TPQ.
 - Hari libur tidak dihitung sebagai hari terjadwal, tunggakan, maupun pembagi persentase presensi guru.
-- Daftar usulan SKB perlu ditambah setiap tahun setelah SKB baru terbit. Saat ini tersedia untuk 2026–2027.
+- Daftar usulan SKB perlu ditambah setiap tahun setelah SKB baru terbit. Saat ini tersedia untuk 2026–2027. Sistem tidak mengambil data libur dari layanan luar.
+- Bila daftar SKB direvisi, hari libur nasional/cuti bersama tersimpan yang tidak lagi cocok diberi tanda "Berubah menurut SKB" beserta keterangannya. Sistem tidak mengubah data tersimpan; admin memutuskan untuk mengubah tanggal, menghapus, atau menjadikannya libur TPQ.
+- Hari libur tersimpan yang tanggalnya tidak ada di daftar SKB terbaru, atau tercatat dengan jenis lain, ditandai dengan keterangan tanggalnya. Libur TPQ dan tahun di luar daftar tidak ditandai.
+- Dasbor admin menampilkan pengingat bila semester yang belum selesai mencakup tahun tanpa daftar SKB. Guru menerima 403 untuk data pengingat ini.
+- Pada semester yang mencakup tahun tanpa daftar SKB dan tidak punya usulan lagi, tombol usulan menyebut "Daftar SKB … belum tersedia", bukan menyatakan libur nasional sudah diisi.
 
 **Presensi guru**
 - Isian: H (hadir), Sesi 1–3, EV (evaluasi), TB (tahsin), dan keterangan.
@@ -346,7 +351,7 @@ TPQ menyetujui hasil uji dan aturan yang masih terbuka sebelum data riil dan rap
 - Kualitas data awal dan pemetaan kelas belum terverifikasi.
 - Perubahan kelas, koreksi setelah pengesahan, dan pertemuan yang tidak tercatat dapat memengaruhi laporan.
 - Jadwal KBM yang tidak lengkap membuat tunggakan dan persentase presensi guru tidak akurat.
-- Daftar libur nasional perlu diperbarui setiap tahun.
+- Daftar libur nasional perlu diperbarui setiap tahun. Dasbor admin mengingatkan bila belum, tetapi pembaruannya tetap memerlukan pengelola sistem dan deploy ulang.
 - Alamat QR mengikuti domain produksi (`ORIGIN`). Bila domain berganti, QR pada rapor yang sudah tercetak tidak lagi mengarah ke alamat yang benar.
 - Email reset kata sandi bergantung pada layanan email yang dikonfigurasi.
 - Jaringan, hosting, penanggung jawab sistem, kapasitas dukungan, dan prosedur backup perlu ditetapkan.
@@ -360,7 +365,7 @@ TPQ menyetujui hasil uji dan aturan yang masih terbuka sebelum data riil dan rap
 | 15 Des 2026 | Panjang kata sandi minimal 8 untuk semua peran. Reset lewat email hanya untuk guru dan wali. |
 | 17 Des 2026 | Pindah kelas hanya oleh admin, tanpa fitur usulan guru. Status Lulus/Keluar. Jadwal KBM per semester. Mudir tanpa akun. Tempat tanda tangan dapat diubah admin. Adab wajib untuk Hadir. |
 | 18 Des 2026 | Format rapor "Evaluasi Hasil Belajar" (rata-rata dari Pokok + Penunjang; Akhlaq terpisah; "Angka" dihapus untuk rapor baru). Wali kelas dipilih admin. Rumus presensi guru dan jam amal. Peringkat santri di dasbor guru. |
-| 21 Des 2026 | Hari libur nasional/cuti bersama/TPQ. Rekap TPQ dengan ambang perhatian kehadiran < 70% atau Alpa ≥ 3. Kenaikan kelas massal. Pendaftaran hanya oleh admin. Cetak rapor massal. Pengesahan rapor dengan tanda tangan basah + QR verifikasi. Istilah rapor "Mudir" dan "Alpa". Rata-rata kelas tidak ditampilkan kepada wali. |
+| 21 Des 2026 | Hari libur nasional/cuti bersama/TPQ. Rekap TPQ dengan ambang perhatian kehadiran < 70% atau Alpa ≥ 3. Kenaikan kelas massal. Pendaftaran hanya oleh admin. Cetak rapor massal. Pengesahan rapor dengan tanda tangan basah + QR verifikasi. Istilah rapor "Mudir" dan "Alpa". Rata-rata kelas tidak ditampilkan kepada wali. Libur nasional dari daftar resmi SKB di aplikasi plus deteksi perubahan, tanpa API eksternal. |
 
 ### Masih perlu dikonfirmasi TPQ
 

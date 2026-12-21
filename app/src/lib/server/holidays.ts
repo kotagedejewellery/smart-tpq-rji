@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { adminTransaction, MasterError, requiredText, validDate } from './master';
-import { holidayKinds, nationalHolidayRanges, nationalHolidayYears, type HolidayKind } from '../national-holidays';
+import { holidayKinds, nationalHolidayRanges, nationalHolidayYears, skbChange, type HolidayKind } from '../national-holidays';
 
 // Hari libur hold for the whole TPQ: on those dates the Jadwal KBM asks for no lesson and no guru presensi.
 // An admin keeps them per semester (each one within the semester's dates); a lesson on a holiday stays allowed.
@@ -57,7 +57,8 @@ export async function holidayCalendar(db: Pool, actorId: string, periodId: unkno
     const period = await semester(client, periodId);
     const holidays = (await client.query(`select ${columns},
         (select count(*)::int from lesson_session l where l.state = 'submitted' and l.session_date between h.starts_on and h.ends_on) as lessons
-      from holiday h where h.starts_on <= $2::date and h.ends_on >= $1::date order by h.starts_on, h.ends_on, h.name, h.id`, [period.startsOn, period.endsOn])).rows;
+      from holiday h where h.starts_on <= $2::date and h.ends_on >= $1::date order by h.starts_on, h.ends_on, h.name, h.id`, [period.startsOn, period.endsOn])).rows
+      .map(holiday => ({ ...holiday, skbChange: skbChange(holiday) }));
     const kept = await holidayDates(client, period.startsOn, period.endsOn);
     // A suggestion is offered while any of its days is not yet a hari libur.
     const suggestions = nationalHolidayRanges(period.startsOn, period.endsOn).filter(range => {
@@ -71,6 +72,20 @@ export async function holidayCalendar(db: Pool, actorId: string, periodId: unkno
 }
 
 const nextDay = (date: string) => { const d = new Date(`${date}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10); };
+
+/**
+ * For the admin dashboard: years of the running and coming semesters (ending on or after today) with no SKB list in
+ * the app yet, and kept libur nasional / cuti bersama from today on that the current SKB list no longer has.
+ */
+export async function holidayReminder(client: PoolClient, today: string) {
+  const periods = (await client.query(`select starts_on::text as "startsOn", ends_on::text as "endsOn" from academic_period where ends_on >= $1::date`, [today])).rows;
+  const years = new Set<number>();
+  for (const p of periods) for (let year = Number(p.startsOn.slice(0, 4)); year <= Number(p.endsOn.slice(0, 4)); year++) if (!nationalHolidayYears.includes(year)) years.add(year);
+  const kept = (await client.query(`select h.starts_on::text as "startsOn", h.ends_on::text as "endsOn", h.name, h.kind from holiday h
+    where h.kind in ('nasional', 'cuti') and h.ends_on >= $1::date order by h.starts_on, h.name, h.id`, [today])).rows as Holiday[];
+  const changed = kept.flatMap(h => { const note = skbChange(h); return note ? [{ name: h.name, startsOn: h.startsOn, endsOn: h.endsOn, note }] : []; });
+  return { missingYears: [...years].sort((a, b) => a - b), changed };
+}
 
 /** Adds one or more hari libur to a semester (a manual Libur TPQ, or the SKB days the admin chose) in one go. */
 export async function createHolidays(db: Pool, actorId: string, input: Record<string, unknown>) {

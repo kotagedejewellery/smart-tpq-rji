@@ -11,6 +11,7 @@ Status: stack sudah diterapkan dan dideploy otomatis lewat GitHub Actions. Pener
 | Migrasi | SQL forward-only di `app/migrations` (001–037) dan `scripts/migrate.mjs` | Checksum disimpan di `migration_history`. Mode `--new-only` dipakai deploy untuk menerapkan migrasi baru yang aman. |
 | Autentikasi | Better Auth (email + kata sandi, sesi server) | Kata sandi minimal 8 karakter. Akses kelas dan santri diperiksa oleh kode aplikasi. |
 | Email | API Resend lewat `fetch`, tanpa SDK | Hanya untuk reset kata sandi guru/wali. Membutuhkan `RESEND_API_KEY` dan `EMAIL_FROM`. |
+| Libur nasional | Daftar SKB statis di `app/src/lib/national-holidays.ts` (saat ini 2026–2027) | Tanpa API atau paket pihak ketiga. Diperbarui tiap tahun lewat deploy, tanpa migrasi. Hari libur tersimpan yang tidak lagi cocok diberi tanda untuk ditinjau admin. Lihat [arsitektur](ARCHITECTURE.md#hari-libur-dan-daftar-skb-21-desember-2026). |
 | Validasi | Validasi server dalam kode proyek | Input dan impor diperiksa di batas server. |
 | Ikon | `@lucide/svelte` | Ikon antarmuka. |
 | PDF dan Excel | Cetak browser dengan CSS A4 untuk PDF; ExcelJS untuk XLSX | Hasil cetak masih perlu diterima TPQ pada perangkat dan printer yang dipakai. |
@@ -24,7 +25,7 @@ Status: stack sudah diterapkan dan dideploy otomatis lewat GitHub Actions. Pener
 Versi dependensi yang berlaku tercantum di [package.json](../app/package.json) dan lockfile.
 - Drizzle, Zod, Playwright, NestJS, React, dan Laravel bukan bagian dari stack.
 - Paket `postgres` masih tercantum di `dependencies`, tetapi tidak di-import oleh kode aplikasi. Penghapusannya perlu diputuskan terpisah.
-- Menambah dependensi baru memerlukan alasan yang jelas, seperti saat menambah `qrcode-generator` untuk QR rapor.
+- Menambah dependensi baru memerlukan alasan yang jelas, seperti saat menambah `qrcode-generator` untuk QR rapor. Sebaliknya, data libur nasional sengaja tidak memakai API pihak ketiga agar tidak bergantung pada layanan luar yang tidak resmi.
 
 Keamanan origin, IP proxy, HTTPS, dan akses langsung ke server perlu diverifikasi di lingkungan produksi.
 

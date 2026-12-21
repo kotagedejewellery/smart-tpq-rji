@@ -41,6 +41,7 @@ Rincian aturan ada di [PRD](PRD.md), arsitektur di [arsitektur](ARCHITECTURE.md)
    - Santri tanpa NIS memakai ID sementara dan ditampilkan sebagai "NIS belum ada".
 2. **Jadwal dan kalender**
    - Semester Ganjil/Genap, Jadwal KBM per semester, dan hari libur nasional serta libur TPQ.
+   - Libur nasional dan cuti bersama diusulkan dari daftar resmi SKB yang disimpan di aplikasi, lalu ditinjau admin. Bila SKB direvisi, hari libur tersimpan yang tidak lagi cocok diberi tanda untuk diperiksa admin; sistem tidak mengubahnya sendiri.
    - Jadwal dipakai untuk "Hari ini" dan perhitungan kehadiran.
 3. **Pembelajaran**
    - Isian: kehadiran, jilid, halaman, kelancaran, adab, dan catatan.
@@ -51,7 +52,7 @@ Rincian aturan ada di [PRD](PRD.md), arsitektur di [arsitektur](ARCHITECTURE.md)
    - Guru mengisi sendiri untuk hari ini; admin mengoreksi.
    - Rekap bulanan tersedia.
 5. **Pemantauan dan laporan**
-   - Dasbor per peran dan pemantauan harian admin (tunggakan per kelas, alpa).
+   - Dasbor per peran dan pemantauan harian admin (tunggakan per kelas, alpa, pengingat hari libur).
    - Laporan kelas, riwayat santri, serta rekap TPQ pekanan, bulanan, dan semester.
    - Draf tidak dihitung.
    - Ekspor ke CSV/Excel dan cetak/PDF.
@@ -84,6 +85,8 @@ Fitur sudah tersedia dalam kode dan lulus pemeriksaan internal dengan data sinte
 - verifikasi impor data nyata;
 - pemeriksaan hasil deploy dan domain untuk QR;
 - backup terjadwal di lokasi terpisah, beserta uji pemulihannya.
+
+Pemeliharaan rutin: daftar libur SKB (saat ini 2026–2027) perlu ditambah setiap tahun setelah SKB baru terbit. Dasbor admin mengingatkan bila semester mendatang belum tercakup.
 
 Keputusan yang masih perlu dikonfirmasi TPQ tercatat di [PRD bagian 11](PRD.md#11-keputusan).
 

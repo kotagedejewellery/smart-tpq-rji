@@ -116,7 +116,7 @@ Akun admin pertama dibuat oleh pengelola server saat aplikasi dipasang. Setelah 
 | No | Langkah | Menu | Mengapa urutan ini |
 |---|---|---|---|
 | 1 | Buat **semester** yang sedang berjalan | Semester | Jadwal, hari libur, rapor, dan kenaikan kelas membutuhkan semester. |
-| 2 | Isi **hari libur** semester itu | Semester | Hari libur tidak dihitung sebagai tunggakan atau ketidakhadiran. |
+| 2 | Isi **hari libur** semester itu: libur nasional lewat **Isi libur nasional**, lalu libur TPQ | Semester | Hari libur tidak dihitung sebagai tunggakan atau ketidakhadiran. |
 | 3 | Catat **Mudir** dan **tempat penandatanganan** | Mudir | Nama Mudir tercetak di dokumen dan tersimpan permanen saat rapor disahkan. |
 | 4 | Buat **angkatan** (opsional) lalu **kelas** | Kelas | Santri harus ditempatkan di kelas aktif. |
 | 5 | Buat **akun guru** beserta **kelas yang diampu** | Guru | Wali kelas dan pengajar di jadwal hanya bisa dipilih dari guru yang mengampu kelas itu. |
@@ -148,7 +148,8 @@ Pusat pemantauan harian. Gunakan tombol tanggal untuk melihat hari lain dan **Ha
 - **Perlu perhatian:**
   - santri yang alpa pada tanggal itu;
   - **alpa beruntun**: santri yang 3 pertemuan terakhirnya berturut-turut alpa;
-  - **tunggakan pembelajaran**: hari terjadwal di semester berjalan yang belum ada catatan terkirim, dikelompokkan per kelas. Draf yang belum dikirim diberi tanda.
+  - **tunggakan pembelajaran**: hari terjadwal di semester berjalan yang belum ada catatan terkirim, dikelompokkan per kelas. Draf yang belum dikirim diberi tanda;
+  - **hari libur**: pengingat bila daftar libur nasional SKB untuk tahun semester mendatang belum tersedia di aplikasi, dan daftar hari libur tersimpan yang berubah menurut SKB terbaru. Tekan **Periksa di menu Semester** untuk menindaklanjuti.
 - **Ringkasan pembelajaran:** pilih bulan, tahun, dan kelas. Isinya kehadiran, kelancaran, tren per pekan, dan rekap per kelas.
 
 ### 4.2 Semester dan hari libur
@@ -166,8 +167,10 @@ Status semester:
 - **Dipakai rapor:** sudah punya rapor, sehingga terkunci (tidak dapat diubah maupun dihapus).
 
 **Hari libur** (di dalam setiap semester)
-- **Isi libur nasional:** sistem mengusulkan libur nasional dan cuti bersama sesuai SKB pemerintah (tersedia 2026–2027). Centang yang berlaku, lalu tekan **Simpan … hari libur**.
+- **Isi libur nasional:** sistem mengusulkan libur nasional dan cuti bersama sesuai SKB pemerintah (tersedia 2026–2027). Centang yang berlaku, lalu tekan **Simpan … hari libur**. Angka pada tombol menunjukkan jumlah usulan yang belum disimpan. Bila semuanya sudah disimpan, tombol bertuliskan **Libur nasional sudah diisi**.
 - **Tambah libur TPQ:** isi nama libur, jenis (Libur nasional / Cuti bersama / Libur TPQ), tanggal mulai, dan tanggal selesai bila lebih dari sehari. Tanggal harus berada di dalam semester.
+- **Berubah menurut SKB:** bila pemerintah merevisi SKB dan daftar di aplikasi sudah diperbarui, hari libur tersimpan yang tidak lagi cocok diberi tanda ini beserta keterangannya (misalnya "16 Maret 2027 tidak ada di daftar SKB terbaru"). Ubah tanggalnya atau hapus, lalu ambil tanggal pengganti dari **Isi libur nasional**. Bila memang sengaja dipertahankan, ubah jenisnya menjadi Libur TPQ.
+- Bila tahun semester belum tercakup daftar SKB, tombol usulan bertuliskan **Daftar SKB … belum tersedia** dan tidak dapat ditekan. Isi libur nasionalnya secara manual dengan **Tambah libur TPQ** (pilih jenis Libur nasional atau Cuti bersama), atau minta pengelola sistem memperbarui daftar.
 - Pada hari libur, pembelajaran dan presensi guru tidak wajib. Kelas pengganti tetap boleh dicatat.
 
 ### 4.3 Mudir
@@ -433,7 +436,7 @@ Cara penilaian:
 | Siapa | Kegiatan |
 |---|---|
 | Guru | Mengisi presensi diri, mencatat dan **mengirim** pembelajaran setiap kelas yang diajar |
-| Admin | Membuka Dashboard: memeriksa tunggakan pembelajaran, santri alpa atau alpa beruntun, dan guru yang belum presensi; menindaklanjutinya langsung dengan guru atau wali |
+| Admin | Membuka Dashboard: memeriksa tunggakan pembelajaran, santri alpa atau alpa beruntun, dan guru yang belum presensi; menindaklanjutinya langsung dengan guru atau wali. Bila muncul pengingat **Hari libur**, periksa di menu Semester |
 | Wali | Membaca catatan harian anak |
 
 ### Setiap pekan dan bulan
@@ -448,7 +451,7 @@ Cara penilaian:
 3. Admin memeriksa lalu **mengesahkan** atau mengembalikan rapor (4.13).
 4. Admin mencetak rapor per kelas. Wali kelas dan Mudir menandatangani setiap rapor dengan tanda tangan basah (dapat dicap), lalu rapor dibagikan.
 5. Admin mencetak **Rekap TPQ semester**.
-6. Admin membuat **semester berikutnya**, isi hari liburnya, lalu menyalin dan menyesuaikan **Jadwal KBM**.
+6. Admin membuat **semester berikutnya**, isi hari liburnya, lalu menyalin dan menyesuaikan **Jadwal KBM**. Bila Dashboard mengingatkan daftar SKB tahun itu belum tersedia, minta pengelola sistem memperbaruinya atau isi libur nasionalnya secara manual.
 
 ### Awal tahun ajaran baru
 
@@ -503,6 +506,10 @@ Dokumen resmi memuat blok "Mengetahui, Mudir" dengan tempat penandatanganan.
 | "Guru hanya dapat mengisi presensi hari ini." | Presensi yang terlewat dilengkapi oleh admin. |
 | Kelas tidak bisa dinonaktifkan | Masih ada santri aktif. Pindahkan atau catat keluar santrinya dulu. |
 | Santri, kelas, atau semester tidak bisa dihapus | Data sudah punya riwayat. Nonaktifkan saja; riwayat harus tetap tersimpan. |
+| Tombol **Libur nasional sudah diisi** tidak aktif | Semua usulan libur SKB untuk semester itu sudah tersimpan. Tidak perlu tindakan. |
+| Tombol **Daftar SKB … belum tersedia** tidak aktif | Daftar SKB tahun semester itu belum ada di aplikasi, jadi belum ada usulan. Isi libur nasionalnya secara manual lewat **Tambah libur TPQ**, atau minta pengelola sistem memperbarui daftar. |
+| Tanda **Berubah menurut SKB** pada hari libur | SKB direvisi dan tanggal itu tidak lagi cocok. Ubah tanggalnya atau hapus, lalu ambil tanggal pengganti dari **Isi libur nasional**. Bila sengaja dipertahankan, ubah jenisnya menjadi Libur TPQ. |
+| "Daftar libur nasional SKB tahun … belum tersedia" | Daftar SKB tahun itu belum ditambahkan ke aplikasi. Minta pengelola sistem memperbaruinya, atau isi libur nasional secara manual lewat **Tambah libur TPQ**. |
 | Jadwal ditolak karena bentrok | Kelas itu sudah terjadwal pada jam yang sama. Ubah jam atau hari. |
 | Rapor tidak bisa diajukan | Nilai materi pokok dan akhlak wajib diisi lengkap. |
 | Rapor tidak bisa dibuat | Santri harus berada di tepat satu kelas pada akhir semester. Periksa penempatannya. |
@@ -528,4 +535,5 @@ Dokumen resmi memuat blok "Mengetahui, Mudir" dengan tempat penandatanganan.
 | **Jam amal** | Jadwal datang dan pulang tetap guru per hari. |
 | **EV / TB** | Evaluasi / Tahsin pada presensi guru. |
 | **Mudir** | Pimpinan TPQ yang mengetahui dan menandatangani dokumen resmi. |
+| **SKB** | Surat Keputusan Bersama 3 Menteri tentang libur nasional dan cuti bersama setiap tahun. Aplikasi memakainya sebagai usulan hari libur. |
 | **NIS belum ada** | Santri yang belum punya Nomor Induk Santri resmi. |

@@ -37,7 +37,7 @@ Setiap pengguna hanya melihat data sesuai perannya. Wali hanya melihat data anak
 **Jadwal dan kalender**
 - Semester Ganjil dan Genap.
 - Jadwal KBM mingguan: kelas, sesi, tempat, pengajar, dan seragam, siap dicetak.
-- Hari libur nasional, cuti bersama, dan libur TPQ.
+- Hari libur nasional, cuti bersama, dan libur TPQ. Libur nasional diusulkan dari daftar resmi pemerintah (SKB) sehingga pengelola cukup meninjaunya, dan aplikasi mengingatkan bila daftar itu berubah.
 - Tampilan "Hari ini" yang menunjukkan kegiatan dan seragam hari itu.
 
 **Pembelajaran harian**

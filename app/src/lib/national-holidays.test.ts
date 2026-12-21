@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nationalHolidayRanges, nationalHolidays } from './national-holidays';
+import { nationalHolidayRanges, nationalHolidays, skbChange } from './national-holidays';
 
 const count = (year: string, kind: string) => nationalHolidays.filter(day => day.date.startsWith(year) && day.kind === kind).length;
 
@@ -22,5 +22,17 @@ describe('SKB 3 Menteri holiday list', () => {
     // Not back-to-back (13 and 14 March are a weekend), so 12 and 15 March stay apart.
     expect(nationalHolidayRanges('2027-03-12', '2027-03-15').map(r => [r.startsOn, r.endsOn])).toEqual([['2027-03-12', '2027-03-12'], ['2027-03-15', '2027-03-15']]);
     expect(nationalHolidayRanges('2028-01-01', '2028-06-30')).toEqual([]);
+  });
+  it('flags a kept national day or cuti bersama that the current SKB list no longer has', () => {
+    // Still matching the SKB: no note, also for a range that spans several SKB days.
+    expect(skbChange({ startsOn: '2026-03-21', endsOn: '2026-03-22', kind: 'nasional' })).toBeNull();
+    // A date the SKB moved or dropped.
+    expect(skbChange({ startsOn: '2026-03-25', endsOn: '2026-03-25', kind: 'cuti' })).toBe('25 Maret 2026 tidak ada di daftar SKB terbaru.');
+    expect(skbChange({ startsOn: '2026-03-24', endsOn: '2026-03-26', kind: 'cuti' })).toBe('25 dan 26 Maret 2026 tidak ada di daftar SKB terbaru.');
+    // Same date, other kind.
+    expect(skbChange({ startsOn: '2026-03-20', endsOn: '2026-03-20', kind: 'nasional' })).toBe('SKB terbaru mencatat 20 Maret 2026 sebagai cuti bersama.');
+    // Libur TPQ is the admin's own; a year without an SKB list cannot be checked.
+    expect(skbChange({ startsOn: '2026-03-25', endsOn: '2026-03-25', kind: 'tpq' })).toBeNull();
+    expect(skbChange({ startsOn: '2028-01-03', endsOn: '2028-01-03', kind: 'nasional' })).toBeNull();
   });
 });

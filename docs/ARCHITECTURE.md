@@ -97,6 +97,16 @@ Pertemuan terkirim adalah sumber pemantauan, rekap, dan rapor; draf tidak dihitu
 
 Konfigurasi produksi memakai `compose.production.yml` dengan Traefik existing. `compose.vps.yaml` dan `deploy/Caddyfile` adalah konfigurasi lama dan tidak dipakai. `deploy/backup.sh` dan `deploy/restore-test.sh` (Restic) tersedia, tetapi belum dijadwalkan dan belum memakai penyimpanan terpisah.
 
+## Hari libur dan daftar SKB (21 Desember 2026)
+
+- Tabel `holiday` (migrasi 034) menyimpan rentang tanggal untuk seluruh TPQ, dengan jenis `nasional`, `cuti`, atau `tpq`. Tabel ini tidak terikat ke semester. Perubahannya tercatat di `holiday_audit`. Hanya admin yang mengelolanya.
+- Satu aturan dipakai di semua modul: hari terjadwal adalah hari Jadwal KBM yang bukan hari libur. Aturan ini dipakai di `monitoring` (tunggakan), `teacher-records` (persentase presensi guru), `tpq-recap`, `lessons`, dan `schedule` ("Hari ini"), melalui `holidayOn`, `holidayDates`, dan `periodHolidays`.
+- Daftar libur nasional dan cuti bersama SKB disimpan di `app/src/lib/national-holidays.ts` (saat ini 2026–2027). Modul ini dipakai bersama oleh server dan antarmuka. Tidak ada API eksternal. Daftar menjadi usulan di **Isi libur nasional**, dan admin meninjaunya sebelum disimpan.
+- **Deteksi perubahan.** `skbChange` membandingkan hari libur nasional/cuti yang tersimpan dengan daftar terbaru. Hasilnya adalah keterangan bila suatu tanggal tidak lagi ada atau tercatat dengan jenis lain; tahun di luar daftar dan libur TPQ diabaikan.
+  - `holidayCalendar` menyertakan keterangan itu sebagai `skbChange` per hari libur, sehingga menu Semester dapat menampilkan tanda "Berubah menurut SKB". Fungsi ini juga mengembalikan `missingYears` (tahun semester tanpa daftar SKB). Bila tidak ada usulan dan `missingYears` terisi, tombol usulan di `HolidayWorkspace` bertuliskan "Daftar SKB … belum tersedia", bukan "Libur nasional sudah diisi".
+  - `holidayReminder`, yang dipanggil `adminMonitoring` (`/api/dashboard/monitoring`), mengembalikan dua hal: tahun semester yang belum selesai tetapi belum tercakup daftar SKB (`missingYears`), dan hari libur tersimpan yang berubah (`changed`). Hasilnya tampil di Dashboard admin, bagian "Perlu perhatian".
+  - Data tersimpan tidak pernah diubah otomatis. Memperbarui daftar SKB cukup dengan mengubah berkas lalu deploy ulang, tanpa migrasi.
+
 ## Pengesahan dan verifikasi rapor (21 Desember 2026)
 
 Pengesahan rapor bersifat hibrida:

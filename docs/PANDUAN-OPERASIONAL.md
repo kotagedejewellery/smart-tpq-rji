@@ -221,7 +221,16 @@ Langkah memakai Restic:
   - kelas harus sudah ada, dengan nama yang sama persis;
   - NIS boleh kosong; sistem lalu membuat ID sementara yang tampil sebagai "NIS belum ada" sampai admin mengisi NIS resmi;
   - NIS ganda, nama dan kelas tanpa NIS yang sudah terdaftar pada tanggal mulai, atau data tidak valid membatalkan seluruh impor.
-- **Daftar libur nasional.** Usulan SKB saat ini mencakup 2026–2027. Setelah SKB tahun berikutnya terbit, tambahkan daftarnya di `app/src/lib/national-holidays.ts` lalu deploy ulang.
+- **Daftar libur nasional.** Daftar resmi SKB disimpan di `app/src/lib/national-holidays.ts`, saat ini mencakup 2026–2027. Sistem tidak mengambil data dari layanan luar.
+  - **Tahunan:** setelah SKB tahun berikutnya terbit (biasanya September–Oktober). Selama belum ditambah, Dashboard admin menampilkan pengingat "Daftar libur nasional SKB tahun … belum tersedia" untuk semester yang mencakup tahun itu, dan di menu Semester tombol usulan bertuliskan **Daftar SKB … belum tersedia** (tidak aktif). Langkahnya:
+    1. Di `nationalHolidays`, tambahkan setiap hari sesuai urutan tanggal: `n('YYYY-MM-DD', 'Nama')` untuk libur nasional, `c(...)` untuk cuti bersama. Satu baris untuk satu hari. Hari berurutan dengan nama dan jenis yang sama digabung otomatis menjadi satu usulan, jadi tulis namanya persis sama.
+    2. Catat nomor SKB dan tautan sumbernya di komentar atas file.
+    3. Daftar tahun tersedia dihitung otomatis dari tanggal, jadi tidak perlu diisi terpisah.
+    4. Di `app/src/lib/national-holidays.test.ts`, tambahkan jumlah libur nasional dan cuti bersama tahun itu sesuai yang tertulis di SKB, lalu jalankan `npx vitest run src/lib/national-holidays.test.ts` dari folder `app`. Test memeriksa jumlah per tahun, urutan tanggal, dan tanggal ganda.
+    5. Commit, push, dan biarkan deploy otomatis berjalan. Tidak perlu migrasi.
+    6. Setelah deploy, minta admin membuka menu Semester untuk semester tahun itu. Tombol usulan harus berubah menjadi **Isi libur nasional (…)**, dan pengingat tahun itu hilang dari Dashboard.
+  - **Bila SKB direvisi:** ubah tanggal di file yang sama (dan jumlahnya di test bila berubah), lalu deploy ulang. Hari libur yang sudah disimpan admin tidak diubah otomatis; yang tidak lagi cocok diberi tanda **Berubah menurut SKB** di menu Semester dan muncul di Dashboard, dan tanggal barunya kembali diusulkan di **Isi libur nasional**. Admin yang memutuskan perubahannya.
+  - **Bila belum sempat diperbarui:** admin tetap dapat mengisi libur nasional secara manual lewat **Tambah libur TPQ** dengan jenis Libur nasional atau Cuti bersama. Setelah daftar ditambahkan, hari yang diisi manual dengan tanggal dan jenis yang sama tidak ditandai.
 
 ## 7. Status yang masih perlu dibuktikan
 

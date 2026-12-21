@@ -13,7 +13,8 @@
     classes: Record<string, { hadir: number; total: number }>; absent: { studentId: string; name: string; className: string }[];
     streaks: { studentId: string; name: string; className: string; count: number; since: string }[];
     teachers: { id: string; name: string; gender: string | null; sessions: number[]; classes: string[]; record: Checks | null }[];
-    backlog: { date: string; classId: string; className: string; teachers: string[]; draft: boolean }[]; backlogMore: boolean };
+    backlog: { date: string; classId: string; className: string; teachers: string[]; draft: boolean }[]; backlogMore: boolean;
+    holidayReminder?: { missingYears: number[]; changed: { name: string; startsOn: string; endsOn: string; note: string }[] } };
   let { role, tasks, busy, error, onretry, onrecord, onpending, today = '', monitoring = null, monitoringError = '', ondate, onstudent, onteacher, onclassday }: {
     role: string; tasks: Tasks | null; busy: boolean; error: string;
     onretry: () => void;
@@ -175,6 +176,15 @@
           </ul>
           {#if backlogGroups.length > BACKLOG_ROWS}<button type="button" class="outline task-more" onclick={() => { backlogAll = !backlogAll; }} aria-expanded={backlogAll}>{backlogAll ? 'Tampilkan lebih sedikit' : `Lihat semua (${backlogGroups.length} kelas)`}</button>{/if}
         {:else}<p class="muted">{monitoring.period ? 'Semua hari terjadwal semester ini sudah memiliki pertemuan terkirim.' : 'Tanggal ini di luar semester.'}</p>{/if}
+        {#if monitoring.holidayReminder?.missingYears.length || monitoring.holidayReminder?.changed.length}
+          {@const reminder = monitoring.holidayReminder}
+          <h4 class="monitor-subhead">Hari libur</h4>
+          <ul class="monitor-names">
+            {#if reminder.missingYears.length}<li>Daftar libur nasional SKB tahun {reminder.missingYears.join(' dan ')} belum tersedia di aplikasi. <span class="record-meta">Isi libur tahun itu secara manual, atau minta pengelola sistem memperbarui daftar SKB.</span></li>{/if}
+            {#each reminder.changed as row (`${row.startsOn}-${row.name}`)}<li>{row.name} <span class="record-meta">{formatDate(row.startsOn)}{row.endsOn !== row.startsOn ? ` – ${formatDate(row.endsOn)}` : ''} · {row.note}</span></li>{/each}
+          </ul>
+          <a class="outline task-more" href="#periode">Periksa di menu Semester</a>
+        {/if}
       </div>
     {/if}
   </section>

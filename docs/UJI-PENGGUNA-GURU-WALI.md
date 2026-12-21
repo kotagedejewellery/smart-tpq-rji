@@ -22,6 +22,7 @@ Jangan berikan [panduan pengguna](PANDUAN-PENGGUNA.md) kepada peserta sebelum se
 Siapkan:
 - **Akun guru** yang mengampu satu kelas berisi minimal 8 santri contoh, dengan:
   - kelas itu terjadwal **hari ini** di Jadwal KBM pada sesi yang diajar guru tersebut, supaya kartu "Hari ini" dan tanda "Terjadwal" di presensi muncul;
+  - hari sesi **bukan hari libur** di menu Semester (termasuk libur nasional dari usulan SKB). Pada hari libur, dasbor menampilkan "Hari libur: …" dan pencatatan tidak wajib, sehingga tugas guru tidak lagi mewakili hari biasa;
   - minimal satu pertemuan **terkirim** sebelumnya, supaya baris "Terakhir: Jilid … hal. …" dan isian otomatis muncul;
   - satu rapor santri berstatus **draf** di kelas tersebut.
 - **Akun wali** yang terhubung ke satu santri di kelas itu, dengan:

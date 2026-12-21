@@ -18,10 +18,10 @@ Fitur yang tersedia dalam kode belum berarti sudah digunakan TPQ atau siap produ
 | Pendaftaran | Khusus admin: pendaftar baru → diterima/ditolak/dibatalkan. "Terima" membuat santri, penempatan, biodata, dan akun wali baru atau tautan ke wali yang ada dalam satu transaksi. Ada peringatan nama ganda dan email wali yang sudah terpakai. | [pendaftaran](../app/src/lib/server/registrations.ts), [migrasi 035](../app/migrations/035_student_registration.sql) |
 | Angkatan, kelas, kenaikan | Kelas per angkatan dengan jilid dan wali kelas; daftar kelas dapat dicetak. Pindah kelas hanya oleh admin, termasuk pindah massal dan impor penempatan. Wizard kenaikan kelas (Naik/Tetap/Lulus/Keluar) disimpan sekaligus atau tidak sama sekali. | [angkatan](../app/src/lib/server/cohorts.ts), [kenaikan](../app/src/lib/server/promotion.ts) |
 | Guru dan akun | Menu Guru: akun guru, kelas yang diajar, data diri. Akun dan Akses: akun wali dan tautan ke santri. Status akun dan reset kata sandi untuk semua peran. | [guru](../app/src/lib/server/teachers.ts), [akun](../app/src/lib/server/accounts.ts) |
-| Semester, jadwal, libur | Semester Ganjil/Genap. Jadwal KBM per semester (slot kelas/kegiatan, sesi, tempat, pengajar, seragam per hari) dengan penolakan bentrok kelas, peringatan guru ganda, salin jadwal, dan cetak. Hari libur nasional/cuti bersama (usulan SKB 2026–2027) dan libur TPQ. | [semester](../app/src/lib/server/periods.ts), [jadwal](../app/src/lib/server/schedule.ts), [libur](../app/src/lib/server/holidays.ts) |
+| Semester, jadwal, libur | Semester Ganjil/Genap. Jadwal KBM per semester (slot kelas/kegiatan, sesi, tempat, pengajar, seragam per hari) dengan penolakan bentrok kelas, peringatan guru ganda, salin jadwal, dan cetak. Hari libur nasional/cuti bersama (usulan SKB 2026–2027, tanda "Berubah menurut SKB" bila daftar direvisi, pengingat di Dashboard, tombol usulan yang menyebut bila daftar SKB tahun semester belum tersedia) dan libur TPQ. | [semester](../app/src/lib/server/periods.ts), [jadwal](../app/src/lib/server/schedule.ts), [libur](../app/src/lib/server/holidays.ts) |
 | Pembelajaran | Draf lalu kirim. Hadir wajib jilid, halaman, kelancaran, dan adab. Tanggal tidak boleh melewati hari ini (WIB). Koreksi dengan alasan dan audit rinci. Draf dapat dihapus oleh pembuatnya atau admin. | [pertemuan](../app/src/lib/server/lessons.ts), [penghapusan](../app/src/lib/server/deletion.ts) |
 | Presensi guru | H, Sesi 1–3, EV, TB, keterangan. Guru mengisi sendiri untuk hari ini, admin mengoreksi tanggal lain. Jam amal per hari dari admin. Rekap bulanan per guru dan seluruh guru, dengan cetak dan Excel. | [catatan guru](../app/src/lib/server/teacher-records.ts), [rumus](../app/src/lib/teacher-attendance.ts) |
-| Pemantauan dan laporan | Dasbor per peran: "Hari ini", peringkat santri, kartu harian wali, dan pemantauan harian admin (tunggakan per kelas, alpa, presensi guru). Laporan kelas, riwayat santri, evaluasi tahunan. Rekap TPQ pekanan/bulanan/semester. Tersedia CSV/Excel dan cetak/PDF. | [pemantauan](../app/src/lib/server/monitoring.ts), [rekap](../app/src/lib/server/tpq-recap.ts), [Excel](../app/src/lib/server/report-excel.ts) |
+| Pemantauan dan laporan | Dasbor per peran: "Hari ini", peringkat santri, kartu harian wali, dan pemantauan harian admin (tunggakan per kelas, alpa, presensi guru, pengingat hari libur). Laporan kelas, riwayat santri, evaluasi tahunan. Rekap TPQ pekanan/bulanan/semester. Tersedia CSV/Excel dan cetak/PDF. | [pemantauan](../app/src/lib/server/monitoring.ts), [rekap](../app/src/lib/server/tpq-recap.ts), [Excel](../app/src/lib/server/report-excel.ts) |
 | Rapor | Format "Evaluasi Hasil Belajar", 16 komponen: rata-rata dari Pokok + Penunjang yang terisi, Akhlaq terpisah. Rapor lama tetap memakai aturan 17 komponen. Alur ajukan, kembalikan/sahkan, revisi. Saat disahkan, rapor menyimpan nama Mudir dan wali kelas secara permanen. Rata-rata kelas hanya untuk admin/guru. Cetak satuan dan massal per kelas. QR verifikasi ke halaman publik `/verifikasi/<kode>` (migrasi 037). | [rapor](../app/src/lib/server/report-cards.ts), [aturan nilai](../app/src/lib/report-scoring.ts), [dokumen](../app/src/lib/RaporDocument.svelte), [verifikasi](../app/src/routes/verifikasi/[token]/+page.svelte) |
 | Mudir | Masa jabatan Mudir dengan riwayat. Nama tampil untuk semua peran; nomor HP hanya admin. Tempat penandatanganan diatur admin. Blok "Mengetahui, Mudir" di dokumen cetak. | [mudir](../app/src/lib/server/mudir.ts) |
 | Audit | Riwayat Audit (admin) dengan filter modul dan pelaku: akun, santri, pendaftaran, kelas, semester/libur, jadwal, Mudir, pembelajaran, presensi guru dan jam amal, rapor. Kata sandi tidak dicatat. | [audit](../app/src/lib/server/audit.ts) |
@@ -34,7 +34,7 @@ Fitur yang tersedia dalam kode belum berarti sudah digunakan TPQ atau siap produ
 
 Semua pengujian memakai database PostgreSQL sementara dengan data sintetis; database dihapus setelah selesai.
 
-- **Suite lengkap:** 166 tes lulus, 7 dilewati (tes yang butuh workbook sumber atau database khusus). Tes yang dilewati tidak dihitung lulus.
+- **Suite lengkap:** 168 tes lulus, 7 dilewati (tes yang butuh workbook sumber atau database khusus). Tes yang dilewati tidak dihitung lulus.
   - Pemeriksaan tipe (`npm run check`): 0 kesalahan.
   - Build berhasil.
   - Pemeriksaan Chrome untuk tata letak dasbor dan login lulus.
@@ -43,7 +43,9 @@ Semua pengujian memakai database PostgreSQL sementara dengan data sintetis; data
   - penolakan pertemuan bertanggal masa depan;
   - tampilan "NIS belum ada";
   - verifikasi QR rapor (berlaku, sudah diganti, draf, kode salah);
-  - rata-rata kelas tidak dikirim ke wali.
+  - rata-rata kelas tidak dikirim ke wali;
+  - deteksi perubahan SKB: hari libur tersimpan yang tidak ada di daftar terbaru atau berbeda jenis diberi keterangan, sedangkan libur TPQ dan tahun di luar daftar tidak;
+  - pengingat hari libur di pemantauan admin (tahun tanpa daftar SKB dan hari libur yang berubah), ditolak 403 untuk guru.
 - **Pemeriksaan di browser (Chrome) pada server build:**
   - QR rapor terbaca dan berisi alamat verifikasi yang benar;
   - rapor tetap satu halaman A4;
@@ -51,8 +53,13 @@ Semua pengujian memakai database PostgreSQL sementara dengan data sintetis; data
   - setelah revisi disahkan, kode lama berstatus "sudah diganti";
   - cetak massal memuat QR untuk tiap rapor;
   - wali tidak melihat kolom "Rata-rata kelas".
+- **Pemeriksaan hari libur di browser (agent-browser) pada server build:**
+  - Dashboard admin menampilkan pengingat SKB 2028 dan cuti bersama yang tidak ada di SKB;
+  - tautan "Periksa di menu Semester" membuka menu Semester;
+  - hari libur itu bertanda "Berubah menurut SKB" dengan keterangan tanggalnya, disertai pemberitahuan cara menindaklanjutinya.
+- **Skrip regresi menu Semester** (`check-dashboard-ui.mjs`): untuk semester tanpa daftar SKB, tombol usulan bertuliskan "Daftar SKB 2028 belum tersedia" dan tidak aktif (sebelumnya keliru menulis "Libur nasional sudah diisi"), dan tetap muat di lebar 390 px.
 - **Fitur 17–21 Desember** (jadwal, libur, presensi guru, pemantauan, rekap, kenaikan kelas, pendaftaran, cetak massal) masing-masing diuji end-to-end di browser dengan data sintetis saat dibangun.
-- **Pemeriksaan migrasi:** migrasi 034–037 dinilai aman oleh pemeriksa migrasi deploy (tanpa `DROP`, `DELETE`, maupun `UPDATE`), sehingga deploy otomatis akan menerapkannya.
+- **Pemeriksaan migrasi:** migrasi 034–037 dinilai aman oleh pemeriksa migrasi deploy (tanpa `DROP`, `DELETE`, maupun `UPDATE`), sehingga deploy otomatis akan menerapkannya. Deteksi perubahan SKB tidak menambah migrasi.
 
 ### 1–3 Desember 2026 (ringkas)
 
@@ -73,7 +80,7 @@ Semua pengujian memakai database PostgreSQL sementara dengan data sintetis; data
    - penanggung jawab;
    - uji pemulihan di lingkungan sebenarnya.
 4. **Impor riwayat nyata.** Seluruh blok dan pemetaan santri serta guru belum diverifikasi. Cocokkan setiap pratinjau, identitas, dan penempatan sebelum menyimpan. Tanda tanpa tanggal dan kotak FALSE pada tanggal mendatang perlu ditinjau di sumbernya. Lihat [pemeriksaan sumber](ANALISIS-SUMBER-IMPOR.md).
-5. **Pemeliharaan tahunan.** Daftar usulan libur nasional perlu ditambah setelah SKB tahun berikutnya terbit; saat ini sampai 2027.
+5. **Pemeliharaan tahunan.** Daftar usulan libur nasional perlu ditambah setelah SKB tahun berikutnya terbit; saat ini sampai 2027. Dashboard admin mengingatkan bila semester mendatang belum tercakup. Langkahnya ada di [panduan operasional](PANDUAN-OPERASIONAL.md#6-tugas-admin-yang-perlu-bantuan-server).
 6. **Sisa kerapian.** `compose.vps.yaml` dan `deploy/Caddyfile` adalah konfigurasi lama yang tidak dipakai di VPS (panduan operasional memakai `compose.production.yml` + Traefik). Folder `app/src/routes/demo` kosong.
 7. **Keputusan TPQ** yang masih terbuka tercatat di [PRD bagian 11](PRD.md#11-keputusan).
 

@@ -21,9 +21,11 @@ let teacher = { date: '2026-12-01', version: 1, h: true, session1: true, session
 let holidays = [{ id:'h1', startsOn:'2026-08-17', endsOn:'2026-08-17', name:'Proklamasi Kemerdekaan', kind:'nasional', lessons:1 }];
 const holidaySuggestions = [{ startsOn:'2026-08-25', endsOn:'2026-08-25', name:'Maulid Nabi Muhammad saw.', kind:'nasional' },
   { startsOn:'2026-12-24', endsOn:'2026-12-24', name:'Kelahiran Yesus Kristus', kind:'cuti' }, { startsOn:'2026-12-25', endsOn:'2026-12-25', name:'Kelahiran Yesus Kristus', kind:'nasional' }];
+// skbMissing stands for a semester whose year has no SKB list in the app: nothing to suggest, and the year is named.
+let skbMissing = false;
 const holidayCalendar = () => ({ period:{id:'period-1',schoolYear:'2026/2027',semester:1,startsOn:'2026-07-01',endsOn:'2026-12-31'},
-  holidays:[...holidays].sort((a,b)=>a.startsOn.localeCompare(b.startsOn)), missingYears:[],
-  suggestions:holidaySuggestions.filter(s=>!holidays.some(h=>h.startsOn===s.startsOn && h.kind===s.kind)) });
+  holidays:[...holidays].sort((a,b)=>a.startsOn.localeCompare(b.startsOn)), missingYears:skbMissing ? [2028] : [],
+  suggestions:skbMissing ? [] : holidaySuggestions.filter(s=>!holidays.some(h=>h.startsOn===s.startsOn && h.kind===s.kind)) });
 // Rekap TPQ: two classes; a semester recap adds the rapor per class.
 const recapClass = (id, name, extra) => ({ id, name, cohortName:'Angkatan 4', homeroomName:'Guru Uji', teachers:['Guru Uji'], students:9, scheduledDays:20, sentDays:18, missingDays:2,
   records:160, hadir:136, izin:10, sakit:6, alpa:8, attendancePercent:85, absentPercent:15, fluencyPercent:72, adabPercent:94, ...extra });
@@ -304,12 +306,16 @@ export async function checkWorkspaceDetails({evaluate,until,viewport,screenshot,
   await fill('#holiday-form input:not([type=date])','Libur akhir semester');
   await fill('#holiday-form input[type=date]','2026-12-28');
   await fill('#holiday-form label:nth-of-type(4) input[type=date]','2026-12-31');
+  skbMissing = true; // the reload after saving now answers as a semester without an SKB list
   await evaluate('document.querySelector("#holiday-form").requestSubmit()');
   await until(()=>evaluate('!document.querySelector("#holiday-form").closest("dialog").open'),'holiday form closes');
   assert.deepEqual(holidayRequests().at(-1).input.holidays,[{name:'Libur akhir semester',kind:'tpq',startsOn:'2026-12-28',endsOn:'2026-12-31'}],'Libur TPQ is saved as a range');
   await until(async()=>(await holidayRows()).length===4,'tpq holiday listed');
   rows=await holidayRows();
   assert.match(rows[3],/Libur akhir semester.*4 hari.*Libur TPQ/,'Range shows its length and kind');
+  assert.equal(await evaluate(`document.querySelector('${importButton}').textContent.trim()`),'Daftar SKB 2028 belum tersedia','Without an SKB list the button does not claim the national days are kept');
+  assert.equal(await evaluate(`document.querySelector('${importButton}').disabled`),true,'Nothing to import without an SKB list');
+  skbMissing = false;
   for (const width of [390,1366]) {
     await viewport(width,900);
     assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`Holiday list fits ${width}`);

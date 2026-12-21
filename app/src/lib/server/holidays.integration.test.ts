@@ -53,8 +53,8 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('hari libur on an isol
     let calendar = await holidayCalendar(db, admin, period.id);
     expect(calendar.period).toMatchObject({ id: period.id });
     expect(calendar.holidays).toEqual([
-      { id: created[1].id, startsOn: shift(monday, 2), endsOn: shift(monday, 2), name: 'Libur nasional uji', kind: 'nasional', lessons: 0 },
-      { id: created[0].id, startsOn: shift(monday, 14), endsOn: shift(monday, 18), name: 'Libur pertengahan semester', kind: 'tpq', lessons: 0 }]);
+      { id: created[1].id, startsOn: shift(monday, 2), endsOn: shift(monday, 2), name: 'Libur nasional uji', kind: 'nasional', lessons: 0, skbChange: null },
+      { id: created[0].id, startsOn: shift(monday, 14), endsOn: shift(monday, 18), name: 'Libur pertengahan semester', kind: 'tpq', lessons: 0, skbChange: null }]);
     // No SKB list exists for that year: no suggestions, and the year is named.
     expect(calendar.suggestions).toEqual([]);
     expect(calendar.missingYears).toEqual([year]);
@@ -65,7 +65,7 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('hari libur on an isol
     await deleteHoliday(db, admin, created[0].id);
     await expect(deleteHoliday(db, teacher, created[1].id)).rejects.toMatchObject({ status: 403 });
     calendar = await holidayCalendar(db, admin, period.id);
-    expect(calendar.holidays).toEqual([{ id: created[1].id, startsOn: shift(monday, 3), endsOn: shift(monday, 4), name: 'Libur diganti', kind: 'cuti', lessons: 0 }]);
+    expect(calendar.holidays).toEqual([{ id: created[1].id, startsOn: shift(monday, 3), endsOn: shift(monday, 4), name: 'Libur diganti', kind: 'cuti', lessons: 0, skbChange: null }]);
     const audit = await db.query('select holiday_id, action from holiday_audit where actor_id = $1 order by created_at, action', [admin]);
     expect(audit.rows.map(r => r.action).sort()).toEqual(['holiday_created', 'holiday_created', 'holiday_deleted', 'holiday_updated']);
   }, 30000);
@@ -132,4 +132,22 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('hari libur on an isol
       expect(schedule.holidays).toEqual([{ startsOn: tuesday, endsOn: tuesday, name: 'Libur uji', kind: 'tpq' }]);
     }
   }, 30000);
+
+  it('reminds the admin of semesters without an SKB list and of kept national days the SKB no longer has', async () => {
+    const id = randomUUID(), { admin, teacher } = await users(id);
+    const { year } = await semester(admin, id);
+    // A kept cuti bersama on a 2027 date that is not in the SKB list (as after a revision), and one that still matches.
+    const moved = `${id}-moved`, kept = `${id}-kept`;
+    await db.query(`insert into holiday (id, starts_on, ends_on, name, kind) values ($1, '2027-07-07', '2027-07-07', $3, 'cuti'), ($2, '2027-08-17', '2027-08-17', 'Proklamasi Kemerdekaan', 'nasional')`, [moved, kept, `Cuti uji ${id}`]);
+    try {
+      const { holidayReminder } = await adminMonitoring(db, admin, '2026-12-21');
+      expect(holidayReminder.missingYears).toEqual(expect.arrayContaining([year]));
+      expect(holidayReminder.missingYears).not.toContain(2027);
+      expect(holidayReminder.changed).toContainEqual({ name: `Cuti uji ${id}`, startsOn: '2027-07-07', endsOn: '2027-07-07', note: '7 Juli 2027 tidak ada di daftar SKB terbaru.' });
+      expect(holidayReminder.changed.map((row: { name: string }) => row.name)).not.toContain('Proklamasi Kemerdekaan');
+      await expect(adminMonitoring(db, teacher, '2026-12-21')).rejects.toMatchObject({ status: 403 });
+    } finally {
+      await db.query('delete from holiday where id = any($1)', [[moved, kept]]);
+    }
+  });
 });

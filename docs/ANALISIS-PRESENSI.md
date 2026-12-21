@@ -62,7 +62,7 @@ Tidak ditemukan pembagian, persentase, rata-rata, atau perkalian di tab bulanan.
 
 ## 5. Aturan yang kini berlaku di aplikasi
 
-Aturan di bawah sudah diputuskan pengguna selama pengembangan (1–18 Desember 2026) dan diterapkan di kode. Penerimaan resminya oleh TPQ masih terbuka (bagian 6).
+Aturan di bawah sudah diputuskan pengguna selama pengembangan (1–21 Desember 2026) dan diterapkan di kode. Penerimaan resminya oleh TPQ masih terbuka (bagian 6).
 
 ### Presensi santri
 
@@ -71,7 +71,7 @@ Aturan di bawah sudah diputuskan pengguna selama pengembangan (1–18 Desember 2
 | Kode kehadiran | Hadir / Izin / Sakit / Alpa, wajib dipilih per santri per pertemuan. | Sama dengan titik / I / S / A. |
 | Persentase kehadiran | Hadir ÷ (Hadir + Izin + Sakit + Alpa), dibulatkan ke bilangan bulat. | Spreadsheet tidak punya rumus persentase; ini aturan baru. |
 | Draf | Tidak dihitung; hanya pertemuan terkirim yang masuk hitungan. | Tidak ada padanan. |
-| Hari libur | Tidak dihitung sebagai tunggakan. Kelas pengganti tetap dapat dicatat. | Tidak ada padanan. |
+| Hari libur | Tidak dihitung sebagai tunggakan. Kelas pengganti tetap dapat dicatat. Libur nasional dan cuti bersama diambil dari daftar resmi SKB di aplikasi lalu ditinjau admin. Bila SKB direvisi, hari libur yang tidak lagi cocok diberi tanda "Berubah menurut SKB" agar admin memperbaikinya; data tidak diubah otomatis. | Tidak ada padanan. |
 | Penanda "perlu perhatian" (Rekap TPQ) | Kehadiran di bawah 70% (minimal 3 catatan), atau alpa 3 kali atau lebih dalam rentang rekap. Di dasbor ada juga penanda alpa 3 pertemuan berturut-turut. | Tidak ada padanan. |
 | Impor riwayat | Titik = hadir. Sel kosong tidak ditebak. Tahun sumber 2026. Hanya tab `Angk.1–6` dan `SDN.1–3`. Semua melalui pratinjau. | Mengikuti rumus `COUNTIF` di atas. |
 
@@ -82,7 +82,7 @@ Aturan di bawah sudah diputuskan pengguna selama pengembangan (1–18 Desember 2
 | Arti kode | **H** = hadir, **Sesi 1–3** = sesi mengajar, **EV** = evaluasi, **TB** = tahsin. Legendanya tampil di layar. | Ditetapkan pengguna 18 Desember 2026. |
 | Jam mengajar per hari | Jumlah centang Sesi 1–3 + EV + TB; H tidak dihitung sebagai jam. | Sama dengan `COUNTIF(D:H,TRUE)`. |
 | Kehadiran | Jumlah hari dengan centang H. | Sama dengan `COUNTIF(C,TRUE)`. |
-| Persentase kehadiran | Hari H ÷ hari mengajar terjadwal di Jadwal KBM, di luar hari libur. | Spreadsheet tidak punya; aturan baru. |
+| Persentase kehadiran | Hari H ÷ hari mengajar terjadwal di Jadwal KBM, di luar hari libur. Hari libur yang salah tanggal mengubah pembaginya, sehingga tanda "Berubah menurut SKB" perlu ditindaklanjuti sebelum rekap bulanan dipakai. | Spreadsheet tidak punya; aturan baru. |
 | Isian belum dicatat | Admin memilih Ya / Tidak / Belum dicatat. Hanya "Ya" yang dihitung. | Sama: hanya TRUE yang dihitung. |
 | Siapa mengisi | Guru mengisi sendiri untuk hari ini; admin mengoreksi tanggal mana pun. Jam datang dan pulang aktual (opsional) hanya diisi admin. | Tidak ada padanan. |
 | Jam amal | **Jadwal tetap** per hari (Senin–Sabtu) yang diatur admin, bukan jam aktual. | Sama dengan tab `JAM AMAL`. |

@@ -64,7 +64,7 @@ Perwakilan TPQ mengikuti penerimaan melalui lingkungan uji online yang akan disi
 | ID | Pelaksana dan langkah | Hasil yang diharapkan |
 |---|---|---|
 | U15 | Admin menyusun Jadwal KBM, mencoba membuat dua jadwal kelas yang bentrok, dan menjadwalkan satu guru pada dua kelas di jam yang sama. Guru A dan Wali A membuka menu Jadwal. Admin menyalin jadwal ke semester berikutnya yang masih kosong. | Bentrok kelas ditolak. Guru ganda tersimpan dengan peringatan "Pengajar bentrok" yang hanya terlihat admin. Guru melihat penanda "Jadwal saya". Wali hanya melihat kelas anaknya. Penyalinan jadwal berhasil. |
-| U16 | Admin mengisi libur nasional dari usulan SKB dan menambah satu libur TPQ. Pada hari libur, buka dasbor guru dan admin, lalu catat satu kelas pengganti. | Dasbor menampilkan "Hari libur: …". Hari libur tidak menjadi tunggakan dan tidak menambah pembagi persentase presensi guru. Kelas pengganti tetap dapat dicatat dan dihitung terkirim. |
+| U16 | Admin mengisi libur nasional dari usulan SKB dan menambah satu libur TPQ. Pada hari libur, buka dasbor guru dan admin, lalu catat satu kelas pengganti. Untuk meniru revisi SKB, admin menambah satu hari berjenis Libur nasional pada tanggal 2027 yang tidak ada di SKB. Admin juga membuat semester yang mencakup tahun tanpa daftar SKB (misalnya 2028), lalu membuka dasbor. | Dasbor menampilkan "Hari libur: …". Hari libur tidak menjadi tunggakan dan tidak menambah pembagi persentase presensi guru. Kelas pengganti tetap dapat dicatat dan dihitung terkirim. Hari libur tiruan tadi bertanda "Berubah menurut SKB" dengan keterangan tanggalnya, dan tanda hilang setelah jenisnya diubah menjadi Libur TPQ. Bagian "Perlu perhatian" di dasbor admin memuat pengingat tahun tanpa daftar SKB dan hari libur yang berubah, dengan tautan ke menu Semester. Pada semester tahun tanpa daftar SKB, tombol usulan bertuliskan "Daftar SKB … belum tersedia" dan tidak aktif, bukan "Libur nasional sudah diisi". Libur TPQ tidak pernah ditandai. |
 | U17 | Admin membuka dasbor pada tanggal yang memiliki kelas terjadwal yang belum dikirim, santri alpa, dan alpa 3 pertemuan berturut-turut. Ia juga berpindah ke tanggal sebelumnya. | Angka kelas, santri, presensi guru, dan rapor menunggu sesuai data. Santri alpa dan alpa beruntun tercantum. Tunggakan dikelompokkan per kelas (jumlah hari, rentang tanggal, draf, pengajar), dengan kelas yang paling banyak tertunggak di atas. |
 | U18 | Guru A mengisi presensinya hari ini dan mencoba mengubah presensi kemarin. Admin mengoreksi presensi kemarin dan mengatur jam amal Guru A. Rekap bulanan dibuka, dicetak, dan diekspor ke Excel. | Guru hanya dapat mengisi presensi hari ini. Koreksi admin dan perubahan jam amal tercatat di Riwayat Audit. Jam per hari hanya menghitung Sesi 1–3, EV, dan TB. Persentase = hari H ÷ hari mengajar terjadwal, tidak termasuk hari libur. |
 | U19 | Admin mereset kata sandi Guru B, lalu Guru B masuk. Wali A memakai "Lupa kata sandi" (bila email dikonfigurasi). Coba kata sandi baru 7 karakter. | Guru B wajib mengganti kata sandi sebelum dapat memakai aplikasi. Wali A menerima tautan reset yang berlaku 1 jam. Kata sandi kurang dari 8 karakter ditolak. |
@@ -103,7 +103,7 @@ Pemeriksaan ini hanya mencakup sebagian U01, U03, U04, U05, dan U13.
 
 Dijalankan di database uji sementara yang dihapus setelah selesai.
 
-**Pengujian otomatis.** Seluruh test: 166 lulus, 7 dilewati, 0 gagal. Test ini mencakup aturan master data, pembelajaran (termasuk penolakan tanggal masa depan), rapor (termasuk aturan 16 komponen, rata-rata kelas yang tidak dikirim ke wali, dan verifikasi QR), audit, hari libur, rekap, kenaikan kelas, dan pendaftaran.
+**Pengujian otomatis.** Seluruh test: 168 lulus, 7 dilewati, 0 gagal. Test ini mencakup aturan master data, pembelajaran (termasuk penolakan tanggal masa depan), rapor (termasuk aturan 16 komponen, rata-rata kelas yang tidak dikirim ke wali, dan verifikasi QR), audit, hari libur (termasuk tanda "Berubah menurut SKB" dan pengingat dasbor yang ditolak untuk guru), rekap, kenaikan kelas, dan pendaftaran.
 
 **Pemeriksaan di browser (Chrome) dengan data sintetis:**
 - daftar santri menampilkan "NIS belum ada";
@@ -114,6 +114,8 @@ Dijalankan di database uji sementara yang dihapus setelah selesai.
 - cetak massal memuat QR di setiap rapor.
 
 Pemeriksaan otomatis tata letak dasbor dan login juga lulus.
+
+**Pemeriksaan hari libur di browser (agent-browser) dengan data sintetis:** dasbor admin menampilkan pengingat "Daftar libur nasional SKB tahun 2028 belum tersedia" dan cuti bersama yang tidak ada di SKB. Tautan "Periksa di menu Semester" membuka menu Semester, dan hari libur itu bertanda "Berubah menurut SKB" dengan keterangan "16 Maret 2027 tidak ada di daftar SKB terbaru." Skrip regresi menu Semester juga memastikan tombol usulan bertuliskan "Daftar SKB 2028 belum tersedia" dan tidak aktif untuk semester tanpa daftar SKB, dan tetap muat di lebar 390 px. Pemeriksaan ini mencakup sebagian U16.
 
 Ini adalah pemeriksaan internal pengembang, bukan pelaksanaan skenario oleh TPQ. Status di bawah tetap **Belum diuji**.
 

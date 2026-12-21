@@ -14,7 +14,7 @@
   // Hari libur of one semester (menu Semester, admin only). On these dates no lesson or guru presensi is expected;
   // a kelas pengganti can still be recorded. National days come from the SKB list as suggestions to review.
   type Period = { id: string; schoolYear: string; semester: number; startsOn: string; endsOn: string };
-  type Holiday = { id: string; startsOn: string; endsOn: string; name: string; kind: HolidayKind; lessons: number };
+  type Holiday = { id: string; startsOn: string; endsOn: string; name: string; kind: HolidayKind; lessons: number; skbChange: string | null };
   type Suggestion = { startsOn: string; endsOn: string; name: string; kind: HolidayKind };
   type Calendar = { period: Period; holidays: Holiday[]; suggestions: Suggestion[]; missingYears: number[] };
   let { periods, request, confirm, confirmDiscard, onchange }: {
@@ -37,6 +37,7 @@
   $effect(() => { if (periodId) void load(periodId); else calendar = null; });
 
   const range = (h: { startsOn: string; endsOn: string }) => h.startsOn === h.endsOn ? formatDate(h.startsOn, 'weekday') : `${formatDate(h.startsOn, 'weekday')} – ${formatDate(h.endsOn, 'weekday')}`;
+  const changed = $derived(calendar ? calendar.holidays.filter(h => h.skbChange).length : 0);
   const days = (h: { startsOn: string; endsOn: string }) => Math.round((Date.parse(h.endsOn) - Date.parse(h.startsOn)) / 86400000) + 1;
 
   let loadSeq = 0;
@@ -130,9 +131,10 @@
     <p class="muted" role="status">Memuat hari libur...</p>
   {:else}
     <div class="holiday-actions">
-      <button type="button" class="primary" disabled={busy || loading || !calendar.suggestions.length} onclick={openImport}><ListChecks size={18} aria-hidden="true" />{calendar.suggestions.length ? `Isi libur nasional (${calendar.suggestions.length})` : 'Libur nasional sudah diisi'}</button>
+      <button type="button" class="primary" disabled={busy || loading || !calendar.suggestions.length} onclick={openImport}><ListChecks size={18} aria-hidden="true" />{calendar.suggestions.length ? `Isi libur nasional (${calendar.suggestions.length})` : calendar.missingYears.length ? `Daftar SKB ${calendar.missingYears.join(' dan ')} belum tersedia` : 'Libur nasional sudah diisi'}</button>
       <button type="button" class="outline" disabled={busy || loading} onclick={event => openForm(null, event)}><Plus size={18} aria-hidden="true" />Tambah libur TPQ</button>
     </div>
+    {#if changed}<div class="notice warning" role="status"><p>{changed} hari libur tersimpan tidak lagi sesuai daftar SKB terbaru, biasanya karena SKB direvisi. Periksa yang bertanda <strong>Berubah menurut SKB</strong>: ubah tanggalnya atau hapus. Tanggal pengganti dari SKB muncul di <strong>Isi libur nasional</strong>. Bila memang sengaja dipertahankan, ubah jenisnya menjadi Libur TPQ.</p></div>{/if}
     {#if calendar.missingYears.length}<p class="drawer-note">Daftar libur nasional SKB tahun {calendar.missingYears.join(' dan ')} belum tersedia di aplikasi. Tambahkan libur tahun itu secara manual.</p>{/if}
     {#if !calendar.holidays.length}
       <div class="workspace-empty"><CalendarOff size={28} aria-hidden="true" /><h3>Belum ada hari libur</h3><p>Semua hari di Jadwal KBM semester ini dihitung sebagai hari belajar.</p></div>
@@ -141,8 +143,8 @@
         {#each calendar.holidays as holiday (holiday.id)}
           <li class="record-row">
             <CalendarOff size={20} aria-hidden="true" />
-            <span class="record-main"><span class="record-name">{holiday.name}</span><span class="record-meta">{range(holiday)}{days(holiday) > 1 ? ` · ${days(holiday)} hari` : ''}</span></span>
-            <span class="record-states"><span class="record-state" class:off={holiday.kind === 'tpq'}>{holidayKinds[holiday.kind]}</span>{#if holiday.lessons}<span class="record-state warn">{holiday.lessons} pembelajaran terkirim</span>{/if}</span>
+            <span class="record-main"><span class="record-name">{holiday.name}</span><span class="record-meta">{range(holiday)}{days(holiday) > 1 ? ` · ${days(holiday)} hari` : ''}</span>{#if holiday.skbChange}<span class="record-meta">{holiday.skbChange}</span>{/if}</span>
+            <span class="record-states"><span class="record-state" class:off={holiday.kind === 'tpq'}>{holidayKinds[holiday.kind]}</span>{#if holiday.skbChange}<span class="record-state warn">Berubah menurut SKB</span>{/if}{#if holiday.lessons}<span class="record-state warn">{holiday.lessons} pembelajaran terkirim</span>{/if}</span>
             <span class="record-actions">
               <button type="button" class="outline" disabled={busy} onclick={event => openForm(holiday, event)} aria-label={`Ubah ${holiday.name}, ${range(holiday)}`}><Pencil size={16} aria-hidden="true" /><span>Ubah</span></button>
               <button type="button" class="outline danger-text" disabled={busy} onclick={() => remove(holiday)} aria-label={`Hapus ${holiday.name}, ${range(holiday)}`}><Trash2 size={16} aria-hidden="true" /><span>Hapus</span></button>
