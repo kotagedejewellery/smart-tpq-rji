@@ -52,6 +52,21 @@
     role === 'admin' && slot.teacherName ? [teacherGreeting(slot.teacherGender), slot.teacherName].filter(Boolean).join(' ') : ''].filter(Boolean).join(' · ');
   const scheduleText = (item: TodayClass) => item.schedule?.length ? item.schedule.map(slotText).join('; ') : tasks?.holiday ? 'Libur' : tasks?.scheduled ? 'Tidak terjadwal hari ini' : '';
   const off = (item: TodayClass) => !!tasks?.scheduled && !item.schedule?.length;
+  // Tunggakan per kelas, most days first: one line per class instead of one per day. The list arrives newest day first,
+  // so a class's first row is its latest day.
+  const backlogGroups = $derived.by(() => {
+    const groups = new Map<string, { classId: string; className: string; days: number; drafts: number; latest: string; oldest: string; teachers: Set<string> }>();
+    for (const row of monitoring?.backlog ?? []) {
+      const group = groups.get(row.classId) ?? { classId: row.classId, className: row.className, days: 0, drafts: 0, latest: row.date, oldest: row.date, teachers: new Set<string>() };
+      group.days++; if (row.draft) group.drafts++; group.oldest = row.date; row.teachers.forEach(name => group.teachers.add(name));
+      groups.set(row.classId, group);
+    }
+    return [...groups.values()].sort((a, b) => b.days - a.days || a.className.localeCompare(b.className, 'id'))
+      .map(group => ({ ...group, teachers: [...group.teachers].sort() }));
+  });
+  const backlogMeta = (group: { days: number; drafts: number; latest: string; oldest: string; teachers: string[] }) =>
+    [group.days > 1 ? `${formatDate(group.oldest)} – ${formatDate(group.latest)}` : formatDate(group.latest, 'weekday'),
+      group.drafts && group.drafts < group.days ? `${group.drafts} draf` : '', group.teachers.join(', ')].filter(Boolean).join(' · ');
   const action = (item: TodayClass) => !isToday ? 'Buka kelas' : item.draftId ? 'Lanjutkan draf' : item.submitted ? 'Lihat' : 'Catat hari ini';
 </script>
 
@@ -148,17 +163,17 @@
         {:else}<p class="muted">Tidak ada santri yang alpa 3 pertemuan berturut-turut sampai tanggal ini.</p>{/if}
         <h4 class="monitor-subhead">Tunggakan pembelajaran</h4>
         {#if monitoring.backlog.length}
-          <p class="muted">{monitoring.backlog.length}{monitoring.backlogMore ? '+' : ''} hari terjadwal semester ini sebelum tanggal ini belum memiliki pertemuan terkirim. Hari libur tidak dihitung.</p>
+          <p class="muted">{monitoring.backlog.length}{monitoring.backlogMore ? '+' : ''} hari terjadwal semester ini sebelum tanggal ini belum memiliki pertemuan terkirim, di {backlogGroups.length} kelas. Hari libur tidak dihitung.</p>
           <ul class="lesson-list task-list monitor-list">
-            {#each backlogAll ? monitoring.backlog : monitoring.backlog.slice(0, BACKLOG_ROWS) as row (`${row.date}|${row.classId}`)}
+            {#each backlogAll ? backlogGroups : backlogGroups.slice(0, BACKLOG_ROWS) as group (group.classId)}
               <li>
-                <span class="lesson-list-main"><span class="lesson-list-date">{row.className} · {formatDate(row.date, 'weekday')}</span>{#if row.teachers.length}<span class="record-meta">{row.teachers.join(', ')}</span>{/if}</span>
-                <span class="workspace-status" data-state={row.draft ? 'draft' : 'none'}>{row.draft ? 'Masih draf' : 'Belum dikirim'}</span>
-                <a class="outline" href="#pembelajaran" aria-label={`Buka pembelajaran ${row.className}`} onclick={event => onclassday?.(event, row.classId)}>Buka kelas</a>
+                <span class="lesson-list-main"><span class="lesson-list-date">{group.className} · {group.days}{monitoring.backlogMore ? '+' : ''} hari belum dikirim</span><span class="record-meta">{backlogMeta(group)}</span></span>
+                <span class="workspace-status" data-state={group.drafts === group.days ? 'draft' : 'none'}>{group.drafts === group.days ? 'Masih draf' : 'Belum dikirim'}</span>
+                <a class="outline" href="#pembelajaran" aria-label={`Buka pembelajaran ${group.className}`} onclick={event => onclassday?.(event, group.classId)}>Buka kelas</a>
               </li>
             {/each}
           </ul>
-          {#if monitoring.backlog.length > BACKLOG_ROWS}<button type="button" class="outline task-more" onclick={() => { backlogAll = !backlogAll; }} aria-expanded={backlogAll}>{backlogAll ? 'Tampilkan lebih sedikit' : `Lihat semua (${monitoring.backlog.length}${monitoring.backlogMore ? '+' : ''})`}</button>{/if}
+          {#if backlogGroups.length > BACKLOG_ROWS}<button type="button" class="outline task-more" onclick={() => { backlogAll = !backlogAll; }} aria-expanded={backlogAll}>{backlogAll ? 'Tampilkan lebih sedikit' : `Lihat semua (${backlogGroups.length} kelas)`}</button>{/if}
         {:else}<p class="muted">{monitoring.period ? 'Semua hari terjadwal semester ini sudah memiliki pertemuan terkirim.' : 'Tanggal ini di luar semester.'}</p>{/if}
       </div>
     {/if}

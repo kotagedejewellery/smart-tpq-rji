@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { nisText } from './student-status';
   import { tick } from 'svelte';
   import TrendingUp from '@lucide/svelte/icons/trending-up';
   import { sendJson, type Ask, type RequestFn } from './record-workspace';
@@ -111,7 +112,8 @@
     <label>Semester tujuan<select bind:value={periodId} disabled={busy}>{#each periods as p (p.id)}<option value={p.id}>{p.schoolYear} · Semester {p.semester}</option>{:else}<option value="">Belum ada semester</option>{/each}</select></label>
     {#if period}<label>Tanggal berlaku<input type="date" bind:value={startsOn} min={period.startsOn} max={period.endsOn} disabled={busy} /></label>{/if}
   </div>
-  {#if !periods.length}<p class="muted">Tambahkan semester tujuan di menu Semester terlebih dahulu.</p>{/if}
+  {#if !periods.length}<p class="muted">Tambahkan semester tujuan terlebih dahulu. <a href="#periode">Buka menu Semester</a></p>
+  {:else if !periods.some(p => p.startsOn > today)}<p class="muted promotion-next">Belum ada semester berikutnya. Kenaikan kelas biasanya berlaku mulai semester baru, jadi tambahkan semester tersebut dahulu. <a href="#periode">Tambah semester</a></p>{/if}
   <p class="records-feedback" class:failed bind:this={feedback} tabindex="-1" role={failed ? 'alert' : 'status'} aria-live="polite">{message}</p>
   {#if loading}<p class="muted" role="status">Memuat santri...</p>{/if}
   {#if loadError}<div class="notice" role="alert"><span>{loadError}</span>{#if key}<button type="button" class="outline" onclick={() => load(key)}>Coba lagi</button>{/if}</div>{/if}
@@ -120,7 +122,7 @@
     <p class="promotion-basis muted">Santri yang terdaftar per {formatDate(lastDay, 'long')} pindah mulai {formatDate(plan.startsOn, 'long')}.
       {plan.source ? `Kehadiran dan rapor sebagai acuan: ${plan.source.schoolYear} semester ${plan.source.semester}.` : 'Belum ada semester sebelumnya sebagai acuan kehadiran dan rapor.'}</p>
     {#if !sources.length}
-      <div class="workspace-empty"><TrendingUp size={28} aria-hidden="true" /><h3>Belum ada santri pada tanggal tersebut</h3><p>Pilih semester atau tanggal berlaku lain.</p></div>
+      <div class="workspace-empty"><TrendingUp size={28} aria-hidden="true" /><h3>Belum ada santri pada tanggal tersebut</h3><p>Pilih semester atau tanggal berlaku lain{periods.some(p => p.startsOn > today) ? '' : ', atau tambahkan semester berikutnya di menu Semester'}.</p></div>
     {:else}
       {#each sources as cls (cls.id)}
         {@const pending = cls.students.filter(s => !s.done)}
@@ -138,7 +140,7 @@
             <tbody>
               {#each cls.students as s (s.id)}
                 <tr class:promotion-done={s.done}>
-                  <td class="card-title">{s.name}<small class="record-meta">NIS {s.nis.startsWith('ID-SEMENTARA-') ? 'sementara' : s.nis}</small></td>
+                  <td class="card-title">{s.name}<small class="record-meta">{nisText(s.nis)}</small></td>
                   <td class="num" data-label="Kehadiran">{attendanceText(s)}{#if s.records}<small class="record-meta">{s.hadir} dari {s.records}</small>{/if}</td>
                   <td data-label="Jilid terakhir">{jilidText(s)}</td>
                   <td data-label="Rapor"><span class:promotion-warn={s.rapor?.state !== 'approved'}>{raporText(s.rapor)}</span></td>

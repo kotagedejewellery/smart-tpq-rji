@@ -33,7 +33,8 @@
 		"better-auth": "^1.7.29",
 		"exceljs": "^4.4.0",
 		"pg": "^8.23.1",
-		"postgres": "^4.2.0"
+		"postgres": "^4.2.0",
+		"qrcode-generator": "2.0.4"
 	},
 	"overrides": {
 		"exceljs": {

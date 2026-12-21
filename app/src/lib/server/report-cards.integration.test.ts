@@ -5,7 +5,7 @@ import { legacyReportComponents, reportComponents } from '../report-scoring';
 import { createClass, createStudent, listClasses, transferStudent, updateClass, updateStudent } from './master';
 import { unlinkAccess } from './accounts';
 import { createLesson, dashboardTasks, saveLesson } from './lessons';
-import { classReportCards, classReportPrint, approveReportCard, createReportCard, getReportCard, listReportCards, returnReportCard, reviseReportCard, saveReportCard, submitReportCard } from './report-cards';
+import { classReportCards, classReportPrint, approveReportCard, createReportCard, getReportCard, listReportCards, returnReportCard, reviseReportCard, saveReportCard, submitReportCard, verifyReportCard } from './report-cards';
 import { mudirOn } from './mudir';
 import { createPeriod, updatePeriod } from './periods';
 
@@ -47,7 +47,7 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an is
     await db.query('insert into teacher_class(user_id,class_id) values ($1,$2)', [teacher, cls.id]);
     const present = { attendance: 'Hadir', jilid: '1', page: 1, fluency: 'Lancar' };
     for (const [date, entry] of [[`${year}-02-01`, { ...present, adab: 'Baik' }], [`${year}-02-02`, { ...present, adab: 'Tidak baik' }], [`${year}-02-03`, { ...present, adab: 'Baik' }], [`${year}-02-04`, { attendance: 'Sakit' }], [`${year}-07-01`, { ...present, adab: 'Tidak baik' }]] as const) {
-      const lesson = await createLesson(db, teacher, { classId: cls.id, date, number: 1 });
+      const lesson = await createLesson(db, teacher, { classId: cls.id, date, number: 1 }, '9999-12-31');
       await saveLesson(db, teacher, lesson.id, { version: 1, state: 'submitted', entries: [{ studentId: student.id, ...entry }] });
     }
     const report = await createReportCard(db, teacher, { studentId: student.id, periodId: period.id });
@@ -70,9 +70,9 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an is
     const first = await createStudent(db, admin, { name: `${id} A`, nis: '', classId: mine.id, startsOn: `${year}-01-01` });
     const second = await createStudent(db, admin, { name: `${id} B`, nis: '', classId: mine.id, startsOn: `${year}-01-01` });
     const third = await createStudent(db, admin, { name: `${id} C`, nis: '', classId: done.id, startsOn: `${year}-01-01` });
-    const draft = await createLesson(db, teacher, { classId: mine.id, date: today, number: 1 });
+    const draft = await createLesson(db, teacher, { classId: mine.id, date: today, number: 1 }, '9999-12-31');
     await saveLesson(db, teacher, draft.id, { version: 1, state: 'draft', entries: [{ studentId: first.id, attendance: 'Izin' }, { studentId: second.id, attendance: null }] });
-    const sent = await createLesson(db, teacher, { classId: done.id, date: today, number: 1 });
+    const sent = await createLesson(db, teacher, { classId: done.id, date: today, number: 1 }, '9999-12-31');
     await saveLesson(db, teacher, sent.id, { version: 1, state: 'submitted', entries: [{ studentId: third.id, attendance: 'Izin' }] });
 
     const teacherTasks = await dashboardTasks(db, teacher, today);
@@ -137,10 +137,10 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an is
     await db.query('insert into teacher_class values ($1,$2)', [teacher, newClass.id]);
     await db.query('insert into guardian_student values ($1,$2)', [guardian, student.id]);
     const period = await createPeriod(db, admin, { schoolYear: `${year}/${year + 1}`, semester: 1, startsOn: `${year}-01-01`, endsOn: `${year}-12-31` });
-    const oldLesson = await createLesson(db, admin, { classId: oldClass.id, date: `${year}-01-10`, number: 1 });
+    const oldLesson = await createLesson(db, admin, { classId: oldClass.id, date: `${year}-01-10`, number: 1 }, '9999-12-31');
     await saveLesson(db, admin, oldLesson.id, { version: 1, state: 'submitted', entries: [{ studentId: student.id, attendance: 'Hadir', jilid: '2', page: 18, fluency: 'Lancar', adab: 'Baik' }] });
     await transferStudent(db, admin, student.id, { classId: newClass.id, startsOn: `${year}-07-01` });
-    const newLesson = await createLesson(db, teacher, { classId: newClass.id, date: `${year}-08-10`, number: 1 });
+    const newLesson = await createLesson(db, teacher, { classId: newClass.id, date: `${year}-08-10`, number: 1 }, '9999-12-31');
     await saveLesson(db, teacher, newLesson.id, { version: 1, state: 'submitted', entries: [{ studentId: student.id, attendance: 'Izin' }] });
     const card = await createReportCard(db, teacher, { studentId: student.id, periodId: period.id });
     await expect(updatePeriod(db, admin, period.id, { schoolYear: `${year}/${year + 1}`, semester: 1, startsOn: `${year}-01-01`, endsOn: `${year}-11-30` })).rejects.toMatchObject({ status: 409 });
@@ -177,7 +177,7 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an is
     expect((await listReportCards(db, guardian, student.id))).toHaveLength(1);
     await expect(getReportCard(db, stranger, card.id)).rejects.toMatchObject({ status: 403 });
     await expect(saveReportCard(db, teacher, card.id, { version: approved.version, scores })).rejects.toMatchObject({ status: 409 });
-    const later = await createLesson(db, teacher, { classId: newClass.id, date: `${year}-09-10`, number: 1 });
+    const later = await createLesson(db, teacher, { classId: newClass.id, date: `${year}-09-10`, number: 1 }, '9999-12-31');
     await saveLesson(db, teacher, later.id, { version: 1, state: 'submitted', entries: [{ studentId: student.id, attendance: 'Hadir', jilid: '2', page: 20, fluency: 'Lancar', adab: 'Baik' }] });
     expect((await getReportCard(db, guardian, card.id)).attendance.percent).toBe(50);
     const revision = await reviseReportCard(db, teacher, card.id);
@@ -194,6 +194,17 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an is
     expect((await listReportCards(db, guardian, student.id))[0].id).toBe(revision.id);
     expect((await getReportCard(db, guardian, card.id)).attendance.percent).toBe(50);
     expect((await getReportCard(db, guardian, card.id)).jilid).toBe('3');
+    // QR verifikasi: anyone with the token sees the approved rapor's identity and whether a revision replaced it.
+    const oldToken = (await getReportCard(db, guardian, card.id)).verificationToken, newToken = revisionApproved.verificationToken;
+    expect(oldToken).toMatch(/^[0-9a-f]{32}$/); expect(newToken).not.toBe(oldToken);
+    expect(await verifyReportCard(db, newToken)).toMatchObject({ studentName: 'Santri Test', studentNis: id, className: `${id}-new`, schoolYear: `${year}/${year + 1}`, semester: 1,
+      averageTenths: revisionApproved.averageTenths, grade: revisionApproved.grade, revision: revisionApproved.revision, current: true, latestRevision: revisionApproved.revision });
+    expect(await verifyReportCard(db, oldToken)).toMatchObject({ revision: approved.revision, current: false, latestRevision: revisionApproved.revision });
+    expect(JSON.stringify(await verifyReportCard(db, newToken))).not.toMatch(/scores|advice|studentId|"id"/);
+    const draftRevision = await reviseReportCard(db, teacher, revision.id);
+    expect(await verifyReportCard(db, draftRevision.verificationToken)).toBeNull();
+    expect(await verifyReportCard(db, 'f'.repeat(32))).toBeNull();
+    expect(await verifyReportCard(db, "x' or 1=1")).toBeNull();
   }, 30000);
   it('prints the TPQ format: Pokok+Penunjang average, wali kelas, absence days and class averages', async () => {
     const id = randomUUID(), admin = `${id}-admin`, homeroom = `${id}-homeroom`, other = `${id}-other`, outsider = `${id}-outsider`, guardian = `${id}-wali`;
@@ -214,7 +225,7 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an is
     await db.query('insert into guardian_student(user_id,student_id) values ($1,$2)', [guardian, yumna.id]);
     // Two meetings on 2 Feb are one Izin day; Sakit twice, Alpa once.
     for (const [date, number, attendance] of [[`${year}-02-02`, 1, 'Izin'], [`${year}-02-02`, 2, 'Izin'], [`${year}-02-03`, 1, 'Sakit'], [`${year}-02-04`, 1, 'Sakit'], [`${year}-02-05`, 1, 'Alpa'], [`${year}-02-06`, 1, 'Hadir']] as const) {
-      const lesson = await createLesson(db, homeroom, { classId: cls.id, date, number });
+      const lesson = await createLesson(db, homeroom, { classId: cls.id, date, number }, '9999-12-31');
       const entry = attendance === 'Hadir' ? { attendance, jilid: '1', page: 1, fluency: 'Lancar', adab: 'Baik' } : { attendance };
       await saveLesson(db, homeroom, lesson.id, { version: 1, state: 'submitted', entries: [{ studentId: yumna.id, ...entry }, { studentId: friend.id, attendance: 'Hadir', jilid: '1', page: 1, fluency: 'Lancar', adab: 'Baik' }] });
     }
@@ -241,8 +252,11 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an is
     await updateClass(db, admin, cls.id, { homeroomTeacherId: other });
     const read = await getReportCard(db, guardian, card.id);
     expect(read.homeroomName).toBe(homeroom);
-    // Class averages come from the approved rapor of the class and semester, per component (in hundredths).
-    expect(read.classAverages).toMatchObject({ pokok_kelancaran: 8600, penunjang_aqidah: 8200, penunjang_ayat: 8000, akhlak_disiplin: 8400 });
+    // Class averages come from the approved rapor of the class and semester, per component (in hundredths), for admin and
+    // guru only: a wali never receives them, so a small class cannot reveal another child's scores.
+    expect((await getReportCard(db, admin, card.id)).classAverages).toMatchObject({ pokok_kelancaran: 8600, penunjang_aqidah: 8200, penunjang_ayat: 8000, akhlak_disiplin: 8400 });
+    expect((await getReportCard(db, homeroom, card.id)).classAverages).toMatchObject({ pokok_kelancaran: 8600 });
+    expect(read).not.toHaveProperty('classAverages');
     expect(typeof read.signaturePlace).toBe('string');
     // Clearing the wali kelas is allowed; a removed teacher is never kept as wali kelas.
     await unlinkAccess(db, admin, { userId: other, targetId: cls.id, role: 'guru' });

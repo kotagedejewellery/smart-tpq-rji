@@ -11,7 +11,8 @@ const CHANGE_PASSWORD_PAGE = '/ganti-kata-sandi';
 
 export const handle: Handle = async ({ event, resolve }) => {
   const path = event.url.pathname;
-  if (PUBLIC_PAGES.has(path)) return resolve(event);
+  // QR verifikasi rapor: anyone holding the printed rapor may check it; the page reads by unguessable token only.
+  if (PUBLIC_PAGES.has(path) || path.startsWith('/verifikasi/')) return resolve(event);
   const session = await auth.api.getSession({ headers: event.request.headers });
   const role = session?.user ? await db.query('select enabled, must_change_password from user_role where user_id=$1', [session.user.id]) : null;
   const active = role?.rows[0]?.enabled === true;

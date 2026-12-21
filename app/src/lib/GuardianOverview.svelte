@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { nisText } from './student-status';
   import UserRound from '@lucide/svelte/icons/user-round';
   import type { RequestFn } from './record-workspace';
   import { formatDate } from './date-format';
@@ -48,7 +49,7 @@
     <article class="guardian-card" aria-labelledby={`guardian-${student.id}`}>
       <header>
         <span class="guardian-avatar" aria-hidden="true"><UserRound size={22} /></span>
-        <div><h4 id={`guardian-${student.id}`}>{student.name}</h4><p class="record-meta">{student.className ?? 'Belum ada kelas'} · {student.nisTemporary ? 'ID sementara' : `NIS ${student.nis}`}{student.active ? '' : ' · nonaktif'}</p></div>
+        <div><h4 id={`guardian-${student.id}`}>{student.name}</h4><p class="record-meta">{student.className ?? 'Belum ada kelas'} · {nisText(student.nis)}{student.active ? '' : ' · nonaktif'}</p></div>
       </header>
       {#if !info || info === 'loading'}
         <p class="muted" role="status">Memuat ringkasan...</p>

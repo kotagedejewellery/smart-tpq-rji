@@ -82,6 +82,8 @@ export async function workspaceResponse(request) {
   else if (path === '/api/report-cards/card-1') {
     if (request.method === 'PUT') card = { ...card, ...input, version: card.version + 1, scores: Object.fromEntries(Object.entries(input.scores).map(([id,value])=>[id,Math.round(Number(value)*100)])) };
     body = approvedSnapshot ?? card;
+    // Like the server: a wali never receives the class averages.
+    if (workspaceFixture.wali) { const { classAverages, ...rest } = body; body = rest; }
   } else if (path === '/api/teacher-attendance') {
     if (request.method === 'PUT' && workspaceFixture.enforceTeacherVersion && input.version !== teacher.version) return {status:409,body:{message:'Data telah berubah.'}};
     if (request.method === 'PUT') { teacher = { ...teacher, ...input, version: teacher.version + 1 }; body = teacher; }

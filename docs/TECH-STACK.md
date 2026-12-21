@@ -1,22 +1,39 @@
 ﻿# Tech stack - RJI Smart TPQ
 
-Status: stack diterapkan pada proyek; penerimaan dan kesiapan produksi masih perlu dibuktikan. Diperbarui 1 Desember 2026.
+Diperbarui 21 Desember 2026 (versi sebelumnya 1 Desember 2026).
 
-| Kebutuhan | Implementasi | Status |
+Status: stack sudah diterapkan dan dideploy otomatis lewat GitHub Actions. Penerimaan TPQ dan kesiapan produksi masih perlu dibuktikan; lihat [status implementasi](STATUS-IMPLEMENTASI.md).
+
+| Kebutuhan | Implementasi | Catatan |
 |---|---|---|
-| Web dan server | SvelteKit, Svelte, TypeScript, Node.js dan adapter-node | Satu aplikasi menangani antarmuka dan server routes. |
-| Database | PostgreSQL dan driver pg | Query SQL, transaksi dan constraint dipakai di server. |
-| Migrasi | SQL forward-only dan scripts/migrate.mjs | Migrasi dijalankan secara eksplisit; checksum riwayat diperiksa. |
-| Autentikasi | Better Auth dan sesi server | Login dan pengelolaan akun tersedia; hak akses kelas dan santri diperiksa aplikasi. |
-| Validasi | Validasi server dalam kode proyek | Input dan impor diperiksa pada batas server. |
-| Build dan operasi | Vite, Docker Compose, Traefik existing | Konfigurasi VPS 1 disiapkan; server dan HTTPS sebenarnya belum diuji. |
-| Test | Vitest untuk unit dan integrasi | Pengujian database harus memakai target terisolasi dan diaktifkan secara eksplisit. |
-| PDF dan Excel | Cetak browser untuk PDF; ExcelJS untuk XLSX | Format dan hasil cetak masih perlu diterima TPQ pada perangkat yang digunakan. |
+| Web dan server | SvelteKit 3, Svelte 5 (runes), TypeScript 6, Vite 8, `@sveltejs/adapter-node`, Node.js 24 | Satu aplikasi menangani antarmuka dan server routes (`/api/*`); tidak ada layanan API terpisah. |
+| Database | PostgreSQL 18 dan driver `pg` | SQL langsung dengan transaksi dan constraint. Mutasi admin memakai `adminTransaction`. |
+| Migrasi | SQL forward-only di `app/migrations` (001–037) dan `scripts/migrate.mjs` | Checksum disimpan di `migration_history`. Mode `--new-only` dipakai deploy untuk menerapkan migrasi baru yang aman. |
+| Autentikasi | Better Auth (email + kata sandi, sesi server) | Kata sandi minimal 8 karakter. Akses kelas dan santri diperiksa oleh kode aplikasi. |
+| Email | API Resend lewat `fetch`, tanpa SDK | Hanya untuk reset kata sandi guru/wali. Membutuhkan `RESEND_API_KEY` dan `EMAIL_FROM`. |
+| Validasi | Validasi server dalam kode proyek | Input dan impor diperiksa di batas server. |
+| Ikon | `@lucide/svelte` | Ikon antarmuka. |
+| PDF dan Excel | Cetak browser dengan CSS A4 untuk PDF; ExcelJS untuk XLSX | Hasil cetak masih perlu diterima TPQ pada perangkat dan printer yang dipakai. |
+| QR verifikasi rapor | `qrcode-generator` 2.0.4 (MIT, tanpa dependensi turunan), digambar sebagai SVG di browser | Menunjuk ke `/verifikasi/<kode>`, sehingga `ORIGIN` produksi harus berupa domain publik. |
+| Test | Vitest (unit dan integrasi) | Tes database hanya berjalan bila target terisolasi diaktifkan (`LESSON_TEST_DATABASE`, `MASTER_TEST_DATABASE`). |
+| Pemeriksaan browser | Skrip `scripts/check-*-ui.mjs` memakai Chrome terpasang melalui CDP bawaan Node | Tidak memakai Playwright atau Puppeteer. API dimock oleh skenario di `scripts/*-ui-scenarios.mjs`. |
+| Container | Dockerfile `node:24-alpine` multi-stage; `compose.production.yml` (app + `postgres:18-alpine`) | PostgreSQL tidak dipublikasikan ke luar. Traefik existing (jaringan `proxy`) menjadi reverse proxy dan menangani HTTPS. |
+| CI/CD | GitHub Actions (`.github/workflows/deploy.yml`) | Menjalankan pemeriksaan, tes, migrasi, build, dan Chrome. Setelah lulus, deploy lewat SSH dengan `pg_dump` sebelum migrasi. Lihat [arsitektur](ARCHITECTURE.md#integrasi-dan-deploy). |
+| Backup | `pg_dump` otomatis sebelum migrasi; Restic (`deploy/backup.sh`, `deploy/restore-test.sh`) | Restic belum dijadwalkan dan belum memakai penyimpanan terpisah. |
 
-Versi dependensi yang berlaku tercantum di [package.json](../app/package.json) dan lockfile. Drizzle, Zod dan Playwright bukan dependensi yang saat ini tercantum. Stack ini tidak mensyaratkan NestJS, React atau Laravel.
+Versi dependensi yang berlaku tercantum di [package.json](../app/package.json) dan lockfile.
+- Drizzle, Zod, Playwright, NestJS, React, dan Laravel bukan bagian dari stack.
+- Paket `postgres` masih tercantum di `dependencies`, tetapi tidak di-import oleh kode aplikasi. Penghapusannya perlu diputuskan terpisah.
+- Menambah dependensi baru memerlukan alasan yang jelas, seperti saat menambah `qrcode-generator` untuk QR rapor.
 
-SvelteKit menggunakan hak akses pada server untuk setiap operasi yang relevan. PostgreSQL tidak dipublikasikan oleh konfigurasi Compose production; Traefik existing menjadi reverse proxy. Keamanan origin, IP proxy, HTTPS dan akses langsung harus diverifikasi lagi pada lingkungan sebenarnya.
+Keamanan origin, IP proxy, HTTPS, dan akses langsung ke server perlu diverifikasi di lingkungan produksi.
 
-Volume database bukan backup. Skrip Restic menyiapkan backup terenkripsi dan pengujian restore terisolasi. Lokasi penyimpanan terpisah, jadwal, retensi, penanggung jawab, RPO dan RTO masih harus ditetapkan dan diuji pada VPS TPQ. Lihat [README](../README.md) dan [status implementasi](STATUS-IMPLEMENTASI.md).
+Volume database bukan backup. Salinan `pg_dump` sebelum migrasi tersimpan di VPS yang sama. Masih harus ditetapkan dan diuji:
+- lokasi penyimpanan terpisah;
+- jadwal dan retensi;
+- penanggung jawab;
+- target kehilangan data maksimal (RPO) dan target waktu pemulihan (RTO).
 
-Catatan: [TECH-STACK-RESEARCH.md](TECH-STACK-RESEARCH.md) merupakan riset awal; usulan Laravel di sana telah digantikan pilihan stack pengguna.
+Lihat [panduan operasional](PANDUAN-OPERASIONAL.md) dan [status implementasi](STATUS-IMPLEMENTASI.md).
+
+`compose.vps.yaml` dan `deploy/Caddyfile` adalah konfigurasi lama (Caddy) yang tidak dipakai di VPS. [TECH-STACK-RESEARCH.md](TECH-STACK-RESEARCH.md) adalah riset awal; usulan Laravel di sana sudah digantikan oleh stack pilihan pengguna.

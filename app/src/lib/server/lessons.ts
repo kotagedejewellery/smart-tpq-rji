@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
-import { MasterError, requireActiveClass, requiredText, validDate } from './master';
+import { jakartaToday, MasterError, requireActiveClass, requiredText, validDate } from './master';
 import { MIN_MEETINGS, rankStudents, type StandingCounts } from '../class-standings';
 import { recordDeletion, requireCurrentVersion, requireDraftOwner, takeAuditTrail } from './deletion';
 import { holidayOn } from './holidays';
@@ -304,10 +304,11 @@ export async function getLesson(db: Pool, actorId: string, id: string) {
   });
 }
 
-export async function createLesson(db: Pool, actorId: string, input: Record<string, unknown>) {
+export async function createLesson(db: Pool, actorId: string, input: Record<string, unknown>, today = jakartaToday()) {
   return transaction(db, async client => {
     const classId = requiredText(input.classId, 'Kelas', 100);
     const date = validDate(input.date);
+    if (date > today) throw new MasterError(400, 'Tanggal pertemuan tidak boleh melewati hari ini.');
     const number = input.number;
     if (typeof number !== 'number' || !Number.isInteger(number) || number < 1 || number > 99) throw new MasterError(400, 'Nomor pertemuan tidak valid.');
     await authorizeClass(client, actorId, classId);

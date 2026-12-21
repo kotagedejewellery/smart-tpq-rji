@@ -100,7 +100,7 @@ export async function decideRegistration(db: Pool, actorId: string, id: string, 
     if (input.action !== 'terima') throw new MasterError(400, 'Keputusan tidak valid.');
     const guardian = (typeof input.guardian === 'object' && input.guardian !== null ? input.guardian : { mode: 'tidak' }) as Record<string, unknown>;
     if (!['tidak', 'baru', 'tautkan'].includes(guardian.mode as string)) throw new MasterError(400, 'Pilihan akun wali tidak valid.');
-    const student = await insertStudent(client, { name: current.studentName, nis: input.nis ?? '', classId: input.classId, startsOn: input.startsOn });
+    const student = await insertStudent(client, actorId, { name: current.studentName, nis: input.nis ?? '', classId: input.classId, startsOn: input.startsOn });
     const values = Object.fromEntries(profileFields.map(f => [f.key, current.profile?.[f.key] ?? null]));
     const filled = profileFields.filter(f => values[f.key] !== null);
     if (filled.length) await writeProfile(client, actorId, student.id, values, filled);

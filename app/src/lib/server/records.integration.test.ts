@@ -34,7 +34,7 @@ describe.skipIf(process.env.MASTER_TEST_DATABASE !== '1')('student delete, accou
     await expect(deleteStudent(db, admin, typo.id)).rejects.toMatchObject({ status: 404 });
 
     const withLesson = await createStudent(db, admin, { name: 'Ada Pertemuan', classId: cls.id, startsOn: '2026-01-01', nis: '' });
-    await createLesson(db, admin, { classId: cls.id, date: '2026-02-02', number: 1 });
+    await createLesson(db, admin, { classId: cls.id, date: '2026-02-02', number: 1 }, '9999-12-31');
     await expect(deleteStudent(db, admin, withLesson.id)).rejects.toMatchObject({ status: 409 });
 
     const moved = await createStudent(db, admin, { name: 'Pindah', classId: other.id, startsOn: '2026-01-01', nis: '' });

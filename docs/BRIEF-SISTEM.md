@@ -1,33 +1,97 @@
 # Brief sistem — RJI Smart TPQ
 
+Diperbarui 21 Desember 2026.
+
 ## Ringkasan
 
-RJI Smart TPQ adalah aplikasi web untuk TPQ Riyadhul Jannah Indonesia yang menyatukan pencatatan pembelajaran dan kehadiran santri, pemantauan perkembangan, serta penyusunan dan pengesahan rapor semester. Sistem ditujukan untuk penggunaan bersama secara online oleh pengelola, guru, dan wali santri. ([PRD](PRD.md), [README](../README.md))
+RJI Smart TPQ adalah aplikasi web untuk TPQ Riyadhul Jannah Indonesia. Aplikasi ini menyatukan:
+- pendaftaran dan data santri;
+- jadwal KBM;
+- pencatatan pembelajaran dan kehadiran;
+- presensi guru;
+- pemantauan dan rekap;
+- penyusunan, pengesahan, dan verifikasi rapor semester.
 
-## Tujuan dan pengguna
+Pengelola, guru, dan wali santri memakainya bersama secara online.
 
-- **Admin** mengelola akun, kelas, santri, periode dan penugasan; memantau data serta mengesahkan atau mengembalikan rapor.
-- **Guru/wali kelas** mencatat pembelajaran, meninjau perkembangan dan menyusun rapor untuk kelas yang ditugaskan.
-- **Wali santri** memantau anak yang terhubung dan rapor yang telah disahkan dengan akses hanya-baca. ([Produk](../PRODUCT.md), [arsitektur](ARCHITECTURE.md))
+Rincian aturan ada di [PRD](PRD.md), arsitektur di [arsitektur](ARCHITECTURE.md), dan bukti pengujian di [status implementasi](STATUS-IMPLEMENTASI.md).
+
+## Pengguna
+
+- **Admin**
+  - Mengelola pendaftaran, santri, angkatan dan kelas, perpindahan dan kenaikan kelas, guru dan akun wali, semester, jadwal, hari libur, Mudir, serta jam amal.
+  - Memantau kegiatan harian.
+  - Mengesahkan atau mengembalikan rapor.
+  - Membaca riwayat audit.
+- **Guru / wali kelas**
+  - Mencatat pembelajaran kelas yang diajar dan presensi dirinya hari ini.
+  - Meninjau perkembangan santri dan menyusun rapor.
+- **Wali santri**
+  - Memantau anak yang ditautkan secara hanya-baca: kartu harian, riwayat, jadwal, dan rapor yang disahkan.
+  - Tidak melihat data santri lain maupun rata-rata kelas.
+- **Siapa pun yang memindai QR rapor** dapat memeriksa keaslian rapor tanpa login. Yang ditampilkan hanya ringkasannya, tanpa nilai per materi.
 
 ## Cakupan utama
 
-1. **Data dan akses:** akun, kelas, santri, penempatan dan perpindahan kelas, periode, penugasan guru serta hubungan wali–santri. NIS yang belum tersedia dapat memakai ID sementara. ([Status implementasi](STATUS-IMPLEMENTASI.md))
-2. **Pembelajaran dan kehadiran:** guru mencatat pertemuan, kehadiran, capaian jilid dan halaman, kelancaran serta catatan; draf dapat dilengkapi sebelum dikirim. Koreksi pertemuan terkirim memerlukan alasan dan dicatat dalam audit. ([PRD](PRD.md), [README](../README.md))
-3. **Monitoring dan laporan:** dashboard, laporan kelas dan riwayat perkembangan santri berdasarkan periode dan hak akses; draf tidak masuk laporan. Data dapat diekspor sebagai CSV atau Excel dan dicetak/disimpan sebagai PDF melalui browser. ([README](../README.md), [status implementasi](STATUS-IMPLEMENTASI.md))
-4. **Rapor:** guru mengisi dan mengajukan rapor, admin mengesahkan atau mengembalikan, dan wali melihat rapor yang disahkan. Rapor memakai 17 komponen wajib berbobot sama; kehadiran dihitung terpisah. Snapshot rapor yang disahkan dipertahankan, sementara koreksi dilakukan melalui versi baru. ([PRD](PRD.md), [arsitektur](ARCHITECTURE.md))
-5. **Operasional data:** presensi dan kegiatan guru, impor riwayat dengan pratinjau dan validasi, serta audit perubahan penting. ([Status implementasi](STATUS-IMPLEMENTASI.md))
+1. **Data dan akses**
+   - Akun, santri dan biodata, hubungan wali–santri.
+   - Penerimaan santri baru dalam satu langkah.
+   - Angkatan, kelas, wali kelas, dan kenaikan kelas.
+   - Status Lulus/Keluar.
+   - Santri tanpa NIS memakai ID sementara dan ditampilkan sebagai "NIS belum ada".
+2. **Jadwal dan kalender**
+   - Semester Ganjil/Genap, Jadwal KBM per semester, dan hari libur nasional serta libur TPQ.
+   - Jadwal dipakai untuk "Hari ini" dan perhitungan kehadiran.
+3. **Pembelajaran**
+   - Isian: kehadiran, jilid, halaman, kelancaran, adab, dan catatan.
+   - Draf dilengkapi lalu dikirim. Tanggal tidak boleh melewati hari ini.
+   - Koreksi memerlukan alasan dan tercatat di audit.
+4. **Presensi guru**
+   - H, Sesi 1–3, EV (evaluasi), TB (tahsin), dan jam amal.
+   - Guru mengisi sendiri untuk hari ini; admin mengoreksi.
+   - Rekap bulanan tersedia.
+5. **Pemantauan dan laporan**
+   - Dasbor per peran dan pemantauan harian admin (tunggakan per kelas, alpa).
+   - Laporan kelas, riwayat santri, serta rekap TPQ pekanan, bulanan, dan semester.
+   - Draf tidak dihitung.
+   - Ekspor ke CSV/Excel dan cetak/PDF.
+6. **Rapor**
+   - Format "Evaluasi Hasil Belajar" dengan 16 komponen. Rata-rata dihitung dari kelompok Pokok dan Penunjang; Akhlaq dinilai terpisah.
+   - Alur: guru mengajukan, lalu admin mengesahkan atau mengembalikan. Rapor yang disahkan dibekukan beserta nama Mudir dan wali kelas. Koreksi dilakukan lewat revisi baru.
+   - Cetak satuan atau massal per kelas.
+   - Pengesahan: tanda tangan basah wali kelas dan Mudir, ditambah QR verifikasi yang menunjukkan apakah rapor masih berlaku atau sudah diganti revisi.
+7. **Operasional data**
+   - Impor riwayat santri dan guru melalui pratinjau.
+   - Audit perubahan penting.
 
 ## Alur kerja inti
 
-Admin menyiapkan data dan akses → guru mencatat dan mengirim pertemuan → data terkirim membentuk monitoring dan laporan → guru menyusun rapor semester → admin memverifikasi dan mengesahkan → wali melihat perkembangan dan rapor anak yang terhubung. ([PRD](PRD.md), [arsitektur](ARCHITECTURE.md))
+1. Admin menyiapkan semester, jadwal, kelas, dan akun, lalu menerima santri baru.
+2. Guru mencatat dan mengirim pertemuan serta presensinya.
+3. Data terkirim membentuk pemantauan, laporan, dan rekap.
+4. Guru menyusun rapor semester.
+5. Admin mengesahkan, rapor dicetak, lalu ditandatangani basah oleh wali kelas dan Mudir.
+6. Wali melihat perkembangan dan rapor anak; pihak lain dapat memverifikasi rapor lewat QR.
+7. Di akhir tahun ajaran, admin menjalankan kenaikan kelas.
 
 ## Teknologi dan status
 
-Aplikasi menggunakan SvelteKit, Svelte dan TypeScript pada Node.js, PostgreSQL, Better Auth, dan Docker. Antarmuka serta server routes berada dalam satu aplikasi; konfigurasi deployment menggunakan Traefik dan backup terenkripsi Restic. ([Stack](TECH-STACK.md), [arsitektur](ARCHITECTURE.md))
+- **Teknologi:** SvelteKit, Svelte 5, dan TypeScript di Node.js, dengan PostgreSQL 18, Better Auth, dan Docker. Antarmuka dan server routes berada dalam satu aplikasi. Rinciannya di [stack](TECH-STACK.md).
+- **Deploy:** setiap push ke `main` diperiksa otomatis (tipe, tes, migrasi, dan browser), lalu dideploy ke VPS di belakang Traefik. Database disalin sebelum migrasi baru yang aman diterapkan.
 
-Fitur tersedia dalam proyek lokal, tetapi hal itu belum membuktikan kesiapan produksi. Penerimaan oleh TPQ, verifikasi data impor nyata, deployment dan HTTPS pada VPS, serta backup dan pemulihan operasional masih perlu dilakukan atau dibuktikan. Aturan nilai adalah aturan awal dan kesesuaian format rapor masih perlu diterima TPQ; arti kode presensi guru H, EV dan TB juga belum dipastikan. ([Status implementasi](STATUS-IMPLEMENTASI.md))
+Fitur sudah tersedia dalam kode dan lulus pemeriksaan internal dengan data sintetis. Hal itu belum membuktikan kesiapan produksi. Yang masih perlu dibuktikan:
+- uji penerimaan bersama TPQ (24 skenario di [uji penerimaan](UJI-PENERIMAAN.md));
+- verifikasi impor data nyata;
+- pemeriksaan hasil deploy dan domain untuk QR;
+- backup terjadwal di lokasi terpisah, beserta uji pemulihannya.
+
+Keputusan yang masih perlu dikonfirmasi TPQ tercatat di [PRD bagian 11](PRD.md#11-keputusan).
 
 ## Usulan ukuran keberhasilan
 
-Setelah operasional, ukur persentase pertemuan yang tercatat, kelengkapan rapor yang siap disahkan, dan waktu yang dibutuhkan guru untuk menyelesaikan input satu kelas. Baseline, target dan periode pengukuran perlu disepakati bersama TPQ. ([PRD](PRD.md))
+Setelah sistem dipakai, ukur:
+- persentase pertemuan terjadwal yang tercatat dan dikirim tepat hari;
+- kelengkapan rapor yang siap disahkan di akhir semester;
+- waktu yang dibutuhkan guru untuk mengisi satu kelas.
+
+Baseline, target, dan periode pengukuran perlu disepakati bersama TPQ.

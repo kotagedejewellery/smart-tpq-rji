@@ -32,7 +32,7 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('admin daily monitorin
         [randomUUID(), period.id, weekday, start, session, cls.id, teacher]);
     const hadir = { attendance: 'Hadir', jilid: '1', page: 3, fluency: 'Lancar', adab: 'Baik' };
     const send = async (date: string, states: string[], state = 'submitted') => {
-      const lesson = await createLesson(db, admin, { classId: cls.id, date, number: 1 });
+      const lesson = await createLesson(db, admin, { classId: cls.id, date, number: 1 }, '9999-12-31');
       await saveLesson(db, admin, lesson.id, { version: 1, state, entries: students.map((s, i) => states[i] === 'Hadir' ? { studentId: s.id, ...hadir } : { studentId: s.id, attendance: states[i] }) });
     };
     await send(monday, ['Hadir', 'Alpa', 'Izin']);

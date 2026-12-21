@@ -46,9 +46,9 @@ describe.skipIf(process.env.MASTER_TEST_DATABASE !== '1')('class edit, deactivat
     await expect(transferStudent(db, admin, student.id, { classId: closing.id, startsOn: '2026-05-01' })).rejects.toMatchObject({ status: 409 });
     const other = (await actors()).teacher;
     await expect(linkAccess(db, admin, { userId: other, targetId: closing.id, role: 'guru' })).rejects.toMatchObject({ status: 409 });
-    await expect(createLesson(db, teacher, { classId: closing.id, date: '2026-02-10', number: 1 })).rejects.toMatchObject({ status: 409 });
+    await expect(createLesson(db, teacher, { classId: closing.id, date: '2026-02-10', number: 1 }, '9999-12-31')).rejects.toMatchObject({ status: 409 });
     expect(await updateClass(db, admin, closing.id, { name: closing.name, active: true })).toMatchObject({ active: true });
-    await expect(createLesson(db, teacher, { classId: closing.id, date: '2026-02-10', number: 1 })).resolves.toMatchObject({ state: 'draft' });
+    await expect(createLesson(db, teacher, { classId: closing.id, date: '2026-02-10', number: 1 }, '9999-12-31')).resolves.toMatchObject({ state: 'draft' });
     expect((await audit(closing.id)).rows.map(row => row.action)).toEqual(['class_deactivated', 'class_activated']);
   }, 30000);
 

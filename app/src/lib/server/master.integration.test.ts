@@ -19,7 +19,7 @@ describe.skipIf(process.env.MASTER_TEST_DATABASE !== '1')('master data on an iso
     expect(student.nisTemporary).toBe(true);
     expect(student.nis).toMatch(/^ID-SEMENTARA-/);
     expect((await listStudents(db, admin)).find(row => row.id === student.id)).toMatchObject({ nis: student.nis, nisTemporary: true });
-    const lesson = await createLesson(db, admin, { classId: cls.id, date: '2026-07-01', number: 1 });
+    const lesson = await createLesson(db, admin, { classId: cls.id, date: '2026-07-01', number: 1 }, '9999-12-31');
     const update = { name: 'Santri Uji', active: true, nis: `RESMI-${id}` };
     await expect(updateStudent(db, teacher, student.id, update)).rejects.toMatchObject({ status: 403 });
     await updateStudent(db, admin, student.id, update);
@@ -113,7 +113,7 @@ describe.skipIf(process.env.MASTER_TEST_DATABASE !== '1')('master data on an iso
     await db.query('insert into teacher_class values ($1, $2)', [teacher, cls.id]);
     const leaver = await createStudent(db, admin, { name: 'Lulus Uji', nis: `${id}-1`, classId: cls.id, startsOn: '2026-01-01' });
     const stayer = await createStudent(db, admin, { name: 'Tetap Uji', nis: `${id}-2`, classId: cls.id, startsOn: '2026-01-01' });
-    await createLesson(db, admin, { classId: cls.id, date: '2026-03-01', number: 1 });
+    await createLesson(db, admin, { classId: cls.id, date: '2026-03-01', number: 1 }, '9999-12-31');
 
     await expect(updateStudent(db, teacher, leaver.id, { active: false, inactiveReason: 'lulus', inactiveOn: '2026-03-01' })).rejects.toMatchObject({ status: 403 });
     await expect(updateStudent(db, admin, leaver.id, { active: false })).rejects.toMatchObject({ status: 400 });
@@ -128,7 +128,7 @@ describe.skipIf(process.env.MASTER_TEST_DATABASE !== '1')('master data on an iso
     expect((await db.query('select ends_on::text from class_enrollment where student_id = $1', [leaver.id])).rows).toEqual([{ ends_on: '2026-03-01' }]);
     expect((await listStudents(db, admin)).find(row => row.id === leaver.id)).toMatchObject({ active: false, inactiveReason: 'lulus', inactiveOn: '2026-03-01', className: cls.name });
     expect((await listStudents(db, teacher)).map(row => row.id)).toEqual([stayer.id]);
-    expect((await createLesson(db, admin, { classId: cls.id, date: '2026-03-02', number: 1 })).entries.map((entry: { studentId: string }) => entry.studentId)).toEqual([stayer.id]);
+    expect((await createLesson(db, admin, { classId: cls.id, date: '2026-03-02', number: 1 }, '9999-12-31')).entries.map((entry: { studentId: string }) => entry.studentId)).toEqual([stayer.id]);
     expect((await updateStudent(db, admin, leaver.id, { name: 'Lulus Ganti Nama' }))).toMatchObject({ active: false, inactiveReason: 'lulus' });
     expect((await db.query(`select after_data from student_audit where student_id = $1 and action = 'student_updated' order by created_at limit 1`, [leaver.id])).rows[0].after_data)
       .toMatchObject({ active: false, inactiveReason: 'lulus', inactiveOn: '2026-03-01', classId: cls.id });

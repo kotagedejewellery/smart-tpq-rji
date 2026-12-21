@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { page } from '$app/state';
+  import QrCode from './QrCode.svelte';
+  import { nisValue } from './student-status';
   import { componentGrade, reportTotals, semesterLabel, type ReportComponent } from './report-scoring';
   import { formatScore } from './report-presentation';
 
@@ -8,7 +11,7 @@
     studentName: string; studentNis: string; className: string; schoolYear: string; semester: number | string; jilid: string;
     components: ReportComponent[]; scores: Record<string, number>; averageTenths: number | null; grade: string | null;
     memorization: string; advice: string; attendance: Attendance | null; approvedAt: string | null; approvedByName?: string | null; revision?: number;
-    mudirName: string | null; homeroomName?: string | null; classAverages?: Record<string, number>; signaturePlace?: string;
+    mudirName: string | null; homeroomName?: string | null; classAverages?: Record<string, number>; signaturePlace?: string; verificationToken?: string;
   };
   let { report }: { report: Report } = $props();
 
@@ -22,17 +25,21 @@
   const totals = $derived(reportTotals(report.scores, report.components));
   const score = (id: string) => report.scores[id] === undefined ? '-' : formatScore(report.scores[id] / 100);
   const grade = (id: string) => report.scores[id] === undefined ? '-' : componentGrade(report.scores[id]) ?? '-';
+  // A wali gets no class averages from the server; their Predikat cell then spans the average column.
+  const showAverages = $derived(!!report.classAverages);
   const classAverage = (id: string) => report.classAverages?.[id] === undefined ? '-' : oneDecimal.format(report.classAverages[id] / 100);
   // Rapor approved before absences were counted in days show their meeting counts instead.
   const absence = $derived(report.attendance ? report.attendance.days ?? { izin: report.attendance.izin, sakit: report.attendance.sakit, alpa: report.attendance.alpa } : null);
   const absenceUnit = $derived(report.attendance?.days ? 'Hari' : 'Pertemuan');
   const dateLabel = (value: string) => new Intl.DateTimeFormat('id-ID', { dateStyle: 'long', timeZone: 'Asia/Jakarta' }).format(new Date(value));
   const blank = '(..........................)';
+  // QR verifikasi: the public page that confirms this approved rapor and says whether a revision replaced it.
+  const verifyUrl = $derived(report.approvedAt && report.verificationToken ? `${page.url.origin}/verifikasi/${report.verificationToken}` : '');
 </script>
 
 {#snippet scoreRows(items: ReportComponent[])}
   {#each items as item, index (item.id)}
-    <tr><td class="no">{index + 1}</td><th scope="row">{item.label}</th><td class="num">{score(item.id)}</td><td class="num">{grade(item.id)}</td><td class="num">{classAverage(item.id)}</td></tr>
+    <tr><td class="no">{index + 1}</td><th scope="row">{item.label}</th><td class="num">{score(item.id)}</td>{#if showAverages}<td class="num">{grade(item.id)}</td><td class="num">{classAverage(item.id)}</td>{:else}<td class="num" colspan="2">{grade(item.id)}</td>{/if}</tr>
   {/each}
 {/snippet}
 
@@ -42,7 +49,7 @@
     <p>Semester {semesterLabel(report.semester)} Tahun Ajaran {report.schoolYear}</p>
   </header>
   <dl class="rapor-identity">
-    <div><dt>NIS</dt><dd>{report.studentNis}</dd></div>
+    <div><dt>NIS</dt><dd>{nisValue(report.studentNis)}</dd></div>
     <div><dt>Tilawati jilid</dt><dd>{report.jilid || '-'}</dd></div>
     <div><dt>Nama</dt><dd>{report.studentName}</dd></div>
     <div><dt>Kelas</dt><dd>{report.className}</dd></div>
@@ -52,7 +59,7 @@
     <colgroup><col class="col-no" /><col /><col class="col-num" /><col class="col-num" /><col class="col-avg" /></colgroup>
     <thead>
       <tr><th scope="col" rowspan="2">No</th><th scope="col" rowspan="2">Mata pelajaran</th><th scope="colgroup" colspan="3">Nilai</th></tr>
-      <tr><th scope="col">Angka</th><th scope="col">Predikat</th><th scope="col">Rata-rata kelas</th></tr>
+      <tr><th scope="col">Angka</th>{#if showAverages}<th scope="col">Predikat</th><th scope="col">Rata-rata kelas</th>{:else}<th scope="col" colspan="2">Predikat</th>{/if}</tr>
     </thead>
     <tbody>
       <tr class="section"><th scope="rowgroup" colspan="5">I. Materi pokok (Tilawati)</th></tr>
@@ -69,13 +76,13 @@
     </tbody>
     <tbody>
       <tr class="section"><th scope="rowgroup" colspan="5">III. Akhlaq santri</th></tr>
-      <tr class="subhead"><th scope="col">No</th><th scope="col">Komponen</th><th scope="col">Nilai</th><th scope="col">Predikat</th><th scope="col">Rata-rata kelas</th></tr>
+      <tr class="subhead"><th scope="col">No</th><th scope="col">Komponen</th><th scope="col">Nilai</th>{#if showAverages}<th scope="col">Predikat</th><th scope="col">Rata-rata kelas</th>{:else}<th scope="col" colspan="2">Predikat</th>{/if}</tr>
       {@render scoreRows(akhlak)}
     </tbody>
     <tbody>
       <tr class="section"><th scope="rowgroup" colspan="5">IV. Kehadiran</th></tr>
       <tr class="subhead"><th scope="col">No</th><th scope="col">Absensi</th><th scope="col" colspan="3">Jumlah</th></tr>
-      {#each [['Sakit', absence?.sakit], ['Izin', absence?.izin], ['Lain-lain', absence?.alpa]] as [label, value], index}
+      {#each [['Sakit', absence?.sakit], ['Izin', absence?.izin], ['Alpa', absence?.alpa]] as [label, value], index}
         <tr><td class="no">{index + 1}</td><th scope="row">{label}</th><td colspan="3" class="count">{value ?? '-'} {absenceUnit}</td></tr>
       {/each}
     </tbody>
@@ -86,11 +93,16 @@
   <div class="rapor-signatures">
     <p class="rapor-place">{report.signaturePlace ? `${report.signaturePlace}, ` : ''}{report.approvedAt ? dateLabel(report.approvedAt) : ''}</p>
     <div class="rapor-signers">
-      <div><p>Direktur TPQ</p><div class="space" aria-hidden="true"></div><p class="name" class:blank={!report.mudirName}>{report.mudirName || blank}</p></div>
+      <div><p>Mudir</p><div class="space" aria-hidden="true"></div><p class="name" class:blank={!report.mudirName}>{report.mudirName || blank}</p></div>
       <div><p>Wali kelas</p><div class="space" aria-hidden="true"></div><p class="name" class:blank={!report.homeroomName}>{report.homeroomName || blank}</p></div>
       <div><p>Orang tua/wali</p><div class="space" aria-hidden="true"></div><p class="name blank">{blank}</p></div>
     </div>
-    {#if report.approvedAt}<p class="rapor-system">Disahkan dalam sistem{report.approvedByName ? ` oleh ${report.approvedByName}` : ''}{report.revision ? ` · versi ${report.revision}` : ''}.</p>{/if}
+    {#if report.approvedAt}
+      <div class="rapor-verify">
+        {#if verifyUrl}<QrCode text={verifyUrl} label="Kode QR verifikasi rapor" />{/if}
+        <p class="rapor-system">Disahkan dalam sistem{report.approvedByName ? ` oleh ${report.approvedByName}` : ''}{report.revision ? ` · versi ${report.revision}` : ''}.{#if verifyUrl}<br />Pindai kode QR untuk memeriksa keaslian rapor ini, atau buka <span class="rapor-url">{verifyUrl}</span>{/if}</p>
+      </div>
+    {/if}
   </div>
 </article>
 
@@ -124,7 +136,10 @@
   .rapor-signers .space { height: 64px; }
   .rapor-signers .name { font-weight: 700; overflow-wrap: anywhere; }
   .rapor-signers .name.blank { overflow-wrap: normal; white-space: nowrap; overflow: hidden; }
-  .rapor-system { margin: 16px 0 0; font-size: 10px; color: #4f5a53; }
+  .rapor-verify { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
+  .rapor-verify :global(.qr-code) { width: 84px; height: 84px; }
+  .rapor-system { margin: 0; font-size: 10px; color: #4f5a53; }
+  .rapor-url { overflow-wrap: anywhere; }
   @media screen and (max-width: 560px) {
     .rapor-document { font-size: 12.5px; }
     .rapor-identity { grid-template-columns: 1fr; }
@@ -146,7 +161,9 @@
     .rapor-advice p { min-height: 10mm; padding: 1mm 1.5mm; }
     .rapor-signatures { margin-top: 5mm; }
     .rapor-place { margin-bottom: 3mm; }
-    .rapor-system { margin-top: 3mm; font-size: 7pt; }
+    .rapor-verify { margin-top: 3mm; gap: 3mm; }
+    .rapor-verify :global(.qr-code) { width: 22mm; height: 22mm; }
+    .rapor-system { font-size: 7pt; }
     .rapor-table, .rapor-advice { break-inside: auto; }
     .rapor-table tr { break-inside: avoid; }
     .rapor-signers .space { height: 16mm; }

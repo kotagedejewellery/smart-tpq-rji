@@ -27,7 +27,7 @@ describe.skipIf(process.env.MASTER_TEST_DATABASE !== '1')('draft and teacher att
 
   it('lets a teacher delete only their own lesson drafts and admins any draft, never a submitted lesson', async () => {
     const { admin, teacher, other, cls } = await setup();
-    const own = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-02', number: 1 });
+    const own = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-02', number: 1 }, '9999-12-31');
     expect(own).toMatchObject({ createdBy: teacher });
     expect(await getLesson(db, teacher, own.id)).toMatchObject({ createdBy: teacher });
     const saved = await saveLesson(db, teacher, own.id, { version: 1, state: 'draft', entries: own.entries.map(e => ({ studentId: e.studentId, attendance: 'Izin' })) });
@@ -42,10 +42,10 @@ describe.skipIf(process.env.MASTER_TEST_DATABASE !== '1')('draft and teacher att
     expect(record.before_data.audit.map((a: { action: string }) => a.action)).toEqual(['created', 'draft_saved']);
     await expect(deleteLessonDraft(db, teacher, own.id, saved.version)).rejects.toMatchObject({ status: 404 });
 
-    const byOther = await createLesson(db, other, { classId: cls.id, date: '2026-03-03', number: 1 });
+    const byOther = await createLesson(db, other, { classId: cls.id, date: '2026-03-03', number: 1 }, '9999-12-31');
     expect(await deleteLessonDraft(db, admin, byOther.id, 1)).toEqual({ id: byOther.id, deleted: true });
 
-    const sent = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-04', number: 1 });
+    const sent = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-04', number: 1 }, '9999-12-31');
     const submitted = await saveLesson(db, teacher, sent.id, { version: 1, state: 'submitted', entries: sent.entries.map(e => ({ studentId: e.studentId, attendance: 'Izin' })) });
     await expect(deleteLessonDraft(db, admin, sent.id, submitted.version)).rejects.toMatchObject({ status: 409 });
     await expect(deleteLessonDraft(db, teacher, sent.id, submitted.version)).rejects.toMatchObject({ status: 409 });

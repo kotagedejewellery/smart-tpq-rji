@@ -11,7 +11,7 @@ const fields = `id, student_id as "studentId", class_id as "classId", student_na
   components, scores, jilid, memorization, advice, return_reason as "returnReason", average_tenths as "averageTenths", grade, attendance,
   approved_by as "approvedBy", created_by as "createdBy", coalesce((select a.after_data->>'approvedByName' from report_card_audit a
     where a.report_id=report_card.id and a.action='approved' order by a.created_at desc, a.id desc limit 1),
-    (select name from "user" where id = report_card.approved_by)) as "approvedByName", approved_at as "approvedAt", mudir_name as "mudirName", homeroom_name as "homeroomName"`;
+    (select name from "user" where id = report_card.approved_by)) as "approvedByName", approved_at as "approvedAt", mudir_name as "mudirName", homeroom_name as "homeroomName", verification_token as "verificationToken"`;
 
 async function transaction<T>(db: Pool, fn: (client: PoolClient) => Promise<T>): Promise<T> {
   const client = await db.connect();
@@ -32,9 +32,10 @@ async function authorizeRead(client: PoolClient, actorId: string, report: { clas
     if (report.state !== 'approved') throw new MasterError(403, 'Akses ditolak.');
     const linked = await client.query('select 1 from guardian_student where user_id = $1 and student_id = $2 for share', [actorId, report.studentId]);
     if (!linked.rowCount) throw new MasterError(403, 'Akses ditolak.');
-    return;
+    return 'wali';
   }
   await authorizeClass(client, actorId, report.classId);
+  return actor.rows[0]?.role as string;
 }
 
 async function audit(client: PoolClient, actorId: string, reportId: string, action: string, before: unknown, after: unknown) {
@@ -52,15 +53,33 @@ export async function listReportCards(db: Pool, actorId: string, studentId: stri
   return result.rows;
 }
 
+// QR verifikasi (public, no session): the identity of an approved rapor by its random token, and whether a later approved
+// revision replaced it. No scores per materi, advice or ids leave this function. Unknown, malformed or unapproved: null.
+export async function verifyReportCard(db: Pool, token: string) {
+  if (!/^[0-9a-f]{32}$/.test(token)) return null;
+  const found = await db.query(`select r.student_name as "studentName", r.student_nis as "studentNis", r.class_name as "className",
+      r.school_year as "schoolYear", r.semester, r.revision, r.average_tenths as "averageTenths", r.grade, r.approved_at as "approvedAt", r.mudir_name as "mudirName",
+      coalesce((select a.after_data->>'approvedByName' from report_card_audit a where a.report_id=r.id and a.action='approved' order by a.created_at desc, a.id desc limit 1),
+        (select name from "user" where id = r.approved_by)) as "approvedByName",
+      latest.revision as "latestRevision", latest.approved_at as "latestApprovedAt"
+    from report_card r cross join lateral (select n.revision, n.approved_at from report_card n where n.student_id = r.student_id and n.school_year = r.school_year
+      and n.semester = r.semester and n.state = 'approved' order by n.revision desc limit 1) latest
+    where r.verification_token = $1 and r.state = 'approved'`, [token]);
+  if (!found.rowCount) return null;
+  const row = found.rows[0];
+  return { ...row, current: row.revision === row.latestRevision };
+}
+
 export async function getReportCard(db: Pool, actorId: string, id: string) {
   return transaction(db, async client => {
-    const report = await readReport(client, id); await authorizeRead(client, actorId, report);
-    return withReferences(client, report);
+    const report = await readReport(client, id); const role = await authorizeRead(client, actorId, report);
+    return withReferences(client, report, role !== 'wali');
   });
 }
 
-// What the printed rapor shows besides the stored rapor, read live and never stored.
-async function withReferences<T extends Record<string, any>>(client: PoolClient, report: T) {
+// What the printed rapor shows besides the stored rapor, read live and never stored. "Rata-rata kelas" goes to admin and guru
+// only (withAverages false for a wali): in a small class it would reveal another child's scores.
+async function withReferences<T extends Record<string, any>>(client: PoolClient, report: T, withAverages = true) {
   // Reference for the Akhlak scores: the semester's daily adab of the student, counted like rapor attendance
   // (sent meetings in every class).
   const tally = await client.query(`select count(*) filter (where e.adab = 'Baik')::int as baik,
@@ -68,6 +87,8 @@ async function withReferences<T extends Record<string, any>>(client: PoolClient,
     from lesson_entry e join lesson_session l on l.id = e.session_id
     where e.student_id = $1 and e.attendance = 'Hadir' and l.state = 'submitted' and l.session_date >= $2::date and l.session_date <= $3::date`,
     [report.studentId, report.periodStart, report.periodEnd]);
+  const base = { ...report, adabTally: tally.rows[0] as { baik: number; dinilai: number }, signaturePlace: await signaturePlace(client) };
+  if (!withAverages) return base as typeof base & { classAverages?: Record<string, number> };
   // "Rata-rata kelas": per component, the mean of the latest approved rapor of the same class and semester.
   const averages = await client.query(`with latest as (
       select distinct on (student_id) scores from report_card where class_id=$1 and school_year=$2 and semester=$3 and state='approved'
@@ -75,7 +96,7 @@ async function withReferences<T extends Record<string, any>>(client: PoolClient,
     select key, round(avg(value::numeric))::int as average from latest, jsonb_each_text(latest.scores) group by key`,
     [report.classId, report.schoolYear, report.semester]);
   const classAverages = Object.fromEntries(averages.rows.map(row => [row.key, row.average])) as Record<string, number>;
-  return { ...report, adabTally: tally.rows[0] as { baik: number; dinilai: number }, classAverages, signaturePlace: await signaturePlace(client) };
+  return { ...base, classAverages } as typeof base & { classAverages?: Record<string, number> };
 }
 
 // Cetak rapor massal: the latest approved revision of each santri of the class and semester (as the single print shows it),
@@ -251,7 +272,7 @@ export async function approveReportCard(db: Pool, actorId: string, id: string, v
     const total = attendance.hadir + attendance.izin + attendance.sakit + attendance.alpa;
     attendance.total = total;
     attendance.percent = total ? Math.round(100 * attendance.hadir / total) : null;
-    // The rapor prints absences in days (Sakit, Izin, Lain-lain = Alpa): two meetings on one day are one day.
+    // The rapor prints absences in days (Sakit, Izin, Alpa): two meetings on one day are one day.
     const days = await client.query(`select count(distinct l.session_date) filter (where e.attendance='Izin')::int as izin,
       count(distinct l.session_date) filter (where e.attendance='Sakit')::int as sakit, count(distinct l.session_date) filter (where e.attendance='Alpa')::int as alpa
       from lesson_entry e join lesson_session l on l.id=e.session_id

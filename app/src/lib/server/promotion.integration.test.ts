@@ -26,7 +26,7 @@ describe.skipIf(process.env.MASTER_TEST_DATABASE !== '1')('kenaikan kelas on an 
     const placed = async (name: string, classId: string) => createStudent(db, admin, { name: `${id} ${name}`, nis: '', classId, startsOn: `${year}-07-01` });
     const [ali, budi, citra, dina] = [await placed('Ali', c1.id), await placed('Budi', c1.id), await placed('Citra', c1.id), await placed('Dina', c1.id)];
     const eko = await placed('Eko', c2.id);
-    const lesson = await createLesson(db, admin, { classId: c1.id, date: `${year}-07-02`, number: 1 });
+    const lesson = await createLesson(db, admin, { classId: c1.id, date: `${year}-07-02`, number: 1 }, '9999-12-31');
     await saveLesson(db, admin, lesson.id, { version: 1, state: 'submitted', entries: [
       { studentId: ali.id, attendance: 'Hadir', jilid: '1', page: 30, fluency: 'Lancar', adab: 'Baik' },
       { studentId: budi.id, attendance: 'Alpa' },

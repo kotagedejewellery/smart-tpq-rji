@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { nisText } from './student-status';
   import { tick, untrack } from 'svelte';
   import Printer from '@lucide/svelte/icons/printer';
   import { reportComponents } from './report-scoring';
@@ -142,7 +143,7 @@
       <ul class="report-students" aria-label="Status rapor per santri">
         {#each listRows as row (row.studentId)}
           <li>
-            <span class="report-student-main"><span class="report-student-name">{row.studentName}</span><span class="record-meta">NIS {row.studentNis}{#if row.averageTenths!==null&&row.averageTenths!==undefined}{` · rata-rata ${formatScore(row.averageTenths/10,1)}, predikat ${row.grade}`}{/if}</span></span>
+            <span class="report-student-main"><span class="report-student-name">{row.studentName}</span><span class="record-meta">{nisText(row.studentNis)}{#if row.averageTenths!==null&&row.averageTenths!==undefined}{` · rata-rata ${formatScore(row.averageTenths/10,1)}, predikat ${row.grade}`}{/if}</span></span>
             <span class="workspace-status" data-state={row.id?row.state:'draft'}>{row.id?reportState(row.state):row.otherReportExists?'Di kelas lain':'Belum dibuat'}</span>
             <span class="report-student-action">
               {#if row.id}<button type="button" class={['draft','returned'].includes(row.state)?'primary':'outline'} disabled={busy||!!dirty[row.studentId]} onclick={()=>onopen(row.studentId,row.id!)} aria-label={`Buka rapor ${row.studentName}`}>Buka rapor</button>
@@ -161,7 +162,7 @@
         <!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table requires keyboard focus.) -->
         <div class="table-wrap matrix-scroll" role="region" aria-label="Input nilai rapor per kelas" tabindex="0">
         <table class="report-matrix"><thead><tr><th scope="col" rowspan="2">Santri</th><th scope="colgroup" colspan={groupSize('Materi pokok')}>Materi Pokok</th><th scope="colgroup" colspan={groupSize('Materi penunjang')}>Materi Penunjang</th><th scope="colgroup" colspan={groupSize('Akhlak')}>Akhlak</th><th scope="col" rowspan="2">Status dan tindakan</th></tr><tr>{#each reportComponents as component}<th scope="col">{component.label}</th>{/each}</tr></thead>
-          <tbody>{#each page.items as row (row.studentId)}<tr><th scope="row">{row.studentName}<small class="under">{row.studentNis}</small></th>
+          <tbody>{#each page.items as row (row.studentId)}<tr><th scope="row">{row.studentName}<small class="under">{nisText(row.studentNis)}</small></th>
             {#each reportComponents as component}{@const id=`matrix-${row.studentId}-${component.id}`}<td><input {id} type="number" min="0" max="100" step="0.01" bind:value={edits[row.studentId][component.id]} disabled={busy||!row.id||!['draft','returned'].includes(row.state)} aria-label={`${component.label} ${row.studentName}`} aria-invalid={!!invalid[id]} aria-describedby={invalid[id]?`${id}-error`:undefined} oninput={()=>changed(row,id)}/>{#if invalid[id]}<small id={`${id}-error`} class="field-error">{invalid[id]}</small>{/if}</td>{/each}
             <td><strong class="workspace-status" data-state={row.id?row.state:'draft'}>{row.id?reportState(row.state):row.otherReportExists?'Rapor tersedia pada kelas lain':'Belum dibuat'}</strong>{#if row.averageTenths!==null&&row.averageTenths!==undefined}<p>{formatScore(row.averageTenths/10,1)} / {row.grade}</p>{/if}<div class="row-actions">{#if !row.otherReportExists&&(!row.id||['draft','returned'].includes(row.state))}<button class="outline" disabled={busy||!!stale[row.studentId]||(!!row.id&&!dirty[row.studentId])} onclick={()=>save(row)}>{row.id?'Simpan draf':'Buat draf'}</button>{/if}{#if row.otherReportId}<button class="outline" disabled={busy} onclick={()=>onopen(row.studentId,row.otherReportId!)}>Buka rapor kelas sebelumnya</button>{:else if row.otherReportExists}<p>Hubungi pengelola untuk akses rapor tersebut.</p>{/if}{#if row.id}<button class="outline" disabled={busy||!!dirty[row.studentId]} onclick={()=>onopen(row.studentId,row.id!)}>Buka rapor</button>{/if}</div><p class="row-feedback">{rowMessages[row.studentId]??''}</p></td>
           </tr>{/each}</tbody></table>

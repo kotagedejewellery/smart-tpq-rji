@@ -103,7 +103,7 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('hari libur on an isol
     const tuesday = shift(monday, 1), nextMonday = shift(monday, 7);
     const { created } = await createHolidays(db, admin, { periodId: period.id, holidays: [{ startsOn: tuesday, endsOn: tuesday, name: 'Libur uji', kind: 'tpq' }] });
     // A kelas pengganti is still allowed on the holiday, and is counted for that holiday.
-    const lesson = await createLesson(db, admin, { classId: cls.id, date: tuesday, number: 1 });
+    const lesson = await createLesson(db, admin, { classId: cls.id, date: tuesday, number: 1 }, '9999-12-31');
     await saveLesson(db, admin, lesson.id, { version: 1, state: 'submitted', entries: [{ studentId: student.id, attendance: 'Izin' }] });
     expect((await holidayCalendar(db, admin, period.id)).holidays).toEqual([expect.objectContaining({ id: created[0].id, lessons: 1 })]);
 

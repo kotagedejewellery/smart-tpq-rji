@@ -178,14 +178,14 @@
     "state": "invalid",
     "selector": "#email",
     "property": "borderTopColor",
-    "ratio": 6.37,
+    "ratio": 6.27,
     "minimum": 3
   },
   {
     "state": "invalid",
     "selector": "#password",
     "property": "borderTopColor",
-    "ratio": 6.37,
+    "ratio": 6.27,
     "minimum": 3
   },
   {
@@ -311,7 +311,7 @@
     "state": "loading",
     "selector": ".login-reveal",
     "property": "color",
-    "ratio": 6.05,
+    "ratio": 6.16,
     "minimum": 4.5
   },
   {
@@ -388,14 +388,14 @@
     "state": "loading-readonly",
     "selector": "#password",
     "property": "color",
-    "ratio": 12.45,
+    "ratio": 12.67,
     "minimum": 4.5
   },
   {
     "state": "loading",
     "selector": ".login-reveal",
     "property": "color",
-    "ratio": 6.05,
+    "ratio": 6.16,
     "minimum": 4.5
   },
   {

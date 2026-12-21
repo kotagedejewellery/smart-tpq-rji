@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { studentStatus, studentStatusText } from './student-status';
+import { studentStatus, studentStatusText, nisText, nisValue } from './student-status';
 
 describe('student status', () => {
   it('names why an inactive student left, with the date', () => {
@@ -13,5 +13,14 @@ describe('student status', () => {
     expect(studentStatusText({ active: false, inactiveReason: null, inactiveOn: null })).toBe('Nonaktif');
     expect(studentStatus({ active: true, inactiveReason: null })).toBe('aktif');
     expect(studentStatusText({ active: true, inactiveReason: null, inactiveOn: null })).toBe('');
+  });
+});
+
+describe('NIS shown to people', () => {
+  it('never shows the temporary identifier', () => {
+    expect(nisText('ID-SEMENTARA-a146b41f-e317-4b1c-9d55-0c6a5c1d2e3f')).toBe('NIS belum ada');
+    expect(nisValue('ID-SEMENTARA-a146b41f-e317-4b1c-9d55-0c6a5c1d2e3f')).toBe('Belum ada');
+    expect(nisText('2024-017')).toBe('NIS 2024-017');
+    expect(nisValue('2024-017')).toBe('2024-017');
   });
 });

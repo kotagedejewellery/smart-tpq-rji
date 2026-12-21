@@ -1,48 +1,84 @@
 # Status implementasi RJI Smart TPQ
 
-Pemeriksaan sumber: 1 Desember 2026. Dokumen ini membedakan fitur yang tersedia dalam kode, bukti pengujian lokal yang dilaporkan selama pengerjaan, dan hal yang masih harus dibuktikan. Ketersediaan kode bukan bukti bahwa sistem sudah digunakan TPQ atau siap produksi.
+Pemeriksaan sumber: 21 Desember 2026 (versi sebelumnya 1–3 Desember 2026), migrasi sampai `037`.
 
-Pembaruan lokal 2 Desember 2026: grafik dashboard dan grafik riwayat tahunan santri menggunakan data tersimpan sesuai cakupan akses; cetak rapor menampilkan usulan predikat tiap komponen dengan batas rapor awal. Penerapan predikat per komponen masih memerlukan penerimaan TPQ. Versi lokal ini belum dinyatakan terpasang di VPS.
+Dokumen ini memisahkan tiga hal:
+- fitur yang tersedia dalam kode;
+- bukti pengujian yang benar-benar dijalankan;
+- hal yang masih harus dibuktikan.
+
+Fitur yang tersedia dalam kode belum berarti sudah digunakan TPQ atau siap produksi. Aturan bisnis dirinci di [PRD](PRD.md) dan skenario penerimaan di [uji penerimaan](UJI-PENERIMAAN.md).
 
 ## Tersedia dalam proyek
 
 | Area | Implementasi dan batas | Sumber |
 |---|---|---|
-| Aplikasi dan akses | Aplikasi menggunakan SvelteKit, TypeScript dan PostgreSQL. Login email dan kata sandi, sesi, serta akses admin, guru dan wali tersedia. Halaman `/akses` menggunakan server. | [Dependensi](../app/package.json), [akses](../app/src/routes/akses/+page.svelte), [autentikasi](../app/src/lib/server/auth.ts), [hak akses](../app/src/lib/server/access.ts) |
-| Master dan akun | Pengelolaan santri, kelas, penempatan dan perpindahan, periode, akun, penugasan guru dan hubungan wali–santri tersedia. Pendaftaran dan impor CSV dapat membuat ID sementara ketika NIS kosong; admin dapat menggantinya dengan NIS resmi. Impor memiliki pratinjau dan konfirmasi. | [Master](../app/src/lib/server/master.ts), [santri](../app/src/lib/server/students.ts), [akun](../app/src/lib/server/accounts.ts), [impor CSV](../app/src/routes/api/students/import/+server.ts) |
-| Pembelajaran | Pertemuan memiliki draf dan pengiriman. Koreksi pertemuan yang telah dikirim tersedia bagi admin dan guru kelas terkait dengan alasan dan jejak audit. | [Pertemuan](../app/src/lib/server/lessons.ts), [audit koreksi](../app/migrations/013_lesson_correction_audit.sql) |
-| Monitoring dan laporan | Dashboard serta laporan kelas dan perkembangan santri memakai data tersimpan sesuai hak akses dan periode. Laporan kelas dan santri tersedia dalam CSV dan Excel; cetak atau simpan PDF memakai fungsi cetak browser. | [Dashboard](../app/src/routes/api/dashboard/+server.ts), [laporan](../app/src/routes/api/reports/+server.ts), [Excel](../app/src/lib/server/report-excel.ts), [akses](../app/src/routes/akses/+page.svelte) |
-| Rapor | Aturan awal yang disetujui: 17 komponen wajib dan berbobot sama; rata-rata dibulatkan satu desimal, kemudian predikat A ≥86, B ≥71, C ≥60, D <60. Guru mengajukan, admin mengesahkan atau mengembalikan; wali melihat rapor yang disahkan. Kehadiran disimpan terpisah dan mencakup kelas-kelas dalam semester saat santri berpindah. Jilid bersifat opsional, ditampilkan pada formulir dan cetak, disimpan sebagai bagian rapor dan disalin saat membuat revisi. Revisi membuat versi baru dari rapor yang disahkan. Cetak/PDF melalui browser. | [Rapor](../app/src/lib/server/report-cards.ts), [migrasi rapor](../app/migrations/008_report_cards.sql), [migrasi jilid](../app/migrations/017_report_card_jilid.sql), [akses](../app/src/routes/akses/+page.svelte) |
+| Aplikasi dan akses | SvelteKit, TypeScript, PostgreSQL. Login email dan kata sandi (minimal 8 karakter) dengan peran admin, guru, dan wali; otorisasi di server untuk setiap operasi. Reset kata sandi lewat email untuk guru dan wali (bila layanan email dikonfigurasi). Setelah admin mereset kata sandi, pengguna wajib menggantinya saat masuk. | [akses](../app/src/routes/akses/+page.svelte), [autentikasi](../app/src/lib/server/auth.ts), [hak akses](../app/src/lib/server/access.ts), [email](../app/src/lib/server/email.ts) |
+| Santri | Daftar dan pencarian santri, biodata dan foto, impor CSV master dan biodata. ID sementara saat NIS kosong ditampilkan sebagai "NIS belum ada". Status Lulus/Keluar mengakhiri penempatan. Hapus hanya untuk santri tanpa riwayat. Setiap penambahan santri tercatat di audit (migrasi 036). | [master](../app/src/lib/server/master.ts), [santri](../app/src/lib/server/students.ts), [biodata](../app/src/lib/server/student-profile.ts) |
+| Pendaftaran | Khusus admin: pendaftar baru → diterima/ditolak/dibatalkan. "Terima" membuat santri, penempatan, biodata, dan akun wali baru atau tautan ke wali yang ada dalam satu transaksi. Ada peringatan nama ganda dan email wali yang sudah terpakai. | [pendaftaran](../app/src/lib/server/registrations.ts), [migrasi 035](../app/migrations/035_student_registration.sql) |
+| Angkatan, kelas, kenaikan | Kelas per angkatan dengan jilid dan wali kelas; daftar kelas dapat dicetak. Pindah kelas hanya oleh admin, termasuk pindah massal dan impor penempatan. Wizard kenaikan kelas (Naik/Tetap/Lulus/Keluar) disimpan sekaligus atau tidak sama sekali. | [angkatan](../app/src/lib/server/cohorts.ts), [kenaikan](../app/src/lib/server/promotion.ts) |
+| Guru dan akun | Menu Guru: akun guru, kelas yang diajar, data diri. Akun dan Akses: akun wali dan tautan ke santri. Status akun dan reset kata sandi untuk semua peran. | [guru](../app/src/lib/server/teachers.ts), [akun](../app/src/lib/server/accounts.ts) |
+| Semester, jadwal, libur | Semester Ganjil/Genap. Jadwal KBM per semester (slot kelas/kegiatan, sesi, tempat, pengajar, seragam per hari) dengan penolakan bentrok kelas, peringatan guru ganda, salin jadwal, dan cetak. Hari libur nasional/cuti bersama (usulan SKB 2026–2027) dan libur TPQ. | [semester](../app/src/lib/server/periods.ts), [jadwal](../app/src/lib/server/schedule.ts), [libur](../app/src/lib/server/holidays.ts) |
+| Pembelajaran | Draf lalu kirim. Hadir wajib jilid, halaman, kelancaran, dan adab. Tanggal tidak boleh melewati hari ini (WIB). Koreksi dengan alasan dan audit rinci. Draf dapat dihapus oleh pembuatnya atau admin. | [pertemuan](../app/src/lib/server/lessons.ts), [penghapusan](../app/src/lib/server/deletion.ts) |
+| Presensi guru | H, Sesi 1–3, EV, TB, keterangan. Guru mengisi sendiri untuk hari ini, admin mengoreksi tanggal lain. Jam amal per hari dari admin. Rekap bulanan per guru dan seluruh guru, dengan cetak dan Excel. | [catatan guru](../app/src/lib/server/teacher-records.ts), [rumus](../app/src/lib/teacher-attendance.ts) |
+| Pemantauan dan laporan | Dasbor per peran: "Hari ini", peringkat santri, kartu harian wali, dan pemantauan harian admin (tunggakan per kelas, alpa, presensi guru). Laporan kelas, riwayat santri, evaluasi tahunan. Rekap TPQ pekanan/bulanan/semester. Tersedia CSV/Excel dan cetak/PDF. | [pemantauan](../app/src/lib/server/monitoring.ts), [rekap](../app/src/lib/server/tpq-recap.ts), [Excel](../app/src/lib/server/report-excel.ts) |
+| Rapor | Format "Evaluasi Hasil Belajar", 16 komponen: rata-rata dari Pokok + Penunjang yang terisi, Akhlaq terpisah. Rapor lama tetap memakai aturan 17 komponen. Alur ajukan, kembalikan/sahkan, revisi. Saat disahkan, rapor menyimpan nama Mudir dan wali kelas secara permanen. Rata-rata kelas hanya untuk admin/guru. Cetak satuan dan massal per kelas. QR verifikasi ke halaman publik `/verifikasi/<kode>` (migrasi 037). | [rapor](../app/src/lib/server/report-cards.ts), [aturan nilai](../app/src/lib/report-scoring.ts), [dokumen](../app/src/lib/RaporDocument.svelte), [verifikasi](../app/src/routes/verifikasi/[token]/+page.svelte) |
+| Mudir | Masa jabatan Mudir dengan riwayat. Nama tampil untuk semua peran; nomor HP hanya admin. Tempat penandatanganan diatur admin. Blok "Mengetahui, Mudir" di dokumen cetak. | [mudir](../app/src/lib/server/mudir.ts) |
+| Audit | Riwayat Audit (admin) dengan filter modul dan pelaku: akun, santri, pendaftaran, kelas, semester/libur, jadwal, Mudir, pembelajaran, presensi guru dan jam amal, rapor. Kata sandi tidak dicatat. | [audit](../app/src/lib/server/audit.ts) |
+| Impor riwayat | XLSX riwayat santri dan guru melalui pratinjau. Tahun sumber 2026; titik berarti hadir; sel kosong tidak ditebak. Jadwal `JAM AMAL` disimpan terpisah dari jam aktual. | [impor santri](../app/src/lib/server/history-import.ts), [impor guru](../app/src/lib/server/teacher-history-import.ts) |
+| Deployment | GitHub Actions menjalankan pemeriksaan (tipe, test, migrasi, bootstrap, build, Chrome) lalu deploy lewat SSH ke VPS. Sebelum migrasi baru yang aman diterapkan, database disalin (`pg_dump`). Migrasi berisiko menghentikan deploy untuk dijalankan manual. Skrip backup/restore Restic tersedia. | [workflow](../.github/workflows/deploy.yml), [migrasi deploy](../deploy/apply-new-migrations.sh), [backup](../deploy/backup.sh), [uji restore](../deploy/restore-test.sh) |
 
-| Presensi guru | Catatan presensi dan kegiatan tersedia; nilai yang tidak diketahui tetap dapat kosong. Makna kode H, EV dan TB belum dipastikan oleh TPQ dan tidak boleh dianggap sebagai aturan penilaian resmi. | [Catatan guru](../app/src/lib/server/teacher-records.ts), [analisis presensi](ANALISIS-PRESENSI.md) |
-| Impor riwayat santri | Impor XLSX menyediakan pratinjau, pemeriksaan dan penyimpanan oleh admin. Tahun sumber ditetapkan 2026; titik berarti hadir dan sel kosong tidak ditebak. Nama, kelas dan penempatan historis harus sesuai. Capaian dan kelancaran tetap kosong jika sumber hanya berisi presensi. Masalah pada pratinjau harus diselesaikan sebelum menyimpan. | [Impor santri](../app/src/lib/server/history-import.ts), [antarmuka](../app/src/routes/akses/+page.svelte), [sumber riwayat](../app/migrations/015_lesson_history_source.sql) |
-| Impor riwayat guru dan jadwal | Admin memilih akun guru dan blok sumber untuk pratinjau serta konfirmasi. Presensi bulanan dan jadwal mingguan `JAM AMAL` diproses terpisah. Jam pada jadwal disimpan sebagai jadwal historis, bukan jam datang/pulang aktual; identitas dan kecocokan data perlu diperiksa. | [Impor guru](../app/src/lib/server/teacher-history-import.ts), [antarmuka](../app/src/routes/akses/+page.svelte), [migrasi jadwal](../app/migrations/016_teacher_schedule_history.sql) |
-| Deployment dan backup | Konfigurasi VPS dan skrip backup Restic tersedia. Backup menggunakan tag untuk membedakan dump yang selesai; skrip restore menguji salinan pada database sementara dan membandingkan nama serta checksum migrasi dengan aplikasi. Ketersediaan skrip tidak membuktikan backup operasional telah berjalan. | [Compose VPS](../compose.vps.yaml), [backup](../deploy/backup.sh), [uji restore](../deploy/restore-test.sh) |
+## Bukti pengujian
 
-Revisi rapor menggunakan NIS resmi terkini bila tersedia; rapor lama yang telah disahkan tetap mempertahankan identitas dalam snapshot. Jika NIS resmi belum tersedia, revisi mempertahankan identitas pada rapor sebelumnya. Perilaku ini diuji melalui tes integrasi dengan database sementara.
+### 21 Desember 2026
 
-## Pengujian lokal yang telah dilaporkan
+Semua pengujian memakai database PostgreSQL sementara dengan data sintetis; database dihapus setelah selesai.
 
-- Pada pembaruan grafik dan rapor, suite dengan database sintetis menghasilkan 57 tes lulus dan 5 dilewati; tes migrasi dan bootstrap masing-masing juga lulus secara terpisah pada database uji lain. Build dan pemeriksaan tipe lulus. Pemeriksaan Chrome headless lokal mencakup grafik, lebar 390 px, 17 baris predikat, dan pembuatan PDF sintetis; ini bukan UAT TPQ. Workflow lokal menambahkan pengujian migrasi dan bootstrap pada database CI terpisah, tetapi belum dijalankan di GitHub.
-- Setelah pembaruan identitas pada revisi rapor, suite dengan database sementara menghasilkan 56 tes lulus dan 5 dilewati; pemeriksaan tipe dan build lulus. Tes yang dilewati bukan tes yang lulus. Tes integrasi mencakup revisi dengan NIS resmi dan ID sementara serta snapshot yang disahkan.
-- Pemeriksaan tipe dan build telah dijalankan. Suite sebelumnya setelah penguatan pemeriksaan arsip XLSX menghasilkan 34 tes lulus dan 21 dilewati; tes yang dilewati tidak boleh dihitung sebagai lulus. Pengujian terisolasi terbaru untuk impor santri, impor guru dan keamanan arsip lulus 5/5 dengan database sintetis dan workbook guru yang diekspor dari sumber daring. Workbook guru diperiksa hanya untuk contoh blok `NOV.26` baris 5 dan `JAM AMAL` baris 4 kolom 2; pengujian tidak menyimpan data riil. Blok NOV menampilkan masalah tanggal kosong, sedangkan blok jadwal tersebut tidak menunjukkan masalah. Metadata sumber saat ini mencakup `DES.26`; ini bukan audit seluruh blok workbook. Daftar tes dan persyaratan database uji dapat diperiksa pada [package](../app/package.json), [tes impor santri](../app/src/lib/server/history-import.integration.test.ts), [tes impor guru](../app/src/lib/server/teacher-history-import.integration.test.ts), dan [README](../README.md).
-- Pengujian lokal sebelumnya mencakup alur admin, guru dan wali dengan data sintetis, termasuk perpindahan kelas, pembulatan nilai, pengesahan, koreksi, snapshot rapor dan pembatasan akses lintas anak. Hasil tersebut bukan pengganti penerimaan oleh pengguna TPQ.
-- Pengujian integrasi rapor dengan jilid lulus. Uji peningkatan skema 16 ke migrasi 017 pada database terisolasi mempertahankan rapor yang telah disahkan dengan jilid kosong. Pengujian browser memakai data sintetis mencakup perubahan jilid, snapshot rapor lama dan hasil PDF; ini belum merupakan penerimaan TPQ. Lihat [tes integrasi rapor](../app/src/lib/server/report-cards.integration.test.ts) dan [migrasi jilid](../app/migrations/017_report_card_jilid.sql).
-- Backup dan restore pernah diuji pada lingkungan terisolasi dengan data sintetis. Pemeriksaan terbaru juga membedakan riwayat migrasi yang cocok dari yang berbeda; ini bukan bukti pemulihan dari VPS atau backup sebenarnya. Lihat [skrip restore](../deploy/restore-test.sh).
-- Suite dengan database sintetis terisolasi dan workbook santri menghasilkan 54 tes lulus dan 3 dilewati. Pada pemeriksaan berikutnya tanpa workbook sumber, suite menghasilkan 52 lulus dan 5 dilewati. Tes migrasi pada database baru juga lulus secara terpisah. Tes yang dilewati tidak dihitung sebagai lulus.
-- Uji HTTP server lokal dengan akun dan kelas sintetis membuktikan bahwa batas bawaan adapter menolak permintaan seukuran XLSX santri. Batas image diatur 2.900.000 byte: salinan XLSX mencapai pratinjau, sedangkan permintaan melebihi batas tetap ditolak. Uji dengan kelas tanpa penempatan tidak memverifikasi kecocokan identitas atau data operasional.
-- Satu kelompok sumber santri diuji dengan nama dan penempatan sintetis pada database sementara. Jumlah dan jenis 324 tanda sesuai dengan pratinjau, tanpa menyimpan pertemuan; ini bukan verifikasi identitas TPQ. Lihat [pemetaan impor](ANALISIS-PEMETAAN-IMPOR.md).
-- Pemeriksaan lanjutan mencakup satu kelompok dari masing-masing enam tab Angk. dengan identitas sintetis: 1.467 dari 1.593 tanda tampil, dan 126 tanda pada `Angk.5` ditahan karena tanggal tidak dapat dibaca. Satu blok guru Desember juga diuji: FALSE tetap ditampilkan, dan masalah tanggal mencegah konfirmasi. Tidak ada presensi nyata yang disimpan.
-- Pemeriksaan berikutnya mencakup 21 kelompok dari enam tab Angk. baris 11–100 menggunakan 139 identitas sintetis: 5.702 dari 6.187 tanda tampil dan 485 pada `Angk.5` ditahan karena tanggal tidak dapat dibaca. Pencocokan identitas dan penempatan nyata belum dilakukan; lihat [pemetaan impor](ANALISIS-PEMETAAN-IMPOR.md).
-- Pemeriksaan HTTP lokal dengan empat akun sintetis mencakup masuk/keluar, validasi pengiriman pertemuan, laporan, pembatasan guru/wali, CSV, Excel dan riwayat anak. Ini tidak menguji interaksi browser atau menggantikan penerimaan TPQ. Rincian tersedia di [uji penerimaan](UJI-PENERIMAAN.md).
-- Pendaftaran dan impor dengan ID sementara, penggantian NIS oleh admin, audit, penolakan duplikat, serta pemeliharaan identitas pada catatan lama diuji dengan database terisolasi. Migrasi 017 ke 018 mempertahankan NIS lama; pengujian migrasi pada database baru juga lulus. Suite setelah perubahan menghasilkan 55 lulus dan 5 dilewati; pemeriksaan tipe dan build lulus. Alur formulir diperiksa pada Chrome lokal karena `agent-browser` tidak tersedia.
+- **Suite lengkap:** 166 tes lulus, 7 dilewati (tes yang butuh workbook sumber atau database khusus). Tes yang dilewati tidak dihitung lulus.
+  - Pemeriksaan tipe (`npm run check`): 0 kesalahan.
+  - Build berhasil.
+  - Pemeriksaan Chrome untuk tata letak dasbor dan login lulus.
+- **Tes baru:**
+  - audit penambahan santri dan jam amal;
+  - penolakan pertemuan bertanggal masa depan;
+  - tampilan "NIS belum ada";
+  - verifikasi QR rapor (berlaku, sudah diganti, draf, kode salah);
+  - rata-rata kelas tidak dikirim ke wali.
+- **Pemeriksaan di browser (Chrome) pada server build:**
+  - QR rapor terbaca dan berisi alamat verifikasi yang benar;
+  - rapor tetap satu halaman A4;
+  - halaman verifikasi terbuka tanpa login di lebar 390 dan 1366 px, tanpa nilai per materi;
+  - setelah revisi disahkan, kode lama berstatus "sudah diganti";
+  - cetak massal memuat QR untuk tiap rapor;
+  - wali tidak melihat kolom "Rata-rata kelas".
+- **Fitur 17–21 Desember** (jadwal, libur, presensi guru, pemantauan, rekap, kenaikan kelas, pendaftaran, cetak massal) masing-masing diuji end-to-end di browser dengan data sintetis saat dibangun.
+- **Pemeriksaan migrasi:** migrasi 034–037 dinilai aman oleh pemeriksa migrasi deploy (tanpa `DROP`, `DELETE`, maupun `UPDATE`), sehingga deploy otomatis akan menerapkannya.
+
+### 1–3 Desember 2026 (ringkas)
+
+- Suite saat itu: 52–57 tes lulus, 3–5 dilewati. Pengujian migrasi dan bootstrap terpisah lulus.
+- **Uji HTTP** dengan akun sintetis: masuk/keluar, validasi pengiriman pertemuan, laporan, pembatasan guru/wali, CSV/Excel, dan riwayat anak.
+- **Impor riwayat santri:** 21 kelompok dari enam tab Angk. dengan 139 identitas sintetis. Sebanyak 5.702 dari 6.187 tanda tampil; 485 tanda di `Angk.5` ditahan karena tanggalnya tidak terbaca.
+- **Impor guru:** blok `NOV.26` dan `JAM AMAL` diuji. Tanggal kosong pada NOV mencegah konfirmasi. Rinciannya di [pemetaan impor](ANALISIS-PEMETAAN-IMPOR.md).
+- **Backup dan restore:** diuji dengan Restic dan database sintetis di penyimpanan lokal sementara. Ini bukan bukti backup di VPS.
+- **Batas unggah:** 2.900.000 byte; XLSX santri lolos ke pratinjau.
 
 ## Belum dibuktikan atau masih perlu dikerjakan
 
-1. **Penerimaan TPQ:** uji bersama admin, guru dan wali terhadap data, perhitungan, hak akses, koreksi, perpindahan, format dan cetak rapor/laporan, termasuk tampilan perangkat dan hasil cetak yang digunakan TPQ. Pengguna memilih lingkungan uji online yang disiapkan kemudian. Skenario dan tempat pencatatan tersedia di [uji penerimaan](UJI-PENERIMAAN.md); belum dilaksanakan atau disetujui TPQ.
-2. **Impor riwayat nyata:** salinan XLSX santri berhasil dibuka; pengujian guru baru mencakup contoh blok yang disebutkan di atas. Seluruh blok dan pemetaan santri serta guru belum diverifikasi. Header bulan santri yang tidak dikenali kini menahan impor untuk tanggal terkait. Cocokkan setiap pratinjau, identitas dan penempatan sebelum menyimpan; jangan anggap data riil sudah diimpor. Pada blok NOV guru terdapat penanda tanpa tanggal; periksa dan perbaiki sumber sebelum menyimpan blok tersebut. Arti H, EV dan TB masih perlu dikonfirmasi. Lihat [pemeriksaan sumber](ANALISIS-SUMBER-IMPOR.md).
-   Pemeriksaan tambahan menemukan kotak FALSE pada tanggal mendatang dalam template guru; nilai itu perlu ditinjau sebagai data sumber sebelum impor. Lihat [pemetaan impor](ANALISIS-PEMETAAN-IMPOR.md).
-3. **VPS dan perlindungan data:** pengguna menyatakan VPS dan domain tersedia, tetapi detail serta konfigurasi ditunda untuk integrasi auto-deploy GitHub. HTTPS pada server, lokasi backup di luar VPS, retensi, jadwal dan penanggung jawab belum dibuktikan. Lakukan uji backup dan pemulihan terisolasi pada lingkungan sebenarnya sebelum mengandalkannya.
-4. **Operasional:** uji keamanan, aksesibilitas, kapasitas dan pemulihan sesuai lingkungan sebenarnya; siapkan akun serta pendampingan operator sebelum penggunaan nyata. Aturan rapor yang disetujui adalah aturan awal dan kesesuaian format dengan kebutuhan resmi TPQ masih perlu diterima oleh TPQ.
+1. **Penerimaan TPQ.** Ke-24 skenario di [uji penerimaan](UJI-PENERIMAAN.md) belum dilaksanakan maupun disetujui. Uji akan dilakukan bersama admin, guru, dan wali di lingkungan uji online, termasuk cetak dan pemindaian QR di perangkat dan printer TPQ.
+2. **Produksi.** Alur deploy otomatis tersedia, tetapi dokumen ini tidak memeriksa hasil run GitHub Actions terakhir maupun versi yang sedang berjalan di VPS. `ORIGIN` di `compose.production.yml` sudah berisi domain publik, yang dipakai QR rapor; tetap periksa QR hasil cetak dari server produksi. Konfigurasi `RESEND_API_KEY` dan `EMAIL_FROM` untuk reset lewat email belum diperiksa.
+3. **Backup.** Salinan sebelum migrasi disimpan di VPS yang sama, tidak terenkripsi, dan tidak dihapus otomatis. Masih perlu:
+   - backup terjadwal terenkripsi ke lokasi terpisah (`deploy/backup.sh` belum dijadwalkan);
+   - retensi;
+   - penanggung jawab;
+   - uji pemulihan di lingkungan sebenarnya.
+4. **Impor riwayat nyata.** Seluruh blok dan pemetaan santri serta guru belum diverifikasi. Cocokkan setiap pratinjau, identitas, dan penempatan sebelum menyimpan. Tanda tanpa tanggal dan kotak FALSE pada tanggal mendatang perlu ditinjau di sumbernya. Lihat [pemeriksaan sumber](ANALISIS-SUMBER-IMPOR.md).
+5. **Pemeliharaan tahunan.** Daftar usulan libur nasional perlu ditambah setelah SKB tahun berikutnya terbit; saat ini sampai 2027.
+6. **Sisa kerapian.** `compose.vps.yaml` dan `deploy/Caddyfile` adalah konfigurasi lama yang tidak dipakai di VPS (panduan operasional memakai `compose.production.yml` + Traefik). Folder `app/src/routes/demo` kosong.
+7. **Keputusan TPQ** yang masih terbuka tercatat di [PRD bagian 11](PRD.md#11-keputusan).
 
-Urutan yang disarankan: verifikasi workbook dan pemetaan pada pratinjau; lakukan penerimaan alur utama bersama TPQ; siapkan VPS dan backup terpisah serta uji pemulihannya; kemudian lakukan persiapan operasional berdasarkan hasil pemeriksaan tersebut.
+Urutan yang disarankan:
+1. Siapkan lingkungan uji online dan jalankan uji penerimaan bersama TPQ.
+2. Tetapkan dan uji backup terpisah.
+3. Verifikasi impor data nyata melalui pratinjau.
+4. Mulai pemakaian dengan pendampingan operator.

@@ -3,6 +3,9 @@ import type { Pool, PoolClient } from 'pg';
 import { parseStudentCsv } from '../operations';
 import { classJilidOptions } from '../class-jilid';
 
+// The TPQ's local date (Asia/Jakarta) as YYYY-MM-DD.
+export const jakartaToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+
 export class MasterError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
@@ -137,11 +140,11 @@ export async function deleteClass(db: Pool, userId: string, classId: string) {
 }
 
 export async function createStudent(db: Pool, userId: string, input: Record<string, unknown>) {
-  return adminTransaction(db, userId, client => insertStudent(client, input));
+  return adminTransaction(db, userId, client => insertStudent(client, userId, input));
 }
 
 // A new student (official NIS, or a temporary one when blank) placed in an active class; caller holds an admin transaction.
-export async function insertStudent(client: PoolClient, input: Record<string, unknown>) {
+export async function insertStudent(client: PoolClient, userId: string, input: Record<string, unknown>) {
   if (input.nis !== undefined && typeof input.nis !== 'string') throw new MasterError(400, 'NIS tidak valid.');
   const temporary = !input.nis || !(input.nis as string).trim();
   const nis = temporary ? `ID-SEMENTARA-${randomUUID()}` : requiredText(input.nis, 'NIS', 50);
@@ -157,6 +160,7 @@ export async function insertStudent(client: PoolClient, input: Record<string, un
   const id = randomUUID();
   await client.query('insert into student (id, nis, name, nis_temporary) values ($1, $2, $3, $4)', [id, nis, name, temporary]);
   await client.query('insert into class_enrollment (student_id, class_id, starts_on) values ($1, $2, $3)', [id, classId, startsOn]);
+  await client.query('insert into student_creation_audit (id, actor_id, student_id, after_data) values ($1,$2,$3,$4)', [randomUUID(), userId, id, { nis, nisTemporary: temporary, name, classId, startsOn }]);
   return { id, nis, nisTemporary: temporary, name, classId, startsOn };
 }
 

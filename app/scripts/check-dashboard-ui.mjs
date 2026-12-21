@@ -99,7 +99,7 @@ try {
             streaks: [{ studentId: 's1', name: 'Santri Uji', className, count: 4, since: back(10) }],
             teachers: [{ id: 'g1', name: 'Guru Uji', gender: 'P', sessions: [1], classes: [className], record: { h: true, session1: true, session2: null, session3: null, ev: false, tb: false } },
               { id: 'g2', name: 'Guru Pengganti', gender: 'L', sessions: [], classes: [], record: null }],
-            backlog: [1, 2, 3, 4, 5, 6, 7].map(n => ({ date: back(n), classId: 'class-1', className, teachers: ['Guru Uji'], draft: n === 1 })), backlogMore: false };
+            backlog: [...[1, 2, 3, 4, 5, 6, 7].map(n => ({ date: back(n), classId: 'class-1', className, teachers: ['Guru Uji'], draft: n === 1 })), ...[1, 2, 3, 4, 5, 6].map(n => ({ date: back(1), classId: `class-x${n}`, className: `Kelas X${n}`, teachers: [], draft: n === 6 }))], backlogMore: false };
         }
         else if (url.pathname === '/api/lessons' && request.method === 'POST') {
           const input = JSON.parse(request.postData); lessonCreates.push(input);
@@ -580,10 +580,13 @@ try {
     const attention = await evaluate('document.querySelector("[aria-labelledby=attention-title]").innerText.replace(/\\s+/g," ")');
     assert.match(attention,/Santri alpa pada tanggal ini Santri Uji/,'Alpa santri named');
     assert.match(attention,/alpa 4 pertemuan terakhir sejak/,'Alpa streak');
-    assert.equal(await evaluate('document.querySelectorAll("[aria-labelledby=attention-title] .monitor-list li").length'),5,'Tunggakan starts with five rows');
-    await evaluate('[...document.querySelectorAll("[aria-labelledby=attention-title] button")].find(b=>b.textContent.startsWith("Lihat semua")).click()');
+    assert.match(attention,/13 hari terjadwal semester ini .* di 7 kelas/,'Tunggakan total names the classes');
+    assert.equal(await evaluate('document.querySelectorAll("[aria-labelledby=attention-title] .monitor-list li").length'),5,'Tunggakan starts with five classes');
+    const firstBacklog = await evaluate('document.querySelector("[aria-labelledby=attention-title] .monitor-list li").innerText.replace(/\\s+/g," ")');
+    assert.match(firstBacklog,/7 hari belum dikirim .*1 draf · Guru Uji Belum dikirim/,'Most overdue class first, one row per class');
+    await evaluate('[...document.querySelectorAll("[aria-labelledby=attention-title] button")].find(b=>b.textContent==="Lihat semua (7 kelas)").click()');
     await until(()=>evaluate('document.querySelectorAll("[aria-labelledby=attention-title] .monitor-list li").length===7'),'all tunggakan');
-    assert.match(await evaluate('document.querySelector("[aria-labelledby=attention-title] .monitor-list li").innerText'),/Masih draf/,'Draft day marked');
+    assert.match(await evaluate('[...document.querySelectorAll("[aria-labelledby=attention-title] .monitor-list li")].at(-1).innerText'),/Kelas X6[\s\S]*Masih draf/,'A class whose only day is a draft is marked');
     await evaluate('document.querySelector(".day-nav button[aria-label=\'Hari sebelumnya\']").click()');
     await until(()=>evaluate('document.querySelector("#task-title").textContent==="Pemantauan harian"'),'previous day');
     assert.notEqual(taskDates.at(-1),localToday,'Tasks follow the chosen date'); assert.equal(monitorDates.at(-1),taskDates.at(-1),'Monitoring follows the chosen date');

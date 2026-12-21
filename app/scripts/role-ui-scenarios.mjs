@@ -344,6 +344,7 @@ export async function checkRoleFlows(api) {
     }
   }
 
+  workspaceFixture.wali=role==='wali';
   resetRoleCard(role==='wali'?'approved':'draft');
   if(role==='guru') {
     await navigate('#kelas');
@@ -395,11 +396,13 @@ export async function checkRoleFlows(api) {
     assert.match(doc,/Semester Ganjil Tahun Ajaran 2026\/2027/i,'Semester named Ganjil');
     assert.match(await evaluate('document.querySelector(".rapor-table td.num").textContent'),/^\d+(,\d+)?$/,'Score has no trailing decimals');
     assert.match(await evaluate('Array.from(document.querySelectorAll(".rapor-table .result td")).map(e=>e.textContent).join("|")'),/^\d+(,\d+)?\|\d+,\d\|[A-D]$/,'Total, average with one decimal and grade');
-    assert.equal(await evaluate('document.querySelector(".rapor-table tbody tr:nth-child(2) td:last-child").textContent'),'82,5','Class average with one decimal');
-    assert.match(doc,/Sakit\s+2 Hari[\s\S]*Lain-lain\s+1 Hari/,'Absences in days');
+    // A wali never sees "Rata-rata kelas": the Predikat cell spans that column.
+    assert.doesNotMatch(doc,/Rata-rata kelas/i,'Wali sees no class average');
+    assert.equal(await evaluate('document.querySelector(".rapor-table tbody tr:nth-child(2) td:last-child").colSpan'),2,'Predikat spans the average column');
+    assert.match(doc,/Sakit\s+2 Hari[\s\S]*Alpa\s+1 Hari/,'Absences in days, Alpa named');
     assert.match(doc,/Terus berlatih membaca\./,'Advice shown');
     assert.match(doc,/Bantul, 1 Desember 2026/,'Place and approval date');
-    assert.match(doc,/Mudir Uji[\s\S]*Wali Kelas Uji/,'Direktur TPQ and wali kelas names');
+    assert.match(doc,/Mudir\s+[\s\S]*Mudir Uji[\s\S]*Wali Kelas Uji/,'Mudir and wali kelas names');
     assert.equal(await evaluate('document.querySelectorAll("#rapor-semester .report-notes, #rapor-semester .report-score-groups").length'),0,'Old score list is replaced by the document');
     assert.equal(await evaluate('document.querySelectorAll("#rapor-semester .annual-summary button").length'),0,'Wali has no mutation actions');
   } else {

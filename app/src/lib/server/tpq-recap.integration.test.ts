@@ -37,7 +37,7 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('rekap TPQ on an isola
     const entry = (studentId: string, value: string) => value === 'H+' ? { studentId, attendance: 'Hadir', jilid: '2', page: 4, fluency: 'Lancar', adab: 'Baik' }
       : value === 'H-' ? { studentId, attendance: 'Hadir', jilid: '2', page: 4, fluency: 'Belum lancar', adab: 'Tidak baik' } : { studentId, attendance: value };
     const send = async (classId: string, date: string, students: { id: string }[], values: string[]) => {
-      const lesson = await createLesson(db, admin, { classId, date, number: 1 });
+      const lesson = await createLesson(db, admin, { classId, date, number: 1 }, '9999-12-31');
       await saveLesson(db, admin, lesson.id, { version: 1, state: 'submitted', entries: students.map((s, i) => entry(s.id, values[i])) });
     };
     await send(a.id, monday, kids, ['H+', 'H-', 'Alpa']);

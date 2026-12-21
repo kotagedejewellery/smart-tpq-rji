@@ -11,7 +11,7 @@
   import { resizePhoto } from './photo-resize';
   import { formatDate } from './date-format';
   import DateHint from './DateHint.svelte';
-  import { studentStatusText, type ExitReason } from './student-status';
+  import { studentStatusText, type ExitReason, nisText } from './student-status';
 
   type Profile = { studentId: string; version: number; canEdit: boolean; values: ProfileValues; photo: number | null };
   type Tab = 'biodata' | 'riwayat';
@@ -137,7 +137,7 @@
         <div class="detail-identity">
           {#if profile?.photo}<img class="detail-photo" src={`/api/students/${encodeURIComponent(student.id)}/photo?v=${profile.photo}`} alt={`Foto ${student.name}`} width="72" height="72" />
           {:else}<span class="detail-photo placeholder" aria-hidden="true"><UserRound size={32} /></span>{/if}
-          <div><h2 id="student-detail-title">{student.name}</h2><p class="record-meta">{student.nisTemporary ? 'ID sementara' : `NIS ${student.nis}`} · {student.className ?? 'Tanpa kelas saat ini'}{student.active ? '' : ` · ${studentStatusText(student)}`}</p></div>
+          <div><h2 id="student-detail-title">{student.name}</h2><p class="record-meta">{nisText(student.nis)} · {student.className ?? 'Tanpa kelas saat ini'}{student.active ? '' : ` · ${studentStatusText(student)}`}</p></div>
         </div>
         <button type="button" class="drawer-close" aria-label="Tutup detail santri" disabled={busy} onclick={() => close()}><X size={20} aria-hidden="true" /></button>
       </div>

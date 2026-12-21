@@ -16,7 +16,7 @@
   import { pageItems } from './pagination';
   import { formatDate } from './date-format';
   import DateHint from './DateHint.svelte';
-  import { statusLabels, studentStatus, type ExitReason, type StudentStatus } from './student-status';
+  import { statusLabels, studentStatus, type ExitReason, type StudentStatus, nisText } from './student-status';
 
   type Student = { id: string; nis: string; nisTemporary: boolean; name: string; active: boolean; inactiveReason: ExitReason | null; inactiveOn: string | null; classId: string | null; className: string | null };
   type Class = { id: string; name: string; active: boolean };
@@ -105,7 +105,7 @@
     if (importMenu) { await tick(); document.querySelector<HTMLButtonElement>('#student-import-menu button')?.focus(); }
   }
   function chooseImport(kind: ImportKind) { importMenu = false; onimport?.(kind, document.getElementById('student-import-toggle')); }
-  const nisLabel = (s: Student) => s.nisTemporary ? `ID sementara ${s.nis}` : `NIS ${s.nis}`;
+  const nisLabel = (s: Student) => nisText(s.nis);
 
   function invalid(): string {
     if (mode === 'exit') return !form.reason ? 'Pilih alasan: Lulus atau Keluar.' : !form.startsOn ? 'Isi tanggal lulus atau keluar.' : form.startsOn > today() ? 'Tanggal lulus atau keluar tidak boleh setelah hari ini.' : '';

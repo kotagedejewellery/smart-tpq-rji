@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { nisText } from './student-status';
   import { tick } from 'svelte';
   import Printer from '@lucide/svelte/icons/printer';
   import ArrowRightLeft from '@lucide/svelte/icons/arrow-right-left';
@@ -129,7 +130,7 @@
             <tr class:selected={selected.includes(student.id)}>
               {#if admin}<td class="roster-check" data-label="Pilih"><input type="checkbox" checked={selected.includes(student.id)} onchange={() => toggle(student.id)} aria-label={`Pilih ${student.name}`} disabled={busy} /></td>{/if}
               <td class="roster-no" data-label="No">{index + 1}</td>
-              <td class="roster-name" data-label="Nama lengkap"><strong>{student.name}</strong><span class="record-meta">{student.nisTemporary ? 'ID sementara' : `NIS ${student.nis}`}</span></td>
+              <td class="roster-name" data-label="Nama lengkap"><strong>{student.name}</strong><span class="record-meta">{nisText(student.nis)}</span></td>
               <td data-label="bin / binti">{binBinti(student.gender) || '—'}</td>
               <td data-label="Nama orang tua">{student.fatherName ?? '—'}</td>
               <td class="roster-actions" data-label="Aksi">

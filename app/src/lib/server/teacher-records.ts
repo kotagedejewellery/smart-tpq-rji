@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { scheduledDates, summarizeTeacherAttendance, teacherMonth, teacherWorkMinutes, workScheduleSummary, type SchedulePeriod } from '../teacher-attendance';
-import { adminTransaction, MasterError, requiredText, validDate } from './master';
+import { adminTransaction, jakartaToday, MasterError, requiredText, validDate } from './master';
 import { reportBounds } from './lessons';
 import { recordDeletion, requireCurrentVersion } from './deletion';
 import { holidayDates } from './holidays';
@@ -9,7 +9,7 @@ import { holidayDates } from './holidays';
 const fields = ['h', 'session1', 'session2', 'session3', 'ev', 'tb'] as const;
 
 /** Today in the TPQ's time zone: a guru may fill only this date. */
-export const jakartaToday = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+export { jakartaToday } from './master';
 
 // Jadwal KBM weekdays of the teacher per semester that overlaps the month.
 async function teacherSchedulePeriods(client: PoolClient, teacherIds: string[], start: string, end: string) {

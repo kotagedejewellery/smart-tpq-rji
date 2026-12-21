@@ -8,6 +8,15 @@ import { classReport, classReportExport, classStandings, createLesson, dashboard
 describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('lessons on an isolated database', () => {
   const db = new Pool({ connectionString: process.env.DATABASE_URL });
   afterAll(() => db.end());
+  it('refuses a lesson dated after today in the TPQ time zone', async () => {
+    const id = randomUUID(), admin = `${id}-admin`;
+    await db.query('insert into "user" (id,name,email,"emailVerified") values ($1,$1,$2,false)', [admin, `${admin}@example.test`]);
+    await db.query('insert into user_role (user_id,role) values ($1,$2)', [admin, 'admin']);
+    const cls = await createClass(db, admin, { name: `${id}-class` });
+    await createStudent(db, admin, { nis: id, name: 'Synthetic', classId: cls.id, startsOn: '2020-01-01' });
+    await expect(createLesson(db, admin, { classId: cls.id, date: '2026-03-11', number: 1 }, '2026-03-10')).rejects.toMatchObject({ status: 400, message: 'Tanggal pertemuan tidak boleh melewati hari ini.' });
+    expect(await createLesson(db, admin, { classId: cls.id, date: '2026-03-10', number: 1 }, '2026-03-10')).toMatchObject({ date: '2026-03-10' });
+  });
   it('corrects submitted lessons only for authorized users with reason, version and audit', async () => {
     const id = randomUUID(), admin = `${id}-admin`, teacher = `${id}-teacher`, other = `${id}-other`, guardian = `${id}-wali`;
     for (const [user, role] of [[admin, 'admin'], [teacher, 'guru'], [other, 'guru'], [guardian, 'wali']]) {
@@ -18,7 +27,7 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('lessons on an isolate
     const child = await createStudent(db, admin, { nis: id, name: 'Synthetic', classId: cls.id, startsOn: '2020-01-01' });
     await db.query('insert into teacher_class values ($1,$2)', [teacher, cls.id]);
     await db.query('insert into guardian_student values ($1,$2)', [guardian, child.id]);
-    const lesson = await createLesson(db, teacher, { classId: cls.id, date: '2026-01-10', number: 1 });
+    const lesson = await createLesson(db, teacher, { classId: cls.id, date: '2026-01-10', number: 1 }, '9999-12-31');
     await saveLesson(db, teacher, lesson.id, { version: 1, state: 'submitted', entries: [{ studentId: child.id, attendance: 'Izin' }] });
     const correction = { version: 2, state: 'submitted', reason: 'Perbaiki presensi', entries: [{ studentId: child.id, attendance: 'Hadir', jilid: '1', page: 4, fluency: 'Lancar' }] };
     await expect(saveLesson(db, other, lesson.id, correction)).rejects.toMatchObject({ status: 403 });
@@ -61,7 +70,7 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('lessons on an isolate
     const c = await createStudent(db, admin, { nis: `${id}-c`, name: 'Adab C', classId: cls.id, startsOn: '2020-01-01' });
     await db.query('insert into teacher_class values ($1,$2)', [teacher, cls.id]);
     await db.query('insert into guardian_student values ($1,$2)', [guardian, a.id]);
-    const lesson = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-02', number: 1 });
+    const lesson = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-02', number: 1 }, '9999-12-31');
     const present = { attendance: 'Hadir', jilid: '2', page: 5, fluency: 'Lancar' };
     const entries = [{ studentId: a.id, ...present, adab: 'Baik' }, { studentId: b.id, ...present, adab: 'Tidak baik' }, { studentId: c.id, attendance: 'Izin' }];
     // Adab is required for a present student on submit, and only Baik or Tidak baik are accepted.
@@ -82,13 +91,13 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('lessons on an isolate
     // Correcting a lesson recorded with adab still requires it.
     await expect(saveLesson(db, teacher, lesson.id, { version: 2, state: 'submitted', reason: 'Hapus adab', entries: entries.map(e => ({ ...e, adab: null })) })).rejects.toMatchObject({ status: 400 });
     // A lesson sent before adab existed (no adab at all) can be corrected without inventing one.
-    const old = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-03', number: 1 });
+    const old = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-03', number: 1 }, '9999-12-31');
     await saveLesson(db, teacher, old.id, { version: 1, state: 'submitted', entries });
     await db.query('update lesson_entry set adab = null where session_id = $1', [old.id]);
     // The editor is told which rule applies: required for lessons with adab, optional for older ones.
     expect((await getLesson(db, teacher, lesson.id)).adabRequired).toBe(true);
     expect((await getLesson(db, teacher, old.id)).adabRequired).toBe(false);
-    expect((await createLesson(db, teacher, { classId: cls.id, date: '2026-03-04', number: 1 })).adabRequired).toBe(true);
+    expect((await createLesson(db, teacher, { classId: cls.id, date: '2026-03-04', number: 1 }, '9999-12-31')).adabRequired).toBe(true);
     const corrected = await saveLesson(db, teacher, old.id, { version: 2, state: 'submitted', reason: 'Perbaiki halaman', entries: entries.map(e => ({ ...e, adab: null, page: e.attendance === 'Hadir' ? 6 : undefined })) });
     expect(corrected.version).toBe(3);
     // The correction audit lists adab as its own field.
@@ -122,7 +131,7 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('lessons on an isolate
     const sibling = await createStudent(db, admin, { name: 'Other child', nis: `${id}-2`, classId: cls.id, startsOn: '2020-01-01' });
     await db.query('insert into teacher_class values ($1,$2)', [teacher, cls.id]);
     await db.query('insert into guardian_student values ($1,$2)', [guardian, child.id]);
-    const lesson = await createLesson(db, teacher, { classId: cls.id, date: '2025-07-10', number: 1 });
+    const lesson = await createLesson(db, teacher, { classId: cls.id, date: '2025-07-10', number: 1 }, '9999-12-31');
     await saveLesson(db, teacher, lesson.id, { version: 1, state: 'submitted', entries: [
       { studentId: child.id, attendance: 'Hadir', jilid: '1', page: 2, fluency: 'Lancar', adab: 'Baik' },
       { studentId: sibling.id, attendance: 'Alpa' }
@@ -163,13 +172,13 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('lessons on an isolate
     const next = await createClass(db, admin, { name: `${prefix}-next` });
     const child = await createStudent(db, admin, { name: 'Synthetic student', nis: prefix, classId: cls.id, startsOn: '2020-01-01' });
     await db.query('insert into teacher_class values ($1,$2)', [teacher, cls.id]);
-    await expect(createLesson(db, other, { classId: cls.id, date: '2024-01-01', number: 1 })).rejects.toMatchObject({ status: 403 });
+    await expect(createLesson(db, other, { classId: cls.id, date: '2024-01-01', number: 1 }, '9999-12-31')).rejects.toMatchObject({ status: 403 });
     await expect(listLessons(db, guardian, cls.id)).rejects.toMatchObject({ status: 403 });
-    const lesson = await createLesson(db, teacher, { classId: cls.id, date: '2024-01-01', number: 1 });
+    const lesson = await createLesson(db, teacher, { classId: cls.id, date: '2024-01-01', number: 1 }, '9999-12-31');
     expect(lesson.entries).toHaveLength(1);
     await db.query('insert into guardian_student values ($1,$2)', [guardian, child.id]);
     expect(await listProgress(db, guardian, child.id)).toEqual([]);
-    await expect(createLesson(db, teacher, { classId: cls.id, date: '2024-01-01', number: 1 })).rejects.toMatchObject({ status: 409 });
+    await expect(createLesson(db, teacher, { classId: cls.id, date: '2024-01-01', number: 1 }, '9999-12-31')).rejects.toMatchObject({ status: 409 });
     await expect(getLesson(db, other, lesson.id)).rejects.toMatchObject({ status: 403 });
     await expect(saveLesson(db, teacher, lesson.id, { version: 1, state: 'submitted', entries: [{ studentId: child.id, attendance: 'Hadir' }] })).rejects.toMatchObject({ status: 400 });
     expect((await getLesson(db, teacher, lesson.id)).version).toBe(1);
@@ -224,7 +233,7 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('lessons on an isolate
     await db.query('insert into school_class (id, name) values ($1,$1)', [classId]);
     await db.query(`insert into student (id, nis, name) select $1 || n, $1 || n, 'Santri ' || n from generate_series(1, 51) n`, [id]);
     await db.query(`insert into class_enrollment (student_id, class_id, starts_on) select $1 || n, $2, '2020-01-01'::date from generate_series(1, 51) n`, [id, classId]);
-    const lesson = await createLesson(db, admin, { classId, date: '2026-11-24', number: 1 });
+    const lesson = await createLesson(db, admin, { classId, date: '2026-11-24', number: 1 }, '9999-12-31');
     const entries = lesson.entries.map(row => ({ studentId: row.studentId, attendance: 'Alpa' }));
     const attempts = await Promise.allSettled([
       saveLesson(db, admin, lesson.id, { version: 1, state: 'draft', entries }),
@@ -250,26 +259,26 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('lessons on an isolate
     const child = await createStudent(db, admin, { nis: id, name: 'Prev', classId: cls.id, startsOn: '2020-01-01' });
     await db.query('insert into teacher_class values ($1,$2),($1,$3)', [teacher, cls.id, other.id]);
     const submit = async (date: string, number: number, entry: Record<string, unknown>) => {
-      const lesson = await createLesson(db, teacher, { classId: cls.id, date, number });
+      const lesson = await createLesson(db, teacher, { classId: cls.id, date, number }, '9999-12-31');
       await saveLesson(db, teacher, lesson.id, { version: 1, state: 'submitted', entries: [{ studentId: child.id, ...entry }] });
     };
-    const first = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-01', number: 1 });
+    const first = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-01', number: 1 }, '9999-12-31');
     expect(first.entries[0].previous).toBeNull();
     await saveLesson(db, teacher, first.id, { version: 1, state: 'submitted', entries: [{ studentId: child.id, attendance: 'Hadir', jilid: '2', page: 20, fluency: 'Lancar', adab: 'Baik' }] });
     await submit('2026-03-02', 1, { attendance: 'Izin' });
-    const draft = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-03', number: 1 });
+    const draft = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-03', number: 1 }, '9999-12-31');
     await saveLesson(db, teacher, draft.id, { version: 1, state: 'draft', entries: [{ studentId: child.id, attendance: 'Hadir', jilid: '9', page: 99, fluency: 'Lancar', adab: 'Baik' }] });
-    const next = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-04', number: 1 });
+    const next = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-04', number: 1 }, '9999-12-31');
     expect(next.entries[0]).toMatchObject({ jilid: null, previous: { date: '2026-03-01', jilid: '2', page: 20, fluency: 'Lancar' } });
     expect((await getLesson(db, teacher, next.id)).entries[0].previous).toMatchObject({ jilid: '2' });
-    const earlier = await createLesson(db, teacher, { classId: cls.id, date: '2026-02-28', number: 1 });
+    const earlier = await createLesson(db, teacher, { classId: cls.id, date: '2026-02-28', number: 1 }, '9999-12-31');
     expect(earlier.entries[0].previous).toBeNull();
     const saved = await saveLesson(db, teacher, next.id, { version: 1, state: 'draft', entries: [{ studentId: child.id, attendance: 'Hadir', jilid: '2' }] });
     expect(saved.entries[0].previous).toMatchObject({ jilid: '2', page: 20 });
     const audit = await db.query('select after_data from lesson_audit where session_id = $1', [next.id]);
     expect(JSON.stringify(audit.rows)).not.toContain('previous');
     await transferStudent(db, admin, child.id, { classId: other.id, startsOn: '2026-03-05' });
-    const moved = await createLesson(db, teacher, { classId: other.id, date: '2026-03-06', number: 1 });
+    const moved = await createLesson(db, teacher, { classId: other.id, date: '2026-03-06', number: 1 }, '9999-12-31');
     expect(moved.entries[0].previous).toBeNull();
   }, 30000);
   it('ranks the best and lowest santri of each class a guru teaches from the month\'s submitted lessons', async () => {
@@ -295,12 +304,12 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('lessons on an isolate
       Eka: () => hadir('Lancar', 'Baik')
     };
     for (const day of [2, 3, 4, 5]) {
-      const lesson = await createLesson(db, teacher, { classId: cls.id, date: `2026-03-0${day}`, number: 1 });
+      const lesson = await createLesson(db, teacher, { classId: cls.id, date: `2026-03-0${day}`, number: 1 }, '9999-12-31');
       const entries = lesson.entries.map((entry: { studentId: string }) => ({ studentId: entry.studentId, ...plan[nameOf.get(entry.studentId)!](day) }));
       await saveLesson(db, teacher, lesson.id, { version: 1, state: 'submitted', entries });
     }
     // A draft does not count.
-    const draft = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-06', number: 1 });
+    const draft = await createLesson(db, teacher, { classId: cls.id, date: '2026-03-06', number: 1 }, '9999-12-31');
     await saveLesson(db, teacher, draft.id, { version: 1, state: 'draft', entries: draft.entries.map((entry: { studentId: string }) => ({ studentId: entry.studentId, attendance: 'Alpa' })) });
 
     const standings = await classStandings(db, teacher, '2026-03-20');
