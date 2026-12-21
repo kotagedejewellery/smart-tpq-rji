@@ -103,6 +103,13 @@ Setiap push ke `main` menjalankan `.github/workflows/deploy.yml`.
 
 **Migrasi yang menghentikan deploy:** migrasi berisiko, migrasi lama yang berubah atau hilang, dan berkas yang urutannya mundur. Aplikasi lama tetap berjalan. Jalankan migrasi itu secara manual (bagian 4), lalu jalankan ulang workflow.
 
+**SSH tidak terhubung.** Sebelum deploy, langkah *Check SSH reachability* mencoba login kosong sampai 5 kali. Bila tetap gagal (`Connection timed out`), aplikasi lama tetap berjalan dan tidak ada yang berubah. Penyebabnya ada di jaringan server, bukan di kode:
+- **Firewall.** Firewall panel penyedia VPS atau `ufw` hanya mengizinkan port 22 dari IP tertentu. Runner GitHub memakai IP yang berganti-ganti, jadi port 22 perlu dibuka untuk umum. Tetap gunakan login hanya dengan kunci.
+- **Pemblokir otomatis.** fail2ban atau CrowdSec memblokir IP runner. Periksa dengan `sudo fail2ban-client status sshd` atau `sudo cscli decisions list`.
+- **Secret.** `VPS_HOST` tidak menunjuk ke IP server yang sekarang.
+
+Setelah penyebabnya diperbaiki, jalankan ulang job yang gagal.
+
 **GitHub Secrets**
 - `VPS_HOST`;
 - `VPS_USER` (harus `Kotagede-Jewellery`);

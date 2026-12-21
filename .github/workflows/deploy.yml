@@ -120,6 +120,23 @@ jobs:
           printf '%s\n' "$VPS_SSH_KEY" > ~/.ssh/id_ed25519
           printf '%s\n' "$VPS_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+      - name: Check SSH reachability
+        env:
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
+        run: |
+          set -u
+          test -n "$VPS_HOST" && test "$VPS_USER" = Kotagede-Jewellery
+          # Only a no-op login is retried, so a brief network fault cannot make the deploy itself run twice.
+          for attempt in 1 2 3 4 5; do
+            if ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=15 -i ~/.ssh/id_ed25519 "$VPS_USER@$VPS_HOST" true </dev/null; then
+              exit 0
+            fi
+            echo "SSH ke VPS belum terhubung (percobaan $attempt/5)." >&2
+            [ "$attempt" -lt 5 ] && sleep $((attempt * 10))
+          done
+          echo "::error::Runner GitHub tidak dapat membuka SSH port 22 ke VPS. Periksa firewall panel VPS, ufw dan fail2ban/CrowdSec untuk IP runner GitHub, serta secret VPS_HOST." >&2
+          exit 1
       - name: Deploy verified commit
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
@@ -128,7 +145,7 @@ jobs:
         run: |
           set -eu
           test -n "$VPS_HOST" && test "$VPS_USER" = Kotagede-Jewellery
-          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -i ~/.ssh/id_ed25519 "$VPS_USER@$VPS_HOST" "bash -s -- '$DEPLOY_SHA'" <<'REMOTE'
+          ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=30 -o ServerAliveInterval=30 -o ServerAliveCountMax=10 -i ~/.ssh/id_ed25519 "$VPS_USER@$VPS_HOST" "bash -s -- '$DEPLOY_SHA'" <<'REMOTE'
           set -euo pipefail
           sha="$1"
           [[ "$sha" =~ ^[0-9a-f]{40}$ ]]

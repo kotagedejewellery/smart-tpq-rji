@@ -22,11 +22,24 @@ Staging dan commit Git dilakukan secara manual oleh pengguna.
 
 - [Superpowers](https://github.com/obra/superpowers): gunakan skill yang relevan untuk merencanakan perubahan non-trivial, menelusuri akar masalah, dan memverifikasi hasil sebelum handoff. Gabungkan langkah yang tumpang tindih dengan workflow Matt Pocock dan Ponytail agar analisis dan validasi cukup dilakukan sekali.
 - [Andrej Karpathy Skills](https://github.com/multica-ai/andrej-karpathy-skills): terapkan pada pekerjaan kode. Nyatakan asumsi yang memengaruhi hasil, pilih solusi paling sederhana, batasi perubahan pada scope, dan gunakan acceptance criteria yang dapat diverifikasi.
-- [Agent Browser](https://github.com/vercel-labs/agent-browser): gunakan `agent-browser` saat perlu memvalidasi UI atau alur pengguna langsung di browser, seperti navigasi, formulir, dan interaksi. Periksa hasil setelah aksi dan ambil snapshot baru setelah navigasi atau perubahan DOM sebelum memakai referensi elemen lagi.
-
+- [Agent Browser](https://github.com/vercel-labs/agent-browser): wajib untuk semua testing di browser dan screenshot; ikuti [Browser testing dan screenshot](#browser-testing-dan-screenshot).
 - [Agent Desktop](https://github.com/vercel-labs/agent-desktop): gunakan `agent-desktop` untuk testing atau E2E yang memerlukan interaksi aplikasi desktop, dialog OS, atau alur lintas aplikasi. Sebelum digunakan, periksa `agent-desktop status` dan baca panduan `agent-desktop skills get desktop` serta `agent-desktop skills get platform`. Jalankan alur snapshot → aksi → snapshot ulang untuk memverifikasi hasil, dan gunakan referensi elemen dari snapshot terbaru. Laporkan skenario yang diuji, hasil aktual dibandingkan hasil yang diharapkan, serta kendala yang menghalangi pengujian.
 
 Baca seluruh `SKILL.md` yang relevan jika tersedia sebelum menggunakan skill tambahan. Jika skill atau alat yang dibutuhkan tidak tersedia, sebutkan kendalanya dan ikuti aturan kegagalan tool di bawah.
+
+## Browser testing dan screenshot
+
+Untuk semua testing di browser (E2E, QA, verifikasi UI, smoke test) dan pengambilan screenshot halaman web atau aplikasi, selalu gunakan skill `agent-browser` dan CLI `agent-browser`.
+
+1. Sebelum menjalankan perintah `agent-browser` lain, muat panduannya dengan `agent-browser skills get core`.
+2. Periksa hasil setiap aksi. Ambil snapshot baru setelah navigasi atau perubahan DOM sebelum memakai referensi elemen lagi.
+3. Laporkan skenario yang diuji, hasil aktual dibandingkan hasil yang diharapkan, dan kendala yang menghalangi pengujian.
+
+Jangan memakai Claude in Chrome, built-in browser, computer use, atau skrip CDP/Playwright/Puppeteer buatan agen untuk tugas-tugas ini, kecuali pengguna memintanya secara eksplisit.
+
+Pengecualian: skrip regresi milik proyek yang juga dijalankan CI (`app/scripts/check-*-ui.mjs`) tetap dijalankan apa adanya sebagai bagian dari test suite. Pemeriksaan tambahan di luar skrip tersebut memakai `agent-browser`. Interaksi aplikasi desktop atau dialog OS tetap memakai Agent Desktop.
+
+Jika `agent-browser` tidak tersedia atau gagal, ikuti aturan kegagalan tool. Jangan beralih ke alat browser lain tanpa persetujuan pengguna.
 
 ## Workflow design UI/UX
 
