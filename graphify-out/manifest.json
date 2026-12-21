@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1797826313.8188412,
-    "seen": 1797826334.7832973,
-    "ast_hash": "215e3b48d1ba5e3a0e5d06c5a38aaf61",
+    "mtime": 1797834669.948769,
+    "seen": 1797834724.8888133,
+    "ast_hash": "87a5d71c3cd97bfed90c16cbbd61b027",
     "semantic_hash": ""
   },
   "app/README.md": {
@@ -222,9 +222,9 @@
     "semantic_hash": ""
   },
   "docs/ANALISIS-PRESENSI.md": {
-    "mtime": 1796091345.3217604,
-    "seen": 1796091951.8072195,
-    "ast_hash": "dcad48cb0ec3aa9853ca7e3341c86b24",
+    "mtime": 1797835159.5025408,
+    "seen": 1797835177.30615,
+    "ast_hash": "3019bc4b1efb1ef415502bb34479b078",
     "semantic_hash": ""
   },
   "app/src/lib/server/master-request.test.ts": {
@@ -6960,9 +6960,9 @@
     "semantic_hash": ""
   },
   "docs/UJI-PENGGUNA-GURU-WALI.md": {
-    "mtime": 1797298689.996781,
-    "seen": 1797301095.7407396,
-    "ast_hash": "6d655c2976a7c7ccc262c700cb9d2733",
+    "mtime": 1797834871.3102002,
+    "seen": 1797834890.5336323,
+    "ast_hash": "9e0f829f0da70326c78921472f4e863b",
     "semantic_hash": ""
   },
   "app/src/lib/password-rules.test.ts": {
@@ -7617,6 +7617,12 @@
     "mtime": 1797828015.556531,
     "seen": 1797828037.1949506,
     "ast_hash": "4b8a2456bff8efe0d25326cc2af9e526",
+    "semantic_hash": ""
+  },
+  "docs/PANDUAN-PENGGUNA.md": {
+    "mtime": 1797834647.2717538,
+    "seen": 1797834724.8888762,
+    "ast_hash": "50719446ff95fe0d40a2a0180b0f2e4d",
     "semantic_hash": ""
   }
 }

@@ -70,4 +70,4 @@ Setiap pengguna hanya melihat data sesuai perannya. Wali hanya melihat data anak
 
 Seluruh fitur di atas sudah tersedia dan sedang menunggu uji penerimaan bersama pengelola, guru, dan wali santri TPQ sebelum dipakai sepenuhnya.
 
-Dokumentasi untuk tim pengembang dan pengelola sistem tersedia di folder [`docs`](docs/).
+Cara memakai sistem untuk admin, guru, dan wali santri dijelaskan di [Panduan Pengguna](docs/PANDUAN-PENGGUNA.md). Dokumentasi untuk tim pengembang dan pengelola sistem tersedia di folder [`docs`](docs/).
