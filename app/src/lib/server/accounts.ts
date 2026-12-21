@@ -5,7 +5,7 @@ import type { PoolClient } from 'pg';
 import { adminTransaction, MasterError, requireActiveClass, requiredText } from './master';
 import { PASSWORD_MAX, PASSWORD_MIN, passwordLengthValid } from '../password-rules';
 
-function parseEmail(value: unknown) {
+export function parseEmail(value: unknown) {
   const email = requiredText(value, 'Email', 254).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new MasterError(400, 'Email tidak valid.');
   return email;
@@ -87,6 +87,8 @@ export async function unlinkAccess(db: Pool, actorId: string, input: Record<stri
     const deleted = await client.query(role === 'guru'
       ? 'delete from teacher_class where user_id = $1 and class_id = $2 returning user_id'
       : 'delete from guardian_student where user_id = $1 and student_id = $2 returning user_id', [userId, targetId]);
+    // A teacher who no longer teaches the class stops being its wali kelas.
+    if (deleted.rowCount && role === 'guru') await client.query('update school_class set homeroom_teacher_id = null where id = $2 and homeroom_teacher_id = $1', [userId, targetId]);
     if (deleted.rowCount) await client.query('insert into access_audit (id, actor_id, action, target_user_id, target_id) values ($1, $2, $3, $4, $5)', [randomUUID(), actorId, role === 'guru' ? 'teacher_unassigned' : 'guardian_unlinked', userId, targetId]);
     return { userId, targetId, role, removed: Boolean(deleted.rowCount) };
   });

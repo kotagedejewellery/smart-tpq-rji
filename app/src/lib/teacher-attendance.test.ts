@@ -43,6 +43,10 @@ describe('teacher scheduled days', () => {
     expect(scheduledDates('2025-07', [{ startsOn: '2025-07-03', endsOn: '2025-12-31', weekdays: [1, 2, 3, 4, 5, 6] }]).size).toBe(25);
     expect([...scheduledDates('2025-07', [{ startsOn: '2025-01-01', endsOn: '2025-07-09', weekdays: [1, 3] }])]).toEqual(['2025-07-02', '2025-07-07', '2025-07-09']);
   });
+  it('leaves out hari libur, so a holiday never counts as a teaching day', () => {
+    const holidays = new Map([['2025-07-07', 'Libur TPQ'], ['2025-07-06', 'Minggu libur']]);
+    expect([...scheduledDates('2025-07', [{ startsOn: '2025-01-01', endsOn: '2025-07-09', weekdays: [1, 3] }], holidays)]).toEqual(['2025-07-02', '2025-07-09']);
+  });
 });
 
 describe('teacher month recap', () => {
@@ -60,6 +64,14 @@ describe('teacher month recap', () => {
     const month = teacherMonth('2025-07', [r('2025-07-06', 'h', 'tb')], new Set());
     expect(month.weeks[0].days.map(d => d.date.slice(8))).toEqual(['01', '02', '03', '04', '05', '06']);
     expect(month).toMatchObject({ totalJam: 1, hadir: 1, scheduledDays: 0, percent: null });
+  });
+  it('names the hari libur on its day and divides kehadiran by the teaching days left', () => {
+    const holidays = new Map([['2025-07-08', 'Libur TPQ']]);
+    const scheduled = scheduledDates('2025-07', [{ startsOn: '2025-07-03', endsOn: '2025-12-31', weekdays: [1, 2, 3, 4, 5, 6] }], holidays);
+    const month = teacherMonth('2025-07', sheet, scheduled, holidays);
+    expect(month.weeks[1].days[1]).toMatchObject({ date: '2025-07-08', scheduled: false, holiday: 'Libur TPQ' });
+    expect(month.weeks[1].days[0]).toMatchObject({ date: '2025-07-07', holiday: null });
+    expect(month).toMatchObject({ hadir: 12, scheduledDays: 24, percent: 50 });
   });
 });
 

@@ -154,7 +154,7 @@
 
 <section class="panel" aria-labelledby="teacher-list-title">
   <div class="records-head">
-    <div><h2 id="teacher-list-title">Daftar guru</h2><p class="muted">Guru mengisi pembelajaran dan rapor kelas yang diampunya, dan tercatat sebagai wali kelas di menu Kelas.</p></div>
+    <div><h2 id="teacher-list-title">Daftar guru</h2><p class="muted">Guru mengisi pembelajaran dan rapor kelas yang diampunya, dan tercatat sebagai pengajar di menu Kelas. Wali kelas dipilih per kelas di menu Kelas.</p></div>
     <button class="primary records-add" type="button" disabled={busy || loading} onclick={event => openDrawer('create', null, event)}><Plus size={18} aria-hidden="true" />Tambah guru</button>
   </div>
   {#if loading && !teachers.length}<p role="status">Memuat daftar guru...</p>
@@ -194,7 +194,7 @@
 </section>
 
 <RecordDrawer bind:this={drawer} id="teacher-form" title={mode === 'create' ? 'Tambah guru' : 'Kelas diampu'} {busy} {dirty} error={formError} submitLabel={mode === 'create' ? 'Simpan guru' : 'Simpan kelas diampu'} onsubmit={save} onrequestclose={requestClose}>
-  {#if mode === 'classes' && target}<p class="drawer-note">Kelas yang diampu {displayName(target)}. Untuk kelas yang dicentang, ia menjadi wali kelas: mengisi pembelajaran, laporan, dan rapor, serta dapat dipilih sebagai pengajar di Jadwal KBM.</p>{/if}
+  {#if mode === 'classes' && target}<p class="drawer-note">Kelas yang diampu {displayName(target)}. Untuk kelas yang dicentang, ia menjadi pengajar: mengisi pembelajaran, laporan, dan rapor, serta dapat dipilih sebagai pengajar di Jadwal KBM.</p>{/if}
   {#if mode === 'create'}
     <div class="drawer-fields">
       <label class="wide">Nama lengkap<input bind:value={form.name} maxlength="150" required autocomplete="off" disabled={busy} /></label>

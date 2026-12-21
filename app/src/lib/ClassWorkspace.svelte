@@ -12,16 +12,20 @@
   import RecordDrawer from './RecordDrawer.svelte';
   import ClassRoster from './ClassRoster.svelte';
   import PlacementImport from './PlacementImport.svelte';
+  import PromotionWizard from './PromotionWizard.svelte';
+  import TrendingUp from '@lucide/svelte/icons/trending-up';
   import { sendJson, type Ask, type RequestFn } from './record-workspace';
   import { classJilidLabel, classJilidOptions } from './class-jilid';
   import { cohortColors, cohortStyle } from './schedule-colors';
 
-  type Class = { id: string; name: string; active: boolean; cohortId?: string | null; cohortName?: string | null; jilid?: string | null; studentCount?: number; teachers?: string[] };
+  type Class = { id: string; name: string; active: boolean; cohortId?: string | null; cohortName?: string | null; jilid?: string | null; studentCount?: number; teachers?: string[];
+    teacherOptions?: { id: string; name: string }[]; homeroomTeacherId?: string | null; homeroomName?: string | null };
   type Cohort = { id: string; name: string; classCount: number; color?: string | null };
   // Kelas is one drill-down: angkatan -> classes in it -> the class roster. `route` is the hash after "#kelas/":
-  // "", "angkatan/<id>" ("angkatan/tanpa" = classes outside any angkatan) or "kelas/<id>". Teachers start at their classes.
-  let { classes, admin, route, request, confirm, confirmDiscard, onchange, onsaved, onopen, ondetail }: {
+  // "", "angkatan/<id>" ("angkatan/tanpa" = classes outside any angkatan), "kelas/<id>" or "kenaikan" (admin). Teachers start at their classes.
+  let { classes, periods = [], admin, route, request, confirm, confirmDiscard, onchange, onsaved, onopen, ondetail }: {
     classes: Class[]; admin: boolean; route: string;
+    periods?: { id: string; schoolYear: string; semester: number; startsOn: string; endsOn: string }[];
     onopen?: (classId: string, view: 'pembelajaran' | 'laporan' | 'rapor', event: MouseEvent) => void;
     ondetail: (student: any, tab: 'biodata' | 'riwayat', trigger: EventTarget | null) => void;
     request: RequestFn;
@@ -34,6 +38,7 @@
     const [kind, id] = route.split('/');
     if (kind === 'kelas' && id) return { kind: 'class' as const, id: decodeURIComponent(id) };
     if (admin && kind === 'angkatan' && id) return { kind: 'cohort' as const, id: decodeURIComponent(id) };
+    if (admin && kind === 'kenaikan') return { kind: 'promotion' as const, id: '' };
     return { kind: 'top' as const, id: '' };
   });
 
@@ -41,15 +46,15 @@
   let query = $state(''), status = $state<'semua' | 'aktif' | 'nonaktif'>('aktif');
   let busy = $state(false), message = $state(''), failed = $state(false), feedback = $state<HTMLElement>();
   let drawer = $state<RecordDrawer>(), editing = $state<Class | null>(null), open = $state(false), formError = $state('');
-  let form = $state({ name: '', cohortId: '', jilid: '' }), initial = $state('');
+  let form = $state({ name: '', cohortId: '', jilid: '', homeroomTeacherId: '' }), initial = $state('');
   let cohortDrawer = $state<RecordDrawer>(), cohortEditing = $state<Cohort | null>(null), cohortOpen = $state(false), cohortName = $state(''), cohortColor = $state(''), cohortError2 = $state('');
   // A new angkatan starts with the first color no other angkatan uses yet.
   const cohortColorDefault = $derived(Object.keys(cohortColors).find(key => !cohorts.some(c => c.color === key)) ?? '');
   const cohortChanged = $derived(cohortOpen && (cohortName.trim() !== (cohortEditing?.name ?? '') || cohortColor !== (cohortEditing ? cohortEditing.color ?? '' : cohortColorDefault)));
   let roster = $state<ClassRoster>(), importer = $state<PlacementImport>();
-  let childDirty = $state({ roster: false, import: false }), childBusy = $state({ roster: false, import: false });
-  const dirty = $derived((open && JSON.stringify(form) !== initial) || cohortChanged || childDirty.roster || childDirty.import);
-  $effect(() => onchange(dirty, busy || childBusy.roster || childBusy.import));
+  let childDirty = $state({ roster: false, import: false, promotion: false }), childBusy = $state({ roster: false, import: false, promotion: false });
+  const dirty = $derived((open && JSON.stringify(form) !== initial) || cohortChanged || childDirty.roster || childDirty.import || childDirty.promotion);
+  $effect(() => onchange(dirty, busy || childBusy.roster || childBusy.import || childBusy.promotion));
 
   const cohortOf = (cls: Class) => cls.cohortId ?? null;
   const currentCohort = $derived(level.kind === 'cohort' ? cohorts.find(c => c.id === level.id) ?? null : null);
@@ -63,7 +68,7 @@
   const crumbCohort = $derived(level.kind === 'class' ? (rosterClass ? { id: cohortOf(rosterClass) ?? UNASSIGNED, name: rosterClass.cohortName ?? 'Belum masuk angkatan' } : null)
     : level.kind === 'cohort' ? { id: level.id, name: level.id === UNASSIGNED ? 'Belum masuk angkatan' : currentCohort?.name ?? 'Angkatan' } : null);
   const classMeta = (cls: Class) => [cls.cohortName && level.kind !== 'cohort' ? cls.cohortName : '', classJilidLabel(cls.jilid),
-    cls.teachers?.length ? `Wali kelas ${cls.teachers.join(', ')}` : 'Belum ada wali kelas', `${cls.studentCount ?? 0} santri`].filter(Boolean).join(' · ');
+    cls.teachers?.length ? `Pengajar ${cls.teachers.join(', ')}` : 'Belum ada pengajar', cls.homeroomName ? `Wali kelas ${cls.homeroomName}` : cls.teachers?.length ? 'Wali kelas belum dipilih' : '', `${cls.studentCount ?? 0} santri`].filter(Boolean).join(' · ');
 
   let cohortsLoaded = false;
   $effect(() => { if (admin && !cohortsLoaded) { cohortsLoaded = true; void loadCohorts(); } });
@@ -79,7 +84,7 @@
 
   async function openDrawer(cls: Class | null, event: Event) {
     editing = cls; formError = '';
-    form = { name: cls?.name ?? '', cohortId: cls ? cohortOf(cls) ?? '' : level.kind === 'cohort' && level.id !== UNASSIGNED ? level.id : '', jilid: cls?.jilid ?? '' };
+    form = { name: cls?.name ?? '', cohortId: cls ? cohortOf(cls) ?? '' : level.kind === 'cohort' && level.id !== UNASSIGNED ? level.id : '', jilid: cls?.jilid ?? '', homeroomTeacherId: cls?.homeroomTeacherId ?? '' };
     initial = JSON.stringify(form); open = true;
     await drawer?.open(event.currentTarget);
   }
@@ -115,7 +120,8 @@
     if (editing && JSON.stringify(form) === initial) { closeDrawer(); return; }
     busy = true; formError = '';
     try {
-      const body = { name: value, cohortId: form.cohortId || null, jilid: form.jilid || null };
+      const body: Record<string, unknown> = { name: value, cohortId: form.cohortId || null, jilid: form.jilid || null };
+      if (editing) body.homeroomTeacherId = form.homeroomTeacherId || null;
       if (editing) {
         // Send only what changed so a concurrent status change is not overwritten.
         const was = JSON.parse(initial);
@@ -183,6 +189,7 @@
       <li><a href="#kelas">Kelas</a></li>
       {#if admin && crumbCohort}<li><ChevronRight size={14} aria-hidden="true" />{#if level.kind === 'class'}<a href={`#kelas/angkatan/${encodeURIComponent(crumbCohort.id)}`}>{crumbCohort.name}</a>{:else}<span aria-current="page">{crumbCohort.name}</span>{/if}</li>{/if}
       {#if level.kind === 'class'}<li><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">{rosterClass?.name ?? 'Kelas'}</span></li>{/if}
+      {#if level.kind === 'promotion'}<li><ChevronRight size={14} aria-hidden="true" /><span aria-current="page">Kenaikan kelas</span></li>{/if}
     </ol>
   </nav>
 {/if}
@@ -190,6 +197,8 @@
 {#if level.kind === 'class'}
   <ClassRoster bind:this={roster} classId={level.id} {classes} {admin} {request} {confirm} {confirmDiscard} {onsaved} {ondetail} {onopen}
     onchange={(d, b) => { childDirty.roster = d; childBusy.roster = b; }} />
+{:else if level.kind === 'promotion'}
+  <PromotionWizard {periods} {request} {confirm} {onsaved} onchange={(d, b) => { childDirty.promotion = d; childBusy.promotion = b; }} />
 {:else}
 <section class="panel" aria-labelledby="class-list-title">
   <div class="records-head">
@@ -202,6 +211,7 @@
     {/if}
     {#if admin}<div class="records-head-actions">
       {#if level.kind === 'top'}
+        <a class="outline" href="#kelas/kenaikan"><TrendingUp size={18} aria-hidden="true" />Kenaikan kelas</a>
         <button class="outline" type="button" disabled={busy} onclick={event => importer?.open(event.currentTarget)}><Upload size={18} aria-hidden="true" />Impor penempatan</button>
         <button class="outline records-add-secondary" type="button" disabled={busy} onclick={event => openCohortDrawer(null, event)}><Layers size={18} aria-hidden="true" />Tambah angkatan</button>
       {:else if currentCohort}
@@ -293,6 +303,10 @@
     {#if admin}
       <label>Angkatan<select bind:value={form.cohortId} disabled={busy}><option value="">Belum masuk angkatan</option>{#each cohorts as cohort (cohort.id)}<option value={cohort.id}>{cohort.name}</option>{/each}</select></label>
       <label>Jilid kelas<select bind:value={form.jilid} disabled={busy}><option value="">Belum ditentukan</option>{#each classJilidOptions as option}<option value={option}>{classJilidLabel(option)}</option>{/each}</select></label>
+      {#if editing}
+        <label class="wide">Wali kelas<select bind:value={form.homeroomTeacherId} disabled={busy || !editing.teacherOptions?.length} aria-describedby="class-homeroom-hint"><option value="">Belum dipilih</option>{#each editing.teacherOptions ?? [] as teacher (teacher.id)}<option value={teacher.id}>{teacher.name}</option>{/each}</select></label>
+        <p id="class-homeroom-hint" class="drawer-note wide">{editing.teacherOptions?.length ? 'Dipilih dari pengajar kelas ini. Namanya tercetak pada rapor yang disahkan setelah ini.' : 'Tugaskan pengajar ke kelas ini di menu Guru terlebih dahulu.'}</p>
+      {/if}
     {/if}
   </div>
   {#if editing}<p class="drawer-note">Nama baru tampil pada laporan berjalan. Rapor yang sudah disahkan tetap memakai nama saat pengesahan.</p>{/if}

@@ -117,7 +117,7 @@ export async function checkMatrixSync(api) {
   const first='.report-matrix tbody tr:first-child',second='.report-matrix tbody tr:last-child';
   await fill(second+' input','88');
   await button(first,'Buka rapor');
-  await until(()=>evaluate('document.querySelectorAll(".score-list input").length===17'),'individual editor ready');
+  await until(()=>evaluate('document.querySelectorAll(".score-list input").length===16'),'individual editor ready');
   await fill('.score-list input','89');await button('.annual-summary','Simpan draf');
   await until(()=>evaluate(`document.querySelector('${first} input').value==='89'`),'clean matrix row follows individual save');
   assert.equal(await evaluate(`document.querySelector('${second} input').value`),'88','Other dirty row preserved');
@@ -178,7 +178,7 @@ export async function checkRoleFlows(api) {
       assert.ok(box && Math.abs(Number(box[1])-595.28)<1 && Math.abs(Number(box[2])-841.89)<1,'A4 portrait dimensions within browser rounding');
       await writeFile(resolve(process.env.DASHBOARD_TEST_OUTPUT||'../.impeccable/dashboard',`${role}-rapor-a4.pdf`),bytes);
       await viewport(794,1123);await screenshot(`${role}-rapor-print.png`);
-      await evaluate(`{const notes=document.querySelectorAll('.narrative p');notes[0].textContent='\u0633\u0648\u0631\u0629 \u0627\u0644\u0625\u062e\u0644\u0627\u0635';notes[1].textContent='Catatan panjang untuk memastikan seluruh nasihat tercetak. '.repeat(35);}`);
+      await evaluate(`{const notes=document.querySelectorAll('.rapor-table .capaian, .rapor-advice p');notes[0].textContent='\u0633\u0648\u0631\u0629 \u0627\u0644\u0625\u062e\u0644\u0627\u0635';notes[1].textContent='Catatan panjang untuk memastikan seluruh nasihat tercetak. '.repeat(35);}`);
       const long=await send('Page.printToPDF',{printBackground:true,preferCSSPageSize:true});
       assert.ok((Buffer.from(long.data,'base64').toString('latin1').match(/\/Type \/Page\b/g)||[]).length>1,'Long advice continues across pages');
       await writeFile(resolve(process.env.DASHBOARD_TEST_OUTPUT||'../.impeccable/dashboard',`${role}-rapor-long.pdf`),Buffer.from(long.data,'base64'));
@@ -198,7 +198,7 @@ export async function checkRoleFlows(api) {
     await fill('.class-card-workspace select','class-1','change');
     await fill('.class-card-workspace label:last-child select','period-1','change');
     await button('.class-card-workspace','Muat ulang');
-    await until(()=>evaluate('document.querySelectorAll(".report-matrix input").length===17'),'class score matrix loaded');
+    await until(()=>evaluate('document.querySelectorAll(".report-matrix input").length===16'),'class score matrix loaded');
     await layout('matrix');
     assert.equal(await evaluate(`(()=>{const e=document.querySelector('.report-matrix input'),s=getComputedStyle(e),cell=e.closest('td').getBoundingClientRect(),r=e.getBoundingClientRect();return e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)>=65 && r.right<=cell.right})()`),true,'Matrix decimals and spinner fit without overlapping adjacent cells');
     await fill('.report-matrix input','100.00');
@@ -356,24 +356,25 @@ export async function checkRoleFlows(api) {
   if(role==='wali') {
     await fill('#rapor-semester > label select','s1','change');
     // The latest approved rapor opens by itself; with only one, no second chooser is shown.
-    await until(()=>evaluate('document.querySelectorAll(".score-read dd").length===17'),'wali rapor opens automatically');
+    await until(()=>evaluate('!!document.querySelector("#rapor-semester .rapor-document")'),'wali rapor opens automatically');
     assert.equal(await evaluate('document.querySelectorAll("#rapor-semester > label select").length'),1,'Single rapor needs no rapor chooser');
   } else {
     await evaluate("document.querySelector('#rapor-semester .report-back a')?.click()"); await until(()=>evaluate('!document.querySelector("#rapor-semester .report-class-list").hidden'),'class list shown');
     await until(()=>evaluate("!!document.querySelector('.report-students button[aria-label^=\"Buka rapor\"]:not(:disabled)')"),'role card list');
   await evaluate("document.activeElement?.blur()"); await evaluate("document.querySelector('.report-students button[aria-label^=\"Buka rapor\"]').click()"); await until(()=>evaluate("!!document.activeElement?.matches('#rapor-semester .annual-summary h3, #card-feedback')"),'card opened');
   }
-  await until(()=>evaluate('document.querySelectorAll(".score-list :is(input, dd)").length===17'),'role card details');
+  if(role!=='wali') await until(()=>evaluate('document.querySelectorAll(".score-list :is(input, dd)").length===16'),'role card details');
   await layout('rapor');
   if(role!=='wali') assert.equal(await evaluate(`(()=>{const e=document.querySelector('.score-list input'),s=getComputedStyle(e);return e.clientWidth-parseFloat(s.paddingLeft)-parseFloat(s.paddingRight)>=65})()`),true,'Score field leaves room for decimal values and spinner');
   if(role!=='wali') assert.equal(await evaluate(`(async()=>{const e=document.querySelector('.score-list input');e.setAttribute('aria-invalid','true');await new Promise(resolve=>setTimeout(resolve,200));const color=getComputedStyle(e).borderTopColor;e.removeAttribute('aria-invalid');await new Promise(resolve=>setTimeout(resolve,200));return color})()`),'rgb(161, 38, 34)','Invalid input border overrides normal control style');
-  assert.equal(await evaluate('document.querySelectorAll(".report-score-group").length'),3,'Report scores have three labelled groups');
+  if(role!=='wali') assert.equal(await evaluate('document.querySelectorAll(".report-score-group").length'),3,'Report scores have three labelled groups');
   if(role!=='wali') assert.equal(await evaluate('document.querySelector(".report-score-group:last-child .report-adab-reference")?.textContent ?? ""'),'Acuan: adab baik 18 dari 20 pertemuan hadir semester ini.','Akhlak shows the semester adab tally as a reference');
   assert.equal(await evaluate('[...document.querySelectorAll(".score-list label>span, .score-read dt")].some(e=>/Materi pokok -|Materi penunjang -|Akhlak -/.test(e.textContent))'),false,'Component labels do not repeat group names');
   for(const width of [390,1366]) {
     await viewport(width,900);
     await evaluate('window.scrollTo(0,0)');
     assert.equal(await evaluate(`(()=>{const m=document.querySelector('.annual-summary .report-meta'),a=document.querySelector('.report-actions');return !a || m.getBoundingClientRect().bottom<=a.getBoundingClientRect().top})()`),true,'Report metadata is not covered by actions');
+    if(role==='wali') { assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`Wali rapor fits ${width}px`); await screenshot(`${role}-rapor-document-${width}.png`); continue; }
     await evaluate('document.querySelector(".score-list :is(input, dd)").scrollIntoView({block:"start"})');
     assert.equal(await evaluate(`(()=>{const e=document.querySelector('.score-list :is(input, dd)'),a=document.querySelector('.report-actions');const r=e.getBoundingClientRect();return !a || r.top>=a.getBoundingClientRect().bottom})()`),true,'Scrolled score field remains below sticky actions');
     await screenshot(`${role}-rapor-toolbar-${width}.png`);
@@ -388,10 +389,18 @@ export async function checkRoleFlows(api) {
   if(role==='wali') {
     // A finished rapor reads as a document: no form controls, average and grade before the scores.
     assert.equal(await evaluate('document.querySelectorAll("#rapor-semester .annual-summary :is(input, textarea, select, fieldset)").length'),0,'Wali report read only');
-    assert.equal(await evaluate('!!document.querySelector(".report-result-summary + .report-score-groups")'),true,'Result summary precedes the scores');
-    assert.equal(await evaluate('document.querySelector("#rapor-semester .report-notes dt")?.textContent'),'Nasihat wali kelas','Wali reads the teacher advice first');
-    assert.equal(await evaluate('document.querySelectorAll("#rapor-semester .report-notes").length'),1,'Notes appear once');
-    assert.match(await evaluate('document.querySelector(".score-read dd").textContent'),/^\d+(,\d+)?$/,'Read-only score has no trailing decimals');
+    // The approved rapor reads in the TPQ format (Evaluasi Hasil Belajar).
+    const doc = await evaluate('document.querySelector("#rapor-semester .rapor-document")?.innerText ?? ""');
+    assert.match(doc,/EVALUASI HASIL BELAJAR/i,'Wali sees the TPQ rapor title');
+    assert.match(doc,/Semester Ganjil Tahun Ajaran 2026\/2027/i,'Semester named Ganjil');
+    assert.match(await evaluate('document.querySelector(".rapor-table td.num").textContent'),/^\d+(,\d+)?$/,'Score has no trailing decimals');
+    assert.match(await evaluate('Array.from(document.querySelectorAll(".rapor-table .result td")).map(e=>e.textContent).join("|")'),/^\d+(,\d+)?\|\d+,\d\|[A-D]$/,'Total, average with one decimal and grade');
+    assert.equal(await evaluate('document.querySelector(".rapor-table tbody tr:nth-child(2) td:last-child").textContent'),'82,5','Class average with one decimal');
+    assert.match(doc,/Sakit\s+2 Hari[\s\S]*Lain-lain\s+1 Hari/,'Absences in days');
+    assert.match(doc,/Terus berlatih membaca\./,'Advice shown');
+    assert.match(doc,/Bantul, 1 Desember 2026/,'Place and approval date');
+    assert.match(doc,/Mudir Uji[\s\S]*Wali Kelas Uji/,'Direktur TPQ and wali kelas names');
+    assert.equal(await evaluate('document.querySelectorAll("#rapor-semester .report-notes, #rapor-semester .report-score-groups").length'),0,'Old score list is replaced by the document');
     assert.equal(await evaluate('document.querySelectorAll("#rapor-semester .annual-summary button").length'),0,'Wali has no mutation actions');
   } else {
     await fill('.score-list input','87');

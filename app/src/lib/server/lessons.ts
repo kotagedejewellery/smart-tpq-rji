@@ -3,6 +3,7 @@ import type { Pool, PoolClient } from 'pg';
 import { MasterError, requireActiveClass, requiredText, validDate } from './master';
 import { MIN_MEETINGS, rankStudents, type StandingCounts } from '../class-standings';
 import { recordDeletion, requireCurrentVersion, requireDraftOwner, takeAuditTrail } from './deletion';
+import { holidayOn } from './holidays';
 
 type Entry = { studentId: string; attendance: string | null; jilid: string | null; page: number | null; fluency: string | null; adab: string | null; note: string | null };
 
@@ -63,9 +64,10 @@ export async function listLessons(db: Pool, actorId: string, classId: string) {
 
 export async function listProgress(db: Pool, actorId: string, studentId: string) {
   const result = await db.query(`select l.id, l.session_date::text as date, l.number, c.name as "className",
-    e.attendance, e.jilid, e.page, e.fluency, e.adab, e.note
+    e.attendance, e.jilid, e.page, e.fluency, e.adab, e.note, u.name as "teacherName", tp.gender as "teacherGender"
     from lesson_entry e join lesson_session l on l.id = e.session_id
     join school_class c on c.id = l.class_id join user_role r on r.user_id = $1 and r.enabled
+    left join "user" u on u.id = l.created_by left join teacher_profile tp on tp.user_id = l.created_by
     where e.student_id = $2 and l.state = 'submitted' and (
       r.role = 'admin' or (r.role = 'guru' and exists (select 1 from teacher_class t where t.user_id = r.user_id and t.class_id = l.class_id))
       or (r.role = 'wali' and exists (select 1 from guardian_student g where g.user_id = r.user_id and g.student_id = e.student_id))
@@ -218,6 +220,8 @@ export async function dashboardTasks(db: Pool, actorId: string, todayValue: unkn
     if (role !== 'admin' && role !== 'guru') throw new MasterError(403, 'Akses ditolak.');
     const periodId = (await client.query(`select id from academic_period where starts_on <= $1::date and ends_on >= $1::date
       order by starts_on desc, id limit 1`, [today])).rows[0]?.id ?? null;
+    // On a hari libur no class is scheduled; a kelas pengganti can still be recorded.
+    const holiday = await holidayOn(client, today);
     const classes = await client.query(`select c.id, c.name, d.id as "draftId", coalesce(d.recorded, 0) as recorded, coalesce(d.total, 0) as total,
         (select count(*)::int from lesson_session s where s.class_id = c.id and s.session_date = $2::date and s.state = 'submitted') as submitted,
         coalesce(sch.items, '[]'::json) as schedule
@@ -225,14 +229,14 @@ export async function dashboardTasks(db: Pool, actorId: string, todayValue: unkn
       left join lateral (select json_agg(json_build_object('startsAt', to_char(s.starts_at, 'HH24:MI'), 'endsAt', to_char(s.ends_at, 'HH24:MI'),
           'session', s.session, 'place', s.place, 'teacherName', u.name, 'teacherGender', tp.gender) order by s.starts_at, s.id) as items, min(s.starts_at) as first
         from schedule_slot s left join "user" u on u.id = s.teacher_id left join teacher_profile tp on tp.user_id = s.teacher_id
-        where s.period_id = $4 and s.class_id = c.id and s.weekday = extract(isodow from $2::date)
+        where s.period_id = $4 and s.class_id = c.id and s.weekday = extract(isodow from $2::date) and not $5::boolean
           and ($3 = 'admin' or s.teacher_id is null or s.teacher_id = $1)) sch on true
       left join lateral (select l.id, count(e.attendance)::int as recorded, count(e.student_id)::int as total
         from lesson_session l left join lesson_entry e on e.session_id = l.id
         where l.class_id = c.id and l.session_date = $2::date and l.state = 'draft'
         group by l.id, l.number order by l.number desc limit 1) d on true
       where c.active and ($3 = 'admin' or exists (select 1 from teacher_class t where t.user_id = $1 and t.class_id = c.id))
-      order by sch.first nulls last, c.name, c.id limit 101`, [actorId, today, role, periodId]);
+      order by sch.first nulls last, c.name, c.id limit 101`, [actorId, today, role, periodId, !!holiday]);
     const scheduled = !!periodId && !!(await client.query('select 1 from schedule_slot where period_id = $1 limit 1', [periodId])).rowCount;
     const uniform = periodId ? (await client.query('select uniform from schedule_uniform where period_id = $1 and weekday = extract(isodow from $2::date)', [periodId, today])).rows[0]?.uniform ?? null : null;
     const pending = role !== 'admin' ? [] : (await client.query(`select r.class_id as "classId", c.name as "className", p.id as "periodId",
@@ -242,7 +246,7 @@ export async function dashboardTasks(db: Pool, actorId: string, todayValue: unkn
       where r.state = 'submitted'
       group by r.class_id, c.name, p.id, r.school_year, r.semester
       order by r.school_year desc, r.semester desc, c.name, r.class_id`)).rows;
-    return { date: today, scheduled, uniform, hasMoreClasses: classes.rows.length > 100, today: classes.rows.slice(0, 100), pending };
+    return { date: today, holiday, scheduled, uniform, hasMoreClasses: classes.rows.length > 100, today: classes.rows.slice(0, 100), pending };
   });
 }
 

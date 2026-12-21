@@ -4,6 +4,7 @@ import { scheduledDates, summarizeTeacherAttendance, teacherMonth, teacherWorkMi
 import { adminTransaction, MasterError, requiredText, validDate } from './master';
 import { reportBounds } from './lessons';
 import { recordDeletion, requireCurrentVersion } from './deletion';
+import { holidayDates } from './holidays';
 
 const fields = ['h', 'session1', 'session2', 'session3', 'ev', 'tb'] as const;
 
@@ -46,6 +47,7 @@ export async function teacherAttendance(db: Pool, actorId: string, teacherId: st
       from teacher_schedule_snapshot s join teacher_schedule_entry e on e.snapshot_id=s.id where s.teacher_id=$1 group by s.id order by s.created_at desc, s.id`, [teacherId]);
     const periods = (await teacherSchedulePeriods(client, [teacherId], month.start, month.end)).get(teacherId) ?? [];
     const amal = (await workScheduleEntries(client, [teacherId])).get(teacherId) ?? [];
+    const holidays = await holidayDates(client, month.start, month.end);
     const sessions = await client.query(`select distinct s.session from schedule_slot s join academic_period p on p.id = s.period_id
       where s.teacher_id = $1 and s.session is not null and s.weekday = extract(isodow from $2::date) and $2::date between p.starts_on and p.ends_on order by 1`, [teacherId, date]);
     await client.query('commit');
@@ -55,8 +57,8 @@ export async function teacherAttendance(db: Pool, actorId: string, teacherId: st
     return { teacherId, date, current: result.rows.find(row => row.date === date) ?? null, monthCount: monthRows.length,
       summary: summarizeTeacherAttendance(monthRows), weeklyMinutes: weekRows.length ? weeklyMinutes : null,
       estimatedFourWeeksMinutes: weekRows.length ? weeklyMinutes * 4 : null, schedules: schedules.rows,
-      editable: actor.rows[0].role === 'admin' || date === today, scheduledSessions: sessions.rows.map(row => row.session as number),
-      month: teacherMonth(month.start.slice(0, 7), monthRows, scheduledDates(month.start.slice(0, 7), periods)),
+      editable: actor.rows[0].role === 'admin' || date === today, scheduledSessions: holidays.has(date) ? [] : sessions.rows.map(row => row.session as number),
+      month: teacherMonth(month.start.slice(0, 7), monthRows, scheduledDates(month.start.slice(0, 7), periods, holidays), holidays),
       workSchedule: workScheduleSummary(amal) };
   } catch (err) { await client.query('rollback'); throw err; }
   finally { client.release(); }
@@ -146,8 +148,9 @@ export async function teacherMonthRecap(db: Pool, actorId: string, month: string
       from teacher_attendance where user_id = any($1) and attendance_date >= $2::date and attendance_date < $3::date`, [ids, bounds.start, bounds.end])).rows;
     const periods = await teacherSchedulePeriods(client, ids, bounds.start, bounds.end);
     const amal = await workScheduleEntries(client, ids);
+    const holidays = await holidayDates(client, bounds.start, bounds.end);
     return { month, teachers: teachers.map(t => {
-      const recap = teacherMonth(month, rows.filter(row => row.teacherId === t.teacherId), scheduledDates(month, periods.get(t.teacherId) ?? []));
+      const recap = teacherMonth(month, rows.filter(row => row.teacherId === t.teacherId), scheduledDates(month, periods.get(t.teacherId) ?? [], holidays), holidays);
       const work = workScheduleSummary(amal.get(t.teacherId) ?? []);
       return { ...t, hadir: recap.hadir, totalJam: recap.totalJam, scheduledDays: recap.scheduledDays, percent: recap.percent,
         averageMinutes: work.averageMinutes, weeklyMinutes: work.weeklyMinutes, monthlyMinutes: work.monthlyMinutes };

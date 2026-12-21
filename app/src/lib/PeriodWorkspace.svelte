@@ -8,6 +8,7 @@
   import { sendJson, type Ask, type RequestFn } from './record-workspace';
   import { formatDate } from './date-format';
   import DateHint from './DateHint.svelte';
+  import HolidayWorkspace from './HolidayWorkspace.svelte';
 
   type Period = { id: string; schoolYear: string; semester: number; startsOn: string; endsOn: string; used?: boolean; scheduled?: boolean };
   let { periods, request, confirm, confirmDiscard, onchange, onsaved }: {
@@ -22,13 +23,14 @@
   let drawer = $state<RecordDrawer>(), editing = $state<Period | null>(null), open = $state(false), formError = $state('');
   let form = $state({ schoolYear: '', semester: '1', startsOn: '', endsOn: '' }), initial = $state('');
   const dirty = $derived(open && JSON.stringify(form) !== initial);
-  $effect(() => onchange(dirty, busy));
+  let holidays = $state<HolidayWorkspace>(), holidayDirty = $state(false), holidayBusy = $state(false);
+  $effect(() => onchange(dirty || holidayDirty, busy || holidayBusy));
 
   const label = (period: Period) => `${period.schoolYear} · Semester ${period.semester}`;
   const today = new Date().toLocaleDateString('en-CA');
   const running = (period: Period) => period.startsOn <= today && period.endsOn >= today;
 
-  export function discardChanges() { closeDrawer(); }
+  export function discardChanges() { closeDrawer(); holidays?.discardChanges(); }
 
   async function openDrawer(period: Period | null, event: Event) {
     editing = period; formError = '';
@@ -96,6 +98,8 @@
     </ul>
   {/if}
 </section>
+
+<HolidayWorkspace bind:this={holidays} {periods} {request} {confirm} {confirmDiscard} onchange={(d, b) => { holidayDirty = d; holidayBusy = b; }} />
 
 <RecordDrawer bind:this={drawer} id="period-form" title={editing ? 'Ubah semester' : 'Tambah semester'} {busy} {dirty} error={formError}
   submitLabel={editing ? 'Simpan perubahan' : 'Simpan semester'} onsubmit={save} onrequestclose={requestClose}>

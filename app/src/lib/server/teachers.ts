@@ -42,6 +42,7 @@ async function replaceClasses(client: PoolClient, actorId: string, teacherId: st
   }
   for (const classId of removed) {
     await client.query('delete from teacher_class where user_id = $1 and class_id = $2', [teacherId, classId]);
+    await client.query('update school_class set homeroom_teacher_id = null where id = $2 and homeroom_teacher_id = $1', [teacherId, classId]);
     await client.query('insert into access_audit (id, actor_id, action, target_user_id, target_id) values ($1,$2,$3,$4,$5)', [randomUUID(), actorId, 'teacher_unassigned', teacherId, classId]);
   }
 }

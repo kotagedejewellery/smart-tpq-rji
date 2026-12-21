@@ -18,6 +18,7 @@ export async function listAudit(db: Pool, actorId: string, offset: number, filte
         union all select a.id,a.actor_id,a.created_at,'akun',case when a.enabled then 'account_enabled' else 'account_disabled' end,target.name from account_status_audit a join "user" target on target.id=a.target_user_id
         union all select a.id,a.actor_id,a.created_at,'santri',a.action,s.name from student_audit a join student s on s.id=a.student_id
         union all select a.id,a.actor_id,a.created_at,'santri','student_deleted',a.before_data->>'name' from student_deletion_audit a
+        union all select a.id,a.actor_id,a.created_at,'santri','registration_' || a.action,'Pendaftaran: ' || r.student_name from student_registration_audit a join student_registration r on r.id=a.registration_id
         union all select a.id,a.actor_id,a.created_at,'santri',a.action,coalesce(s.name,'Santri terhapus') || coalesce(' (' || nullif(array_to_string(a.fields,', '),'') || ')','') from student_profile_audit a left join student s on s.id=a.student_id
         union all select a.id,a.actor_id,a.created_at,'akun','account_updated',target.name from account_profile_audit a join "user" target on target.id=a.target_user_id
         union all select a.id,a.actor_id,a.created_at,'kelas',a.action,coalesce(a.after_data->>'name',a.before_data->>'name') from class_audit a
@@ -27,6 +28,7 @@ export async function listAudit(db: Pool, actorId: string, offset: number, filte
         union all select a.id,a.actor_id,a.created_at,'mudir',a.action,coalesce(a.after_data->>'name',a.before_data->>'name') from mudir_audit a
         union all select a.id,a.actor_id,a.created_at,'mudir',a.action,'Tempat penandatanganan: ' || (a.after_data->>'place') from institution_profile_audit a
         union all select a.id,a.actor_id,a.created_at,'periode',a.action,p.school_year || ' - Semester ' || p.semester from academic_period_audit a join academic_period p on p.id=a.period_id
+        union all select a.id,a.actor_id,a.created_at,'periode',a.action,'Hari libur: ' || coalesce(a.after_data->>'name',a.before_data->>'name') from holiday_audit a
         union all select a.id,a.actor_id,a.created_at,'pembelajaran',a.action,c.name || ' - ' || l.session_date::text from lesson_audit a join lesson_session l on l.id=a.session_id join school_class c on c.id=l.class_id
         union all select a.id,a.actor_id,a.created_at,'presensi guru','saved',target.name || ' - ' || a.attendance_date::text from teacher_attendance_audit a join "user" target on target.id=a.teacher_id
         union all select a.id,a.actor_id,a.created_at,a.category,a.action,a.target from record_deletion_audit a

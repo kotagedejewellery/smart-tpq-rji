@@ -43,9 +43,9 @@ const monthDates = (month: string) => {
 
 export type SchedulePeriod = { startsOn: string; endsOn: string; weekdays: readonly number[] };
 
-/** Dates of the month on which the teacher has a lesson in Jadwal KBM, within each semester's own dates. */
-export function scheduledDates(month: string, periods: readonly SchedulePeriod[]) {
-  return new Set(monthDates(month).filter(date => periods.some(p => p.startsOn <= date && p.endsOn >= date && p.weekdays.includes(isoWeekday(date)))));
+/** Dates of the month on which the teacher has a lesson in Jadwal KBM, within each semester's own dates, minus hari libur. */
+export function scheduledDates(month: string, periods: readonly SchedulePeriod[], holidays: ReadonlyMap<string, string> = new Map()) {
+  return new Set(monthDates(month).filter(date => !holidays.has(date) && periods.some(p => p.startsOn <= date && p.endsOn >= date && p.weekdays.includes(isoWeekday(date)))));
 }
 
 export type TeacherDay = TeacherAttendance & { date: string };
@@ -54,16 +54,16 @@ export type TeacherDay = TeacherAttendance & { date: string };
  * The presensi sheet: one Senin–Sabtu pekan per row group; jam = checks in Sesi 1–3, EV and TB (H not counted);
  * kehadiran = days with H; percentage = kehadiran ÷ hari mengajar terjadwal. A Sunday shows only when recorded.
  */
-export function teacherMonth<T extends TeacherDay>(month: string, rows: readonly T[], scheduled: ReadonlySet<string>) {
+export function teacherMonth<T extends TeacherDay>(month: string, rows: readonly T[], scheduled: ReadonlySet<string>, holidays: ReadonlyMap<string, string> = new Map()) {
   const byDate = new Map(rows.map(row => [row.date, row]));
-  const weeks: { number: number; jam: number; days: { date: string; weekday: number; scheduled: boolean; jam: number; record: T | null }[] }[] = [];
+  const weeks: { number: number; jam: number; days: { date: string; weekday: number; scheduled: boolean; holiday: string | null; jam: number; record: T | null }[] }[] = [];
   for (const date of monthDates(month)) {
     const weekday = isoWeekday(date), record = byDate.get(date) ?? null;
     if (weekday === 1 || !weeks.length) weeks.push({ number: weeks.length + 1, jam: 0, days: [] });
     if (weekday === 7 && !record) continue;
     const jam = record ? sessionKeys.filter(key => record[key] === true).length : 0;
     const week = weeks[weeks.length - 1];
-    week.days.push({ date, weekday, scheduled: scheduled.has(date), jam, record });
+    week.days.push({ date, weekday, scheduled: scheduled.has(date), holiday: holidays.get(date) ?? null, jam, record });
     week.jam += jam;
   }
   const totalJam = weeks.reduce((sum, w) => sum + w.jam, 0);

@@ -29,6 +29,11 @@
     outline: 3px solid var(--focus); outline-offset: 3px;
   }
   .access-shell .sidebar { background: var(--deep); }
+  /* Desktop: the fixed sidebar is one screen tall, so its column is painted the whole page down (long pages, full-page captures). */
+  @media (min-width: 761px) {
+    .access-shell { position: relative; }
+    .access-shell::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 236px; background: var(--deep); pointer-events: none; }
+  }
   .access-shell .rji-brand-mark { padding: 3px; border-radius: 10px; background: var(--surface-warm); }
   .access-shell .sidebar nav a { border-radius: var(--control-radius); }
   .access-shell .sidebar nav a.active { background: #e5eddc; color: var(--deep); }
@@ -958,3 +963,127 @@
     .access-shell .week-total-inline { display: inline; }
   }
 }
+
+/* Wali: the approved rapor in the TPQ format, on a paper-like sheet. */
+.access-shell .rapor-screen { margin: 20px 0; padding: 28px 32px; background: #fff; border: 1px solid var(--border); border-radius: 8px; max-width: 820px; }
+@media (max-width: 600px) { .access-shell .rapor-screen { padding: 16px 10px; margin-inline: -4px; } }
+
+/* Wali "Hari ini / Catatan harian": a day picker, then one block per child with the sent lesson record. */
+.access-shell :is(.guardian-day-nav, .day-nav) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 4px 0 14px; }
+.access-shell :is(.guardian-day-nav, .day-nav) .icon-button { width: 44px; height: 44px; padding: 0; border: 1px solid var(--control-border); border-radius: var(--control-radius); background: var(--paper); color: var(--green); }
+.access-shell :is(.guardian-day-nav, .day-nav) input { min-height: 44px; }
+.access-shell :is(.guardian-day-nav, .day-nav) .outline:not(.icon-button) { min-height: 44px; }
+.access-shell .guardian-daily { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--border); }
+.access-shell .guardian-daily > li { display: grid; grid-template-columns: minmax(160px, 220px) minmax(0, 1fr); gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+.access-shell .guardian-daily > li > :not(.guardian-daily-name) { grid-column: 2; margin: 0; }
+.access-shell .guardian-daily-name { display: grid; gap: 2px; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.access-shell .guardian-daily-name strong { color: var(--ink); font-size: 15px; }
+.access-shell .guardian-daily-entry { display: grid; gap: 6px; }
+.access-shell .guardian-daily-entry + .guardian-daily-entry { padding-top: 10px; border-top: 1px dashed var(--border); }
+.access-shell .guardian-daily-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px 16px; margin: 0; }
+.access-shell .guardian-daily-facts dt { font-size: 12px; color: var(--muted); }
+.access-shell .guardian-daily-facts dd { margin: 2px 0 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.access-shell .guardian-daily-note { margin: 0; font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
+.access-shell .guardian-daily-note q { font-style: italic; }
+.access-shell .attendance-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--surface-soft); color: var(--green); font-size: 13px; }
+.access-shell .attendance-tag[data-attendance="Alpa"] { background: #fbeaea; color: #8f2a2a; }
+.access-shell .attendance-tag[data-attendance="Izin"], .access-shell .attendance-tag[data-attendance="Sakit"] { background: #fbf4df; color: #7a5a12; }
+@media (max-width: 640px) {
+  .access-shell .guardian-daily > li { grid-template-columns: 1fr; }
+  .access-shell .guardian-daily > li > :not(.guardian-daily-name) { grid-column: 1; }
+  .access-shell .guardian-daily-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .access-shell :is(.guardian-day-nav, .day-nav) input { flex: 1 1 140px; }
+}
+/* Wali history on phones: one card per meeting (see .card-table), so no sideways scroll and no scroll hint. */
+@media screen and (max-width: 760px) {
+  .access-shell .wali-history-hint { display: none; }
+  .access-shell .table-wrap:has(> .card-table) { overflow: visible; border: 0; }
+}
+.access-shell .guardian-daily-name .record-meta { margin: 0; }
+
+/* Admin "Pemantauan harian": four figures under the date picker, then guru presensi and the follow-up lists. */
+.access-shell .monitor-figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 4px 0 8px; }
+.access-shell .monitor-figures > div { padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--paper); min-width: 0; }
+.access-shell .monitor-figures dt { font-size: 13px; color: var(--muted); }
+.access-shell .monitor-figures dd { margin: 4px 0 0; color: var(--ink); font-size: 14px; }
+.access-shell .monitor-figures dd strong { font-size: 24px; font-variant-numeric: tabular-nums; margin-right: 2px; }
+.access-shell .monitor-figures dd.record-meta { margin-top: 2px; }
+.access-shell .monitor-subhead { margin: 16px 0 6px; font-size: 14px; color: var(--ink); }
+.access-shell .monitor-subhead:first-of-type { margin-top: 4px; }
+.access-shell .monitor-names { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 14px; }
+.access-shell .monitor-names li { overflow-wrap: anywhere; }
+.access-shell .monitor-names a { font-weight: 600; }
+@media (max-width: 900px) { .access-shell .monitor-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+  /* Hari libur (menu Semester) */
+  .access-shell .holiday-panel { margin-top: 20px; }
+  .access-shell .holiday-period { display: grid; gap: 6px; min-width: 240px; font-weight: 600; }
+  .access-shell .holiday-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+  .access-shell .holiday-picks { display: grid; gap: 8px; }
+  .access-shell .record-drawer label.holiday-pick { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--control-radius); font-weight: 500; cursor: pointer; }
+  .access-shell .record-drawer label.holiday-pick > span { display: grid; gap: 2px; }
+  .access-shell .record-drawer label.holiday-pick input { width: 18px; height: 18px; min-height: 0; margin: 2px 0 0; flex: none; }
+  .access-shell .record-drawer label.holiday-pick:has(input:checked) { border-color: var(--green); background: var(--surface-soft); }
+  .access-shell :is(.task-panel, .guardian-today) .holiday-notice { margin: 12px 0 0; align-items: flex-start; }
+  .access-shell :is(.task-panel, .guardian-today) .holiday-notice svg { flex: none; margin-top: 1px; }
+  /* Phone: the kind and lesson badges sit under the holiday name instead of squeezing it. */
+  @media (max-width: 640px) { .access-shell .holiday-panel .record-states { grid-column: 2 / -1; justify-content: flex-start; } }
+
+  /* Rekap TPQ (screen) */
+  .access-shell .recap-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; margin: 12px 0 4px; }
+  .access-shell .recap-filters label { display: grid; gap: 6px; font-weight: 600; min-width: 200px; }
+  .access-shell .tpq-recap-body[aria-busy=true] { opacity: .6; }
+  .access-shell .recap-section { margin-top: 24px; }
+  .access-shell .recap-section > h3 { margin: 0 0 10px; }
+  .access-shell .recap-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 8px; }
+  .access-shell .recap-figures > div { border: 1px solid var(--border); border-radius: var(--control-radius); padding: 12px 14px; }
+  .access-shell .recap-figures dt { color: var(--muted); font-size: 14px; }
+  .access-shell .recap-figures dd { margin: 4px 0 0; }
+  .access-shell .recap-figures strong { font-size: 22px; color: var(--green); font-variant-numeric: tabular-nums; }
+  .access-shell .recap-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .access-shell .recap-table td small, .access-shell .recap-table td .record-meta { display: block; }
+  .access-shell .recap-table tfoot :is(th, td) { font-weight: 700; border-top: 2px solid var(--border); background: transparent; color: var(--ink, inherit); text-align: left; }
+  .access-shell .recap-table tfoot td.num { text-align: right; }
+  .access-shell .recap-holidays { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+  @media (max-width: 760px) {
+    .access-shell .recap-figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .access-shell .recap-table .num, .access-shell .recap-table tfoot td.num { text-align: left; }
+    .access-shell .recap-table tfoot { display: block; }
+    .access-shell .recap-table tfoot tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; padding: 14px; border: 1px solid var(--border); border-radius: var(--control-radius); }
+    .access-shell .recap-table tfoot th { grid-column: 1 / -1; border: 0; padding: 0; }
+    .access-shell .recap-table tfoot td { display: grid; gap: 2px; border: 0; padding: 0; }
+    .access-shell .recap-table tfoot td[data-label]::before { content: attr(data-label); font-size: 13px; font-weight: 600; color: var(--muted); }
+  }
+
+  /* Kenaikan kelas: one block per class with a class-wide choice, a decision per santri and a summary before saving. */
+  .access-shell .promotion-basis { margin: 8px 0 0; }
+  .access-shell .promotion-class { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+  .access-shell .promotion-class-head { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; justify-content: space-between; margin-bottom: 12px; }
+  .access-shell .promotion-class-head h3 { margin: 0; font-size: 18px; }
+  .access-shell .promotion-class-head p { margin: 4px 0 0; }
+  .access-shell .promotion-class-head label { display: grid; gap: 6px; font-weight: 600; min-width: 240px; }
+  .access-shell .promotion-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .access-shell .promotion-table td small { display: block; }
+  .access-shell .promotion-table select { min-width: 190px; width: 100%; }
+  .access-shell .promotion-table tr.promotion-done td { color: var(--muted); }
+  .access-shell .promotion-table .record-state { justify-self: start; width: fit-content; }
+  .access-shell .promotion-warn { color: #6b4e0f; }
+  .access-shell .promotion-summary { margin-top: 28px; padding-top: 20px; border-top: 2px solid var(--border); }
+  .access-shell .promotion-summary h3 { margin: 0 0 10px; }
+  .access-shell .promotion-summary .recap-figures { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+  .access-shell .promotion-warnings { margin: 12px 0; padding: 12px 14px 12px 32px; display: grid; gap: 6px; background: var(--surface-warm); color: #6b4e0f; border-radius: var(--control-radius); }
+  .access-shell .promotion-warnings .promotion-error { color: #8a2b24; font-weight: 600; }
+  .access-shell .promotion-summary .form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  @media (max-width: 760px) {
+    .access-shell .promotion-class-head label { min-width: 0; width: 100%; }
+    .access-shell .promotion-table .num { text-align: left; }
+    .access-shell .promotion-table select { min-width: 0; }
+  }
+
+  /* Pendaftaran santri baru */
+  .access-shell .registration-row .record-main { display: grid; gap: 4px; }
+  .access-shell .registration-flag { display: block; margin: 4px 0 0; padding: 6px 10px; border-radius: var(--control-radius); background: var(--surface-warm); color: #6b4e0f; font-size: 13px; }
+  .access-shell .registration-flag.info { background: var(--surface-soft); color: var(--deep); }
+  .access-shell .registration-modes { display: grid; gap: 8px; margin-bottom: 12px; }
+  .access-shell .registration-modes label { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+  .access-shell .registration-modes input { width: 18px; height: 18px; min-height: 0; margin: 0; flex: none; }

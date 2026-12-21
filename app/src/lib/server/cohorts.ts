@@ -65,7 +65,9 @@ export async function classRoster(db: Pool, userId: string, classId: string) {
   const cls = await db.query(`select c.id, c.name, c.active, c.jilid, h.id as "cohortId", h.name as "cohortName",
       coalesce((select array_agg(concat_ws(' ', case tp.gender when 'L' then 'Ustadz' when 'P' then 'Ustadzah' end, u.name) order by u.name)
         from teacher_class t join "user" u on u.id = t.user_id left join teacher_profile tp on tp.user_id = t.user_id
-        join user_role tr on tr.user_id = t.user_id and tr.enabled where t.class_id = c.id), '{}') as teachers
+        join user_role tr on tr.user_id = t.user_id and tr.enabled where t.class_id = c.id), '{}') as teachers,
+      (select concat_ws(' ', case tp.gender when 'L' then 'Ustadz' when 'P' then 'Ustadzah' end, u.name) from "user" u
+        left join teacher_profile tp on tp.user_id = u.id where u.id = c.homeroom_teacher_id) as "homeroomName"
     from school_class c left join cohort h on h.id = c.cohort_id
     join user_role r on r.user_id = $1 and r.enabled
     where c.id = $2 and (r.role = 'admin' or (r.role = 'guru' and exists (select 1 from teacher_class t where t.user_id = r.user_id and t.class_id = c.id)))`, [userId, classId]);

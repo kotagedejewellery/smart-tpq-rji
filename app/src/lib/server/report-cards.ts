@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
-import { calculateReport, parseReportScores, reportComponents } from '../report-scoring';
+import { calculateReport, isLegacyReport, parseReportScores, reportComponents } from '../report-scoring';
 import { MasterError, requiredText } from './master';
 import { authorizeClass } from './lessons';
-import { mudirOn } from './mudir';
+import { mudirOn, signaturePlace } from './mudir';
 import { recordDeletion, requireCurrentVersion, requireDraftOwner, takeAuditTrail } from './deletion';
 
 const fields = `id, student_id as "studentId", class_id as "classId", student_name as "studentName", student_nis as "studentNis", class_name as "className",
@@ -11,7 +11,7 @@ const fields = `id, student_id as "studentId", class_id as "classId", student_na
   components, scores, jilid, memorization, advice, return_reason as "returnReason", average_tenths as "averageTenths", grade, attendance,
   approved_by as "approvedBy", created_by as "createdBy", coalesce((select a.after_data->>'approvedByName' from report_card_audit a
     where a.report_id=report_card.id and a.action='approved' order by a.created_at desc, a.id desc limit 1),
-    (select name from "user" where id = report_card.approved_by)) as "approvedByName", approved_at as "approvedAt", mudir_name as "mudirName"`;
+    (select name from "user" where id = report_card.approved_by)) as "approvedByName", approved_at as "approvedAt", mudir_name as "mudirName", homeroom_name as "homeroomName"`;
 
 async function transaction<T>(db: Pool, fn: (client: PoolClient) => Promise<T>): Promise<T> {
   const client = await db.connect();
@@ -55,14 +55,53 @@ export async function listReportCards(db: Pool, actorId: string, studentId: stri
 export async function getReportCard(db: Pool, actorId: string, id: string) {
   return transaction(db, async client => {
     const report = await readReport(client, id); await authorizeRead(client, actorId, report);
-    // Reference for the Akhlak scores: the semester's daily adab of the student, counted like rapor attendance
-    // (sent meetings in every class). Read live, never stored on the rapor.
-    const tally = await client.query(`select count(*) filter (where e.adab = 'Baik')::int as baik,
-      count(*) filter (where e.adab in ('Baik', 'Tidak baik'))::int as dinilai
-      from lesson_entry e join lesson_session l on l.id = e.session_id
-      where e.student_id = $1 and e.attendance = 'Hadir' and l.state = 'submitted' and l.session_date >= $2::date and l.session_date <= $3::date`,
-      [report.studentId, report.periodStart, report.periodEnd]);
-    return { ...report, adabTally: tally.rows[0] as { baik: number; dinilai: number } };
+    return withReferences(client, report);
+  });
+}
+
+// What the printed rapor shows besides the stored rapor, read live and never stored.
+async function withReferences<T extends Record<string, any>>(client: PoolClient, report: T) {
+  // Reference for the Akhlak scores: the semester's daily adab of the student, counted like rapor attendance
+  // (sent meetings in every class).
+  const tally = await client.query(`select count(*) filter (where e.adab = 'Baik')::int as baik,
+    count(*) filter (where e.adab in ('Baik', 'Tidak baik'))::int as dinilai
+    from lesson_entry e join lesson_session l on l.id = e.session_id
+    where e.student_id = $1 and e.attendance = 'Hadir' and l.state = 'submitted' and l.session_date >= $2::date and l.session_date <= $3::date`,
+    [report.studentId, report.periodStart, report.periodEnd]);
+  // "Rata-rata kelas": per component, the mean of the latest approved rapor of the same class and semester.
+  const averages = await client.query(`with latest as (
+      select distinct on (student_id) scores from report_card where class_id=$1 and school_year=$2 and semester=$3 and state='approved'
+      order by student_id, revision desc)
+    select key, round(avg(value::numeric))::int as average from latest, jsonb_each_text(latest.scores) group by key`,
+    [report.classId, report.schoolYear, report.semester]);
+  const classAverages = Object.fromEntries(averages.rows.map(row => [row.key, row.average])) as Record<string, number>;
+  return { ...report, adabTally: tally.rows[0] as { baik: number; dinilai: number }, classAverages, signaturePlace: await signaturePlace(client) };
+}
+
+// Cetak rapor massal: the latest approved revision of each santri of the class and semester (as the single print shows it),
+// by name, and the santri placed there without an approved rapor (state of their latest rapor, null when none). Admin, or a
+// teacher of the class.
+export async function classReportPrint(db: Pool, actorId: string, classId: string, periodId: string) {
+  return transaction(db, async client => {
+    await client.query('set transaction isolation level repeatable read');
+    await authorizeClass(client, actorId, classId);
+    const context = await client.query(`select c.name as "className", p.school_year as "schoolYear", p.semester, p.ends_on::text as "endsOn"
+      from school_class c cross join academic_period p where c.id=$1 and p.id=$2`, [classId, periodId]);
+    if (!context.rowCount) throw new MasterError(400, 'Kelas atau periode tidak ditemukan.');
+    const { className, schoolYear, semester, endsOn } = context.rows[0];
+    const approved = await client.query(`select distinct on (student_id) id, student_name from report_card
+      where class_id=$1 and school_year=$2 and semester=$3 and state='approved' order by student_id, revision desc`, [classId, schoolYear, semester]);
+    const ids = approved.rows.sort((a, b) => a.student_name.localeCompare(b.student_name, 'id') || a.id.localeCompare(b.id)).map(row => row.id as string);
+    const reports = [];
+    for (const id of ids) reports.push(await withReferences(client, await readReport(client, id)));
+    const pending = await client.query(`with latest as (
+        select distinct on (student_id) student_id, state from report_card where class_id=$1 and school_year=$2 and semester=$3 order by student_id, revision desc)
+      select s.id as "studentId", s.name as "studentName", l.state from class_enrollment e join student s on s.id = e.student_id
+      left join latest l on l.student_id = s.id
+      where e.class_id=$1 and e.starts_on <= $4::date and (e.ends_on is null or e.ends_on >= $4::date)
+        and not exists (select 1 from report_card r where r.student_id = s.id and r.class_id=$1 and r.school_year=$2 and r.semester=$3 and r.state='approved')
+      order by s.name, s.id`, [classId, schoolYear, semester, endsOn]);
+    return { classId, periodId, className, schoolYear, semester, reports, pending: pending.rows };
   });
 }
 
@@ -140,7 +179,7 @@ export async function saveReportCard(db: Pool, actorId: string, id: string, inpu
     await authorizeClass(client, actorId, before.classId);
     if (!['draft', 'returned'].includes(before.state)) throw new MasterError(409, 'Rapor tidak dapat diubah pada status ini.');
     if (!Number.isInteger(input.version) || input.version !== before.version) throw new MasterError(409, 'Data berubah. Muat ulang sebelum menyimpan.');
-    const scores = parseReportScores(input.scores);
+    const scores = parseReportScores(input.scores, before.components);
     if (!scores) throw new MasterError(400, 'Nilai harus 0 sampai 100 dengan paling banyak dua angka desimal.');
     const optional = (value: unknown) => value == null || value === '' ? '' : requiredText(value, 'Catatan', 2000);
     const memorization = optional(input.memorization), advice = optional(input.advice);
@@ -172,8 +211,8 @@ export async function submitReportCard(db: Pool, actorId: string, id: string, ve
     await authorizeClass(client, actorId, before.classId);
     if (!['draft', 'returned'].includes(before.state)) throw new MasterError(409, 'Rapor tidak dapat diajukan pada status ini.');
     if (!Number.isInteger(version) || version !== before.version) throw new MasterError(409, 'Data berubah. Muat ulang sebelum mengajukan.');
-    const result = calculateReport(before.scores);
-    if (!result) throw new MasterError(400, 'Semua 17 komponen nilai harus diisi.');
+    const result = calculateReport(before.scores, before.components);
+    if (!result) throw new MasterError(400, isLegacyReport(before.components) ? 'Semua 17 komponen nilai harus diisi.' : 'Semua nilai Materi Pokok dan Akhlak harus diisi. Materi Penunjang boleh dikosongkan.');
     await client.query("update report_card set state='submitted', average_tenths=$1, grade=$2, return_reason=null, version=version+1, updated_at=now() where id=$3", [result.averageTenths, result.grade, id]);
     const after = await readReport(client, id);
     await audit(client, actorId, id, 'submitted', before, after);
@@ -202,7 +241,7 @@ export async function approveReportCard(db: Pool, actorId: string, id: string, v
     const actor = await client.query('select role from user_role where user_id=$1 and enabled for share', [actorId]);
     if (actor.rows[0]?.role !== 'admin') throw new MasterError(403, 'Akses ditolak.');
     if (before.state !== 'submitted' || !Number.isInteger(version) || version !== before.version) throw new MasterError(409, 'Status atau versi rapor berubah.');
-    const result = calculateReport(before.scores);
+    const result = calculateReport(before.scores, before.components);
     if (!result || result.averageTenths !== before.averageTenths || result.grade !== before.grade) throw new MasterError(409, 'Nilai rapor tidak konsisten.');
     const counts = await client.query(`select count(*) filter (where e.attendance='Hadir')::int as hadir,
       count(*) filter (where e.attendance='Izin')::int as izin, count(*) filter (where e.attendance='Sakit')::int as sakit,
@@ -212,9 +251,18 @@ export async function approveReportCard(db: Pool, actorId: string, id: string, v
     const total = attendance.hadir + attendance.izin + attendance.sakit + attendance.alpa;
     attendance.total = total;
     attendance.percent = total ? Math.round(100 * attendance.hadir / total) : null;
+    // The rapor prints absences in days (Sakit, Izin, Lain-lain = Alpa): two meetings on one day are one day.
+    const days = await client.query(`select count(distinct l.session_date) filter (where e.attendance='Izin')::int as izin,
+      count(distinct l.session_date) filter (where e.attendance='Sakit')::int as sakit, count(distinct l.session_date) filter (where e.attendance='Alpa')::int as alpa
+      from lesson_entry e join lesson_session l on l.id=e.session_id
+      where e.student_id=$1 and l.state='submitted' and l.session_date >= $2::date and l.session_date <= $3::date`, [before.studentId, before.periodStart, before.periodEnd]);
+    attendance.days = days.rows[0];
+    // The wali kelas set on the class on the approval day, if still a teacher of it, stays on the rapor.
+    const homeroom = (await client.query(`select u.name from school_class c join "user" u on u.id = c.homeroom_teacher_id
+      join teacher_class t on t.user_id = c.homeroom_teacher_id and t.class_id = c.id where c.id = $1`, [before.classId])).rows[0]?.name ?? null;
     // The mudir in office on the approval day is kept on the rapor, like the approver's name.
     const mudir = (await mudirOn(client))?.name ?? null;
-    await client.query("update report_card set state='approved', attendance=$1, approved_by=$2, approved_at=now(), mudir_name=$4, version=version+1, updated_at=now() where id=$3", [JSON.stringify(attendance), actorId, id, mudir]);
+    await client.query("update report_card set state='approved', attendance=$1, approved_by=$2, approved_at=now(), mudir_name=$4, homeroom_name=$5, version=version+1, updated_at=now() where id=$3", [JSON.stringify(attendance), actorId, id, mudir, homeroom]);
     const after = await readReport(client, id);
     await audit(client, actorId, id, 'approved', before, after);
     return after;

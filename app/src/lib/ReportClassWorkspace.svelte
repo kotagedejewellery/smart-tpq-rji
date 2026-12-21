@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tick, untrack } from 'svelte';
+  import Printer from '@lucide/svelte/icons/printer';
   import { reportComponents } from './report-scoring';
   import { formatScore, reportState } from './report-presentation';
   type Row = {otherReportExists?:boolean;otherReportId?:string|null;studentId:string;studentName:string;studentNis:string;id:string|null;version:number;revision:number;state:string;scores:Record<string,number>|null;jilid:string;memorization:string;advice:string;averageTenths:number|null;grade:string|null};
@@ -30,6 +31,7 @@
   });
   let requested='';
   $effect(()=>{if(classId&&periodId&&!busy&&`${classId}|${periodId}`!==requested)untrack(()=>void load(0,classId,periodId));});
+  const groupSize=(group:string)=>reportComponents.filter(component=>component.group===group).length;
   const editValues=(row:Row)=>Object.fromEntries(Object.entries(row.scores??{}).map(([key,cents])=>[key,cents/100]));
   // Opening Rapor from a class row preselects that class; the load effect asks before discarding matrix edits.
   export function selectClass(id:string){classId=id;}
@@ -135,6 +137,7 @@
     <h3 id="report-class-title" tabindex="-1">{page.className} · {page.schoolYear} · Semester {page.semester}</h3>
     {#if filtersChanged}<p class="workspace-hint">Pilihan berubah. Daftar masih memakai kelas dan semester pada judul di atas sampai daftar baru dimuat.</p>{/if}
     <p>{summaryText(page.summary)}</p>
+    {#if page.summary.approved}<p class="report-class-print"><a class="outline" href={`/rapor-kelas?${new URLSearchParams({classId:page.classId,periodId:page.periodId})}`} target="_blank" rel="noopener"><Printer size={18} aria-hidden="true" />Cetak semua rapor disahkan ({page.summary.approved})</a></p>{/if}
     {#if page.items.length}
       <ul class="report-students" aria-label="Status rapor per santri">
         {#each listRows as row (row.studentId)}
@@ -157,7 +160,7 @@
         <p class="table-scroll-hint">Geser tabel untuk mengisi seluruh komponen nilai. Gunakan Tab untuk berpindah kolom.</p>
         <!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table requires keyboard focus.) -->
         <div class="table-wrap matrix-scroll" role="region" aria-label="Input nilai rapor per kelas" tabindex="0">
-        <table class="report-matrix"><thead><tr><th scope="col" rowspan="2">Santri</th><th scope="colgroup" colspan="4">Materi Pokok</th><th scope="colgroup" colspan="8">Materi Penunjang</th><th scope="colgroup" colspan="5">Akhlak</th><th scope="col" rowspan="2">Status dan tindakan</th></tr><tr>{#each reportComponents as component}<th scope="col">{component.label}</th>{/each}</tr></thead>
+        <table class="report-matrix"><thead><tr><th scope="col" rowspan="2">Santri</th><th scope="colgroup" colspan={groupSize('Materi pokok')}>Materi Pokok</th><th scope="colgroup" colspan={groupSize('Materi penunjang')}>Materi Penunjang</th><th scope="colgroup" colspan={groupSize('Akhlak')}>Akhlak</th><th scope="col" rowspan="2">Status dan tindakan</th></tr><tr>{#each reportComponents as component}<th scope="col">{component.label}</th>{/each}</tr></thead>
           <tbody>{#each page.items as row (row.studentId)}<tr><th scope="row">{row.studentName}<small class="under">{row.studentNis}</small></th>
             {#each reportComponents as component}{@const id=`matrix-${row.studentId}-${component.id}`}<td><input {id} type="number" min="0" max="100" step="0.01" bind:value={edits[row.studentId][component.id]} disabled={busy||!row.id||!['draft','returned'].includes(row.state)} aria-label={`${component.label} ${row.studentName}`} aria-invalid={!!invalid[id]} aria-describedby={invalid[id]?`${id}-error`:undefined} oninput={()=>changed(row,id)}/>{#if invalid[id]}<small id={`${id}-error`} class="field-error">{invalid[id]}</small>{/if}</td>{/each}
             <td><strong class="workspace-status" data-state={row.id?row.state:'draft'}>{row.id?reportState(row.state):row.otherReportExists?'Rapor tersedia pada kelas lain':'Belum dibuat'}</strong>{#if row.averageTenths!==null&&row.averageTenths!==undefined}<p>{formatScore(row.averageTenths/10,1)} / {row.grade}</p>{/if}<div class="row-actions">{#if !row.otherReportExists&&(!row.id||['draft','returned'].includes(row.state))}<button class="outline" disabled={busy||!!stale[row.studentId]||(!!row.id&&!dirty[row.studentId])} onclick={()=>save(row)}>{row.id?'Simpan draf':'Buat draf'}</button>{/if}{#if row.otherReportId}<button class="outline" disabled={busy} onclick={()=>onopen(row.studentId,row.otherReportId!)}>Buka rapor kelas sebelumnya</button>{:else if row.otherReportExists}<p>Hubungi pengelola untuk akses rapor tersebut.</p>{/if}{#if row.id}<button class="outline" disabled={busy||!!dirty[row.studentId]} onclick={()=>onopen(row.studentId,row.id!)}>Buka rapor</button>{/if}</div><p class="row-feedback">{rowMessages[row.studentId]??''}</p></td>
@@ -173,6 +176,8 @@
 
 <style>
   .class-card-workspace:has(#report-class-title) { margin-bottom:24px;border-bottom:1px solid var(--border);padding-bottom:24px; }
+  .report-class-print { margin:8px 0 12px; }
+  .report-class-print a { display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none; }
   summary { cursor:pointer;font-size:16px;font-weight:650;min-height:44px;display:flex;align-items:center;gap:12px;color:var(--green); }
   summary::-webkit-details-marker { display:none; }
   summary::before { content:'';flex:none;width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s ease; }
@@ -186,7 +191,7 @@
   .report-student-action button { min-height:44px;min-width:120px; }
   @media (max-width:640px) { .report-students li { grid-template-columns:minmax(0,1fr) auto; } .report-student-action { grid-column:1/-1; } .report-student-action button { width:100%; } }
   h3 {margin:24px 0 8px;} .grade-recap {width:100%;min-width:0;max-width:560px;margin:16px 0;} .grade-recap th,.grade-recap td {min-width:0;padding:10px 8px;} caption {text-align:left;font-size:13px;padding-bottom:8px;}
-  .report-matrix {min-width:2640px;table-layout:fixed;}
+  .report-matrix {min-width:2520px;table-layout:fixed;}
   .report-matrix th,.report-matrix td {white-space:normal;vertical-align:top;}
   .report-matrix thead tr:first-child th:first-child,.report-matrix tbody th {width:170px;position:sticky;left:0;background:var(--paper);z-index:1;}
   .report-matrix thead tr:first-child th:last-child {width:220px;}

@@ -304,7 +304,7 @@
     "state": "loading-readonly",
     "selector": "#password",
     "property": "color",
-    "ratio": 12.45,
+    "ratio": 12.67,
     "minimum": 4.5
   },
   {
@@ -346,14 +346,14 @@
     "state": "loading-readonly",
     "selector": "#password",
     "property": "color",
-    "ratio": 12.45,
+    "ratio": 12.67,
     "minimum": 4.5
   },
   {
     "state": "loading",
     "selector": ".login-reveal",
     "property": "color",
-    "ratio": 6.05,
+    "ratio": 6.16,
     "minimum": 4.5
   },
   {
@@ -381,7 +381,7 @@
     "state": "loading-readonly",
     "selector": "#email",
     "property": "color",
-    "ratio": 12.45,
+    "ratio": 12.67,
     "minimum": 4.5
   },
   {

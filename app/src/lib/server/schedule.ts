@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { adminTransaction, MasterError, requireActiveClass, requiredText } from './master';
 import { weekdays } from '../schedule-colors';
+import { periodHolidays } from './holidays';
 
 type Period = { id: string; schoolYear: string; semester: number; startsOn: string; endsOn: string; ended: boolean };
 const periodColumns = `p.id, p.school_year as "schoolYear", p.semester, p.starts_on::text as "startsOn", p.ends_on::text as "endsOn", p.ends_on < current_date as ended`;
@@ -27,7 +28,7 @@ export async function getSchedule(db: Pool, userId: string, periodId?: string | 
   const role = (await db.query('select role from user_role where user_id = $1 and enabled', [userId])).rows[0]?.role;
   if (role !== 'admin' && role !== 'guru' && role !== 'wali') throw new MasterError(403, 'Akses ditolak.');
   const period = await findPeriod(db, periodId);
-  if (!period) return { period: null, editable: false, slots: [], uniforms: [] };
+  if (!period) return { period: null, editable: false, slots: [], uniforms: [], holidays: [] };
   const slots = await db.query(`with children as (select e.student_id, e.class_id from guardian_student g join class_enrollment e on e.student_id = g.student_id
         where $4 = 'wali' and g.user_id = $3 and e.starts_on <= current_date and (e.ends_on is null or e.ends_on >= current_date))
     select s.id, s.weekday, ${hhmm('s.starts_at')} as "startsAt", ${hhmm('s.ends_at')} as "endsAt", s.session,
@@ -43,8 +44,9 @@ export async function getSchedule(db: Pool, userId: string, periodId?: string | 
       or (s.class_id is null and s.weekday in (select x.weekday from schedule_slot x where x.period_id = s.period_id and x.class_id in (select class_id from children))))
     order by s.weekday, s.starts_at, coalesce(c.name, s.activity), s.id`, [period.id, role === 'guru', userId, role]);
   const uniforms = role === 'wali' ? { rows: [] } : await db.query('select weekday, uniform from schedule_uniform where period_id = $1 order by weekday', [period.id]);
+  const holidays = await periodHolidays(db, period.startsOn, period.endsOn);
   const { ended, ...shown } = period;
-  return { period: shown, editable: role === 'admin' && !ended, slots: slots.rows, uniforms: uniforms.rows };
+  return { period: shown, editable: role === 'admin' && !ended, slots: slots.rows, uniforms: uniforms.rows, holidays };
 }
 
 async function editablePeriod(client: PoolClient, periodId: unknown) {

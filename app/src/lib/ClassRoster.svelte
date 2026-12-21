@@ -13,7 +13,7 @@
   type ClassItem = { id: string; name: string; active: boolean; cohortId?: string | null; cohortName?: string | null };
   type RosterStudent = { id: string; nis: string; nisTemporary: boolean; name: string; active: boolean; inactiveReason: ExitReason | null; inactiveOn: string | null;
     classId: string | null; className: string | null; gender: string | null; fatherName: string | null };
-  type Roster = { class: { id: string; name: string; active: boolean; jilid: string | null; cohortId: string | null; cohortName: string | null; teachers: string[] }; students: RosterStudent[] };
+  type Roster = { class: { id: string; name: string; active: boolean; jilid: string | null; cohortId: string | null; cohortName: string | null; teachers: string[]; homeroomName?: string | null }; students: RosterStudent[] };
 
   // One class: who is in it today (as on the printed "Daftar nama dan kelas"), and for admin, moving students out.
   let { classId, classes, admin, request, confirm, confirmDiscard, onchange, onsaved, ondetail, onopen }: {
@@ -96,7 +96,8 @@
         <dl class="roster-facts">
           <div><dt>Angkatan</dt><dd>{info.cohortName ?? 'Belum masuk angkatan'}</dd></div>
           <div><dt>Jilid</dt><dd>{classJilidLabel(info.jilid)}</dd></div>
-          <div><dt>Wali kelas</dt><dd>{info.teachers.length ? info.teachers.join(', ') : 'Belum ditugaskan'}</dd></div>
+          <div><dt>Pengajar</dt><dd>{info.teachers.length ? info.teachers.join(', ') : 'Belum ditugaskan'}</dd></div>
+          <div><dt>Wali kelas</dt><dd>{info.homeroomName ?? 'Belum dipilih'}</dd></div>
           <div><dt>Santri</dt><dd>{students.length}{students.length ? ` (${counts.l} L, ${counts.p} P)` : ''}</dd></div>
         </dl>
       </div>

@@ -28,7 +28,7 @@ describe.skipIf(process.env.MASTER_TEST_DATABASE !== '1')('class edit, deactivat
     await expect(updateClass(db, admin, cls.id, { name: `${id}-C`, active: 'yes' })).rejects.toMatchObject({ status: 400 });
     expect(await updateClass(db, admin, cls.id, { name: ` ${id}-C `, active: true })).toMatchObject({ id: cls.id, name: `${id}-C`, active: true });
     expect((await listClasses(db, admin)).find(row => row.id === cls.id)).toMatchObject({ name: `${id}-C`, active: true });
-    expect((await audit(cls.id)).rows).toEqual([{ action: 'class_updated', before_data: { name: `${id}-A`, active: true, cohortId: null, jilid: null }, after_data: { name: `${id}-C`, active: true, cohortId: null, jilid: null } }]);
+    expect((await audit(cls.id)).rows).toEqual([{ action: 'class_updated', before_data: { name: `${id}-A`, active: true, cohortId: null, jilid: null, homeroomTeacherId: null }, after_data: { name: `${id}-C`, active: true, cohortId: null, jilid: null, homeroomTeacherId: null } }]);
   }, 30000);
 
   it('deactivates only classes without current students and blocks new placements, assignments and lessons', async () => {

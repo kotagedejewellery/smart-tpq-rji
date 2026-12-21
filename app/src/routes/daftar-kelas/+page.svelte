@@ -14,7 +14,8 @@
     <dl class="official-meta">
       <div><dt>Nama kelas</dt><dd>{cls.name}</dd></div>
       <div><dt>Jilid</dt><dd>{classJilidLabel(cls.jilid)}</dd></div>
-      <div><dt>Wali kelas</dt><dd>{cls.teachers.length ? cls.teachers.join(', ') : '—'}</dd></div>
+      <div><dt>Wali kelas</dt><dd>{cls.homeroomName ?? '—'}</dd></div>
+      <div><dt>Pengajar</dt><dd>{cls.teachers.length ? cls.teachers.join(', ') : '—'}</dd></div>
       <div><dt>Jumlah santri</dt><dd>{students.length}</dd></div>
     </dl>
     <section class="official-group class-roster-print">

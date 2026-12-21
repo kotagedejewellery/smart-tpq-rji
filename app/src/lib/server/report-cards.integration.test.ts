@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 import { Pool } from 'pg';
-import { reportComponents } from '../report-scoring';
-import { createClass, createStudent, transferStudent, updateStudent } from './master';
+import { legacyReportComponents, reportComponents } from '../report-scoring';
+import { createClass, createStudent, listClasses, transferStudent, updateClass, updateStudent } from './master';
+import { unlinkAccess } from './accounts';
 import { createLesson, dashboardTasks, saveLesson } from './lessons';
-import { classReportCards, approveReportCard, createReportCard, getReportCard, listReportCards, returnReportCard, reviseReportCard, saveReportCard, submitReportCard } from './report-cards';
+import { classReportCards, classReportPrint, approveReportCard, createReportCard, getReportCard, listReportCards, returnReportCard, reviseReportCard, saveReportCard, submitReportCard } from './report-cards';
 import { mudirOn } from './mudir';
 import { createPeriod, updatePeriod } from './periods';
 
@@ -170,7 +171,7 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an is
     expect((await classReportCards(db, teacher, newClass.id, period.id,25)).items).toEqual([]);
     await expect(classReportCards(db,guardian,newClass.id,period.id)).rejects.toMatchObject({status:403});
     await expect(classReportCards(db,teacher,oldClass.id,period.id)).rejects.toMatchObject({status:403});
-    expect(approved.attendance).toEqual({ hadir: 1, izin: 1, sakit: 0, alpa: 0, total: 2, percent: 50 });
+    expect(approved.attendance).toEqual({ hadir: 1, izin: 1, sakit: 0, alpa: 0, total: 2, percent: 50, days: { izin: 1, sakit: 0, alpa: 0 } });
     await saveLesson(db, teacher, newLesson.id, { version: 2, state: 'submitted', reason: 'Koreksi presensi', entries: [{ studentId: student.id, attendance: 'Sakit' }] });
     expect((await getReportCard(db, guardian, card.id)).attendance).toEqual(approved.attendance);
     expect((await listReportCards(db, guardian, student.id))).toHaveLength(1);
@@ -193,5 +194,108 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('report cards on an is
     expect((await listReportCards(db, guardian, student.id))[0].id).toBe(revision.id);
     expect((await getReportCard(db, guardian, card.id)).attendance.percent).toBe(50);
     expect((await getReportCard(db, guardian, card.id)).jilid).toBe('3');
+  }, 30000);
+  it('prints the TPQ format: Pokok+Penunjang average, wali kelas, absence days and class averages', async () => {
+    const id = randomUUID(), admin = `${id}-admin`, homeroom = `${id}-homeroom`, other = `${id}-other`, outsider = `${id}-outsider`, guardian = `${id}-wali`;
+    for (const [user, role] of [[admin, 'admin'], [homeroom, 'guru'], [other, 'guru'], [outsider, 'guru'], [guardian, 'wali']]) {
+      await db.query('insert into "user" (id,name,email,"emailVerified") values ($1,$1,$2,false)', [user, `${user}@example.test`]);
+      await db.query('insert into user_role (user_id,role) values ($1,$2)', [user, role]);
+    }
+    const year = 2100 + parseInt(id.slice(0, 4), 16) % 5000;
+    const cls = await createClass(db, admin, { name: `${id} 1A` });
+    for (const teacher of [homeroom, other]) await db.query('insert into teacher_class(user_id,class_id) values ($1,$2)', [teacher, cls.id]);
+    // The wali kelas is one of the class's teachers, chosen by an admin.
+    await expect(updateClass(db, homeroom, cls.id, { homeroomTeacherId: homeroom })).rejects.toMatchObject({ status: 403 });
+    await expect(updateClass(db, admin, cls.id, { homeroomTeacherId: outsider })).rejects.toMatchObject({ status: 400 });
+    expect(await updateClass(db, admin, cls.id, { homeroomTeacherId: homeroom })).toMatchObject({ homeroomTeacherId: homeroom });
+    const period = await createPeriod(db, admin, { schoolYear: `${year}/${year + 1}`, semester: 1, startsOn: `${year}-01-01`, endsOn: `${year}-06-30` });
+    const yumna = await createStudent(db, admin, { name: `${id} Yumna`, nis: '', classId: cls.id, startsOn: `${year}-01-01` });
+    const friend = await createStudent(db, admin, { name: `${id} Teman`, nis: '', classId: cls.id, startsOn: `${year}-01-01` });
+    await db.query('insert into guardian_student(user_id,student_id) values ($1,$2)', [guardian, yumna.id]);
+    // Two meetings on 2 Feb are one Izin day; Sakit twice, Alpa once.
+    for (const [date, number, attendance] of [[`${year}-02-02`, 1, 'Izin'], [`${year}-02-02`, 2, 'Izin'], [`${year}-02-03`, 1, 'Sakit'], [`${year}-02-04`, 1, 'Sakit'], [`${year}-02-05`, 1, 'Alpa'], [`${year}-02-06`, 1, 'Hadir']] as const) {
+      const lesson = await createLesson(db, homeroom, { classId: cls.id, date, number });
+      const entry = attendance === 'Hadir' ? { attendance, jilid: '1', page: 1, fluency: 'Lancar', adab: 'Baik' } : { attendance };
+      await saveLesson(db, homeroom, lesson.id, { version: 1, state: 'submitted', entries: [{ studentId: yumna.id, ...entry }, { studentId: friend.id, attendance: 'Hadir', jilid: '1', page: 1, fluency: 'Lancar', adab: 'Baik' }] });
+    }
+    const example = { pokok_kelancaran: '92', pokok_fashohah: '87', pokok_tajwid: '88', pokok_suara: '87', penunjang_aqidah: '84', penunjang_sholat: '87', penunjang_sirah: '96', penunjang_doa: '89', penunjang_surat: '89', akhlak_bersih: '90', akhlak_disiplin: '88', akhlak_guru: '90', akhlak_teman: '90', akhlak_belajar: '90' };
+    await db.query(`insert into mudir (id, name, starts_on, ends_on) values ($1, 'Mudir Uji Hari Ini', current_date, current_date) on conflict (starts_on) do nothing`, [`${id}-mudir`]);
+    const approve = async (studentId: string, scores: Record<string, string>) => {
+      const card = await createReportCard(db, other, { studentId, periodId: period.id });
+      expect(card.components).toEqual(reportComponents);
+      const saved = await saveReportCard(db, other, card.id, { version: card.version, scores, memorization: 'الزلزلة - التين', advice: 'Semangat' });
+      const submitted = await submitReportCard(db, other, card.id, saved.version);
+      return approveReportCard(db, admin, card.id, submitted.version);
+    };
+    // Materi Pokok and Akhlak are required; empty Penunjang is allowed.
+    const incomplete = await createReportCard(db, other, { studentId: friend.id, periodId: period.id });
+    const partial = await saveReportCard(db, other, incomplete.id, { version: incomplete.version, scores: { ...example, akhlak_guru: '' } });
+    await expect(submitReportCard(db, other, incomplete.id, partial.version)).rejects.toMatchObject({ status: 400, message: expect.stringContaining('Materi Pokok dan Akhlak') });
+    await db.query('delete from report_card_audit where report_id=$1', [incomplete.id]);
+    await db.query('delete from report_card where id=$1', [incomplete.id]);
+    const card = await approve(yumna.id, example);
+    expect(card).toMatchObject({ averageTenths: 888, grade: 'A', homeroomName: homeroom });
+    expect(card.attendance.days).toEqual({ izin: 1, sakit: 2, alpa: 1 });
+    await approve(friend.id, Object.fromEntries(reportComponents.map(component => [component.id, '80'])));
+    // A later change of wali kelas does not rewrite an approved rapor.
+    await updateClass(db, admin, cls.id, { homeroomTeacherId: other });
+    const read = await getReportCard(db, guardian, card.id);
+    expect(read.homeroomName).toBe(homeroom);
+    // Class averages come from the approved rapor of the class and semester, per component (in hundredths).
+    expect(read.classAverages).toMatchObject({ pokok_kelancaran: 8600, penunjang_aqidah: 8200, penunjang_ayat: 8000, akhlak_disiplin: 8400 });
+    expect(typeof read.signaturePlace).toBe('string');
+    // Clearing the wali kelas is allowed; a removed teacher is never kept as wali kelas.
+    await unlinkAccess(db, admin, { userId: other, targetId: cls.id, role: 'guru' });
+    expect((await listClasses(db, admin)).find(item => item.id === cls.id)).toMatchObject({ homeroomTeacherId: null, teacherOptions: [{ id: homeroom, name: homeroom }] });
+    await updateClass(db, admin, cls.id, { homeroomTeacherId: homeroom });
+    expect(await updateClass(db, admin, cls.id, { homeroomTeacherId: null })).toMatchObject({ homeroomTeacherId: null });
+  }, 30000);
+  it('keeps the seventeen-component rule on a rapor created with Angka', async () => {
+    const id = randomUUID(), admin = `${id}-admin`;
+    await db.query('insert into "user" (id,name,email,"emailVerified") values ($1,$1,$2,false)', [admin, `${admin}@example.test`]);
+    await db.query('insert into user_role (user_id,role) values ($1,$2)', [admin, 'admin']);
+    const year = 2100 + parseInt(id.slice(0, 4), 16) % 5000;
+    const cls = await createClass(db, admin, { name: `${id} L` });
+    const period = await createPeriod(db, admin, { schoolYear: `${year}/${year + 1}`, semester: 2, startsOn: `${year}-01-01`, endsOn: `${year}-06-30` });
+    const student = await createStudent(db, admin, { name: id, nis: '', classId: cls.id, startsOn: `${year}-01-01` });
+    const card = await createReportCard(db, admin, { studentId: student.id, periodId: period.id });
+    await db.query('update report_card set components=$1 where id=$2', [JSON.stringify(legacyReportComponents), card.id]);
+    const all = Object.fromEntries(legacyReportComponents.map(component => [component.id, '85.95']));
+    const missing = await saveReportCard(db, admin, card.id, { version: card.version, scores: { ...all, penunjang_angka: '' } });
+    await expect(submitReportCard(db, admin, card.id, missing.version)).rejects.toMatchObject({ status: 400, message: expect.stringContaining('17') });
+    const saved = await saveReportCard(db, admin, card.id, { version: missing.version, scores: all });
+    expect(await submitReportCard(db, admin, card.id, saved.version)).toMatchObject({ averageTenths: 860, grade: 'A' });
+  }, 30000);
+  it('prints every approved rapor of a class at once and lists the santri still without one', async () => {
+    const id = randomUUID(), admin = `${id}-admin`, guru = `${id}-guru`, other = `${id}-other`, wali = `${id}-wali`;
+    for (const [user, role] of [[admin, 'admin'], [guru, 'guru'], [other, 'guru'], [wali, 'wali']]) {
+      await db.query('insert into "user" (id,name,email,"emailVerified") values ($1,$1,$2,false)', [user, `${user}@example.test`]);
+      await db.query('insert into user_role (user_id,role) values ($1,$2)', [user, role]);
+    }
+    const year = 2100 + parseInt(id.slice(0, 4), 16) % 5000;
+    const cls = await createClass(db, admin, { name: `${id}-cetak` });
+    await db.query('insert into teacher_class(user_id,class_id) values ($1,$2)', [guru, cls.id]);
+    const period = await createPeriod(db, admin, { schoolYear: `${year}/${year + 1}`, semester: 1, startsOn: `${year}-01-01`, endsOn: `${year}-12-31` });
+    const [budi, ayu, citra, dodi] = await Promise.all(['Budi', 'Ayu', 'Citra', 'Dodi'].map(name => createStudent(db, admin, { name: `${name} ${id}`, nis: '', classId: cls.id, startsOn: '2020-01-01' })));
+    const scores = Object.fromEntries(reportComponents.map(component => [component.id, '86']));
+    const approve = async (studentId: string) => {
+      const card = await createReportCard(db, admin, { studentId, periodId: period.id });
+      const saved = await saveReportCard(db, admin, card.id, { version: card.version, scores });
+      return approveReportCard(db, admin, card.id, (await submitReportCard(db, admin, card.id, saved.version)).version);
+    };
+    const ayuCard = await approve(ayu.id), budiCard = await approve(budi.id);
+    await reviseReportCard(db, admin, budiCard.id); // a revision in progress: the approved rapor stays the official one
+    const citraCard = await createReportCard(db, admin, { studentId: citra.id, periodId: period.id });
+    await submitReportCard(db, admin, citraCard.id, (await saveReportCard(db, admin, citraCard.id, { version: citraCard.version, scores })).version);
+
+    for (const user of [other, wali]) await expect(classReportPrint(db, user, cls.id, period.id)).rejects.toMatchObject({ status: 403 });
+    await expect(classReportPrint(db, admin, cls.id, randomUUID())).rejects.toMatchObject({ status: 400 });
+    const printed = await classReportPrint(db, guru, cls.id, period.id);
+    expect(printed).toMatchObject({ classId: cls.id, periodId: period.id, className: cls.name, schoolYear: period.schoolYear, semester: 1 });
+    // Same document as the single print, one per santri, by name.
+    expect(printed.reports).toEqual([await getReportCard(db, admin, ayuCard.id), await getReportCard(db, admin, budiCard.id)]);
+    expect(printed.pending).toEqual([
+      { studentId: citra.id, studentName: `Citra ${id}`, state: 'submitted' },
+      { studentId: dodi.id, studentName: `Dodi ${id}`, state: null }]);
   }, 30000);
 });

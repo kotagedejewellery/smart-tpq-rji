@@ -75,7 +75,9 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('lessons on an isolate
     expect(report.items.map((row: { adab: string | null }) => row.adab)).toEqual(['Baik', 'Tidak baik', null]);
     expect((await classReportExport(db, teacher, cls.id, '2026-03-02', 'Harian')).rows[0]).toMatchObject({ adab: 'Baik' });
     // The guardian sees the child's adab per meeting.
-    expect((await listProgress(db, guardian, a.id))[0]).toMatchObject({ adab: 'Baik' });
+    // The guardian's daily card names who recorded the meeting.
+    await db.query(`insert into teacher_profile (user_id, gender, updated_by) values ($1, 'P', $1)`, [teacher]);
+    expect((await listProgress(db, guardian, a.id))[0]).toMatchObject({ adab: 'Baik', teacherName: teacher, teacherGender: 'P' });
     expect((await studentProgressExport(db, guardian, a.id, '', 'Semua')).rows[0]).toMatchObject({ adab: 'Baik' });
     // Correcting a lesson recorded with adab still requires it.
     await expect(saveLesson(db, teacher, lesson.id, { version: 2, state: 'submitted', reason: 'Hapus adab', entries: entries.map(e => ({ ...e, adab: null })) })).rejects.toMatchObject({ status: 400 });

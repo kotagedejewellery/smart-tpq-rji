@@ -36,7 +36,7 @@ try {
   const downloads = new Map();
   let role = 'admin', initialFailure = false, dashboardFailure = false, populated = false, holdResponse = null, noScores = false;
   let dashboardRequests = 0, lastQuery, dialogs = 0, acceptNavigation = false;
-  const taskDates = [], lessonCreates = [];
+  const taskDates = [], lessonCreates = [], monitorDates = [];
   const localToday = (d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`)(new Date());
   let reportFailure = false;
   let autoConfirm=true, handlingConfirmation=Promise.resolve();
@@ -91,6 +91,16 @@ try {
               schedule: [{ startsAt: '15:30', endsAt: '16:40', session: 1, place: 'Masjid Al-Makmur', teacherName: 'Guru Uji', teacherGender: 'P' }] }] : [],
             pending: role === 'admin' && populated ? [{ classId: 'class-1', className, periodId: 'period-1', schoolYear: '2026/2027', semester: 1, count: 2 }] : [] };
         }
+        else if (url.pathname === '/api/dashboard/monitoring') {
+          const date = url.searchParams.get('date'); monitorDates.push(date);
+          const back = n => { const d = new Date(`${date}T12:00:00`); d.setDate(d.getDate() - n); return d.toLocaleDateString('en-CA'); };
+          body = { date, period: { id: 'period-1', startsOn: '2026-07-01', endsOn: '2099-12-31' }, students: { hadir: 8, izin: 1, sakit: 0, alpa: 1 },
+            classes: { 'class-1': { hadir: 8, total: 10 } }, absent: [{ studentId: 's1', name: 'Santri Uji', className }],
+            streaks: [{ studentId: 's1', name: 'Santri Uji', className, count: 4, since: back(10) }],
+            teachers: [{ id: 'g1', name: 'Guru Uji', gender: 'P', sessions: [1], classes: [className], record: { h: true, session1: true, session2: null, session3: null, ev: false, tb: false } },
+              { id: 'g2', name: 'Guru Pengganti', gender: 'L', sessions: [], classes: [], record: null }],
+            backlog: [1, 2, 3, 4, 5, 6, 7].map(n => ({ date: back(n), classId: 'class-1', className, teachers: ['Guru Uji'], draft: n === 1 })), backlogMore: false };
+        }
         else if (url.pathname === '/api/lessons' && request.method === 'POST') {
           const input = JSON.parse(request.postData); lessonCreates.push(input);
           body = { id:'lesson-1', classId:input.classId, date:input.date, number:input.number, state:'draft', version:1, entries:[{studentId:'s1',name:'Santri Uji',nis:'TEST',attendance:null,jilid:null,page:null,fluency:null,note:null}] };
@@ -118,7 +128,7 @@ try {
         }
         else if (url.pathname === '/api/audit') body = { offset: 0, limit: 50, hasMore: false, items: [] };
         else if (url.pathname === '/api/progress' && workspaceFixture.progressFailure) { status = 503; body = { message: 'Riwayat sedang tidak tersedia.' }; }
-        else if (url.pathname === '/api/progress') body = !workspaceFixture.roleFlows ? [] : [{date:'2026-12-01',number:1,className,attendance:'Hadir',jilid:'3',page:12,fluency:'Lancar',note:'Catatan uji'}];
+        else if (url.pathname === '/api/progress') body = !workspaceFixture.roleFlows ? [] : [{id:'lesson-1',date:'2026-12-01',number:1,className,attendance:'Hadir',jilid:'3',page:12,fluency:'Lancar',adab:'Baik',note:'Catatan uji',teacherName:'Guru Uji',teacherGender:'P'}];
         else if (['/api/me/password','/api/students/s1','/api/students/s1/transfer','/api/periods/period-1'].includes(url.pathname)) body = {};
         else if (!['/api/periods','/api/access-links','/api/lessons'].includes(url.pathname)) failures.push(`Unexpected API: ${url.pathname}`);
         await send('Fetch.fulfillRequest', { requestId, responseCode: status, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(JSON.stringify(body)+'\n').toString('base64') });
@@ -559,6 +569,30 @@ try {
     assert.match(await evaluate('document.querySelector(".task-summary").textContent'),/1 belum dicatat · 0 draf · 0 terkirim/);
     assert.equal(await evaluate('document.querySelector(".task-details").open'),false,'Per-class lessons stay collapsed for admin');
     assert.equal(await evaluate('getComputedStyle(document.querySelector(".task-panel a.primary")).fontSize'),await evaluate('getComputedStyle(document.querySelector(".dashboard-filters button")).fontSize'),'Task links and buttons share one size');
+    // Pemantauan harian: four figures, guru presensi, alpa, alpa beruntun and tunggakan; any past date can be chosen.
+    await until(()=>evaluate('!!document.querySelector(".monitor-figures")'),'monitoring figures');
+    assert.equal(monitorDates.at(-1),localToday,'Monitoring opens on today');
+    assert.deepEqual(await evaluate('[...document.querySelectorAll(".monitor-figures > div")].map(e=>e.innerText.replace(/\\s+/g," "))'),
+      ['Pembelajaran terkirim 0 dari 1 kelas terjadwal','Santri hadir 8 dari 10 Izin 1 · Sakit 0 · Alpa 1','Guru presensi 1 dari 1 terjadwal','Rapor menunggu 2 rapor'],'Monitoring figures');
+    const teacherRows = await evaluate('[...document.querySelectorAll("[aria-labelledby=teacher-presence-title] li")].map(e=>e.innerText.replace(/\\s+/g," "))');
+    assert.match(teacherRows[0],/Ustadzah Guru Uji Terjadwal Sesi 1 · .* · Dicentang: H, Sesi 1 Sudah presensi/,'Scheduled guru with presensi');
+    assert.match(teacherRows[1],/Ustadz Guru Pengganti Tidak terjadwal pada hari ini Belum presensi/,'Unscheduled guru listed');
+    const attention = await evaluate('document.querySelector("[aria-labelledby=attention-title]").innerText.replace(/\\s+/g," ")');
+    assert.match(attention,/Santri alpa pada tanggal ini Santri Uji/,'Alpa santri named');
+    assert.match(attention,/alpa 4 pertemuan terakhir sejak/,'Alpa streak');
+    assert.equal(await evaluate('document.querySelectorAll("[aria-labelledby=attention-title] .monitor-list li").length'),5,'Tunggakan starts with five rows');
+    await evaluate('[...document.querySelectorAll("[aria-labelledby=attention-title] button")].find(b=>b.textContent.startsWith("Lihat semua")).click()');
+    await until(()=>evaluate('document.querySelectorAll("[aria-labelledby=attention-title] .monitor-list li").length===7'),'all tunggakan');
+    assert.match(await evaluate('document.querySelector("[aria-labelledby=attention-title] .monitor-list li").innerText'),/Masih draf/,'Draft day marked');
+    await evaluate('document.querySelector(".day-nav button[aria-label=\'Hari sebelumnya\']").click()');
+    await until(()=>evaluate('document.querySelector("#task-title").textContent==="Pemantauan harian"'),'previous day');
+    assert.notEqual(taskDates.at(-1),localToday,'Tasks follow the chosen date'); assert.equal(monitorDates.at(-1),taskDates.at(-1),'Monitoring follows the chosen date');
+    assert.equal(await evaluate('document.querySelector(".task-details .task-list a").textContent'),'Buka kelas','A past day only opens the class');
+    assert.equal(await evaluate('document.querySelector(".day-nav button[aria-label=\'Hari berikutnya\']").disabled'),false,'Next day available from the past');
+    for (const width of [390, 1366]) { await viewport(width, 900); await pause(150); assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`Monitoring fits ${width}px`); await screenshot(`admin-monitoring-${width}.png`); }
+    await evaluate('[...document.querySelectorAll(".day-nav button")].find(b=>b.textContent.trim()==="Hari ini").click()');
+    await until(()=>evaluate('document.querySelector("#task-title").textContent==="Hari ini"'),'back to today');
+    assert.equal(await evaluate('document.querySelector(".day-nav button[aria-label=\'Hari berikutnya\']").disabled'),true,'No future dates');
     await evaluate('document.querySelector(".task-group .task-list a").click()');
     await until(()=>evaluate('location.hash==="#rapor-semester" && document.querySelector(".class-card-workspace select")?.value==="class-1"'),'matrix class from dashboard');
     assert.equal(await evaluate('document.querySelector(".class-card-workspace label:last-child select").value'),'period-1','Matrix semester from dashboard');
@@ -586,6 +620,15 @@ try {
     await until(()=>evaluate('!document.querySelector(".class-card-workspace form button").disabled'),'matrix idle again');
     await evaluate('document.querySelector(".class-card-workspace form button").click()');
     await until(()=>evaluate('document.querySelectorAll(".report-students li").length===1'),'single rapor listed');
+    // Cetak rapor massal: offered only once the class has an approved rapor, for the class and semester shown.
+    assert.equal(await evaluate('!!document.querySelector(".report-class-print a")'),false,'No bulk print without an approved rapor');
+    setCardState('approved');
+    await evaluate('document.querySelector(".class-card-workspace form button").click()');
+    await until(()=>evaluate('!!document.querySelector(".report-class-print a")'),'bulk print link');
+    assert.deepEqual(await evaluate('(a=>[a.getAttribute("href"),a.target,a.textContent.trim()])(document.querySelector(".report-class-print a"))'),['/rapor-kelas?classId=class-1&periodId=period-1','_blank','Cetak semua rapor disahkan (1)'],'Bulk print link');
+    setCardState('submitted');
+    await evaluate('document.querySelector(".class-card-workspace form button").click()');
+    await until(()=>evaluate('!document.querySelector(".report-class-print a") && document.querySelectorAll(".report-students li").length===1'),'submitted rapor listed again');
     await evaluate('document.querySelector(".report-students button[aria-label=\'Buka rapor Santri Uji\']").click()');
     await until(()=>evaluate('!!document.querySelector("#card-return-open")'),'last submitted rapor open');
     acceptNavigation=true;
@@ -624,6 +667,28 @@ try {
     await until(()=>evaluate('document.querySelector("#student-history .workspace-empty")?.textContent.includes("Belum ada pertemuan terkirim")'),'empty history');
     assert.equal(await evaluate('!!document.querySelector("#student-history .report-stats, #student-history a[href*=\'format=csv\']")'),false,'Empty history has no zero figures or download');
     workspaceFixture.singleStudent=false; workspaceFixture.noCards=false; workspaceFixture.roleFlows=roleFlows;
+  }
+  // Wali daily card: pick an earlier date to read that day's sent record; a day without one says so.
+  {
+    const roleFlows=workspaceFixture.roleFlows;
+    role='wali'; workspaceFixture.singleStudent=true; workspaceFixture.roleFlows=true;
+    for (const width of [1366, 390]) {
+      await viewport(width, 900); await login();
+      await until(()=>evaluate('!!document.querySelector(".guardian-today .guardian-daily li")'),'daily card');
+      assert.equal(await evaluate('document.querySelector("#guardian-today-title").textContent'),'Hari ini','Daily card opens on today');
+      const pick = async date => { await evaluate(`(()=>{const e=document.querySelector('.guardian-day-nav input');e.value='${date}';e.dispatchEvent(new Event('change',{bubbles:true}));})()`); };
+      await pick('2026-12-01');
+      await until(()=>evaluate('!!document.querySelector(".guardian-daily-facts")'),'record of the chosen day');
+      const text = await evaluate('document.querySelector(".guardian-daily").innerText');
+      for (const part of ['Hadir', 'Jilid 3, hal. 12', 'Lancar', 'Baik', 'Catatan uji', 'Dicatat Ustadzah Guru Uji']) assert.ok(text.includes(part), `Daily record shows ${part}`);
+      assert.equal(await evaluate('document.querySelector("#guardian-today-title").textContent'),'Catatan harian','Another day is titled Catatan harian');
+      assert.equal(await evaluate('[...document.querySelectorAll(".guardian-day-nav button")].some(b=>b.textContent.trim()==="Hari ini")'),true,'Back to today');
+      await evaluate('document.querySelector(".guardian-day-nav button[aria-label=\'Hari sebelumnya\']").click()');
+      await until(()=>evaluate('document.querySelector(".guardian-daily")?.innerText.includes("Tidak ada jadwal mengaji pada tanggal ini.")'),'day without a record');
+      assert.equal(await evaluate('document.documentElement.scrollWidth<=innerWidth'),true,`Daily card fits ${width}px`);
+      await screenshot(`wali-daily-${width}.png`);
+    }
+    workspaceFixture.singleStudent=false; workspaceFixture.roleFlows=roleFlows; await viewport(1366,900);
   }
   dashboardFailure=true; await login();
   assert.equal(await evaluate('!!document.querySelector(".dashboard-result")'),false,'Initial summary failure has no fake results');

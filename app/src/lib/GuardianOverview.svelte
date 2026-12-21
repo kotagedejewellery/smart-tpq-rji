@@ -8,8 +8,8 @@
   type Card = { id: string; schoolYear: string; semester: number | string; state: string };
   type Summary = { entries: Entry[]; cards: Card[] };
   // Wali home: one card per linked child, in plain sentences instead of percentages.
-  let { students, month, monthLabel, request, onhistory, onrapor }: {
-    students: Student[]; month: string; monthLabel: string; request: RequestFn;
+  let { students, month, monthLabel, request, progress, onhistory, onrapor }: {
+    students: Student[]; month: string; monthLabel: string; request: RequestFn; progress: (studentId: string) => Promise<Entry[]>;
     onhistory: (student: Student, event: MouseEvent) => void; onrapor: (studentId: string, cardId: string, event: MouseEvent) => void;
   } = $props();
 
@@ -19,7 +19,7 @@
     data[student.id] = 'loading';
     try {
       const query = `studentId=${encodeURIComponent(student.id)}`;
-      const [entries, cards] = await Promise.all([readJson<Entry[]>(`/api/progress?${query}`), readJson<Card[]>(`/api/report-cards?${query}`)]);
+      const [entries, cards] = await Promise.all([progress(student.id), readJson<Card[]>(`/api/report-cards?${query}`)]);
       data[student.id] = { entries, cards };
     } catch { data[student.id] = 'error'; }
   }
