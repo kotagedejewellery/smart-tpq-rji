@@ -30,7 +30,9 @@
   let teachers = $state<Teacher[]>([]);
   let busy = $state(false), message = $state(''), failed = $state(false), feedback = $state<HTMLElement>();
   let drawer = $state<RecordDrawer>(), mode = $state<Mode>('slot'), editing = $state<Slot | null>(null), open = $state(false), formError = $state('');
-  const blank = { kind: 'kelas', weekday: '1', startsAt: '', endsAt: '', session: '', classId: '', teacherId: '', activity: '', place: '', uniform: '', fromPeriodId: '' };
+  // A new class lesson may cover several classes (classIds, each with its own teacher); editing keeps one class.
+  const blank = { kind: 'kelas', weekday: '1', startsAt: '', endsAt: '', session: '', classId: '', teacherId: '', classIds: [] as string[], teachers: {} as Record<string, string>,
+    activity: '', place: '', uniform: '', fromPeriodId: '' };
   let form = $state({ ...blank }), initial = $state('');
   const dirty = $derived(open && JSON.stringify(form) !== initial);
   $effect(() => onchange(dirty, busy));
@@ -55,7 +57,21 @@
     }
     return [...groups.values()];
   });
-  const classTeachers = $derived(teachers.filter(t => t.enabled && t.classes.some(c => c.id === form.classId)));
+  const teachersOf = (classId: string) => teachers.filter(t => t.enabled && t.classes.some(c => c.id === classId));
+  const classTeachers = $derived(teachersOf(form.classId));
+  const teacherName = (t: Teacher) => [teacherGreeting(t.gender), t.name].filter(Boolean).join(' ');
+  const pickedClasses = $derived(classGroups.flatMap(g => g.classes).filter(c => form.classIds.includes(c.id)));
+  const groupState = (group: { classes: Class[] }) => {
+    const n = group.classes.filter(c => form.classIds.includes(c.id)).length;
+    return { all: n === group.classes.length, some: n > 0 && n < group.classes.length };
+  };
+  function togglePick(id: string) {
+    form.classIds = form.classIds.includes(id) ? form.classIds.filter(x => x !== id) : [...form.classIds, id];
+  }
+  function toggleGroup(group: { classes: Class[] }) {
+    const ids = group.classes.map(c => c.id);
+    form.classIds = groupState(group).all ? form.classIds.filter(id => !ids.includes(id)) : [...new Set([...form.classIds, ...ids])];
+  }
   const copySources = $derived(periods.filter(p => p.id !== schedule?.period?.id));
 
   // Desktop shows the week as a grid; phones (and wali, who see only their child's days) keep the list per day.
@@ -142,7 +158,7 @@
     const period = schedule.period;
     if (mode === 'slot') {
       formError = !form.startsAt || !form.endsAt ? 'Isi jam mulai dan jam selesai.' : form.endsAt <= form.startsAt ? 'Jam selesai harus setelah jam mulai.'
-        : form.kind === 'kelas' && !form.classId ? 'Pilih kelas.' : form.kind === 'kegiatan' && !form.activity.trim() ? 'Isi nama kegiatan.' : '';
+        : form.kind === 'kelas' && (editing ? !form.classId : !form.classIds.length) ? 'Pilih kelas.' : form.kind === 'kegiatan' && !form.activity.trim() ? 'Isi nama kegiatan.' : '';
       if (formError) { drawer?.focusFirstInvalid(); return; }
     }
     if (mode === 'copy' && !form.fromPeriodId) { formError = 'Pilih semester sumber.'; drawer?.focusFirstInvalid(); return; }
@@ -154,8 +170,11 @@
         const body = { periodId: period.id, kind: form.kind, weekday: Number(form.weekday), startsAt: form.startsAt, endsAt: form.endsAt, session: form.session ? Number(form.session) : null,
           classId: form.kind === 'kelas' ? form.classId : null, teacherId: form.kind === 'kelas' && form.teacherId ? form.teacherId : null,
           activity: form.kind === 'kegiatan' ? form.activity.trim() : null, place: form.place.trim() || null };
-        const saved = await sendJson(request, editing ? `/api/schedule/${encodeURIComponent(editing.id)}` : '/api/schedule', editing ? 'PUT' : 'POST', body);
-        const name = form.kind === 'kelas' ? classes.find(c => c.id === form.classId)?.name ?? 'Kelas' : form.activity.trim();
+        const many = !editing && form.kind === 'kelas';
+        const sent = many ? { ...body, classId: undefined, teacherId: undefined, classes: pickedClasses.map(c => ({ classId: c.id, teacherId: form.teachers[c.id] || null })) } : body;
+        const saved = await sendJson(request, editing ? `/api/schedule/${encodeURIComponent(editing.id)}` : '/api/schedule', editing ? 'PUT' : 'POST', sent);
+        const name = many ? (pickedClasses.length === 1 ? pickedClasses[0].name : `${pickedClasses.length} kelas`)
+          : form.kind === 'kelas' ? classes.find(c => c.id === form.classId)?.name ?? 'Kelas' : form.activity.trim();
         // A teacher scheduled twice at once is saved anyway; the warning says where else they teach.
         text = [`Jadwal ${name} ${weekdays[body.weekday]} ${body.startsAt} ${editing ? 'diperbarui' : 'ditambahkan'}.`, ...(saved.warnings ?? []).map((w: string) => `Perhatian: ${w}`)].join(' ');
       } else if (mode === 'uniform') {
@@ -336,7 +355,36 @@
       <label>Sesi<select bind:value={form.session} disabled={busy}><option value="">Tanpa sesi</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
       <label>Jam mulai<input type="time" bind:value={form.startsAt} required disabled={busy} /></label>
       <label>Jam selesai<input type="time" bind:value={form.endsAt} required disabled={busy} /></label>
-      {#if form.kind === 'kelas'}
+      {#if form.kind === 'kelas' && !editing}
+        <fieldset class="wide drawer-group teacher-class-picker schedule-class-picker">
+          <legend>Kelas</legend>
+          <p class="muted">Centang satu kelas, beberapa kelas, atau semua kelas di satu angkatan. Setiap kelas mendapat jadwal sendiri pada waktu yang sama.</p>
+          {#each classGroups as group (group.name)}
+            {@const state = groupState(group)}
+            <div class="class-pick-group" role="group" aria-label={group.name}>
+              <p class="class-pick-title">{group.name}</p>
+              <div class="class-pick-options">
+                {#if group.classes.length > 1}<label class="class-pick class-pick-all"><input type="checkbox" checked={state.all} indeterminate={state.some} disabled={busy} onchange={() => toggleGroup(group)} /><span>Semua kelas {group.name}</span></label>{/if}
+                {#each group.classes as cls (cls.id)}
+                  <label class="class-pick"><input type="checkbox" checked={form.classIds.includes(cls.id)} disabled={busy} onchange={() => togglePick(cls.id)} /><span>{cls.name}</span></label>
+                {/each}
+              </div>
+            </div>
+          {/each}
+        </fieldset>
+        {#if pickedClasses.length}
+          <fieldset class="wide drawer-group schedule-teacher-picker">
+            <legend>Pengajar</legend>
+            <div class="drawer-fields">
+              {#each pickedClasses as cls (cls.id)}
+                {@const options = teachersOf(cls.id)}
+                <label>{cls.name}<select value={form.teachers[cls.id] ?? ''} onchange={event => { form.teachers = { ...form.teachers, [cls.id]: event.currentTarget.value }; }} disabled={busy || !options.length}><option value="">Belum ditentukan</option>{#each options as teacher (teacher.id)}<option value={teacher.id}>{teacherName(teacher)}</option>{/each}</select>
+                  {#if !options.length}<small class="muted">Belum memiliki guru. Atur kelas diampu di menu Guru.</small>{/if}</label>
+              {/each}
+            </div>
+          </fieldset>
+        {/if}
+      {:else if form.kind === 'kelas'}
         <label class="wide">Kelas<select bind:value={form.classId} required disabled={busy}><option value="">Pilih kelas</option>{#each classGroups as group (group.name)}<optgroup label={group.name}>{#each group.classes as cls (cls.id)}<option value={cls.id}>{cls.name}</option>{/each}</optgroup>{/each}</select></label>
         <label class="wide">Pengajar<select bind:value={form.teacherId} disabled={busy || !form.classId}><option value="">Belum ditentukan</option>{#each classTeachers as teacher (teacher.id)}<option value={teacher.id}>{[teacherGreeting(teacher.gender), teacher.name].filter(Boolean).join(' ')}</option>{/each}</select>
           {#if form.classId && !classTeachers.length}<small class="muted">Kelas ini belum memiliki guru. Atur kelas diampu di menu Guru.</small>{/if}</label>

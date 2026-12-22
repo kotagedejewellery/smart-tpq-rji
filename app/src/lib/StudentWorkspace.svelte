@@ -171,7 +171,7 @@
 
 <section class="panel" aria-labelledby="student-list-title">
   <div class="records-head">
-    <div><h2 id="student-list-title">{admin ? 'Data santri' : 'Santri yang dapat diakses'}</h2><p class="muted">{admin ? 'Ubah, pindahkan, atau nonaktifkan santri melalui tombol Kelola di tiap baris. Santri nonaktif tetap menyimpan riwayat.' : 'Daftar ini mengikuti hubungan akses akun Anda.'}</p></div>
+    <div><h2 id="student-list-title">{admin ? 'Data santri' : 'Santri yang dapat diakses'}</h2><p class="muted">{admin ? 'Ubah, pindahkan, atau nonaktifkan santri melalui tombol Kelola di tiap baris. Santri nonaktif tetap menyimpan riwayat; yang lulus atau keluar ada di filter Lulus dan Keluar dan dapat diaktifkan kembali lewat Kelola.' : 'Daftar ini mengikuti hubungan akses akun Anda.'}</p></div>
     {#if admin}<div class="records-head-actions">
       <!-- svelte-ignore a11y_no_static_element_interactions (Escape closes the disclosure; the buttons inside stay native) -->
       <span class="record-menu import-menu" onfocusout={event => { if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) importMenu = false; }} onkeydown={event => { if (event.key === 'Escape' && importMenu) { event.stopPropagation(); importMenu = false; document.getElementById('student-import-toggle')?.focus(); } }}>
@@ -225,7 +225,7 @@
                 <span class="record-menu-items" id={`student-menu-${student.id}`} hidden={menuFor !== student.id}>
                   <button type="button" disabled={busy} onclick={() => menuAction(student, (s, t) => openDrawer('edit', s, t))} aria-label={`Ubah santri ${student.name}`}><Pencil size={16} aria-hidden="true" /><span>Ubah</span></button>
                   <button type="button" disabled={busy || !student.classId || !!student.inactiveReason} onclick={() => menuAction(student, (s, t) => openDrawer('transfer', s, t))} aria-label={`Pindahkan santri ${student.name}`}><ArrowRightLeft size={16} aria-hidden="true" /><span>Pindahkan</span></button>
-                  <button type="button" disabled={busy} onclick={() => menuAction(student, (s, t) => toggleActive(s, t))} aria-label={`${student.active ? 'Nonaktifkan' : 'Aktifkan'} santri ${student.name}`}><Power size={16} aria-hidden="true" /><span>{student.active ? 'Nonaktifkan' : 'Aktifkan'}</span></button>
+                  <button type="button" disabled={busy} onclick={() => menuAction(student, (s, t) => toggleActive(s, t))} aria-label={`${student.active ? 'Nonaktifkan' : 'Aktifkan kembali'} santri ${student.name}`}><Power size={16} aria-hidden="true" /><span>{student.active ? 'Nonaktifkan' : 'Aktifkan kembali'}</span></button>
                   {#if rowStatus === 'nonaktif'}<button type="button" disabled={busy} onclick={() => menuAction(student, (s, t) => openDrawer('exit', s, t))} aria-label={`Catat lulus atau keluar ${student.name}`}><Pencil size={16} aria-hidden="true" /><span>Catat lulus/keluar</span></button>{/if}
                   <button type="button" class="danger-text" disabled={busy} onclick={() => menuAction(student, s => remove(s))} aria-label={`Hapus santri ${student.name}`}><Trash2 size={16} aria-hidden="true" /><span>Hapus</span></button>
                 </span>

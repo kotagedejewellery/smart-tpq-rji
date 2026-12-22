@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it } from 'vitest';
 import { Pool } from 'pg';
-import { saveTeacherAttendance, saveWorkSchedule, teacherAttendance, teacherMonthRecap } from './teacher-records';
+import { saveTeacherAttendance, saveWorkSchedule, setAttendanceMonth, teacherAttendance, teacherMonthRecap } from './teacher-records';
 
 describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('teacher attendance on an isolated database', () => {
   const db = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -29,6 +29,44 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('teacher attendance on
     expect(updated.current.note).toBe('Izin kegiatan');
     expect((await db.query('select count(*)::int as n from teacher_attendance_audit where teacher_id = $1', [teacher])).rows[0].n).toBe(2);
     expect((await db.query('select after_data from teacher_attendance_audit where teacher_id = $1 order by created_at desc limit 1', [teacher])).rows[0].after_data.note).toBe('Izin kegiatan');
+  });
+
+  it('lets admins open a month so a guru can fill missed days of it, never a future day, and close it again', async () => {
+    const id = randomUUID(), admin = `${id}-admin`, teacher = `${id}-teacher`, other = `${id}-other`;
+    for (const [user, role] of [[admin, 'admin'], [teacher, 'guru'], [other, 'guru']]) {
+      await db.query('insert into "user" (id, name, email, "emailVerified") values ($1,$1,$2,false)', [user, `${user}@example.test`]);
+      await db.query('insert into user_role (user_id, role) values ($1,$2)', [user, role]);
+    }
+    // Months are TPQ-wide; a year of its own keeps this test apart from the others on the reused database.
+    const year = 9000 + parseInt(id.slice(0, 4), 16) % 900, month = `${year}-03`, today = `${year}-03-20`;
+    const row = { teacherId: teacher, date: `${year}-03-05`, version: null, h: true, session1: true, session2: false, session3: false, ev: false, tb: false, note: 'Terlewat' };
+    await expect(saveTeacherAttendance(db, teacher, row, today)).rejects.toMatchObject({ status: 403, message: 'Guru hanya dapat mengisi presensi hari ini.' });
+    expect(await teacherAttendance(db, teacher, teacher, row.date, today)).toMatchObject({ editable: false, monthOpen: false });
+
+    await expect(setAttendanceMonth(db, teacher, { month, open: true }, today)).rejects.toMatchObject({ status: 403 });
+    await expect(setAttendanceMonth(db, admin, { month: `${year}-04`, open: true }, today)).rejects.toMatchObject({ status: 400 });
+    await expect(setAttendanceMonth(db, admin, { month: `${year}-13`, open: true }, today)).rejects.toMatchObject({ status: 400 });
+    await expect(setAttendanceMonth(db, admin, { month, open: 'ya' }, today)).rejects.toMatchObject({ status: 400 });
+    expect(await setAttendanceMonth(db, admin, { month, open: true }, today)).toEqual({ month, open: true });
+
+    expect(await teacherAttendance(db, teacher, teacher, row.date, today)).toMatchObject({ editable: true, monthOpen: true });
+    await saveTeacherAttendance(db, teacher, row, today);
+    expect((await teacherAttendance(db, admin, teacher, row.date, today)).current).toMatchObject({ h: true, session1: true, note: 'Terlewat' });
+    // Still never a future day, another guru's presensi, or a month that is not open.
+    expect(await teacherAttendance(db, teacher, teacher, `${year}-03-25`, today)).toMatchObject({ editable: false, monthOpen: true });
+    await expect(saveTeacherAttendance(db, teacher, { ...row, date: `${year}-03-25` }, today)).rejects.toMatchObject({ status: 403 });
+    await expect(saveTeacherAttendance(db, other, { ...row, date: `${year}-03-06` }, today)).rejects.toMatchObject({ status: 403 });
+    await expect(saveTeacherAttendance(db, teacher, { ...row, date: `${year}-02-27` }, today)).rejects.toMatchObject({ status: 403 });
+    expect((await teacherMonthRecap(db, admin, month)).open).toBe(true);
+    expect((await teacherMonthRecap(db, admin, `${year}-02`)).open).toBe(false);
+
+    expect(await setAttendanceMonth(db, admin, { month, open: false }, today)).toEqual({ month, open: false });
+    await setAttendanceMonth(db, admin, { month, open: false }, today);
+    await expect(saveTeacherAttendance(db, teacher, { ...row, version: 1 }, today)).rejects.toMatchObject({ status: 403 });
+    // Today stays open to the guru whatever the month's state.
+    await saveTeacherAttendance(db, teacher, { ...row, date: today }, today);
+    const audit = await db.query('select action, actor_id from teacher_attendance_month_audit where month = $1 order by created_at', [month]);
+    expect(audit.rows).toEqual([{ action: 'month_opened', actor_id: admin }, { action: 'month_closed', actor_id: admin }]);
   });
 
   it('lets a guru check their own presensi for today only, keeps jam datang/pulang for admin, and recaps the month against Jadwal KBM', async () => {

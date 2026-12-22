@@ -176,6 +176,7 @@ Status semester:
 ### 4.3 Mudir
 
 1. Tekan **Catat mudir**, lalu isi nama lengkap dan gelar, No. HP/WA, dan tanggal mulai menjabat.
+   - **Biodata** (opsional): jenis kelamin, tempat dan tanggal lahir, alamat, serta pendidikan terakhir. Biodata hanya terlihat oleh admin, tampil ringkas di baris riwayat Mudir, dan dapat dilengkapi kemudian lewat **Ubah**.
 2. Mudir sebelumnya otomatis selesai menjabat sehari sebelum tanggal itu.
 3. Status Mudir: Aktif, Selesai, atau Akan menjabat. Hanya catatan terakhir yang dapat dihapus, misalnya bila salah ketik.
 
@@ -199,6 +200,11 @@ Aksi per kelas:
 - **Ubah.**
 - **Nonaktifkan:** hanya bila kelas sudah tidak berisi santri aktif.
 - **Hapus:** hanya bila kelas belum punya riwayat apa pun.
+
+**Menambah santri ke kelas** (admin, kelas aktif): di daftar santri kelas, tekan **Tambah santri**, lalu pilih:
+- **Santri baru:** isi nama, NIS resmi (opsional), dan tanggal mulai. Santri langsung ditempatkan di kelas ini.
+- **Dari kelas lain:** pilih kelas asal, centang santrinya (atau **Pilih semua**), lalu isi tanggal mulai dan alasan. Semua santri yang dicentang dipindahkan sekaligus, atau tidak sama sekali bila ada yang gagal.
+- **Lulus atau keluar:** pilih santri yang tercatat lulus atau keluar, lalu isi tanggal mulai setelah tanggal lulus/keluarnya. Santri aktif kembali di kelas ini.
 
 **Memindahkan santri antarkelas** hanya bisa dilakukan admin.
 - Satu santri: dari daftar santri kelas, tekan **Pindahkan**, lalu isi kelas tujuan, tanggal mulai, dan alasan.
@@ -238,7 +244,8 @@ Nama, email, status aktif, dan kata sandi guru diatur di **Akun dan Akses**.
 **Aksi per santri:**
 - **Biodata:** identitas, data penerimaan, sekolah formal, orang tua, dan foto.
 - **Riwayat:** riwayat pembelajaran harian, pekanan, bulanan, atau tahunan. Tersedia unduhan CSV, Excel, dan cetak/PDF.
-- **Kelola → Ubah / Pindahkan / Nonaktifkan / Catat lulus atau keluar / Hapus:**
+- **Kelola → Ubah / Pindahkan / Nonaktifkan / Aktifkan kembali / Catat lulus atau keluar / Hapus:**
+  - **Aktifkan kembali:** santri yang lulus atau keluar ada di filter **Lulus** dan **Keluar**. Pilih kelas dan tanggal mulai setelah tanggal lulus/keluarnya. Bisa juga dari daftar santri kelas lewat **Tambah santri → Lulus atau keluar**.
   - **Catat lulus atau keluar:** pilih alasan dan tanggal (paling lambat hari ini). Penempatan kelasnya berakhir pada tanggal itu.
   - **Hapus:** hanya untuk santri yang belum punya riwayat apa pun, misalnya salah input. Santri yang sudah punya riwayat cukup dinonaktifkan atau dicatat keluar.
 
@@ -274,7 +281,10 @@ Pastikan hubungan wali dan anak sudah diperiksa sebelum memberi akses.
 2. Tekan **Tambah jadwal**, atau tombol **Jadwal** pada hari tertentu.
    - **Jenis:** *Kelas* (kegiatan belajar satu kelas) atau *Kegiatan* (misalnya Istirahat, Ishoma, Evaluasi, Upgrading Guru, Tahsin Bundaku).
    - Isi hari, sesi (tanpa sesi, 1, 2, atau 3), jam mulai dan selesai, kelas, pengajar, dan tempat.
+   - **Kelas:** centang satu kelas, beberapa kelas, atau **Semua kelas** di satu angkatan. Setiap kelas yang dicentang mendapat jadwal sendiri pada hari dan jam yang sama, dengan pilihan pengajar masing-masing.
    - Pengajar hanya bisa dipilih dari guru yang mengampu kelas itu.
+   - Bila salah satu kelas bentrok, tidak ada jadwal yang disimpan; pesan kesalahan menyebut kelasnya. Hapus centang kelas itu atau ubah jamnya, lalu simpan lagi.
+   - Saat mengubah jadwal yang sudah ada, formulir berlaku untuk satu kelas itu saja.
 3. Tombol **Seragam** pada setiap hari mengisi seragam hari itu (misalnya Batik Abu, Hitam, Biru).
 4. **Salin dari semester lain** menyalin seluruh jadwal ke semester yang masih kosong.
 5. **Cetak / PDF** mencetak jadwal mingguan.
@@ -327,6 +337,7 @@ Aturan rapor:
 - **Jam amal:** jadwal datang dan pulang tetap guru, Senin–Sabtu. Tekan **Isi jam amal** atau **Ubah jam amal**, lalu **Simpan jam amal**. Sistem menghitung rata-rata jam per hari, per pekan, dan per bulan.
 - **Kalender bulanan:** total jam mengajar dan persentase kehadiran, yaitu hari hadir dibagi hari terjadwal di luar libur.
 - **Rekap semua guru:** pilih bulan. Rekap dapat diunduh sebagai Excel atau dicetak.
+- **Membuka pengisian bulan untuk guru:** di **Rekap semua guru**, pilih bulan lalu tekan **Buka pengisian**. Selama dibuka, setiap guru dapat melengkapi presensinya sendiri untuk tanggal mana pun di bulan itu sampai hari ini (tidak untuk tanggal yang akan datang). Tekan **Tutup pengisian** bila sudah lengkap. Bulan yang belum berjalan tidak dapat dibuka. Buka dan tutup tercatat di Riwayat Audit.
 - **Impor riwayat guru:** dari spreadsheet presensi guru lama (XLSX), memakai pratinjau.
 
 Kode presensi: **H** = hadir, **1/2/3** = sesi mengajar, **EV** = evaluasi, **TB** = tahsin. Jam mengajar = jumlah Sesi 1–3 + EV + TB.
@@ -382,7 +393,7 @@ Koreksi tercatat di Riwayat Audit beserta nilai sebelum dan sesudahnya.
 2. Centang kegiatan hari ini: **H · Hadir**, Sesi 1–3, **EV · Evaluasi**, dan **TB · Tahsin**. Sesi yang ada di jadwal Anda bertanda **Terjadwal**.
 3. Isi keterangan bila perlu (misalnya "Sesi 1 izin"), lalu tekan **Simpan presensi**.
 
-Presensi hanya bisa diisi untuk **hari ini**. Bila terlewat, minta admin melengkapinya. Jam datang dan pulang diisi oleh admin.
+Presensi biasanya hanya bisa diisi untuk **hari ini**. Bila ada hari yang terlewat, minta admin **membuka pengisian bulan ini**; selama dibuka, pilih tanggalnya, tekan **Muat ulang**, lalu isi dan simpan seperti biasa. Bisa juga minta admin melengkapinya. Jam datang dan pulang diisi oleh admin.
 
 ### 5.5 Menyusun rapor
 
@@ -442,7 +453,7 @@ Cara penilaian:
 ### Setiap pekan dan bulan
 
 - Admin membuka **Rekap TPQ** pekanan atau bulanan, lalu mencetak atau mengunduhnya untuk rapat.
-- Admin membuka **Rekap semua guru** (Presensi Guru) setiap bulan.
+- Admin membuka **Rekap semua guru** (Presensi Guru) setiap bulan. Bila ada guru yang terlewat mengisi, buka pengisian bulan itu, lalu tutup kembali setelah lengkap.
 
 ### Akhir semester
 
@@ -503,7 +514,7 @@ Dokumen resmi memuat blok "Mengetahui, Mudir" dengan tempat penandatanganan.
 | "Tidak ada santri yang terdaftar pada tanggal tersebut." | Belum ada santri yang ditempatkan di kelas itu pada tanggal tersebut. Periksa tanggal mulai santri. |
 | "Kelas nonaktif. Pertemuan baru tidak dapat dibuat." | Aktifkan kembali kelasnya, atau catat di kelas yang benar. |
 | "Alasan koreksi minimal 3 karakter." | Tulis alasan koreksi yang jelas. |
-| "Guru hanya dapat mengisi presensi hari ini." | Presensi yang terlewat dilengkapi oleh admin. |
+| "Guru hanya dapat mengisi presensi hari ini." | Pengisian bulan itu sedang ditutup. Minta admin membukanya di Rekap semua guru, atau melengkapinya. |
 | Kelas tidak bisa dinonaktifkan | Masih ada santri aktif. Pindahkan atau catat keluar santrinya dulu. |
 | Santri, kelas, atau semester tidak bisa dihapus | Data sudah punya riwayat. Nonaktifkan saja; riwayat harus tetap tersimpan. |
 | Tombol **Libur nasional sudah diisi** tidak aktif | Semua usulan libur SKB untuk semester itu sudah tersimpan. Tidak perlu tindakan. |

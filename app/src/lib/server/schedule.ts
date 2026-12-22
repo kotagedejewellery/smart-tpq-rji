@@ -125,6 +125,38 @@ export async function createSlot(db: Pool, actorId: string, input: Record<string
   });
 }
 
+// One lesson time for several classes (e.g. every class of an angkatan): `classes` is [{ classId, teacherId? }].
+// Each class gets its own slot with the same checks as a single lesson; any refusal saves none of them.
+export async function createClassSlots(db: Pool, actorId: string, input: Record<string, unknown>) {
+  return adminTransaction(db, actorId, async client => {
+    const period = await editablePeriod(client, input.periodId);
+    const list = input.classes;
+    if (input.kind !== 'kelas' || !Array.isArray(list) || !list.length || list.length > 50 || list.some(e => !e || typeof e !== 'object'))
+      throw new MasterError(400, 'Pilih kelas.');
+    const entries = list as Record<string, unknown>[];
+    if (new Set(entries.map(e => e.classId)).size !== entries.length) throw new MasterError(400, 'Setiap kelas hanya dapat dipilih sekali.');
+    const ids: string[] = [], warnings: string[] = [];
+    for (const entry of entries) {
+      const classId = requiredText(entry.classId, 'Kelas', 100);
+      const name = (await client.query('select name from school_class where id = $1', [classId])).rows[0]?.name ?? 'Kelas';
+      // Refusals name the class so the admin knows which one to fix.
+      const named = async <T>(step: () => Promise<T>) => {
+        try { return await step(); }
+        catch (err) { if (err instanceof MasterError) throw new MasterError(err.status, `${name}: ${err.message.charAt(0).toLowerCase()}${err.message.slice(1)}`); throw err; }
+      };
+      const slot = await named(() => parseSlot(client, { ...input, classId, teacherId: entry.teacherId ?? null }));
+      await named(() => refuseClash(client, period.id, slot, null));
+      warnings.push(...await teacherClashes(client, period.id, slot, null));
+      const id = randomUUID();
+      await client.query(`insert into schedule_slot (id, period_id, weekday, starts_at, ends_at, session, class_id, teacher_id, activity, place)
+        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, [id, period.id, slot.weekday, slot.startsAt, slot.endsAt, slot.session, slot.classId, slot.teacherId, slot.activity, slot.place]);
+      await audit(client, actorId, period.id, 'slot_created', await slotTarget(client, period, slot), null, slot);
+      ids.push(id);
+    }
+    return { ids, periodId: period.id, created: ids.length, warnings };
+  });
+}
+
 async function currentSlot(client: PoolClient, slotId: string) {
   const found = await client.query(`select period_id as "periodId", ${slotColumns} from schedule_slot where id = $1 for update`, [slotId]);
   if (!found.rowCount) throw new MasterError(404, 'Jadwal tidak ditemukan.');

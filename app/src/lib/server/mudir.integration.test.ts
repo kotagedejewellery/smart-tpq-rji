@@ -38,6 +38,24 @@ describe.skipIf(process.env.MASTER_TEST_DATABASE !== '1')('mudir on an isolated 
     expect(audit.rows.map(r => r.action)).toEqual(['mudir_created']);
   });
 
+  it('keeps optional biodata for admins, refuses invalid values, and never wipes fields a client did not send', async () => {
+    const { id, admin, start } = await setup();
+    const bio = { gender: 'L', birthPlace: 'Purworejo', birthDate: '1975-04-12', address: 'Jl. Kenanga 3, Yogyakarta', education: 'S2 Ekonomi Syariah' };
+    await expect(createMudir(db, admin, { name: `${id} Bio`, startsOn: start, gender: 'X' })).rejects.toMatchObject({ status: 400 });
+    await expect(createMudir(db, admin, { name: `${id} Bio`, startsOn: start, birthDate: '1975-02-30' })).rejects.toMatchObject({ status: 400 });
+    await expect(createMudir(db, admin, { name: `${id} Bio`, startsOn: start, address: 'x'.repeat(301) })).rejects.toMatchObject({ status: 400 });
+    const created = await createMudir(db, admin, { name: `${id} Bio`, startsOn: start, ...bio });
+    expect(created).toMatchObject(bio);
+    expect((await listMudir(db, admin)).find(m => m.id === created.id)).toMatchObject(bio);
+    // A correction that leaves out the biodata keeps it; an empty value clears one field.
+    await updateMudir(db, admin, created.id, { name: `${id} Bio`, startsOn: start });
+    expect((await listMudir(db, admin)).find(m => m.id === created.id)).toMatchObject(bio);
+    await updateMudir(db, admin, created.id, { name: `${id} Bio`, startsOn: start, education: '' });
+    expect((await listMudir(db, admin)).find(m => m.id === created.id)).toMatchObject({ ...bio, education: null });
+    const audit = await db.query(`select after_data from mudir_audit where mudir_id = $1 and action = 'mudir_updated' order by created_at`, [created.id]);
+    expect(audit.rows.at(-1).after_data).toMatchObject({ birthPlace: 'Purworejo', education: null });
+  });
+
   it('closes the previous term the day before a new mudir starts, and keeps the history', async () => {
     const { id, admin, guardian, start } = await setup();
     const first = await createMudir(db, admin, { name: `${id} Pertama`, phone: '', startsOn: start });

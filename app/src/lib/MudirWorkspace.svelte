@@ -10,8 +10,10 @@
   import { sendJson, type Ask, type RequestFn } from './record-workspace';
   import { formatDate } from './date-format';
   import { institutionName } from './institution';
+  import { genderLabel } from './student-profile-fields';
+  import { mudirProfileFields } from './mudir-profile-fields';
 
-  type Term = { id: string; name: string; phone: string | null; startsOn: string; endsOn: string | null };
+  type Term = { id: string; name: string; phone: string | null; startsOn: string; endsOn: string | null } & Record<string, string | null>;
   type Period = { schoolYear: string; semester: number; startsOn: string; endsOn: string };
   let { periods, request, confirm, confirmDiscard, onchange, oncurrent }: {
     periods: Period[]; request: RequestFn; confirm: Ask; confirmDiscard: (message: string) => Promise<boolean>;
@@ -21,7 +23,11 @@
   let terms = $state<Term[]>([]), loading = $state(false), loadError = $state(''), loaded = $state(false);
   let busy = $state(false), message = $state(''), failed = $state(false), feedback = $state<HTMLElement>();
   let drawer = $state<RecordDrawer>(), editing = $state<Term | null>(null), open = $state(false), formError = $state('');
-  let form = $state({ name: '', phone: '', startsOn: '' }), initial = $state('');
+  let form = $state<Record<string, string>>({ name: '', phone: '', startsOn: '' }), initial = $state('');
+  const bioForm = (term: Term | null) => Object.fromEntries(mudirProfileFields.map(f => [f.key, term?.[f.key] ?? '']));
+  // One line under the term: jenis kelamin · tempat, tanggal lahir · pendidikan · alamat.
+  const bioSummary = (t: Term) => [t.gender ? genderLabel[t.gender] ?? t.gender : '', [t.birthPlace, t.birthDate ? formatDate(t.birthDate, 'long') : ''].filter(Boolean).join(', '), t.education ?? '', t.address ?? '']
+    .filter(Boolean).join(' · ');
   // The drawer edits either a mudir term or the place written before the date on printed documents.
   let mode = $state<'term' | 'place'>('term'), place = $state(''), placeForm = $state('');
   const dirty = $derived(open && (mode === 'place' ? placeForm !== place : JSON.stringify(form) !== initial));
@@ -48,7 +54,7 @@
 
   async function openDrawer(term: Term | null, event: Event) {
     mode = 'term'; editing = term; formError = '';
-    form = term ? { name: term.name, phone: term.phone ?? '', startsOn: term.startsOn } : { name: '', phone: '', startsOn: '' };
+    form = term ? { name: term.name, phone: term.phone ?? '', startsOn: term.startsOn, ...bioForm(term) } : { name: '', phone: '', startsOn: '', ...bioForm(null) };
     initial = JSON.stringify(form); open = true;
     await tick(); await drawer?.open(event.currentTarget);
   }
@@ -67,7 +73,7 @@
     if (mode === 'place') return savePlace();
     if (!form.name.trim() || !form.startsOn) { formError = 'Lengkapi nama lengkap dan tanggal mulai menjabat.'; drawer?.focusFirstInvalid(); return; }
     if (editing && !dirty) { closeDrawer(); return; }
-    const body = { name: form.name.trim(), phone: form.phone.trim(), startsOn: form.startsOn };
+    const body = { name: form.name.trim(), phone: form.phone.trim(), startsOn: form.startsOn, ...Object.fromEntries(mudirProfileFields.map(f => [f.key, form[f.key].trim()])) };
     // Recording a new mudir ends the current term; say so before it happens.
     if (!editing && latest && form.startsOn > latest.startsOn && !await confirm({ title: 'Catat mudir baru?',
       message: `Masa jabatan ${latest.name} akan berakhir pada ${formatDate(dayBefore(form.startsOn))}, lalu ${body.name} menjabat mulai ${formatDate(form.startsOn)}. Riwayat mudir sebelumnya tetap tersimpan.`, confirm: 'Catat mudir baru' })) return;
@@ -125,7 +131,8 @@
         <li class="record-row">
           <Landmark size={20} aria-hidden="true" />
           <span class="record-main"><span class="record-name">{term.name}</span>
-            <span class="record-meta">{formatDate(term.startsOn)} – {term.endsOn ? formatDate(term.endsOn) : 'sekarang'}{periodOf(term.startsOn) ? ` · mulai ${periodOf(term.startsOn)}` : ''}{term.phone ? ` · ${phoneLabel(term.phone)}` : ''}</span></span>
+            <span class="record-meta">{formatDate(term.startsOn)} – {term.endsOn ? formatDate(term.endsOn) : 'sekarang'}{periodOf(term.startsOn) ? ` · mulai ${periodOf(term.startsOn)}` : ''}{term.phone ? ` · ${phoneLabel(term.phone)}` : ''}</span>
+            <span class="record-meta">{bioSummary(term) || 'Biodata belum diisi'}</span></span>
           <span class="record-state" class:off={status(term) === 'Selesai'} class:warn={status(term) === 'Akan menjabat'}>{status(term)}</span>
           <span class="record-actions">
             <button type="button" class="outline" disabled={busy} onclick={event => openDrawer(term, event)} aria-label={`Ubah data mudir ${term.name}`}><Pencil size={16} aria-hidden="true" /><span>Ubah</span></button>
@@ -163,6 +170,25 @@
     <label>No. HP/WA<input type="tel" bind:value={form.phone} maxlength="20" autocomplete="off" inputmode="tel" disabled={busy} /></label>
     <label>Tanggal mulai menjabat<input type="date" bind:value={form.startsOn} required disabled={busy} /><DateHint value={form.startsOn} /></label>
   </div>
+  <fieldset class="drawer-group mudir-bio">
+    <legend>Biodata</legend>
+    <p class="drawer-note">Semua isian boleh dikosongkan bila belum diketahui. Biodata hanya terlihat oleh admin.</p>
+    <div class="drawer-fields">
+      {#each mudirProfileFields as field (field.key)}
+        <label class:wide={field.key === 'address'}>{field.label}
+          {#if field.type === 'gender'}
+            <select bind:value={form[field.key]} disabled={busy}><option value="">Belum diisi</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>
+          {:else if field.type === 'date'}
+            <input type="date" bind:value={form[field.key]} max={today} disabled={busy} /><DateHint value={form[field.key]} />
+          {:else if field.key === 'address'}
+            <textarea rows="3" maxlength={field.max} bind:value={form[field.key]} disabled={busy}></textarea>
+          {:else}
+            <input type="text" maxlength={field.max} autocomplete="off" bind:value={form[field.key]} disabled={busy} />
+          {/if}
+        </label>
+      {/each}
+    </div>
+  </fieldset>
   {#if !editing && latest}<p class="muted">Masa jabatan {latest.name} berakhir sehari sebelum tanggal mulai mudir baru.</p>{/if}
   {/if}
 </RecordDrawer>

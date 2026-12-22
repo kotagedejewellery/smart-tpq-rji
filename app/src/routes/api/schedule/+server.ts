@@ -2,7 +2,7 @@ import { error, json } from '@sveltejs/kit';
 import { db } from '#lib/server/db.ts';
 import { MasterError } from '#lib/server/master.ts';
 import { masterInput, masterResponse } from '#lib/server/master-request.ts';
-import { createSlot, getSchedule } from '#lib/server/schedule.ts';
+import { createClassSlots, createSlot, getSchedule } from '#lib/server/schedule.ts';
 import type { RequestHandler } from './$types';
 
 // Admin and guru read; only admin changes (checked in schedule.ts).
@@ -14,6 +14,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 
 export const POST: RequestHandler = async ({ locals, request, url }) => {
   if (!locals.user) error(401, 'Authentication required');
-  const input = await masterInput(request, url);
-  return masterResponse(() => createSlot(db, locals.user!.id, input));
+  // Up to 50 classes at once (`classes`), like moving students in bulk.
+  const input = await masterInput(request, url, 16_384);
+  return masterResponse(() => input.classes !== undefined ? createClassSlots(db, locals.user!.id, input) : createSlot(db, locals.user!.id, input));
 };

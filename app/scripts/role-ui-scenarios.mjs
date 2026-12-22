@@ -295,6 +295,7 @@ export async function checkRoleFlows(api) {
       assert.deepEqual(await evaluate('[...document.querySelectorAll("#presensi-guru .work-schedule-table tfoot td")].map(d=>d.textContent)'),['3:15','6:30','26:00'],'Jam amal average, week and month');
       await until(()=>evaluate('!!document.querySelector("#presensi-guru .teacher-recap-table tbody th button")'),'guru recap');
       assert.match(await evaluate('document.querySelector("#presensi-guru .teacher-recap-table tbody tr").textContent'),/Guru Uji\s*25\s*12\s*48,00%\s*35\s*3:55\s*23:30\s*94:00/,'Recap row follows the sheets');
+      assert.match(await evaluate('document.querySelector("#presensi-guru .teacher-month-access").textContent'),/Pengisian oleh guru: ditutup[\s\S]*Buka pengisian/,'Admin sees the month access status and the open button');
       const recapLinks=await evaluate('[...document.querySelectorAll("#presensi-guru .teacher-recap .report-exports a")].map(a=>a.getAttribute("href"))');
       assert.match(recapLinks.join(' '),/^\/api\/teacher-attendance\/recap\?month=\d{4}-\d{2}&format=excel \/rekap-guru\?month=\d{4}-\d{2}$/,'Recap downloads Excel and prints');
       await button('#presensi-guru .work-schedule','Ubah jam amal');

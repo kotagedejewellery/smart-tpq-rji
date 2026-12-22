@@ -33,6 +33,7 @@ export async function listAudit(db: Pool, actorId: string, offset: number, filte
         union all select a.id,a.actor_id,a.created_at,'pembelajaran',a.action,c.name || ' - ' || l.session_date::text from lesson_audit a join lesson_session l on l.id=a.session_id join school_class c on c.id=l.class_id
         union all select a.id,a.actor_id,a.created_at,'presensi guru','work_schedule_updated',target.name || ' - jam amal' from teacher_work_schedule_audit a join "user" target on target.id=a.teacher_id
         union all select a.id,a.actor_id,a.created_at,'presensi guru','saved',target.name || ' - ' || a.attendance_date::text from teacher_attendance_audit a join "user" target on target.id=a.teacher_id
+        union all select a.id,a.actor_id,a.created_at,'presensi guru',a.action,'Pengisian presensi guru ' || a.month from teacher_attendance_month_audit a
         union all select a.id,a.actor_id,a.created_at,a.category,a.action,a.target from record_deletion_audit a
         union all select a.id,a.actor_id,a.created_at,'rapor',a.action,r.student_name || ' - ' || r.school_year || ' - Semester ' || r.semester from report_card_audit a join report_card r on r.id=a.report_id
       ) event join "user" u on u.id=event.actor_id left join lesson_audit lesson on event.category='pembelajaran' and lesson.id=event.id

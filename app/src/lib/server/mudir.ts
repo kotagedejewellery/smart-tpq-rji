@@ -1,11 +1,24 @@
 import { randomUUID } from 'node:crypto';
 import type { Pool, PoolClient } from 'pg';
 import { adminTransaction, MasterError, requiredText, validDate } from './master';
+import { parseField } from './student-profile';
+import { mudirProfileFields } from '../mudir-profile-fields';
 
 // Mudir (pimpinan TPQ): consecutive terms, one open at a time. A new term closes the previous one the day before it
-// starts. Everyone signed in may read the current name; the phone and the history are for admins only.
-const columns = `id, name, phone, starts_on::text as "startsOn", ends_on::text as "endsOn"`;
-type Term = { id: string; name: string; phone: string | null; startsOn: string; endsOn: string | null };
+// starts. Everyone signed in may read the current name; the phone, biodata and the history are for admins only.
+const bioColumns = mudirProfileFields.map(f => `${f.column}${f.type === 'date' ? '::text' : ''} as "${f.key}"`).join(', ');
+const columns = `id, name, phone, starts_on::text as "startsOn", ends_on::text as "endsOn", ${bioColumns}`;
+type Bio = Record<string, string | null>;
+type Term = { id: string; name: string; phone: string | null; startsOn: string; endsOn: string | null } & Bio;
+
+// Biodata is optional. A field the client did not send keeps its stored value, so an older client never wipes it.
+function parseBio(input: Record<string, unknown>, before?: Bio): Bio {
+  return Object.fromEntries(mudirProfileFields.map(f => [f.key, f.key in input ? parseField(f, input[f.key]) as string | null : before?.[f.key] ?? null]));
+}
+const bioValues = (bio: Bio) => mudirProfileFields.map(f => bio[f.key]);
+const bioInsert = mudirProfileFields.map(f => f.column).join(', ');
+const bioParams = (from: number) => mudirProfileFields.map((_, i) => `$${i + from}`).join(', ');
+const bioSet = (from: number) => mudirProfileFields.map((f, i) => `${f.column} = $${i + from}`).join(', ');
 
 function parse(input: Record<string, unknown>) {
   const name = requiredText(input.name, 'Nama mudir', 150);
@@ -42,7 +55,7 @@ export async function mudirOn(db: Pool | PoolClient, date?: string): Promise<{ n
 
 export async function createMudir(db: Pool, actorId: string, input: Record<string, unknown>) {
   return adminTransaction(db, actorId, async client => {
-    const data = parse(input);
+    const data = { ...parse(input), ...parseBio(input) };
     const [latest] = await terms(client);
     if (latest && data.startsOn <= latest.startsOn) throw new MasterError(400, `Tanggal mulai harus setelah mudir sebelumnya mulai menjabat (${latest.startsOn}).`);
     if (latest) {
@@ -50,7 +63,8 @@ export async function createMudir(db: Pool, actorId: string, input: Record<strin
       await audit(client, actorId, latest.id, 'mudir_updated', latest, { ...latest, endsOn: dayBefore(data.startsOn) });
     }
     const id = randomUUID();
-    await client.query('insert into mudir (id, name, phone, starts_on) values ($1,$2,$3,$4)', [id, data.name, data.phone, data.startsOn]);
+    await client.query(`insert into mudir (id, name, phone, starts_on, ${bioInsert}) values ($1,$2,$3,$4, ${bioParams(5)})`,
+      [id, data.name, data.phone, data.startsOn, ...bioValues(data)]);
     const created = { id, ...data, endsOn: null };
     await audit(client, actorId, id, 'mudir_created', null, created);
     return created;
@@ -63,14 +77,16 @@ export async function updateMudir(db: Pool, actorId: string, mudirId: string, in
     const all = await terms(client);
     const index = all.findIndex(t => t.id === mudirId);
     if (index < 0) throw new MasterError(404, 'Data mudir tidak ditemukan.');
-    const data = parse(input), before = all[index], newer = all[index - 1], older = all[index + 1];
+    const before = all[index], newer = all[index - 1], older = all[index + 1];
+    const data = { ...parse(input), ...parseBio(input, before) };
     if (older && data.startsOn <= older.startsOn) throw new MasterError(400, `Tanggal mulai harus setelah mudir sebelumnya mulai menjabat (${older.startsOn}).`);
     if (newer && data.startsOn >= newer.startsOn) throw new MasterError(400, `Tanggal mulai harus sebelum mudir berikutnya mulai menjabat (${newer.startsOn}).`);
     if (older && data.startsOn !== before.startsOn) {
       await client.query('update mudir set ends_on = $2, updated_at = current_timestamp where id = $1', [older.id, dayBefore(data.startsOn)]);
       await audit(client, actorId, older.id, 'mudir_updated', older, { ...older, endsOn: dayBefore(data.startsOn) });
     }
-    await client.query('update mudir set name = $2, phone = $3, starts_on = $4, updated_at = current_timestamp where id = $1', [mudirId, data.name, data.phone, data.startsOn]);
+    await client.query(`update mudir set name = $2, phone = $3, starts_on = $4, ${bioSet(5)}, updated_at = current_timestamp where id = $1`,
+      [mudirId, data.name, data.phone, data.startsOn, ...bioValues(data)]);
     const after = { ...before, ...data };
     await audit(client, actorId, mudirId, 'mudir_updated', before, after);
     return after;

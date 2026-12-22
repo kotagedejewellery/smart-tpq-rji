@@ -48,6 +48,7 @@ export async function teacherAttendance(db: Pool, actorId: string, teacherId: st
     const periods = (await teacherSchedulePeriods(client, [teacherId], month.start, month.end)).get(teacherId) ?? [];
     const amal = (await workScheduleEntries(client, [teacherId])).get(teacherId) ?? [];
     const holidays = await holidayDates(client, month.start, month.end);
+    const open = await monthOpen(client, date.slice(0, 7));
     const sessions = await client.query(`select distinct s.session from schedule_slot s join academic_period p on p.id = s.period_id
       where s.teacher_id = $1 and s.session is not null and s.weekday = extract(isodow from $2::date) and $2::date between p.starts_on and p.ends_on order by 1`, [teacherId, date]);
     await client.query('commit');
@@ -57,14 +58,39 @@ export async function teacherAttendance(db: Pool, actorId: string, teacherId: st
     return { teacherId, date, current: result.rows.find(row => row.date === date) ?? null, monthCount: monthRows.length,
       summary: summarizeTeacherAttendance(monthRows), weeklyMinutes: weekRows.length ? weeklyMinutes : null,
       estimatedFourWeeksMinutes: weekRows.length ? weeklyMinutes * 4 : null, schedules: schedules.rows,
-      editable: actor.rows[0].role === 'admin' || date === today, scheduledSessions: holidays.has(date) ? [] : sessions.rows.map(row => row.session as number),
+      editable: actor.rows[0].role === 'admin' || guruMayFill(date, today, open), monthOpen: open, scheduledSessions: holidays.has(date) ? [] : sessions.rows.map(row => row.session as number),
       month: teacherMonth(month.start.slice(0, 7), monthRows, scheduledDates(month.start.slice(0, 7), periods, holidays), holidays),
       workSchedule: workScheduleSummary(amal) };
   } catch (err) { await client.query('rollback'); throw err; }
   finally { client.release(); }
 }
 
-// Admin may fill any date; a guru only their own presensi for today, and never the jam datang/pulang.
+// Whether admin has opened the month (YYYY-MM) for guru to fill missed days. The share lock waits for a concurrent close.
+async function monthOpen(client: PoolClient, month: string, lock = false) {
+  return !!(await client.query(`select open from teacher_attendance_month where month = $1${lock ? ' for share' : ''}`, [month])).rows[0]?.open;
+}
+// A guru may fill their own presensi for today, or for an earlier day of a month admin has opened. Never a future day.
+const guruMayFill = (date: string, today: string, open: boolean) => date === today || (date < today && open);
+
+/** Admin opens or closes a month (not a future one) for guru self-entry; changes are audited, repeats change nothing. */
+export async function setAttendanceMonth(db: Pool, actorId: string, input: Record<string, unknown>, today = jakartaToday()) {
+  return adminTransaction(db, actorId, async client => {
+    const month = input.month;
+    if (typeof month !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) throw new MasterError(400, 'Bulan tidak valid.');
+    if (typeof input.open !== 'boolean') throw new MasterError(400, 'Status akses tidak valid.');
+    if (input.open && month > today.slice(0, 7)) throw new MasterError(400, 'Bulan yang belum berjalan tidak dapat dibuka.');
+    const before = (await client.query('select open from teacher_attendance_month where month = $1 for update', [month])).rows[0]?.open ?? false;
+    if (before !== input.open) {
+      await client.query(`insert into teacher_attendance_month (month, open, updated_by) values ($1,$2,$3)
+        on conflict (month) do update set open = excluded.open, updated_by = excluded.updated_by, updated_at = current_timestamp`, [month, input.open, actorId]);
+      await client.query('insert into teacher_attendance_month_audit (id, actor_id, month, action) values ($1,$2,$3,$4)',
+        [randomUUID(), actorId, month, input.open ? 'month_opened' : 'month_closed']);
+    }
+    return { month, open: input.open };
+  });
+}
+
+// Admin may fill any date; a guru only their own presensi for today or a missed day of an opened month, and never the jam datang/pulang.
 async function attendanceWriter<T>(db: Pool, actorId: string, action: (client: PoolClient, admin: boolean) => Promise<T>) {
   const client = await db.connect();
   try {
@@ -82,7 +108,8 @@ export async function saveTeacherAttendance(db: Pool, actorId: string, input: Re
   return attendanceWriter(db, actorId, async (client, admin) => {
     const teacherId = requiredText(input.teacherId, 'Guru', 100), date = validDate(input.date);
     if (!admin && teacherId !== actorId) throw new MasterError(403, 'Akses ditolak.');
-    if (!admin && date !== today) throw new MasterError(403, 'Guru hanya dapat mengisi presensi hari ini.');
+    if (!admin && !guruMayFill(date, today, date < today && await monthOpen(client, date.slice(0, 7), true)))
+      throw new MasterError(403, 'Guru hanya dapat mengisi presensi hari ini.');
     const role = await client.query('select role from user_role where user_id = $1 for share', [teacherId]);
     if (role.rows[0]?.role !== 'guru') throw new MasterError(404, 'Akun guru tidak ditemukan.');
     await client.query('select id from "user" where id = $1 for update', [teacherId]);
@@ -149,7 +176,7 @@ export async function teacherMonthRecap(db: Pool, actorId: string, month: string
     const periods = await teacherSchedulePeriods(client, ids, bounds.start, bounds.end);
     const amal = await workScheduleEntries(client, ids);
     const holidays = await holidayDates(client, bounds.start, bounds.end);
-    return { month, teachers: teachers.map(t => {
+    return { month, open: await monthOpen(client, month), teachers: teachers.map(t => {
       const recap = teacherMonth(month, rows.filter(row => row.teacherId === t.teacherId), scheduledDates(month, periods.get(t.teacherId) ?? [], holidays), holidays);
       const work = workScheduleSummary(amal.get(t.teacherId) ?? []);
       return { ...t, hadir: recap.hadir, totalJam: recap.totalJam, scheduledDays: recap.scheduledDays, percent: recap.percent,

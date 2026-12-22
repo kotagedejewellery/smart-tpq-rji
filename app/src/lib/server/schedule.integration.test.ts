@@ -6,7 +6,7 @@ import { createCohort, listCohorts, updateCohort } from './cohorts';
 import { createPeriod, deletePeriod, listPeriods } from './periods';
 import { setTeacherClasses } from './teachers';
 import { dashboardTasks } from './lessons';
-import { copySchedule, createSlot, deleteSlot, getSchedule, setUniform, updateSlot } from './schedule';
+import { copySchedule, createClassSlots, createSlot, deleteSlot, getSchedule, setUniform, updateSlot } from './schedule';
 
 describe.skipIf(process.env.MASTER_TEST_DATABASE !== '1')('jadwal KBM on an isolated database', () => {
   const db = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -128,6 +128,32 @@ describe.skipIf(process.env.MASTER_TEST_DATABASE !== '1')('jadwal KBM on an isol
       [1, b.name, nada, [`${id} Ahmad`], false], [1, 'Istirahat', null, null, false], [3, b.name, jeje, [`${id} Ahmad`], false]]);
     // Admin and guru never get student names on the schedule.
     expect((await getSchedule(db, admin, period.id)).slots.every(s => s.studentNames === null)).toBe(true);
+  });
+
+  it('schedules several classes of an angkatan at once, each with its own teacher, all or nothing', async () => {
+    const { admin, nada, jeje, period, a, b } = await setup();
+    const many = (classes: unknown, extra: Record<string, unknown> = {}) => ({ ...lesson(period.id, '', null), classId: undefined, classes, ...extra });
+    // Each teacher must teach their own class; nothing is saved when one entry is wrong.
+    await expect(createClassSlots(db, admin, many([{ classId: a.id, teacherId: nada }, { classId: b.id, teacherId: nada }]))).rejects.toMatchObject({ status: 400 });
+    await expect(createClassSlots(db, admin, many([{ classId: a.id }, { classId: a.id }]))).rejects.toMatchObject({ status: 400 });
+    await expect(createClassSlots(db, admin, many([]))).rejects.toMatchObject({ status: 400 });
+    await expect(createClassSlots(db, nada, many([{ classId: b.id, teacherId: nada }]))).rejects.toMatchObject({ status: 403 });
+    expect((await getSchedule(db, admin, period.id)).slots).toEqual([]);
+
+    const saved = await createClassSlots(db, admin, many([{ classId: a.id, teacherId: jeje }, { classId: b.id, teacherId: nada }]));
+    expect(saved).toMatchObject({ created: 2, warnings: [] });
+    expect((await getSchedule(db, admin, period.id)).slots.map(s => [s.className, s.teacherName, s.startsAt, s.place])).toEqual([
+      [a.name, jeje, '15:30', 'Masjid Al-Makmur'], [b.name, nada, '15:30', 'Masjid Al-Makmur']]);
+    // A clash in one class names it and saves none of the others.
+    await db.query('delete from schedule_slot where period_id = $1 and class_id = $2', [period.id, b.id]);
+    await expect(createClassSlots(db, admin, many([{ classId: b.id }, { classId: a.id }], { startsAt: '16:00', endsAt: '17:00' })))
+      .rejects.toMatchObject({ status: 409, message: `${a.name}: kelas ini sudah terjadwal pada Senin 15:30–16:40.` });
+    expect((await getSchedule(db, admin, period.id)).slots.map(s => s.className)).toEqual([a.name]);
+    // A teacher placed in two classes at once is saved with a warning, as for a single lesson.
+    const both = await createClassSlots(db, admin, many([{ classId: b.id, teacherId: jeje }], { startsAt: '16:00', endsAt: '17:00' }));
+    expect(both.warnings).toEqual([`Pengajar juga terjadwal di ${a.name} pada Senin 15:30–16:40.`]);
+    const audit = await db.query(`select count(*)::int as n from schedule_audit where period_id = $1 and action = 'slot_created'`, [period.id]);
+    expect(audit.rows[0].n).toBe(3);
   });
 
   it('warns, without refusing, when a teacher is scheduled twice at once', async () => {

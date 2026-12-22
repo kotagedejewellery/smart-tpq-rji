@@ -112,7 +112,7 @@ try {
         else if (url.pathname === '/api/teachers') body = [{ id: 'g1', name: 'Guru Uji', email: 'guru.uji@example.test', enabled: true, gender: 'P', phone: '0812 0000 0000', classes: [{ id: 'class-1', name: className, active: true, cohortName: null }] }];
         else if (/^\/api\/teachers\/[^/]+\/profile$/.test(url.pathname)) body = { teacherId: url.pathname.split('/')[3], name: 'Guru Uji', email: 'guru.uji@example.test', version: 0, values: { gender: 'P', birthPlace: null, birthDate: null, phone: '0812 0000 0000', address: null, education: null, startedOn: null }, classes: [{ id: 'class-1', name: className, active: true, cohortName: null }] };
         else if (/^\/api\/teachers\/[^/]+\/history$/.test(url.pathname)) body = [];
-        else if (url.pathname === '/api/mudir') body = [{ id: 'm2', name: 'Widodo S.E.I., M.E', phone: '6285227683832', startsOn: '2024-06-10', endsOn: null }, { id: 'm1', name: 'Mudir Lama', phone: null, startsOn: '2020-07-01', endsOn: '2024-06-09' }];
+        else if (url.pathname === '/api/mudir') body = [{ id: 'm2', name: 'Widodo S.E.I., M.E', phone: '6285227683832', startsOn: '2024-06-10', endsOn: null, gender: 'L', birthPlace: 'Purworejo', birthDate: '1975-04-12', address: null, education: 'S2 Ekonomi Syariah' }, { id: 'm1', name: 'Mudir Lama', phone: null, startsOn: '2020-07-01', endsOn: '2024-06-09' }];
         else if (url.pathname === '/api/institution') body = { place: 'Yogyakarta' };
         else if (url.pathname === '/api/dashboard/standings') body = role !== 'guru' || !populated ? [] : [{ classId: 'class-1', className, month: '2026-12', minMeetings: 4, ranked: 4, unranked: 1,
           top: [{ studentId: 's1', name: 'Santri Uji', meetings: 8, attendancePercent: 100, fluencyPercent: 88, adabPercent: 100, score: 96 }, { studentId: 's2', name: 'Santri Kedua', meetings: 8, attendancePercent: 88, fluencyPercent: 75, adabPercent: 100, score: 88 }, { studentId: 's3', name: 'Santri Ketiga', meetings: 6, attendancePercent: 83, fluencyPercent: 60, adabPercent: 80, score: 74 }],
@@ -732,6 +732,17 @@ try {
   assert.equal(await evaluate('document.querySelector(".class-roster .records-head-actions button.primary").disabled'),true,'Pindahkan waits for a selection');
   await evaluate(`document.querySelector('.roster-table tbody input[type=checkbox]').click()`);
   await until(()=>evaluate('document.querySelector(".class-roster .records-head-actions button.primary").textContent.includes("Pindahkan (1)")'),'selection is counted on Pindahkan');
+  // Tambah santri: one drawer for a new student, students from another class, or a student who left.
+  await evaluate('[...document.querySelectorAll(".class-roster .records-head-actions button")].find(b=>b.textContent.includes("Tambah santri")).click()');
+  await until(()=>evaluate('document.querySelector("#class-add-form")?.closest("dialog")?.open'),'Tambah santri drawer opens');
+  assert.deepEqual(await evaluate('[...document.querySelectorAll("#class-add-form input[name=class-add-kind]")].map(i=>i.closest("label").textContent.trim())'),['Santri baru','Dari kelas lain','Lulus atau keluar'],'Three ways to add a student');
+  assert.equal(await evaluate('!!document.querySelector("#class-add-form input[maxlength=\\"150\\"]")'),true,'Santri baru asks for the name');
+  await evaluate('document.querySelector("#class-add-form input[value=kembali]").click()');
+  await until(()=>evaluate('[...document.querySelectorAll("#class-add-form optgroup[label=Keluar] option")].some(o=>o.textContent.includes("Santri Nonaktif"))'),'students who left are listed by reason');
+  await evaluate('document.querySelector("#class-add-form input[value=kelas]").click()');
+  await until(()=>evaluate('document.querySelector("#class-add-form select")?.disabled && document.querySelector("#class-add-form select").textContent.includes("Tidak ada kelas lain")'),'no other class with active students');
+  await evaluate('document.querySelector("#class-add-form").closest("dialog").querySelector("button[aria-label^=Tutup], .drawer-close")?.click()');
+  await until(()=>evaluate('!document.querySelector("#class-add-form").closest("dialog").open'),'Tambah santri drawer closes');
   await evaluate(`document.querySelector('.class-crumbs a[href="#kelas"]').click()`);
   await until(()=>evaluate('location.hash==="#kelas" && document.querySelector("#class-list-title")?.textContent==="Angkatan"'),'breadcrumb returns to angkatan');
   // Guru: the teacher list shows the classes taught; the class drawer has them ticked; the detail shows personal data.
@@ -752,6 +763,12 @@ try {
   assert.deepEqual(await evaluate('[...document.querySelectorAll("ul[aria-label=\\"Riwayat mudir\\"] .record-state")].map(e=>e.textContent)'),['Aktif','Selesai'],'Terms show their status');
   assert.equal(await evaluate('document.querySelectorAll("#mudir button[aria-label^=\\"Hapus data mudir\\"]").length'),1,'Only the latest term can be deleted');
   assert.match(await evaluate('document.querySelector("#mudir .record-row").textContent'),/0852 2768 3832/,'Admin sees the phone');
+  assert.match(await evaluate('document.querySelector("#mudir .record-row").textContent'),/Laki-laki · Purworejo, .*1975 · S2 Ekonomi Syariah/,'Admin sees the mudir biodata');
+  assert.match(await evaluate('[...document.querySelectorAll("#mudir ul[aria-label=\\"Riwayat mudir\\"] .record-row")][1].textContent'),/Biodata belum diisi/,'A term without biodata says so');
+  await evaluate('document.querySelector("#mudir button[aria-label=\\"Ubah data mudir Widodo S.E.I., M.E\\"]").click()');
+  await until(()=>evaluate('document.querySelector("#mudir-form")?.closest("dialog")?.open && document.querySelector("#mudir-form .mudir-bio select")?.value==="L" && [...document.querySelectorAll("#mudir-form .mudir-bio input")].some(i=>i.value==="Purworejo")'),'term drawer shows the biodata');
+  await evaluate('document.querySelector("#mudir-form").closest("dialog").querySelector("button[aria-label^=Tutup], .drawer-close")?.click()');
+  await until(()=>evaluate('!document.querySelector("#mudir-form").closest("dialog").open'),'term drawer closes');
   assert.match(await evaluate('document.querySelector("#mudir ul[aria-labelledby=mudir-place-title] .record-row")?.textContent ?? ""'),/Yogyakarta.*Tempat penandatanganan/s,'Admin sees the signature place');
   await evaluate('document.querySelector("#mudir button[aria-label=\\"Ubah tempat penandatanganan\\"]").click()');
   await until(()=>evaluate('document.querySelector("#mudir-form")?.closest("dialog")?.open && document.querySelector("#mudir-form input").value==="Yogyakarta"'),'place drawer opens with the current place');
@@ -776,6 +793,16 @@ try {
   assert.equal(await evaluate('!!document.querySelector("#schedule-form .schedule-delete")'),true,'Hapus sits in the edit form of a grid card');
   await evaluate('document.querySelector("#schedule-form .drawer-close").click()');
   await until(()=>evaluate('!document.querySelector("#schedule-form").closest("dialog").open'),'schedule drawer closes');
+  // A new class lesson ticks one or more classes (grouped by angkatan), and each ticked class gets its own teacher.
+  await evaluate('document.querySelector("#jadwal button.records-add").click()');
+  await until(()=>evaluate('document.querySelector("#schedule-form")?.closest("dialog")?.open && !!document.querySelector("#schedule-form .schedule-class-picker input[type=checkbox]")'),'new lesson shows the class checkboxes');
+  assert.equal(await evaluate('!!document.querySelector("#schedule-form .schedule-teacher-picker")'),false,'No teacher choice before a class is ticked');
+  await evaluate('document.querySelector("#schedule-form .schedule-class-picker input[type=checkbox]").click()');
+  await until(()=>evaluate('[...document.querySelectorAll("#schedule-form .schedule-teacher-picker option")].some(o=>o.value==="g1")'),'a ticked class offers its own teachers');
+  await evaluate('document.querySelector("#schedule-form .schedule-class-picker input[type=checkbox]").click()');
+  await until(()=>evaluate('!document.querySelector("#schedule-form .schedule-teacher-picker")'),'unticking removes its teacher choice');
+  await evaluate('document.querySelector("#schedule-form .drawer-close").click()');
+  await until(()=>evaluate('!document.querySelector("#schedule-form").closest("dialog").open'),'new lesson drawer closes without changes');
   await checkDiscard({evaluate,until,setAccept:value=>acceptNavigation=value,dialogCount:()=>dialogs});
   assert.deepEqual(failures,[]); assert.deepEqual(browserErrors,[]);
   await writeFile(join(output,'contrast.json'),JSON.stringify(contrastResults,null,2));

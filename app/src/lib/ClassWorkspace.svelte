@@ -23,8 +23,10 @@
   type Cohort = { id: string; name: string; classCount: number; color?: string | null };
   // Kelas is one drill-down: angkatan -> classes in it -> the class roster. `route` is the hash after "#kelas/":
   // "", "angkatan/<id>" ("angkatan/tanpa" = classes outside any angkatan), "kelas/<id>" or "kenaikan" (admin). Teachers start at their classes.
-  let { classes, periods = [], admin, route, request, confirm, confirmDiscard, onchange, onsaved, onopen, ondetail }: {
+  let { classes, students = [], periods = [], admin, route, request, confirm, confirmDiscard, onchange, onsaved, onopen, ondetail }: {
     classes: Class[]; admin: boolean; route: string;
+    // Every student the admin can see (current or last class), for adding students from the class roster.
+    students?: { id: string; nis: string; name: string; active: boolean; inactiveReason: 'lulus' | 'keluar' | null; inactiveOn: string | null; classId: string | null; className: string | null }[];
     periods?: { id: string; schoolYear: string; semester: number; startsOn: string; endsOn: string }[];
     onopen?: (classId: string, view: 'pembelajaran' | 'laporan' | 'rapor', event: MouseEvent) => void;
     ondetail: (student: any, tab: 'biodata' | 'riwayat', trigger: EventTarget | null) => void;
@@ -195,7 +197,7 @@
 {/if}
 
 {#if level.kind === 'class'}
-  <ClassRoster bind:this={roster} classId={level.id} {classes} {admin} {request} {confirm} {confirmDiscard} {onsaved} {ondetail} {onopen}
+  <ClassRoster bind:this={roster} classId={level.id} {classes} {students} {admin} {request} {confirm} {confirmDiscard} {onsaved} {ondetail} {onopen}
     onchange={(d, b) => { childDirty.roster = d; childBusy.roster = b; }} />
 {:else if level.kind === 'promotion'}
   <PromotionWizard {periods} {request} {confirm} {onsaved} onchange={(d, b) => { childDirty.promotion = d; childBusy.promotion = b; }} />
