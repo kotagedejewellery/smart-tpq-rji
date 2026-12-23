@@ -1,6 +1,7 @@
 import type { Pool } from 'pg';
 import { adminTransaction, validDate } from './master';
 import { holidayOn, holidayReminder, onHoliday } from './holidays';
+import { openAttendanceMonths } from './teacher-records';
 
 // Admin "Pemantauan harian" for one date: santri attendance of the sent lessons, guru presensi against the Jadwal KBM,
 // santri to follow up (Alpa that day, Alpa at their last 3+ sent meetings) and the scheduled class days of the
@@ -76,6 +77,7 @@ export async function adminMonitoring(db: Pool, actorId: string, dateValue: unkn
     for (const row of backlog) row.teachers.sort();
 
     return { date, period, holiday, students, classes, absent, streaks, teachers, holidayReminder: await holidayReminder(client, date),
+      presensiOpenMonths: await openAttendanceMonths(client),
       backlog: backlog.slice(0, BACKLOG_LIMIT), backlogMore: backlog.length > BACKLOG_LIMIT };
   });
 }

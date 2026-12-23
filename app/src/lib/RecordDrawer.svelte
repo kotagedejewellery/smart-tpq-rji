@@ -29,7 +29,15 @@
     const target = opener; void tick().then(() => { if (target?.isConnected) target.focus(); });
   }
   // Callers in a catch block still hold busy (disabled fields); wait for `finally` to re-enable them.
-  export async function focusFirstInvalid() { await tick(); form.querySelector<HTMLElement>('[aria-invalid=true], input, select')?.focus(); }
+  // A selector list matches in document order, so look for the invalid field first; a flagged
+  // group (fieldset, radiogroup) hands focus to its first control.
+  export async function focusFirstInvalid() {
+    await tick();
+    const fields = 'input:not([type=hidden]):not(:disabled), select:not(:disabled), textarea:not(:disabled)';
+    const invalid = form.querySelector<HTMLElement>('[aria-invalid=true]');
+    const target = invalid && (invalid.matches(fields) ? invalid : invalid.querySelector<HTMLElement>(fields));
+    (target ?? form.querySelector<HTMLElement>(fields))?.focus();
+  }
 </script>
 
 <dialog class="record-drawer" bind:this={dialog} aria-labelledby={`${id}-title`} oncancel={event => { event.preventDefault(); if (event.cancelable && !busy) onrequestclose(); }} onclose={closedByBrowser}>

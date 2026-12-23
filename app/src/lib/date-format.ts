@@ -25,3 +25,9 @@ export function reportRangeLabel(period: string, iso: string): string {
   }
   return formatDate(iso, 'weekday');
 }
+
+// Today on the user's device as ISO (YYYY-MM-DD), the default for "mulai" dates in drawers.
+export function todayIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}

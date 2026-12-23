@@ -25,8 +25,9 @@
   let drawer = $state<RecordDrawer>(), editing = $state<Term | null>(null), open = $state(false), formError = $state('');
   let form = $state<Record<string, string>>({ name: '', phone: '', startsOn: '' }), initial = $state('');
   const bioForm = (term: Term | null) => Object.fromEntries(mudirProfileFields.map(f => [f.key, term?.[f.key] ?? '']));
-  // One line under the term: jenis kelamin · tempat, tanggal lahir · pendidikan · alamat.
-  const bioSummary = (t: Term) => [t.gender ? genderLabel[t.gender] ?? t.gender : '', [t.birthPlace, t.birthDate ? formatDate(t.birthDate, 'long') : ''].filter(Boolean).join(', '), t.education ?? '', t.address ?? '']
+  // One labelled line under the term, so a place of birth is not read as an address.
+  const born = (t: Term) => t.birthPlace ? `Lahir di ${[t.birthPlace, t.birthDate ? formatDate(t.birthDate, 'long') : ''].filter(Boolean).join(', ')}` : t.birthDate ? `Lahir ${formatDate(t.birthDate, 'long')}` : '';
+  const bioSummary = (t: Term) => [t.gender ? genderLabel[t.gender] ?? t.gender : '', born(t), t.education ? `Pendidikan ${t.education}` : '', t.address ? `Alamat ${t.address}` : '']
     .filter(Boolean).join(' · ');
   // The drawer edits either a mudir term or the place written before the date on printed documents.
   let mode = $state<'term' | 'place'>('term'), place = $state(''), placeForm = $state('');
@@ -170,12 +171,13 @@
     <label>No. HP/WA<input type="tel" bind:value={form.phone} maxlength="20" autocomplete="off" inputmode="tel" disabled={busy} /></label>
     <label>Tanggal mulai menjabat<input type="date" bind:value={form.startsOn} required disabled={busy} /><DateHint value={form.startsOn} /></label>
   </div>
+  {#if !editing && latest}<p class="drawer-note">Masa jabatan {latest.name} berakhir sehari sebelum tanggal mulai mudir baru.</p>{/if}
   <fieldset class="drawer-group mudir-bio">
     <legend>Biodata</legend>
     <p class="drawer-note">Semua isian boleh dikosongkan bila belum diketahui. Biodata hanya terlihat oleh admin.</p>
     <div class="drawer-fields">
       {#each mudirProfileFields as field (field.key)}
-        <label class:wide={field.key === 'address'}>{field.label}
+        <label class:wide={field.key !== 'birthPlace' && field.key !== 'birthDate'}>{field.label}
           {#if field.type === 'gender'}
             <select bind:value={form[field.key]} disabled={busy}><option value="">Belum diisi</option><option value="L">Laki-laki</option><option value="P">Perempuan</option></select>
           {:else if field.type === 'date'}
@@ -189,6 +191,5 @@
       {/each}
     </div>
   </fieldset>
-  {#if !editing && latest}<p class="muted">Masa jabatan {latest.name} berakhir sehari sebelum tanggal mulai mudir baru.</p>{/if}
   {/if}
 </RecordDrawer>

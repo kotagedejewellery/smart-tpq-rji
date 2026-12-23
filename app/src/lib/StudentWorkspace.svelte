@@ -14,12 +14,13 @@
   import { sendJson, type Ask, type RequestFn } from './record-workspace';
   import Pagination from './Pagination.svelte';
   import { pageItems } from './pagination';
-  import { formatDate } from './date-format';
+  import { formatDate, todayIso } from './date-format';
+  import { classesByCohort, reactivationConfirm, reactivationDateError, reactivationMin } from './reactivation';
   import DateHint from './DateHint.svelte';
   import { statusLabels, studentStatus, type ExitReason, type StudentStatus, nisText } from './student-status';
 
   type Student = { id: string; nis: string; nisTemporary: boolean; name: string; active: boolean; inactiveReason: ExitReason | null; inactiveOn: string | null; classId: string | null; className: string | null };
-  type Class = { id: string; name: string; active: boolean };
+  type Class = { id: string; name: string; active: boolean; cohortName?: string | null };
   type Mode = 'create' | 'edit' | 'transfer' | 'exit' | 'reactivate';
   type ImportKind = 'csv' | 'profile' | 'history';
   const importChoices: { kind: ImportKind; label: string }[] = [{ kind: 'csv', label: 'Santri baru' }, { kind: 'profile', label: 'Biodata santri' }, { kind: 'history', label: 'Riwayat presensi santri' }];
@@ -57,17 +58,21 @@
   const visible = $derived(pageItems(filtered, page));
   $effect(() => { void query; void classFilter; void status; page = 0; });
   const transferTargets = $derived(activeClasses.filter(cls => cls.id !== target?.classId));
+  const classGroups = $derived(classesByCohort(mode === 'transfer' ? transferTargets : activeClasses));
   const titles: Record<Mode, string> = { create: 'Tambah santri', edit: 'Ubah santri', transfer: 'Pindahkan santri', exit: 'Nonaktifkan santri', reactivate: 'Aktifkan kembali santri' };
-  const submitLabels: Record<Mode, string> = { create: 'Simpan santri', edit: 'Simpan perubahan', transfer: 'Pindahkan santri', exit: 'Nonaktifkan santri', reactivate: 'Aktifkan santri' };
+  const submitLabels: Record<Mode, string> = { create: 'Simpan santri', edit: 'Simpan perubahan', transfer: 'Pindahkan santri', exit: 'Nonaktifkan santri', reactivate: 'Aktifkan kembali' };
   const exitChoices: { value: ExitReason; label: string }[] = [{ value: 'lulus', label: 'Lulus' }, { value: 'keluar', label: 'Keluar' }];
   // Local calendar date: an exit cannot be recorded for a future day.
-  const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const today = todayIso;
 
   export function discardChanges() { closeDrawer(); }
 
   async function openDrawer(next: Mode, student: Student | null, trigger: EventTarget | null) {
     mode = next; target = student; formError = '';
-    form = { name: student?.name ?? '', nis: '', classId: '', startsOn: next === 'exit' ? today() : '', reason: '', note: '' };
+    // Dates start on today; a returning student starts no earlier than the day after leaving, in their last class if it is still open.
+    const min = next === 'reactivate' ? reactivationMin(student) : undefined;
+    const classId = next === 'reactivate' && student?.classId && activeClasses.some(cls => cls.id === student.classId) ? student.classId : '';
+    form = { name: student?.name ?? '', nis: '', classId, startsOn: next === 'edit' ? '' : min && min > today() ? min : today(), reason: '', note: '' };
     initial = JSON.stringify(form); open = true;
     await drawer?.open(trigger);
   }
@@ -112,6 +117,7 @@
     if ((mode === 'create' || mode === 'edit') && !form.name.trim()) return 'Isi nama santri.';
     if (mode !== 'edit' && !form.classId) return mode === 'transfer' ? 'Pilih kelas tujuan.' : 'Pilih kelas.';
     if (mode !== 'edit' && !form.startsOn) return mode === 'transfer' ? 'Isi tanggal perpindahan.' : 'Isi tanggal mulai di kelas.';
+    if (mode === 'reactivate') return reactivationDateError(target, form.startsOn);
     return '';
   }
 
@@ -119,6 +125,7 @@
     formError = invalid();
     if (formError) { drawer?.focusFirstInvalid(); return; }
     const student = target;
+    if (mode === 'reactivate' && student && !await confirm(reactivationConfirm(student, className(form.classId), form.startsOn))) return;
     if (mode === 'transfer' && student && !await confirm({ title: 'Pindahkan santri?', message: `Pindahkan ${student.name} ke ${className(form.classId)} mulai ${formatDate(form.startsOn)}? Penempatan sebelumnya akan diakhiri sehari sebelum tanggal tersebut; riwayat tetap tersimpan.`, confirm: 'Pindahkan santri' })) return;
     busy = true;
     try {
@@ -136,7 +143,7 @@
         text = `Santri ${student.name} dicatat ${statusLabels[form.reason as ExitReason].toLowerCase()} per ${formatDate(form.startsOn)}.`;
       } else if (mode === 'reactivate' && student) {
         await send(`/api/students/${encodeURIComponent(student.id)}`, 'PATCH', { active: true, classId: form.classId, startsOn: form.startsOn });
-        text = `Santri ${student.name} aktif kembali di ${className(form.classId)}.`;
+        text = `Santri ${student.name} aktif kembali di ${className(form.classId)} mulai ${formatDate(form.startsOn)}.`;
       } else {
         await send(`/api/students/${encodeURIComponent(student!.id)}/transfer`, 'POST', { classId: form.classId, startsOn: form.startsOn, reason: form.note.trim() });
         text = `Santri ${student!.name} berhasil dipindahkan ke ${className(form.classId)}.`;
@@ -171,7 +178,7 @@
 
 <section class="panel" aria-labelledby="student-list-title">
   <div class="records-head">
-    <div><h2 id="student-list-title">{admin ? 'Data santri' : 'Santri yang dapat diakses'}</h2><p class="muted">{admin ? 'Ubah, pindahkan, atau nonaktifkan santri melalui tombol Kelola di tiap baris. Santri nonaktif tetap menyimpan riwayat; yang lulus atau keluar ada di filter Lulus dan Keluar dan dapat diaktifkan kembali lewat Kelola.' : 'Daftar ini mengikuti hubungan akses akun Anda.'}</p></div>
+    <div><h2 id="student-list-title">{admin ? 'Data santri' : 'Santri yang dapat diakses'}</h2><p class="muted">{admin ? 'Ubah, pindahkan, atau nonaktifkan santri melalui tombol Kelola di tiap baris. Santri nonaktif tetap menyimpan riwayat; yang lulus atau keluar ada di filter Lulus dan Keluar dan dapat diaktifkan kembali lewat Kelola. Untuk memasukkan santri langsung ke satu kelas, buka kelasnya di menu Kelas; calon santri baru dicatat lewat Pendaftaran.' : 'Daftar ini mengikuti hubungan akses akun Anda.'}</p></div>
     {#if admin}<div class="records-head-actions">
       <!-- svelte-ignore a11y_no_static_element_interactions (Escape closes the disclosure; the buttons inside stay native) -->
       <span class="record-menu import-menu" onfocusout={event => { if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) importMenu = false; }} onkeydown={event => { if (event.key === 'Escape' && importMenu) { event.stopPropagation(); importMenu = false; document.getElementById('student-import-toggle')?.focus(); } }}>
@@ -224,10 +231,11 @@
                 <button type="button" class="outline record-menu-toggle" id={`student-menu-${student.id}-toggle`} disabled={busy} aria-expanded={menuFor === student.id} aria-controls={`student-menu-${student.id}`} aria-label={`Kelola ${student.name}`} onclick={() => toggleMenu(student.id)}><Ellipsis size={18} aria-hidden="true" /><span class="record-menu-text">Kelola</span></button>
                 <span class="record-menu-items" id={`student-menu-${student.id}`} hidden={menuFor !== student.id}>
                   <button type="button" disabled={busy} onclick={() => menuAction(student, (s, t) => openDrawer('edit', s, t))} aria-label={`Ubah santri ${student.name}`}><Pencil size={16} aria-hidden="true" /><span>Ubah</span></button>
-                  <button type="button" disabled={busy || !student.classId || !!student.inactiveReason} onclick={() => menuAction(student, (s, t) => openDrawer('transfer', s, t))} aria-label={`Pindahkan santri ${student.name}`}><ArrowRightLeft size={16} aria-hidden="true" /><span>Pindahkan</span></button>
+                  {#if !student.inactiveReason}<button type="button" disabled={busy || !student.classId} onclick={() => menuAction(student, (s, t) => openDrawer('transfer', s, t))} aria-label={`Pindahkan santri ${student.name}`}><ArrowRightLeft size={16} aria-hidden="true" /><span>Pindahkan</span></button>{/if}
                   <button type="button" disabled={busy} onclick={() => menuAction(student, (s, t) => toggleActive(s, t))} aria-label={`${student.active ? 'Nonaktifkan' : 'Aktifkan kembali'} santri ${student.name}`}><Power size={16} aria-hidden="true" /><span>{student.active ? 'Nonaktifkan' : 'Aktifkan kembali'}</span></button>
                   {#if rowStatus === 'nonaktif'}<button type="button" disabled={busy} onclick={() => menuAction(student, (s, t) => openDrawer('exit', s, t))} aria-label={`Catat lulus atau keluar ${student.name}`}><Pencil size={16} aria-hidden="true" /><span>Catat lulus/keluar</span></button>{/if}
-                  <button type="button" class="danger-text" disabled={busy} onclick={() => menuAction(student, s => remove(s))} aria-label={`Hapus santri ${student.name}`}><Trash2 size={16} aria-hidden="true" /><span>Hapus</span></button>
+                  <!-- A graduated or departed student keeps history, so only Aktifkan kembali is offered, not Hapus. -->
+                  {#if !student.inactiveReason}<button type="button" class="danger-text" disabled={busy} onclick={() => menuAction(student, s => remove(s))} aria-label={`Hapus santri ${student.name}`}><Trash2 size={16} aria-hidden="true" /><span>Hapus</span></button>{/if}
                 </span>
               </span>
             {/if}
@@ -267,8 +275,8 @@
       <label class="wide">NIS resmi (opsional)<input bind:value={form.nis} maxlength="50" autocomplete="off" disabled={busy} placeholder="Ganti ID sementara" /></label>
     {/if}
     {#if mode === 'create' || mode === 'transfer' || mode === 'reactivate'}
-      <label>{mode === 'transfer' ? 'Kelas tujuan' : 'Kelas'}<select bind:value={form.classId} required disabled={busy} aria-invalid={!!formError && !form.classId}><option value="">Pilih kelas</option>{#each mode === 'transfer' ? transferTargets : activeClasses as cls (cls.id)}<option value={cls.id}>{cls.name}</option>{/each}</select></label>
-      <label>{mode === 'transfer' ? 'Tanggal perpindahan' : 'Mulai di kelas'}<input type="date" bind:value={form.startsOn} required disabled={busy} aria-invalid={!!formError && !form.startsOn} /><DateHint value={form.startsOn} /></label>
+      <label>{mode === 'transfer' ? 'Kelas tujuan' : 'Kelas'}<select bind:value={form.classId} required disabled={busy} aria-invalid={!!formError && !form.classId}><option value="">Pilih kelas</option>{#each classGroups as group (group.name)}<optgroup label={group.name}>{#each group.classes as cls (cls.id)}<option value={cls.id}>{cls.name}</option>{/each}</optgroup>{/each}</select></label>
+      <label>{mode === 'transfer' ? 'Tanggal perpindahan' : 'Mulai di kelas'}<input type="date" bind:value={form.startsOn} min={mode === 'reactivate' ? reactivationMin(target) : undefined} required disabled={busy} aria-invalid={!!formError && (!form.startsOn || (mode === 'reactivate' && !!reactivationDateError(target, form.startsOn)))} /><DateHint value={form.startsOn} /></label>
     {/if}
     {#if mode === 'transfer'}<label class="wide">Alasan (opsional)<textarea bind:value={form.note} maxlength="300" rows="2" disabled={busy} placeholder="Misalnya: kemampuan membaca di atas kelas ini"></textarea></label>{/if}
   </div>

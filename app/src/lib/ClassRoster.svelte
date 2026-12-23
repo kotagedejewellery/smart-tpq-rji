@@ -9,7 +9,8 @@
   import DateHint from './DateHint.svelte';
   import { sendJson, type Ask, type RequestFn } from './record-workspace';
   import { binBinti, classJilidLabel } from './class-jilid';
-  import { formatDate } from './date-format';
+  import { formatDate, todayIso } from './date-format';
+  import { classesByCohort, reactivationConfirm, reactivationDateError, reactivationMin } from './reactivation';
   import { statusLabels, type ExitReason } from './student-status';
 
   type ClassItem = { id: string; name: string; active: boolean; cohortId?: string | null; cohortName?: string | null };
@@ -32,13 +33,16 @@
   let selected = $state<string[]>([]);
   let busy = $state(false), message = $state(''), failed = $state(false), feedback = $state<HTMLElement>();
   let drawer = $state<RecordDrawer>(), open = $state(false), formError = $state('');
-  let moving = $state<string[]>([]), form = $state({ classId: '', startsOn: '', reason: '' });
-  const moveDirty = $derived(open && (!!form.classId || !!form.startsOn || !!form.reason.trim()));
+  // Dates start on today, so a date is only a change when it differs from that default.
+  let moving = $state<string[]>([]), form = $state({ classId: '', startsOn: '', reason: '' }), startDefault = $state('');
+  const moveDirty = $derived(open && (!!form.classId || form.startsOn !== startDefault || !!form.reason.trim()));
   // Adding: a new student, students from one other class (all-or-nothing, like moving out), or a student who left.
   let addDrawer = $state<RecordDrawer>(), addOpen = $state(false), addError = $state('');
-  const blankAdd = () => ({ kind: 'baru' as AddKind, name: '', nis: '', sourceClassId: '', studentIds: [] as string[], studentId: '', startsOn: '', reason: '' });
+  const blankAdd = () => ({ kind: 'baru' as AddKind, name: '', nis: '', sourceClassId: '', studentIds: [] as string[], studentId: '', startsOn: todayIso(), reason: '' });
   let add = $state(blankAdd());
-  const addDirty = $derived(addOpen && (!!add.name.trim() || !!add.nis.trim() || !!add.sourceClassId || !!add.studentId || !!add.startsOn || !!add.reason.trim()));
+  // Only the fields of the chosen kind count: hidden input from another kind is not sent and is not "unsaved".
+  const addDirty = $derived(addOpen && (add.startsOn !== startDefault || (add.kind === 'baru' ? !!add.name.trim() || !!add.nis.trim()
+    : add.kind === 'kelas' ? !!add.sourceClassId || !!add.reason.trim() : !!add.studentId)));
   const dirty = $derived(moveDirty || addDirty);
   $effect(() => onchange(dirty, busy));
 
@@ -49,15 +53,12 @@
   const allSelected = $derived(students.length > 0 && selected.length === students.length);
   // Target classes grouped by angkatan; the current class and inactive classes cannot receive students.
   const targets = $derived(classes.filter(c => c.active && c.id !== classId));
-  const targetGroups = $derived([...new Set(targets.map(c => c.cohortName ?? ''))].sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b, 'id')))
-    .map(name => ({ name: name || 'Belum masuk angkatan', classes: targets.filter(c => (c.cohortName ?? '') === name) })));
+  const targetGroups = $derived(classesByCohort(targets));
   const target = $derived(classes.find(c => c.id === form.classId));
   const crossCohort = $derived(!!target && (target.cohortId ?? null) !== (info?.cohortId ?? null));
   const movingNames = $derived(students.filter(s => moving.includes(s.id)).map(s => s.name));
-  const byCohort = (list: ClassItem[]) => [...new Set(list.map(c => c.cohortName ?? ''))].sort((a, b) => (a === '' ? 1 : b === '' ? -1 : a.localeCompare(b, 'id')))
-    .map(name => ({ name: name || 'Belum masuk angkatan', classes: list.filter(c => (c.cohortName ?? '') === name) }));
   // Other active classes that have active students today.
-  const sourceGroups = $derived(byCohort(classes.filter(c => c.active && c.id !== classId && allStudents.some(s => s.active && s.classId === c.id))));
+  const sourceGroups = $derived(classesByCohort(classes.filter(c => c.active && c.id !== classId && allStudents.some(s => s.active && s.classId === c.id))));
   const source = $derived(classes.find(c => c.id === add.sourceClassId));
   const sourceStudents = $derived(allStudents.filter(s => s.active && s.classId === add.sourceClassId));
   const sourceCrossCohort = $derived(!!source && (source.cohortId ?? null) !== (info?.cohortId ?? null));
@@ -80,7 +81,7 @@
   function toggle(id: string) { selected = selected.includes(id) ? selected.filter(x => x !== id) : [...selected, id]; }
 
   async function openMove(ids: string[], trigger: EventTarget | null) {
-    moving = ids; form = { classId: '', startsOn: '', reason: '' }; formError = ''; open = true;
+    startDefault = todayIso(); moving = ids; form = { classId: '', startsOn: startDefault, reason: '' }; formError = ''; open = true;
     await drawer?.open(trigger);
   }
   function closeDrawer() { open = false; formError = ''; drawer?.close(); }
@@ -107,7 +108,7 @@
   }
 
   async function openAdd(trigger: EventTarget | null) {
-    add = blankAdd(); addError = ''; addOpen = true;
+    add = blankAdd(); startDefault = add.startsOn; addError = ''; addOpen = true;
     await addDrawer?.open(trigger);
   }
   function closeAdd() { addOpen = false; addError = ''; addDrawer?.close(); }
@@ -117,6 +118,8 @@
     closeAdd();
   }
   function chooseSource() { add.studentIds = []; }
+  // A returning student cannot start on or before the day they left: move the default date past it.
+  function chooseReturning() { const min = reactivationMin(returningStudent); if (min && add.startsOn < min) add.startsOn = min; }
   function toggleSourceStudent(id: string) { add.studentIds = add.studentIds.includes(id) ? add.studentIds.filter(x => x !== id) : [...add.studentIds, id]; }
   function toggleAllSource() { add.studentIds = add.studentIds.length === sourceStudents.length ? [] : sourceStudents.map(s => s.id); }
   function addInvalid() {
@@ -125,9 +128,7 @@
     if (add.kind === 'kelas' && !add.studentIds.length) return 'Centang santri yang akan dimasukkan ke kelas ini.';
     if (add.kind === 'kembali' && !add.studentId) return 'Pilih santri lulus atau keluar.';
     if (!add.startsOn) return 'Isi tanggal mulai di kelas ini.';
-    if (add.kind === 'kembali' && returningStudent?.inactiveOn && add.startsOn <= returningStudent.inactiveOn)
-      return `Tanggal mulai harus setelah ${formatDate(returningStudent.inactiveOn)}, tanggal santri ini ${statusLabels[returningStudent.inactiveReason ?? 'keluar'].toLowerCase()}.`;
-    return '';
+    return add.kind === 'kembali' ? reactivationDateError(returningStudent, add.startsOn) : '';
   }
   async function saveAdd() {
     addError = addInvalid();
@@ -135,7 +136,8 @@
     const here = info?.name ?? '', from = formatDate(add.startsOn);
     const picked = allStudents.filter(s => add.studentIds.includes(s.id)).map(s => s.name);
     const who = picked.length === 1 ? picked[0] : `${picked.length} santri`;
-    if (add.kind === 'kelas' && !await confirm({ title: 'Masukkan santri ke kelas ini?', message: `Pindahkan ${who} dari ${source?.name} ke ${here} mulai ${from}? Penempatan di ${source?.name} berakhir sehari sebelumnya; riwayat tetap tersimpan.`, confirm: 'Pindahkan santri' })) return;
+    if (add.kind === 'kelas' && !await confirm({ title: 'Masukkan santri ke kelas ini?', message: `Masukkan ${who} dari ${source?.name} ke ${here} mulai ${from}? Penempatan di ${source?.name} berakhir sehari sebelumnya; riwayat tetap tersimpan.`, confirm: 'Masukkan santri' })) return;
+    if (add.kind === 'kembali' && returningStudent && !await confirm(reactivationConfirm(returningStudent, here, add.startsOn))) return;
     busy = true;
     try {
       let text: string;
@@ -144,7 +146,7 @@
         text = `Santri ${add.name.trim()} ditambahkan ke ${here} mulai ${from}.`;
       } else if (add.kind === 'kelas') {
         await sendJson(request, `/api/classes/${encodeURIComponent(add.sourceClassId)}/move`, 'POST', { studentIds: add.studentIds, classId, startsOn: add.startsOn, reason: add.reason.trim() });
-        text = `${who} dipindahkan dari ${source?.name} ke ${here} mulai ${from}.`;
+        text = `${who} dimasukkan dari ${source?.name} ke ${here} mulai ${from}.`;
       } else {
         await sendJson(request, `/api/students/${encodeURIComponent(add.studentId)}`, 'PATCH', { active: true, classId, startsOn: add.startsOn });
         text = `${returningStudent?.name} aktif kembali di ${here} mulai ${from}.`;
@@ -192,6 +194,8 @@
     {#if !students.length}
       <div class="workspace-empty"><UserRound size={28} aria-hidden="true" /><h3>Belum ada santri di kelas ini</h3><p>{admin ? (info.active ? 'Gunakan Tambah santri untuk santri baru, santri dari kelas lain, atau santri yang lulus/keluar. Banyak santri sekaligus dapat lewat Impor penempatan.' : 'Kelas nonaktif tidak menerima santri. Aktifkan kelas ini terlebih dahulu.') : 'Hubungi pengelola untuk memeriksa penempatan santri.'}</p></div>
     {:else}
+      <!-- Phones hide the table header, so select-all lives here; the bar below keeps Pindahkan in reach while ticking. -->
+      {#if admin}<label class="roster-select-all"><input type="checkbox" checked={allSelected} indeterminate={selected.length > 0 && !allSelected} onchange={toggleAll} disabled={busy} /><span>Pilih semua santri ({students.length})</span></label>{/if}
       <div class="table-wrap roster-wrap"><table class="card-table roster-table">
         <caption class="visually-hidden">Santri di kelas {info.name}</caption>
         <thead><tr>
@@ -201,11 +205,11 @@
         <tbody>
           {#each students as student, index (student.id)}
             <tr class:selected={selected.includes(student.id)}>
-              {#if admin}<td class="roster-check" data-label="Pilih"><input type="checkbox" checked={selected.includes(student.id)} onchange={() => toggle(student.id)} aria-label={`Pilih ${student.name}`} disabled={busy} /></td>{/if}
+              {#if admin}<td class="roster-check"><label class="roster-pick"><input type="checkbox" checked={selected.includes(student.id)} onchange={() => toggle(student.id)} aria-label={`Pilih ${student.name}`} disabled={busy} /></label></td>{/if}
               <td class="roster-no" data-label="No">{index + 1}</td>
-              <td class="roster-name" data-label="Nama lengkap"><strong>{student.name}</strong><span class="record-meta">{nisText(student.nis)}</span></td>
-              <td data-label="bin / binti">{binBinti(student.gender) || '—'}</td>
-              <td data-label="Nama orang tua">{student.fatherName ?? '—'}</td>
+              <td class="roster-name" data-label="Nama lengkap"><strong><span class="roster-phone-no" aria-hidden="true">{index + 1}.</span>{student.name}</strong><span class="record-meta">{nisText(student.nis)}</span><span class="record-meta roster-phone-meta">{binBinti(student.gender) || 'bin/binti —'} · {student.fatherName ?? 'nama orang tua —'}</span></td>
+              <td class="roster-detail" data-label="bin / binti">{binBinti(student.gender) || '—'}</td>
+              <td class="roster-detail" data-label="Nama orang tua">{student.fatherName ?? '—'}</td>
               <td class="roster-actions" data-label="Aksi">
                 <button type="button" class="outline" onclick={event => ondetail(student, 'biodata', event.currentTarget)} aria-label={`Biodata ${student.name}`}>Biodata</button>
                 <button type="button" class="outline" onclick={event => ondetail(student, 'riwayat', event.currentTarget)} aria-label={`Lihat riwayat ${student.name}`}>Riwayat</button>
@@ -215,6 +219,7 @@
           {/each}
         </tbody>
       </table></div>
+      {#if admin && selected.length}<div class="roster-bulkbar"><span>{selected.length} santri dipilih</span><button type="button" class="outline" disabled={busy} onclick={() => { selected = []; }}>Batal pilih</button><button class="primary" type="button" disabled={busy || !targets.length} onclick={event => openMove(selected, event.currentTarget)}><ArrowRightLeft size={18} aria-hidden="true" />Pindahkan ({selected.length})</button></div>{/if}
     {/if}
   {/if}
 </section>
@@ -230,7 +235,7 @@
 </RecordDrawer>
 
 <RecordDrawer bind:this={addDrawer} id="class-add-form" title={`Tambah santri ke ${info?.name ?? 'kelas'}`} {busy} dirty={addDirty} error={addError}
-  submitLabel={add.kind === 'baru' ? 'Simpan santri' : add.kind === 'kelas' ? `Pindahkan santri${add.studentIds.length ? ` (${add.studentIds.length})` : ''}` : 'Aktifkan kembali'}
+  submitLabel={add.kind === 'baru' ? 'Simpan santri' : add.kind === 'kelas' ? `Masukkan ke ${info?.name ?? 'kelas'}${add.studentIds.length ? ` (${add.studentIds.length})` : ''}` : 'Aktifkan kembali'}
   onsubmit={saveAdd} onrequestclose={requestCloseAdd}>
   <fieldset class="wide drawer-choice">
     <legend>Santri yang ditambahkan</legend>
@@ -252,8 +257,8 @@
     </div>
     {#if source}
       <fieldset class="drawer-group teacher-class-picker">
-        <legend>Santri di {source.name}</legend>
-        <label class="class-pick"><input type="checkbox" checked={add.studentIds.length === sourceStudents.length} indeterminate={add.studentIds.length > 0 && add.studentIds.length < sourceStudents.length} disabled={busy} onchange={toggleAllSource} /><span>Pilih semua ({sourceStudents.length})</span></label>
+        <legend class="visually-hidden">Santri di {source.name}</legend>
+        <div class="pick-head"><span aria-hidden="true">Santri di {source.name}</span><button type="button" class="pick-all" disabled={busy} onclick={toggleAllSource}>{add.studentIds.length === sourceStudents.length ? 'Kosongkan pilihan' : `Pilih semua (${sourceStudents.length})`}</button></div>
         <div class="class-pick-options">
           {#each sourceStudents as student (student.id)}
             <label class="class-pick"><input type="checkbox" checked={add.studentIds.includes(student.id)} disabled={busy} onchange={() => toggleSourceStudent(student.id)} /><span>{student.name}</span></label>
@@ -269,8 +274,8 @@
   {:else}
     <p class="drawer-note">Santri yang tercatat lulus atau keluar kembali aktif dengan penempatan baru di {info?.name}. Tanggal mulai harus setelah tanggal lulus atau keluar.</p>
     <div class="drawer-fields">
-      <label class="wide">Santri<select bind:value={add.studentId} required disabled={busy || !returning.length} aria-invalid={!!addError && !add.studentId}><option value="">{returning.length ? 'Pilih santri' : 'Belum ada santri lulus atau keluar'}</option>{#each returning as group (group.reason)}<optgroup label={statusLabels[group.reason]}>{#each group.students as student (student.id)}<option value={student.id}>{student.name}{student.className ? ` · ${student.className}` : ''}{student.inactiveOn ? ` · ${formatDate(student.inactiveOn)}` : ''}</option>{/each}</optgroup>{/each}</select></label>
-      <label>Mulai di kelas<input type="date" bind:value={add.startsOn} min={returningStudent?.inactiveOn ?? undefined} required disabled={busy} aria-invalid={!!addError && !add.startsOn} /><DateHint value={add.startsOn} /></label>
+      <label class="wide">Santri<select bind:value={add.studentId} onchange={chooseReturning} required disabled={busy || !returning.length} aria-invalid={!!addError && !add.studentId}><option value="">{returning.length ? 'Pilih santri' : 'Belum ada santri lulus atau keluar'}</option>{#each returning as group (group.reason)}<optgroup label={statusLabels[group.reason]}>{#each group.students as student (student.id)}<option value={student.id}>{student.name}{student.className ? ` · ${student.className}` : ''}{student.inactiveOn ? ` · ${formatDate(student.inactiveOn)}` : ''}</option>{/each}</optgroup>{/each}</select></label>
+      <label>Mulai di kelas<input type="date" bind:value={add.startsOn} min={reactivationMin(returningStudent)} required disabled={busy} aria-invalid={!!addError && !!add.studentId && (!add.startsOn || !!reactivationDateError(returningStudent, add.startsOn))} /><DateHint value={add.startsOn} /></label>
     </div>
   {/if}
 </RecordDrawer>

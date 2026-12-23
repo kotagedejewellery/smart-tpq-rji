@@ -40,7 +40,15 @@
   const periodLabel = (p: Period) => `${p.schoolYear} · Semester ${p.semester}`;
   const today = new Date().toLocaleDateString('en-CA');
   const teacherLabel = (slot: Slot) => slot.teacherName ? [teacherGreeting(slot.teacherGender), slot.teacherName].filter(Boolean).join(' ') : '';
-  const slotLabel = (slot: Slot) => `${weekdays[slot.weekday]} ${slot.startsAt} ${slot.className ?? slot.activity}`;
+  const slotLabel = (slot: Slot) => `${weekdays[slot.weekday]} ${slot.startsAt}–${slot.endsAt} ${slot.className ?? slot.activity}${slot.className && slot.cohortName ? ` (${slot.cohortName})` : ''}`;
+  // New lessons start from the time pair class lessons use most, so the common slot is one click away.
+  const commonTimes = $derived.by(() => {
+    const count = new Map<string, number>();
+    for (const s of slots) if (s.classId) count.set(`${s.startsAt}|${s.endsAt}`, (count.get(`${s.startsAt}|${s.endsAt}`) ?? 0) + 1);
+    const best = [...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0];
+    return best ? { startsAt: best.split('|')[0], endsAt: best.split('|')[1] } : null;
+  });
+  let timesPrefilled = $state(false);
   const slots = $derived(schedule?.slots ?? []);
   const uniformOf = (day: number) => schedule?.uniforms.find(u => u.weekday === day)?.uniform ?? '';
   // Senin–Sabtu always show; Minggu only when it holds something. A wali sees only the days their child has lessons.
@@ -65,13 +73,18 @@
     const n = group.classes.filter(c => form.classIds.includes(c.id)).length;
     return { all: n === group.classes.length, some: n > 0 && n < group.classes.length };
   };
-  function togglePick(id: string) {
-    form.classIds = form.classIds.includes(id) ? form.classIds.filter(x => x !== id) : [...form.classIds, id];
+  // A ticked class with exactly one guru gets that guru; an unticked class drops its choice, so the form is clean again.
+  function setPicked(ids: string[]) {
+    const next: Record<string, string> = {};
+    for (const id of ids) { const only = teachersOf(id); next[id] = form.teachers[id] ?? (only.length === 1 ? only[0].id : ''); }
+    form.classIds = ids; form.teachers = Object.fromEntries(Object.entries(next).filter(([, teacher]) => teacher));
   }
+  function togglePick(id: string) { setPicked(form.classIds.includes(id) ? form.classIds.filter(x => x !== id) : [...form.classIds, id]); }
   function toggleGroup(group: { classes: Class[] }) {
     const ids = group.classes.map(c => c.id);
-    form.classIds = groupState(group).all ? form.classIds.filter(id => !ids.includes(id)) : [...new Set([...form.classIds, ...ids])];
+    setPicked(groupState(group).all ? form.classIds.filter(id => !ids.includes(id)) : [...new Set([...form.classIds, ...ids])]);
   }
+  const nameList = (names: string[]) => names.length <= 6 ? names.join(', ') : `${names.slice(0, 5).join(', ')}, dan ${names.length - 5} kelas lain`;
   const copySources = $derived(periods.filter(p => p.id !== schedule?.period?.id));
 
   // Desktop shows the week as a grid; phones (and wali, who see only their child's days) keep the list per day.
@@ -140,7 +153,8 @@
     mode = next; editing = slot; formError = '';
     form = slot ? { ...blank, kind: slot.classId ? 'kelas' : 'kegiatan', weekday: String(slot.weekday), startsAt: slot.startsAt, endsAt: slot.endsAt,
       session: slot.session ? String(slot.session) : '', classId: slot.classId ?? '', teacherId: slot.teacherId ?? '', activity: slot.activity ?? '', place: slot.place ?? '' }
-      : { ...blank, weekday: String(day), uniform: next === 'uniform' ? uniformOf(day) : '' };
+      : { ...blank, weekday: String(day), uniform: next === 'uniform' ? uniformOf(day) : '', ...(next === 'slot' && commonTimes ? commonTimes : {}) };
+    timesPrefilled = !slot && next === 'slot' && !!commonTimes;
     initial = JSON.stringify(form); open = true;
     await tick(); await drawer?.open(event.currentTarget);
   }
@@ -173,7 +187,7 @@
         const many = !editing && form.kind === 'kelas';
         const sent = many ? { ...body, classId: undefined, teacherId: undefined, classes: pickedClasses.map(c => ({ classId: c.id, teacherId: form.teachers[c.id] || null })) } : body;
         const saved = await sendJson(request, editing ? `/api/schedule/${encodeURIComponent(editing.id)}` : '/api/schedule', editing ? 'PUT' : 'POST', sent);
-        const name = many ? (pickedClasses.length === 1 ? pickedClasses[0].name : `${pickedClasses.length} kelas`)
+        const name = many ? nameList(pickedClasses.map(c => c.name))
           : form.kind === 'kelas' ? classes.find(c => c.id === form.classId)?.name ?? 'Kelas' : form.activity.trim();
         // A teacher scheduled twice at once is saved anyway; the warning says where else they teach.
         text = [`Jadwal ${name} ${weekdays[body.weekday]} ${body.startsAt} ${editing ? 'diperbarui' : 'ditambahkan'}.`, ...(saved.warnings ?? []).map((w: string) => `Perhatian: ${w}`)].join(' ');
@@ -192,7 +206,7 @@
   }
 
   async function remove(slot: Slot) {
-    if (busy || !await confirm({ title: 'Hapus jadwal?', message: `Jadwal ${slotLabel(slot)}–${slot.endsAt} dihapus dari semester ini. Perubahan tercatat di riwayat audit.`, confirm: 'Hapus jadwal', danger: true })) return;
+    if (busy || !await confirm({ title: 'Hapus jadwal?', message: `Jadwal ${slotLabel(slot)} dihapus dari semester ini. Perubahan tercatat di riwayat audit.`, confirm: 'Hapus jadwal', danger: true })) return;
     busy = true;
     try { await sendJson(request, `/api/schedule/${encodeURIComponent(slot.id)}`, 'DELETE'); busy = false; await reportSaved(`Jadwal ${slotLabel(slot)} dihapus.`); }
     catch (error) { failed = true; message = error instanceof Error ? error.message : 'Jadwal belum dapat dihapus.'; await tick(); feedback?.focus(); }
@@ -251,9 +265,11 @@
       {#if admin && !schedule.editable}<p class="schedule-note">Semester ini sudah berakhir. Jadwalnya disimpan sebagai arsip dan hanya dapat dibaca.</p>{/if}
       {#if admin && clashCount}<p class="schedule-note schedule-clash-note">{clashCount} jadwal berlabel “Pengajar bentrok”: pengajarnya terjadwal di kelas lain pada jam yang bertumpuk. Periksa dan ganti pengajar bila perlu.</p>{/if}
       {#if filtered}<p class="schedule-filter-note" role="status">Menampilkan {visibleClassCount} dari {classSlotCount} jadwal kelas. Kegiatan bersama tetap ditampilkan. <button type="button" class="outline" onclick={resetFilters}>Tampilkan semua</button></p>{/if}
-      {#if legend.length && !guardian}<ul class="schedule-legend" aria-label="Warna angkatan">{#each legend as item (item.name)}<li style={cohortStyle(item.color)}><span aria-hidden="true"></span>{item.name}</li>{/each}</ul>{/if}
+      {#if legend.length && !guardian}<ul class="schedule-legend" aria-label="Warna angkatan">{#each legend as item (item.name)}<li style={cohortStyle(item.color)}><span aria-hidden="true"></span>{item.name}</li>{/each}</ul>
+        {#if admin && legend.length > 1 && legend.some(item => !item.color)}<p class="muted schedule-legend-note">Angkatan tanpa warna tampil abu-abu muda. Pilih warna tiap angkatan di menu Kelas agar mudah dibedakan.</p>{/if}{/if}
       {#if guardian && !slots.length}<div class="workspace-empty"><CalendarClock size={28} aria-hidden="true" /><h3>Belum ada jadwal untuk kelas anak Anda</h3><p>Jadwal semester ini belum mencakup kelas anak Anda. Hubungi pengelola TPQ bila ada pertanyaan.</p></div>{/if}
       {#if wide && !guardian}
+        {#if editable && !schedule.uniforms.length}<p class="muted schedule-legend-note">Seragam belum ditetapkan untuk semua hari. Atur lewat tombol baju di kepala tiap hari.</p>{/if}
         <!-- Week grid: days across, sessions and shared activities down, so gaps and clashes show at a glance. -->
         <!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable table needs keyboard focus) -->
         <div class="table-wrap schedule-week-wrap" role="region" aria-label="Jadwal mingguan {periodLabel(schedule.period)}" tabindex="0">
@@ -263,7 +279,7 @@
               {#each days as day (day)}
                 <th scope="col" class:today={day === todayDay} aria-current={day === todayDay ? 'date' : undefined}>
                   <span class="schedule-week-day"><span id={`schedule-day-${day}`}>{weekdays[day]}</span>{#if day === todayDay}<span class="record-state schedule-today">Hari ini</span>{/if}</span>
-                  <span class="schedule-uniform"><Shirt size={14} aria-hidden="true" /><span>{uniformOf(day) || (editable ? 'Seragam belum ditetapkan' : 'Seragam —')}</span></span>
+                  {#if schedule.uniforms.length || !editable}<span class="schedule-uniform"><Shirt size={14} aria-hidden="true" /><span>{uniformOf(day) || (editable ? 'Seragam belum ditetapkan' : 'Seragam —')}</span></span>{/if}
                   {#if editable}<span class="schedule-day-actions">
                     <button type="button" class="icon-button outline" disabled={busy} onclick={event => openDrawer('uniform', null, event, day)} aria-label={`Ubah seragam ${weekdays[day]}`}><Shirt size={16} aria-hidden="true" /></button>
                     <button type="button" class="icon-button outline" disabled={busy} onclick={event => openDrawer('slot', null, event, day)} aria-label={`Tambah jadwal ${weekdays[day]}`}><Plus size={16} aria-hidden="true" /></button>
@@ -279,7 +295,7 @@
                     {@const cell = visibleSlots.filter(s => s.weekday === day && bandKey(s) === band.key)}
                     <td class:today={day === todayDay}>
                       {#each cell as slot (slot.id)}
-                        {#if editable}<button type="button" class="schedule-card schedule-row" class:schedule-activity={!slot.classId} class:mine={slot.mine} style={slot.classId ? cohortStyle(slot.cohortColor) : undefined} disabled={busy} onclick={event => openDrawer('slot', slot, event)} aria-label={`Ubah jadwal ${slotLabel(slot)}–${slot.endsAt}${slot.classId ? `, ${teacherLabel(slot) || 'pengajar belum ditentukan'}` : ''}${slot.place ? `, ${slot.place}` : ''}${slot.teacherClash ? ', pengajar bentrok' : ''}`}>{@render cardBody(slot)}</button>
+                        {#if editable}<button type="button" class="schedule-card schedule-row" class:schedule-activity={!slot.classId} class:mine={slot.mine} style={slot.classId ? cohortStyle(slot.cohortColor) : undefined} disabled={busy} onclick={event => openDrawer('slot', slot, event)} aria-label={`Ubah jadwal ${slotLabel(slot)}${slot.classId ? `, ${teacherLabel(slot) || 'pengajar belum ditentukan'}` : ''}${slot.place ? `, ${slot.place}` : ''}${slot.teacherClash ? ', pengajar bentrok' : ''}`}>{@render cardBody(slot)}</button>
                         {:else}<div class="schedule-card schedule-row" class:schedule-activity={!slot.classId} class:mine={slot.mine} style={slot.classId ? cohortStyle(slot.cohortColor) : undefined}>{@render cardBody(slot)}</div>{/if}
                       {/each}
                     </td>
@@ -355,6 +371,7 @@
       <label>Sesi<select bind:value={form.session} disabled={busy}><option value="">Tanpa sesi</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>
       <label>Jam mulai<input type="time" bind:value={form.startsAt} required disabled={busy} /></label>
       <label>Jam selesai<input type="time" bind:value={form.endsAt} required disabled={busy} /></label>
+      {#if timesPrefilled}<p class="muted wide schedule-time-note">Jam diisi dari jadwal kelas yang paling sering dipakai. Ubah bila perlu.</p>{/if}
       {#if form.kind === 'kelas' && !editing}
         <fieldset class="wide drawer-group teacher-class-picker schedule-class-picker">
           <legend>Kelas</legend>
@@ -362,9 +379,8 @@
           {#each classGroups as group (group.name)}
             {@const state = groupState(group)}
             <div class="class-pick-group" role="group" aria-label={group.name}>
-              <p class="class-pick-title">{group.name}</p>
+              <div class="pick-head"><span class="class-pick-title">{group.name}</span>{#if group.classes.length > 1}<button type="button" class="pick-all" disabled={busy} onclick={() => toggleGroup(group)} aria-label={`${state.all ? 'Kosongkan' : 'Pilih semua'} kelas ${group.name}`}>{state.all ? 'Kosongkan' : 'Pilih semua'}</button>{/if}</div>
               <div class="class-pick-options">
-                {#if group.classes.length > 1}<label class="class-pick class-pick-all"><input type="checkbox" checked={state.all} indeterminate={state.some} disabled={busy} onchange={() => toggleGroup(group)} /><span>Semua kelas {group.name}</span></label>{/if}
                 {#each group.classes as cls (cls.id)}
                   <label class="class-pick"><input type="checkbox" checked={form.classIds.includes(cls.id)} disabled={busy} onchange={() => togglePick(cls.id)} /><span>{cls.name}</span></label>
                 {/each}

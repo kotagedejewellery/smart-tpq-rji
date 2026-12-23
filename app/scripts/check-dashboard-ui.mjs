@@ -737,6 +737,9 @@ try {
   await until(()=>evaluate('document.querySelector("#class-add-form")?.closest("dialog")?.open'),'Tambah santri drawer opens');
   assert.deepEqual(await evaluate('[...document.querySelectorAll("#class-add-form input[name=class-add-kind]")].map(i=>i.closest("label").textContent.trim())'),['Santri baru','Dari kelas lain','Lulus atau keluar'],'Three ways to add a student');
   assert.equal(await evaluate('!!document.querySelector("#class-add-form input[maxlength=\\"150\\"]")'),true,'Santri baru asks for the name');
+  // A failed check puts focus on the invalid field itself, not on the first radio of the drawer.
+  await evaluate('document.querySelector("#class-add-form button.primary").click()');
+  await until(()=>evaluate('document.activeElement===document.querySelector("#class-add-form input[maxlength=\\"150\\"]") && document.querySelector("#class-add-form .drawer-error")?.textContent==="Isi nama santri."'),'validation focuses the invalid name, not the first radio');
   await evaluate('document.querySelector("#class-add-form input[value=kembali]").click()');
   await until(()=>evaluate('[...document.querySelectorAll("#class-add-form optgroup[label=Keluar] option")].some(o=>o.textContent.includes("Santri Nonaktif"))'),'students who left are listed by reason');
   await evaluate('document.querySelector("#class-add-form input[value=kelas]").click()');
@@ -763,7 +766,7 @@ try {
   assert.deepEqual(await evaluate('[...document.querySelectorAll("ul[aria-label=\\"Riwayat mudir\\"] .record-state")].map(e=>e.textContent)'),['Aktif','Selesai'],'Terms show their status');
   assert.equal(await evaluate('document.querySelectorAll("#mudir button[aria-label^=\\"Hapus data mudir\\"]").length'),1,'Only the latest term can be deleted');
   assert.match(await evaluate('document.querySelector("#mudir .record-row").textContent'),/0852 2768 3832/,'Admin sees the phone');
-  assert.match(await evaluate('document.querySelector("#mudir .record-row").textContent'),/Laki-laki · Purworejo, .*1975 · S2 Ekonomi Syariah/,'Admin sees the mudir biodata');
+  assert.match(await evaluate('document.querySelector("#mudir .record-row").textContent'),/Laki-laki · Lahir di Purworejo, .*1975 · Pendidikan S2 Ekonomi Syariah/,'Admin sees the mudir biodata');
   assert.match(await evaluate('[...document.querySelectorAll("#mudir ul[aria-label=\\"Riwayat mudir\\"] .record-row")][1].textContent'),/Biodata belum diisi/,'A term without biodata says so');
   await evaluate('document.querySelector("#mudir button[aria-label=\\"Ubah data mudir Widodo S.E.I., M.E\\"]").click()');
   await until(()=>evaluate('document.querySelector("#mudir-form")?.closest("dialog")?.open && document.querySelector("#mudir-form .mudir-bio select")?.value==="L" && [...document.querySelectorAll("#mudir-form .mudir-bio input")].some(i=>i.value==="Purworejo")'),'term drawer shows the biodata');
@@ -799,6 +802,7 @@ try {
   assert.equal(await evaluate('!!document.querySelector("#schedule-form .schedule-teacher-picker")'),false,'No teacher choice before a class is ticked');
   await evaluate('document.querySelector("#schedule-form .schedule-class-picker input[type=checkbox]").click()');
   await until(()=>evaluate('[...document.querySelectorAll("#schedule-form .schedule-teacher-picker option")].some(o=>o.value==="g1")'),'a ticked class offers its own teachers');
+  assert.equal(await evaluate('(()=>{const s=document.querySelector("#schedule-form .schedule-teacher-picker select");const opts=[...s.options].filter(o=>o.value);return opts.length!==1||s.value===opts[0].value})()'),true,'a class with one guru gets that guru');
   await evaluate('document.querySelector("#schedule-form .schedule-class-picker input[type=checkbox]").click()');
   await until(()=>evaluate('!document.querySelector("#schedule-form .schedule-teacher-picker")'),'unticking removes its teacher choice');
   await evaluate('document.querySelector("#schedule-form .drawer-close").click()');

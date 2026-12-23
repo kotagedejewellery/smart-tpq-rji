@@ -49,6 +49,8 @@ export async function teacherAttendance(db: Pool, actorId: string, teacherId: st
     const amal = (await workScheduleEntries(client, [teacherId])).get(teacherId) ?? [];
     const holidays = await holidayDates(client, month.start, month.end);
     const open = await monthOpen(client, date.slice(0, 7));
+    const openMonths = await openAttendanceMonths(client);
+    const missedDays = await missedScheduledDays(client, teacherId, openMonths, today);
     const sessions = await client.query(`select distinct s.session from schedule_slot s join academic_period p on p.id = s.period_id
       where s.teacher_id = $1 and s.session is not null and s.weekday = extract(isodow from $2::date) and $2::date between p.starts_on and p.ends_on order by 1`, [teacherId, date]);
     await client.query('commit');
@@ -58,7 +60,7 @@ export async function teacherAttendance(db: Pool, actorId: string, teacherId: st
     return { teacherId, date, current: result.rows.find(row => row.date === date) ?? null, monthCount: monthRows.length,
       summary: summarizeTeacherAttendance(monthRows), weeklyMinutes: weekRows.length ? weeklyMinutes : null,
       estimatedFourWeeksMinutes: weekRows.length ? weeklyMinutes * 4 : null, schedules: schedules.rows,
-      editable: actor.rows[0].role === 'admin' || guruMayFill(date, today, open), monthOpen: open, scheduledSessions: holidays.has(date) ? [] : sessions.rows.map(row => row.session as number),
+      editable: actor.rows[0].role === 'admin' || guruMayFill(date, today, open), monthOpen: open, openMonths, missedDays, scheduledSessions: holidays.has(date) ? [] : sessions.rows.map(row => row.session as number),
       month: teacherMonth(month.start.slice(0, 7), monthRows, scheduledDates(month.start.slice(0, 7), periods, holidays), holidays),
       workSchedule: workScheduleSummary(amal) };
   } catch (err) { await client.query('rollback'); throw err; }
@@ -68,6 +70,25 @@ export async function teacherAttendance(db: Pool, actorId: string, teacherId: st
 // Whether admin has opened the month (YYYY-MM) for guru to fill missed days. The share lock waits for a concurrent close.
 async function monthOpen(client: PoolClient, month: string, lock = false) {
   return !!(await client.query(`select open from teacher_attendance_month where month = $1${lock ? ' for share' : ''}`, [month])).rows[0]?.open;
+}
+/** Months (YYYY-MM, newest first) admin has opened for guru self-entry; a future month can never be opened. */
+export async function openAttendanceMonths(client: PoolClient) {
+  const result = await client.query('select month from teacher_attendance_month where open order by month desc');
+  return result.rows.map(row => row.month as string);
+}
+// Days before today in the opened months that the guru was scheduled for (Jadwal KBM, not a holiday) but has no presensi.
+async function missedScheduledDays(client: PoolClient, teacherId: string, months: string[], today: string) {
+  const missed: string[] = [];
+  for (const month of months) {
+    const bounds = reportBounds(`${month}-01`, 'Bulanan');
+    const periods = (await teacherSchedulePeriods(client, [teacherId], bounds.start, bounds.end)).get(teacherId) ?? [];
+    if (!periods.length) continue;
+    const holidays = await holidayDates(client, bounds.start, bounds.end);
+    const filled = new Set((await client.query(`select attendance_date::text as date from teacher_attendance
+      where user_id = $1 and attendance_date >= $2::date and attendance_date < $3::date`, [teacherId, bounds.start, bounds.end])).rows.map(row => row.date as string));
+    missed.push(...[...scheduledDates(month, periods, holidays)].filter(date => date < today && !filled.has(date)));
+  }
+  return missed.sort();
 }
 // A guru may fill their own presensi for today, or for an earlier day of a month admin has opened. Never a future day.
 const guruMayFill = (date: string, today: string, open: boolean) => date === today || (date < today && open);
@@ -176,7 +197,7 @@ export async function teacherMonthRecap(db: Pool, actorId: string, month: string
     const periods = await teacherSchedulePeriods(client, ids, bounds.start, bounds.end);
     const amal = await workScheduleEntries(client, ids);
     const holidays = await holidayDates(client, bounds.start, bounds.end);
-    return { month, open: await monthOpen(client, month), teachers: teachers.map(t => {
+    return { month, open: await monthOpen(client, month), openMonths: await openAttendanceMonths(client), teachers: teachers.map(t => {
       const recap = teacherMonth(month, rows.filter(row => row.teacherId === t.teacherId), scheduledDates(month, periods.get(t.teacherId) ?? [], holidays), holidays);
       const work = workScheduleSummary(amal.get(t.teacherId) ?? []);
       return { ...t, hadir: recap.hadir, totalJam: recap.totalJam, scheduledDays: recap.scheduledDays, percent: recap.percent,

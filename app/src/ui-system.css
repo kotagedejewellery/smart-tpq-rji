@@ -79,7 +79,7 @@
   .access-shell :is(input, select, textarea):disabled,
   .access-shell :is(input, textarea)[readonly] { opacity: 1; color: #53685a; background: #f0f3ed; border-color: #b5c5b7; }
   .access-shell :is(input, select, textarea)[aria-invalid=true] { border-color: #a12622; background: #fff7f3; }
-  .access-shell input[type=checkbox] { accent-color: var(--green); }
+  .access-shell :is(input[type=checkbox], input[type=radio]) { accent-color: var(--green); }
   .access-shell :is(input, textarea)::placeholder { color: #637769; opacity: 1; }
   .access-shell .workspace-toolbar { padding: 18px; background: var(--surface-soft); border-radius: var(--control-radius); }
   .access-shell .workspace-filters { padding-block: 16px; border-block: 1px solid var(--border); }
@@ -443,7 +443,7 @@
     .access-shell .record-actions .record-menu { flex: 1 1 auto; }
     .access-shell .record-actions .record-menu-toggle { width: 100%; }
     .access-shell .record-actions .record-menu-toggle .record-menu-text { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-    .access-shell .records-head-actions, .access-shell .records-head-actions button, .access-shell .records-head-actions .import-menu { flex: 1 1 auto; justify-content: center; }
+    .access-shell .records-head-actions, .access-shell .records-head-actions button, .access-shell .records-head-actions > a, .access-shell .records-head-actions .import-menu { flex: 1 1 auto; justify-content: center; }
     .access-shell .import-menu > button { width: 100%; }
     .access-shell .import-dialog { width: 100vw; height: 100dvh; max-height: none; margin: 0; border: 0; border-radius: 0; }
     .access-shell .import-dialog-head { padding: 12px 16px 0; }
@@ -670,12 +670,32 @@
   .access-shell .roster-table .roster-actions { white-space: nowrap; text-align: right; }
   .access-shell .roster-table .roster-actions button { margin-left: 6px; }
   .access-shell .roster-table tr.selected td { background: var(--surface-soft); }
+  .access-shell .roster-table .roster-name strong { display: inline-block; min-width: 18ch; }
+  .access-shell .roster-table .roster-name .roster-phone-meta { display: none; }
+  .access-shell .roster-pick { display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -12px 0; cursor: pointer; }
+  .access-shell :is(.roster-select-all, .roster-phone-no, .roster-phone-meta, .roster-bulkbar) { display: none; }
+  /* Phones: one compact row per student (tick, name, NIS, bin/binti and parent on one line, then the actions in one row). */
   @media (max-width: 760px) {
-    .access-shell .roster-table .roster-name, .access-shell .roster-table .roster-actions { grid-column: 1 / -1; }
-    .access-shell .roster-table .roster-actions { display: flex; flex-wrap: wrap; gap: 8px; text-align: left; }
-    .access-shell .roster-table .roster-actions button { margin: 0; }
-    .access-shell .roster-table .roster-check, .access-shell .roster-table .roster-no { width: auto; text-align: left; }
-    .access-shell .roster-table .roster-name { display: grid; }
+    .access-shell .roster-table thead .roster-check input { display: none; }
+    .access-shell .roster-select-all { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 12px 0 4px; padding: 0 12px; font-weight: 600; color: var(--ink); cursor: pointer; }
+    .access-shell .roster-select-all input { width: 20px; height: 20px; min-height: 0; margin: 0; }
+    .access-shell .roster-table tr { grid-template-columns: 44px minmax(0, 1fr); gap: 6px 8px; padding: 10px 12px; }
+    .access-shell .roster-table tr:not(:has(.roster-check)) { grid-template-columns: minmax(0, 1fr); }
+    .access-shell .roster-table :is(.roster-no, .roster-detail) { display: none; }
+    .access-shell .roster-table .roster-check { width: auto; }
+    .access-shell .roster-pick { margin: 0; }
+    .access-shell .roster-table .roster-name { grid-column: -2 / -1; display: grid; align-content: center; min-width: 0; }
+    .access-shell .roster-table .roster-name strong { display: inline; min-width: 0; }
+    .access-shell .roster-table :is(.roster-name, .roster-actions)::before { display: none; }
+    .access-shell .roster-phone-no { display: inline; margin-inline-end: 4px; color: var(--muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .access-shell .roster-table tr.selected { border-color: var(--green); background: var(--surface-soft); }
+    .access-shell .roster-table tr.selected td { background: transparent; }
+    .access-shell .roster-table .roster-name .roster-phone-meta { display: block; }
+    .access-shell .roster-table .roster-actions { grid-column: 1 / -1; display: flex; gap: 8px; text-align: left; }
+    .access-shell .roster-table .roster-actions button { flex: 1 1 0; min-width: 0; margin: 0; padding: 0 8px; }
+    .access-shell .roster-bulkbar { position: sticky; bottom: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: var(--paper); box-shadow: var(--elevation-floating); }
+    .access-shell .roster-bulkbar span { flex: 1 1 100%; font-weight: 600; color: var(--ink); }
+    .access-shell .roster-bulkbar button { flex: 1 1 auto; }
   }
 }
 
@@ -690,6 +710,14 @@
   .access-shell .record-drawer label.class-pick { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--control-radius); font-weight: 500; cursor: pointer; }
   .access-shell .record-drawer label.class-pick input { width: 18px; height: 18px; min-height: 0; margin: 0; }
   .access-shell .record-drawer label.class-pick:has(input:checked) { border-color: var(--green); background: var(--surface-soft); }
+  /* Group title with its own "Pilih semua" text button, so the choices below wrap evenly. */
+  .access-shell .pick-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; margin: 0 0 6px; }
+  .access-shell .pick-head .class-pick-title { margin: 0; }
+  .access-shell .pick-head > span:not(.class-pick-title) { color: var(--muted); font-size: 14px; font-weight: 600; }
+  .access-shell .pick-all { min-height: 44px; padding: 0 4px; border: 0; background: transparent; color: var(--green); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .access-shell .pick-all:hover:not(:disabled) { text-decoration-thickness: 2px; }
+  .access-shell .schedule-time-note, .access-shell .schedule-legend-note { margin: 0; font-size: 13px; }
+  .access-shell .schedule-legend-note { margin-top: 6px; }
   .access-shell .teacher-history { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
   .access-shell .teacher-history li { display: grid; gap: 2px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
 }
@@ -828,7 +856,16 @@
   .access-shell .mudir-bio .drawer-note { margin: 0 0 16px; }
   .access-shell .teacher-month-access { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin: 12px 0 4px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--control-radius); background: var(--surface-soft); }
   .access-shell .teacher-month-access p { display: grid; gap: 2px; margin: 0; max-width: 62ch; }
-  .access-shell .teacher-open-note { margin: 0 0 8px; }
+  .access-shell .teacher-month-access p strong { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+  .access-shell .teacher-month-access:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  /* Top of Presensi Guru: admin sees at once whether guru may fill missed days; guru gets the missed days as chips. */
+  .access-shell .teacher-access-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 14px 0 2px; }
+  .access-shell .teacher-access-status p { flex: 1 1 28ch; margin: 0; color: var(--ink); }
+  .access-shell .teacher-missed { align-items: flex-start; }
+  .access-shell .teacher-missed p { margin: 0; line-height: 1.5; }
+  .access-shell .missed-days { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
+  .access-shell .missed-days button { min-height: 44px; }
+  .access-shell .missed-days button[aria-pressed='true'] { border-color: var(--green); background: var(--surface-soft); }
 }
 
 /* Pembelajaran critique 2026-12-17: readiness count that jumps to the next incomplete student, fields kept

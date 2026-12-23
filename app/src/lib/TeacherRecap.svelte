@@ -1,17 +1,18 @@
 <script lang="ts">
   import Download from '@lucide/svelte/icons/download';
   import Printer from '@lucide/svelte/icons/printer';
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { formatDuration } from './teacher-attendance';
-  import { sendJson, type RequestFn } from './record-workspace';
+  import { sendJson, type Ask, type RequestFn } from './record-workspace';
 
   // Admin: kehadiran and jam amal of every guru for one month, with Excel and print.
   type Row = { teacherId: string; name: string; hadir: number; totalJam: number; scheduledDays: number; percent: number | null; averageMinutes: number | null; weeklyMinutes: number; monthlyMinutes: number };
-  let { request, initialMonth, revision = 0, onopen }: { request: RequestFn; initialMonth: string; revision?: number; onopen: (teacherId: string, month: string) => void } = $props();
+  let { request, confirm, initialMonth, revision = 0, onopen, onaccess }: { request: RequestFn; confirm: Ask; initialMonth: string; revision?: number;
+    onopen: (teacherId: string, month: string) => void; onaccess?: (openMonths: string[]) => void } = $props();
 
   let month = $state(''), loaded = $state(''), rows = $state<Row[]>([]), busy = $state(false), error = $state('');
   // Whether guru may fill missed days of the shown month themselves (admin opens and closes it).
-  let open = $state(false), toggling = $state(false), accessMessage = $state(''), accessFailed = $state(false);
+  let open = $state(false), toggling = $state(false), accessMessage = $state(''), accessFailed = $state(false), accessBox = $state<HTMLElement>();
   const currentMonth = new Date().toLocaleDateString('en-CA').slice(0, 7);
   $effect.pre(() => { if (!month) month = initialMonth; });
   const label = (value: string) => new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${value}-01T00:00:00Z`));
@@ -22,22 +23,33 @@
     if (busy || !/^\d{4}-\d{2}$/.test(month)) return;
     const wanted = month; busy = true; error = '';
     try {
-      const recap = await (await request(`/api/teacher-attendance/recap?${new URLSearchParams({ month: wanted })}`)).json() as { month: string; open: boolean; teachers: Row[] };
+      const recap = await (await request(`/api/teacher-attendance/recap?${new URLSearchParams({ month: wanted })}`)).json() as { month: string; open: boolean; openMonths?: string[]; teachers: Row[] };
       if (recap.month !== loaded) accessMessage = '';
       rows = recap.teachers; open = recap.open; loaded = recap.month;
+      if (recap.openMonths) onaccess?.(recap.openMonths);
     } catch (err) { error = err instanceof Error ? err.message : 'Rekap guru tidak dapat dimuat.'; }
     finally { busy = false; }
   }
+  // Opening or closing says what guru will be able to do before it is saved; the box itself then shows the new state.
   async function toggleAccess() {
     if (toggling || !loaded) return;
-    const target = loaded, next = !open;
+    const target = loaded, next = !open, name = label(target);
+    if (!await confirm(next
+      ? { title: `Buka pengisian ${name}?`, message: `Guru dapat melengkapi presensinya sendiri untuk hari yang terlewat di ${name}, sampai hari ini. Pengisian tetap dibuka sampai Anda menutupnya; selama itu pengingat tampil di Dashboard.`, confirm: 'Buka pengisian' }
+      : { title: `Tutup pengisian ${name}?`, message: `Guru kembali hanya dapat mengisi presensi hari ini. Tanggal lain di ${name} dilengkapi admin.`, confirm: 'Tutup pengisian' })) return;
     toggling = true; accessMessage = ''; accessFailed = false;
     try {
       const saved = await sendJson(request, '/api/teacher-attendance/month', 'PUT', { month: target, open: next }) as { month: string; open: boolean };
       if (loaded === target) open = saved.open;
-      accessMessage = saved.open ? `Pengisian presensi ${label(target)} dibuka untuk guru.` : `Pengisian presensi ${label(target)} ditutup. Guru kembali hanya dapat mengisi hari ini.`;
+      await load();
     } catch (err) { accessFailed = true; accessMessage = err instanceof Error ? err.message : 'Akses pengisian belum dapat diubah.'; }
     finally { toggling = false; }
+  }
+  /** The status line at the top of Presensi Guru jumps here, to an opened month or to the month shown. */
+  export async function focusAccess(target?: string) {
+    if (target && target !== month) { month = target; error = ''; }
+    await tick();
+    accessBox?.scrollIntoView({ block: 'center' }); accessBox?.focus({ preventScroll: true });
   }
   // The chosen month loads by itself, like the rest of Presensi Guru.
   $effect(() => { if (month && month !== loaded && !busy && !error) void load(); });
@@ -52,9 +64,9 @@
   </div>
   <label class="field-label teacher-recap-month">Bulan<input type="month" bind:value={month} oninput={() => { error = ''; }} disabled={busy}/></label>
   {#if loaded && loaded === month}
-    <div class="teacher-month-access">
-      <p><strong>Pengisian oleh guru: {open ? 'dibuka' : 'ditutup'}</strong><span class="muted">{open ? `Guru dapat melengkapi presensinya sendiri untuk hari yang terlewat di ${label(loaded)}, sampai hari ini.` : 'Guru hanya dapat mengisi presensi hari ini; tanggal lain dilengkapi admin.'}</span></p>
-      <button class="outline" type="button" disabled={toggling || busy || (!open && loaded > currentMonth)} onclick={toggleAccess}>{toggling ? 'Menyimpan...' : open ? 'Tutup pengisian' : 'Buka pengisian'}</button>
+    <div class="teacher-month-access" id="teacher-month-access" tabindex="-1" bind:this={accessBox}>
+      <p aria-live="polite"><strong>Pengisian presensi {label(loaded)} oleh guru <span class="record-state" class:off={!open}>{open ? 'Dibuka' : 'Ditutup'}</span></strong><span class="muted">{open ? `Guru dapat melengkapi presensinya sendiri untuk hari yang terlewat di ${label(loaded)}, sampai hari ini.` : 'Guru hanya dapat mengisi presensi hari ini; tanggal lain dilengkapi admin.'}</span></p>
+      <button class="outline" type="button" disabled={toggling || busy || (!open && loaded > currentMonth)} onclick={toggleAccess}>{toggling ? 'Menyimpan...' : open ? `Tutup pengisian ${label(loaded)}` : `Buka pengisian ${label(loaded)}`}</button>
     </div>
     {#if !open && loaded > currentMonth}<p class="muted">Bulan yang belum berjalan tidak dapat dibuka.</p>{/if}
   {/if}

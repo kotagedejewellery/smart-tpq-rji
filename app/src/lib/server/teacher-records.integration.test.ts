@@ -49,8 +49,19 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('teacher attendance on
     await expect(setAttendanceMonth(db, admin, { month, open: 'ya' }, today)).rejects.toMatchObject({ status: 400 });
     expect(await setAttendanceMonth(db, admin, { month, open: true }, today)).toEqual({ month, open: true });
 
+    // Jadwal KBM on the weekday of the 5th: the guru is told which scheduled days of the opened month are still empty.
+    await db.query('insert into school_class (id, name) values ($1, $1)', [`${id}-class`]);
+    await db.query('insert into academic_period (id, school_year, semester, starts_on, ends_on) values ($1, $1, 1, $2, $3)', [`${id}-p`, `${year}-03-01`, `${year}-03-31`]);
+    await db.query(`insert into schedule_slot (id, period_id, weekday, starts_at, ends_at, session, class_id, teacher_id) values ($1,$2,$3,'15:30','16:30',1,$4,$5)`,
+      [randomUUID(), `${id}-p`, new Date(`${year}-03-05T00:00:00Z`).getUTCDay() || 7, `${id}-class`, teacher]);
+    const [d5, d12, d19] = ['05', '12', '19'].map(day => `${year}-03-${day}`);
+    const before = await teacherAttendance(db, teacher, teacher, today, today);
+    expect(before.openMonths).toContain(month);
+    expect(before.missedDays).toEqual([d5, d12, d19]);
+    expect((await teacherMonthRecap(db, admin, month)).openMonths).toContain(month);
     expect(await teacherAttendance(db, teacher, teacher, row.date, today)).toMatchObject({ editable: true, monthOpen: true });
     await saveTeacherAttendance(db, teacher, row, today);
+    expect((await teacherAttendance(db, teacher, teacher, today, today)).missedDays).toEqual([d12, d19]);
     expect((await teacherAttendance(db, admin, teacher, row.date, today)).current).toMatchObject({ h: true, session1: true, note: 'Terlewat' });
     // Still never a future day, another guru's presensi, or a month that is not open.
     expect(await teacherAttendance(db, teacher, teacher, `${year}-03-25`, today)).toMatchObject({ editable: false, monthOpen: true });
@@ -62,6 +73,9 @@ describe.skipIf(process.env.LESSON_TEST_DATABASE !== '1')('teacher attendance on
 
     expect(await setAttendanceMonth(db, admin, { month, open: false }, today)).toEqual({ month, open: false });
     await setAttendanceMonth(db, admin, { month, open: false }, today);
+    const closed = await teacherAttendance(db, teacher, teacher, today, today);
+    expect(closed.openMonths).not.toContain(month);
+    expect(closed.missedDays).toEqual([]);
     await expect(saveTeacherAttendance(db, teacher, { ...row, version: 1 }, today)).rejects.toMatchObject({ status: 403 });
     // Today stays open to the guru whatever the month's state.
     await saveTeacherAttendance(db, teacher, { ...row, date: today }, today);

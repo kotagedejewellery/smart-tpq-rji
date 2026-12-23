@@ -14,7 +14,7 @@
     streaks: { studentId: string; name: string; className: string; count: number; since: string }[];
     teachers: { id: string; name: string; gender: string | null; sessions: number[]; classes: string[]; record: Checks | null }[];
     backlog: { date: string; classId: string; className: string; teachers: string[]; draft: boolean }[]; backlogMore: boolean;
-    holidayReminder?: { missingYears: number[]; changed: { name: string; startsOn: string; endsOn: string; note: string }[] } };
+    holidayReminder?: { missingYears: number[]; changed: { name: string; startsOn: string; endsOn: string; note: string }[] }; presensiOpenMonths?: string[] };
   let { role, tasks, busy, error, onretry, onrecord, onpending, today = '', monitoring = null, monitoringError = '', ondate, onstudent, onteacher, onclassday }: {
     role: string; tasks: Tasks | null; busy: boolean; error: string;
     onretry: () => void;
@@ -34,6 +34,7 @@
   const checkLabels: [keyof Checks, string][] = [['h', 'H'], ['session1', 'Sesi 1'], ['session2', 'Sesi 2'], ['session3', 'Sesi 3'], ['ev', 'EV'], ['tb', 'TB']];
   const checked = (record: Checks | null) => record ? checkLabels.filter(([key]) => record[key]).map(([, label]) => label) : [];
   const teacherName = (row: { name: string; gender: string | null }) => [teacherGreeting(row.gender), row.name].filter(Boolean).join(' ');
+  const openMonthLabel = (month: string) => new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`));
   const scheduledTeachers = $derived(monitoring ? monitoring.teachers.filter(row => row.classes.length) : []);
   const presentScheduled = $derived(scheduledTeachers.filter(row => checked(row.record).length).length);
   const santriTotal = $derived(monitoring ? monitoring.students.hadir + monitoring.students.izin + monitoring.students.sakit + monitoring.students.alpa : 0);
@@ -176,6 +177,11 @@
           </ul>
           {#if backlogGroups.length > BACKLOG_ROWS}<button type="button" class="outline task-more" onclick={() => { backlogAll = !backlogAll; }} aria-expanded={backlogAll}>{backlogAll ? 'Tampilkan lebih sedikit' : `Lihat semua (${backlogGroups.length} kelas)`}</button>{/if}
         {:else}<p class="muted">{monitoring.period ? 'Semua hari terjadwal semester ini sudah memiliki pertemuan terkirim.' : 'Tanggal ini di luar semester.'}</p>{/if}
+        {#if monitoring.presensiOpenMonths?.length}
+          <h4 class="monitor-subhead">Pengisian presensi guru</h4>
+          <p class="muted">Pengisian presensi oleh guru masih dibuka untuk {monitoring.presensiOpenMonths.map(openMonthLabel).join(' dan ')}. Tutup kembali bila presensi bulan itu sudah lengkap.</p>
+          <a class="outline task-more" href="#presensi-guru">Kelola di Presensi Guru</a>
+        {/if}
         {#if monitoring.holidayReminder?.missingYears.length || monitoring.holidayReminder?.changed.length}
           {@const reminder = monitoring.holidayReminder}
           <h4 class="monitor-subhead">Hari libur</h4>
